@@ -1,0 +1,9 @@
+{
+  "@@locale": "en",
+  "appTitle": "GameGrid",
+  "@appTitle": {"description": "Application name shown in the title bar and app switcher."},
+  "placeholderWelcome": "League admin for amateur volleyball",
+  "@placeholderWelcome": {"description": "Subtitle on the placeholder home page."},
+  "placeholderNotConfigured": "Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.",
+  "@placeholderNotConfigured": {"description": "Shown on the home page when Supabase dart-defines are missing."}
+}

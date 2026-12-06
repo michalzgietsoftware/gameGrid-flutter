@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+GameGrid: league admin app for amateur volleyball leagues. Admins create leagues and teams, generate a round-robin schedule, enter results, see standings; the public sees match pages (QR code) without signing in. Planned: role-based access (league members) and referee-app integration.
+
+This is a Flutter (mobile + web) rewrite of the frontend only. The Supabase backend (`supabase/`) is kept from the legacy Astro + React project (specs in `docs/legacy/`). Conventions follow the sibling referee app.
+
+## Tech Stack
+
+- Flutter / Dart (Android, iOS, web)
+- Backend: Supabase (Postgres + RLS, Auth, Edge Functions) via `supabase_flutter`
+- Routing: `go_router`
+- State: `ChangeNotifier` + `ValueNotifier` (no Riverpod/Bloc)
+- l10n: Flutter official l10n (ARB), English + Polish
+- Tests: `flutter_test`, `mocktail`; pgTAP for the database
+
+## Dev Commands
+
+```bash
+flutter pub get
+flutter run --dart-define-from-file=.env     # or --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+flutter test                                  # all tests (add --coverage for lcov)
+flutter analyze                               # lint
+dart format .                                 # format (CI: --set-exit-if-changed)
+flutter gen-l10n                              # regenerate lib/l10n/generated (commit it)
+supabase start                                # local backend (Docker)
+supabase db reset                             # re-apply all migrations from zero
+supabase test db                              # pgTAP tests in supabase/tests/
+supabase db push                              # production only, via the supabase-deploy workflow
+scripts/audit_claude_md.sh                    # CLAUDE.md vs file tree
+scripts/loc_check.sh                          # file size gate
+```
+
+## Project Structure
+
+```
+lib/
+  controllers/   # ChangeNotifier controllers: all screen logic
+  models/        # plain data classes (fromJson / toJson)
+  pages/         # thin screens (views)
+  components/    # shared presentation widgets
+  services/      # Supabase access wrappers (only place that imports supabase_flutter)
+  domain/        # pure Dart rules: standings, schedule, set validation
+  l10n/          # app_en.arb, app_pl.arb (+ generated/)
+supabase/        # migrations, config.toml, edge functions, pgTAP tests
+test/            # mirrors lib/
+specification/   # specs, roadmap.md
+docs/legacy/     # specs copied from the legacy project (read-only history)
+agent_docs/      # task-specific guides
+scripts/         # audit_claude_md.sh, loc_check.sh
+```
+
+## Architecture
+
+MVC: controllers hold all logic, views are thin. Dependencies are injected through constructors (no globals, no `GlobalKey`). Supabase is reached ONLY through `lib/services/` behind abstract interfaces, so controllers are unit-tested with fakes. Pure rules live in `lib/domain/`. Layering: pages -> controllers -> services / domain -> models. Details: `agent_docs/architecture.md`.
+
+## Key Notes
+
+- RLS is the security boundary. Never trust the client: hiding a button is not authorization. Every table has RLS and a pgTAP test.
+- Never use the service-role key in the app. Only the anon (publishable) key is shipped.
+- Never edit an applied migration; add a new timestamped one.
+- No hardcoded user-facing strings: use l10n keys in BOTH ARB files, then `flutter gen-l10n`.
+- Comments and docs in English.
+- Soft limit ~400 LOC per Dart file; CI warns at 500, fails at 1000.
+
+## Workflow Rules
+
+- Before any non-trivial work (several files, schema/RLS change, l10n, new screen) write a spec in `specification/` first; register it in `specification/roadmap.md`.
+- One small PR per spec step; link the spec in the PR. Tests and l10n ship with the change.
+- Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`); scope optional.
+- Branches: `dev` is the working branch, `master` holds releases. Feature branches `feat/<topic>` / `fix/<topic>` off `dev`, PR into `dev`. Tags `vX.Y.Z` on `master` trigger release builds.
+- **Docs rule:** any change that adds, removes or renames files in a folder MUST update that folder's `CLAUDE.md` in the same change. Run `scripts/audit_claude_md.sh` (or the `claude-md-audit` skill) before opening a PR.
+- Before a PR: `dart format .`, `flutter analyze`, `flutter test`, both ARB files, audit script.
+
+## Agent Docs
+
+- `agent_docs/architecture.md` - MVC, DI, error handling, data flow
+- `agent_docs/supabase-rls-rbac.md` - RLS model, planned `league_members` roles, `has_league_role`
+- `agent_docs/auth-and-email.md` - Supabase Auth, custom SMTP, SPF/DKIM/DMARC, invitations
+- `agent_docs/ci-cd.md` - workflows, required secrets/variables, branch protection, hosting swap
+- `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
+- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
+- `supabase/CLAUDE.md` - migration and RLS rules
+- `test/CLAUDE.md` - test layout and fakes
+- Skill `.claude/skills/claude-md-audit/SKILL.md` - audits all CLAUDE.md files

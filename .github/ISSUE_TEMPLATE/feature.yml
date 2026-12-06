@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / goal
+      description: Who needs it and why.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: Roles and access
+      description: Which roles (owner, team_manager, referee, viewer, public) are involved? Any RLS impact?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

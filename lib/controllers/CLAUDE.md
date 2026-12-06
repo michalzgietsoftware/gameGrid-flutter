@@ -1,0 +1,26 @@
+# lib/controllers/ - controllers (ChangeNotifier)
+
+**Responsibility:** all screen logic and state. Pages are thin views that listen to a controller and forward user intents to it.
+
+## File map
+
+Currently empty. Planned: auth_controller.dart, leagues_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).
+
+## Who calls whom
+
+- Pages -> controllers (listen via `ListenableBuilder` / `ValueListenableBuilder`, call methods).
+- Controllers -> `lib/services/` (data access, injected through the constructor) and `lib/domain/` (pure rules).
+- Controllers never import `package:supabase_flutter` or any widget; they never touch `BuildContext`.
+
+## Invariants
+
+- State: `ChangeNotifier` for multi-field state, `ValueNotifier` for single values. No Riverpod, no Bloc.
+- Every dependency is a constructor parameter (an abstract service interface) so tests pass fakes.
+- Expose loading / error / data explicitly; never swallow errors silently.
+- Authorization is enforced by RLS, not by the controller; controllers may hide UI but must not rely on it.
+
+## Where new behaviour goes
+
+New feature logic -> a new `<feature>_controller.dart` here. A rule with no I/O (standings, schedule, validation) -> `lib/domain/`. Anything that talks to Supabase -> `lib/services/`.
+
+Size: soft limit ~400 LOC per file; split by responsibility before 500. Tests: test/controllers with fakes (see `test/CLAUDE.md`).

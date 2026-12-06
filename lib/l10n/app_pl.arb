@@ -1,0 +1,6 @@
+{
+  "@@locale": "pl",
+  "appTitle": "GameGrid",
+  "placeholderWelcome": "Panel ligi dla amatorskiej siatkówki",
+  "placeholderNotConfigured": "Supabase nie jest skonfigurowany. Przekaż SUPABASE_URL i SUPABASE_ANON_KEY przez --dart-define."
+}

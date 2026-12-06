@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import 'l10n/generated/app_localizations.dart';
+import 'pages/home_page.dart';
+import 'services/app_config.dart';
+
+/// Root widget: theme, localization and routing.
+class GameGridApp extends StatelessWidget {
+  GameGridApp({super.key, required this.config})
+    : _router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) =>
+                HomePage(supabaseConfigured: config.isSupabaseConfigured),
+          ),
+        ],
+      );
+
+  final AppConfig config;
+  final GoRouter _router;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: _router,
+    );
+  }
+}

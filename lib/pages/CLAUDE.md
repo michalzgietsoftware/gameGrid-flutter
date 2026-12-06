@@ -1,0 +1,28 @@
+# lib/pages/ - screens (views)
+
+**Responsibility:** routable screens. Thin views: build widgets from controller state, forward user intents. No business logic, no Supabase calls.
+
+## File map
+
+```
+home_page.dart   - placeholder landing page (shows whether Supabase is configured)
+```
+
+Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match, pages/auth), each with its own `CLAUDE.md` once it has more than ~5 files.
+
+## Who calls whom
+
+`lib/app.dart` (go_router) -> pages -> controllers + lib/components. Controllers are injected via constructor (no global singletons, no `GlobalKey`).
+
+## Invariants
+
+- All user-facing text comes from `AppLocalizations` (both ARB files updated).
+- Every screen handles loading, empty and error states.
+- Public pages (match page via QR) must work without a signed-in user.
+- Layout works on phone and web widths.
+
+## Where new behaviour goes
+
+New screen -> a file here plus a `GoRoute` in `lib/app.dart`. Reusable widget used by 2+ screens -> lib/components.
+
+Size: soft limit ~400 LOC per file; extract widgets into components or a feature widgets folder.

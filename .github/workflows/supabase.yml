@@ -1,0 +1,48 @@
+name: Supabase
+
+on:
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/supabase.yml']
+  push:
+    branches: [dev, master]
+    paths: ['supabase/**', '.github/workflows/supabase.yml']
+
+concurrency:
+  group: supabase-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,inbucket,realtime,edge-runtime,logflare,vector
+
+      - name: Apply all migrations from zero
+        run: supabase db reset
+
+      - name: Lint database
+        run: supabase db lint --level warning --fail-on error
+
+      - name: pgTAP tests
+        run: |
+          if ls supabase/tests/*.sql >/dev/null 2>&1; then
+            supabase test db
+          else
+            echo "No pgTAP tests yet in supabase/tests/ (add *.test.sql files)."
+          fi
+
+      - name: Stop
+        if: always()
+        run: supabase stop --no-backup
