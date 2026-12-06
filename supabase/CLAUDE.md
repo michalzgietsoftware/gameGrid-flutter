@@ -6,16 +6,20 @@
 
 ```
 config.toml    - local Supabase config (ports, auth, storage); env(...) values come from the shell
-migrations/    - timestamped SQL migrations, applied in order (copied unchanged from the legacy project)
+migrations/    - consolidated set (squashed from the 13 legacy migrations, see docs/legacy/migration-squash-report.md):
+                 20260101000000_schema.sql                    enums, tables, indexes, system/archive users
+                 20260101000100_functions_triggers_views.sql  standings view, audit/signup/lifecycle triggers, RPCs, execute grants
+                 20260101000200_rls.sql                       RLS enabled on every table + final policies
+                 20260101000300_cron.sql                      pg_cron daily PLANNED -> STARTED
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db` (RLS tests live here)
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle
 ```
 
 (`.gitignore` inside `supabase/`, if present, is managed by the Supabase CLI.)
 
 ## Invariants
 
-- NEVER edit an applied migration. Add a new file `migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql`.
+- NEVER edit an applied migration (the four files above are the baseline). Add a new timestamped file `migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql`.
 - Every table has RLS enabled and explicit policies in the same migration that creates it.
 - Every new or changed policy gets a pgTAP test in `tests/` (anon, authenticated non-member, member, each role).
 - `security definer` functions set `search_path` explicitly and are covered by tests.
