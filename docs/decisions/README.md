@@ -1,0 +1,18 @@
+# Decision records
+
+One short file per owner decision. Specs cite these records; a spec states the decision in its own Design notes. All decisions below date from 2026-12-06 unless noted.
+
+| # | Decision | Specs |
+|---|---|---|
+| 0001 | [Public pages hosting and SEO](0001-public-pages-hosting-and-seo.md) | S47, S67, S68 |
+| 0002 | [Match results overwrite policy (Q-05)](0002-results-overwrite-policy.md) | S35, S70, S69 |
+| 0003 | [Lifecycle UI and match detail pages ON everywhere](0003-feature-flags-default-on.md) | S08, S19, S50 |
+| 0004 | [Public league page is in scope](0004-public-league-page-in-scope.md) | S45 |
+| 0005 | [Login rules and unauthenticated redirects](0005-auth-login-and-redirects.md) | S11, S12, S13, S14, S15, S16 |
+| 0006 | [Optional extras: what is in, deferred or backlog](0006-optional-extras-scope.md) | S24, S29, S37, S41, S73 |
+| 0007 | [Q-06 / Q-07 closed by the squashed migrations](0007-security-gaps-closed-by-squashed-migrations.md) | S31, S38, S45, S49 |
+| 0008 | [Role set](0008-roles.md) | S54, S56, S63 |
+| 0009 | [Transactional email provider: NOT decided](0009-transactional-email-provider-open.md) | S60, Backlog |
+| 0010 | [Referee app identity: complete switch to Supabase Auth](0010-referee-app-identity-complete-switch.md) | S66, S75, S76, Backlog thread |
+| 0011 | [Release labels](0011-release-labels-migration-series.md) | roadmap, README |
+| 0012 | [Hosting on Netlify; external values as TODO in .env](0012-hosting-netlify-and-env-secrets.md) | CI, S09, S53, S68 |

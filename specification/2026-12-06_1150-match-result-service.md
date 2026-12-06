@@ -1,0 +1,82 @@
+# S35 Match result submission service
+
+**Status:** Approved | **Release:** v0.5.0 Results & Standings | **ID:** S35
+
+**Depends on:** `2026-12-06_1140-match-model-and-schedule-list.md`, `2026-12-06_1145-volleyball-score-validation-domain.md`, `2026-12-06_1147-match-result-audit-log.md`, `2026-12-06_1146-lifecycle-trigger-edge-cases.md`
+
+## TLDR
+
+`MatchService.submitResult(leagueId, matchId, ResultInput)`: validates with the domain (S34), updates the match (`status = FINISHED`, scores, `set_scores` when provided), and returns the updated `Match`. The DB trigger then recalculates the league status.
+
+## Goal
+
+Equivalent of `PATCH /api/leagues/:id/matches/:match_id` for the owner.
+
+## Non-goals
+
+- No UI.
+- No referee path (S65).
+
+## Legacy behaviour reference
+
+See [`docs/legacy/behaviour-inventory.md`](../docs/legacy/behaviour-inventory.md) (search the ids below).
+
+- API-MATCH-PATCH, RULE-LIFECYCLE (trigger effect), Q-05, `reference-code/services/matches.service.ts#updateMatchResult`.
+
+## Files to create / change
+
+| Path | Action | Purpose |
+|---|---|---|
+| `lib/services/match_service.dart` | change | add `submitResult` |
+| `lib/services/supabase/supabase_match_service.dart` | change | update with `.eq('id').eq('league_id')` (verifies the match belongs to the league) |
+| `lib/models/result_input.dart` | create | `ResultInput {int homeScore, awayScore, SetScores? setScores}` |
+| `lib/domain/result_policy.dart` | create | `const bool kAllowResultOverwrite = true;` (single place; S69 flips it to `false` in v0.8.0) |
+
+## Service API
+
+```dart
+Future<Result<Match>> submitResult(String leagueId, String matchId, ResultInput input, {bool allowOverwrite = kAllowResultOverwrite});
+```
+
+## Controller API
+
+None in this spec.
+
+## l10n keys
+
+None new (reuse existing keys; no hardcoded strings).
+
+## Design notes
+
+**Decision (2026-12-06, owner), Q-05 option b in two steps:**
+
+1. Now (v0.5.0): parity with `allowOverwrite = true` behind one constant, and every overwrite recorded. Fact check: the existing audit trigger `handle_audit_fields` covers only `profiles` and `leagues`; `matches` has no audit columns, so S70 adds a small audit trigger and log table for result changes.
+2. v0.8.0 (roles): one-time entry by the assigned referee or the owner, plus an owner-only "correct result" action that records who and when (S69). S65 (referee submission) is write-once from the start.
+
+Record: `docs/decisions/0002-results-overwrite-policy.md`.
+
+## Acceptance criteria
+
+- [ ] Input validation: `isValidFinalScore`, and when sets are present `validateMatch` plus `homeWins == homeScore && awayWins == awayScore`; failures -> `Validation` (never reaches the DB).
+- [ ] Payload: `home_score`, `away_score`, `status: 'FINISHED'`, and `set_scores` only when provided (same as old: omitting keeps the previous value).
+- [ ] Zero rows updated -> `NotFound`; DB trigger exception -> `Validation(message)` via the error mapper.
+- [ ] Policy flag `allowOverwrite` (default `kAllowResultOverwrite = true` = old behaviour, decision 2026-12-06) decides whether an already FINISHED match may be updated; when `false` returns `Conflict(resultAlreadySubmitted)`.
+- [ ] Every overwrite of a FINISHED match is recorded by the audit trigger of S70 (who, when, old and new scores); the service test documents that the client does not write the log itself.
+
+## Tests to write
+
+- `test/services/supabase_match_service_submit_test.dart`: payload, validation short-circuit, not found, trigger error
+- `test/services/match_result_policy_test.dart`: allowOverwrite true/false; default equals `kAllowResultOverwrite`
+
+## Open questions
+
+None. Resolved 2026-12-06 (see Design notes). Follow-up in v0.8.0: S69.
+
+## Done when
+
+- [ ] Acceptance criteria above all checked
+- [ ] `flutter analyze` clean and `flutter test` green
+- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [ ] One PR for this spec only

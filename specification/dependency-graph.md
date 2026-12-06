@@ -1,0 +1,285 @@
+# Dependency graph
+
+Arrows point from a spec to the specs that depend on it (`A --> B` = B needs A). Specs on the same *wave* have no dependency on each other and can be implemented in parallel by different agents (one PR each). Release boundaries are soft: a spec may start as soon as its own dependencies are merged. Generated from the `Depends on:` headers of the specs; `scripts/check_specs.sh` verifies that every spec appears here and in `roadmap.md`.
+
+```mermaid
+flowchart LR
+  subgraph v0_1_0["v0.1.0 Foundation"]
+    S01["S01 App shell, theme and responsive layout scaffold"]
+    S73["S73 App branding and default team logo from the VolleyRef a"]
+    S02["S02 Localisation EN + PL, locale controller, ARB sync test"]
+    S03["S03 Supabase client bootstrap and environment config"]
+    S72["S72 System users bootstrap and dev-only seed"]
+    S04["S04 Result&lt;T&gt; and AppError types"]
+    S05["S05 Service/fake pattern, dependency injection and widget-t"]
+    S06["S06 go_router skeleton and route table"]
+    S07["S07 Feedback components: snackbar service, loading, error, "]
+    S08["S08 Feature flags (compile-time) and environment name"]
+    S09["S09 CI: analyze, test, ARB check, web build"]
+  end
+  subgraph v0_2_0["v0.2.0 Auth & Profile"]
+    S10["S10 AuthService and SessionController"]
+    S11["S11 Route guard and auth redirects"]
+    S12["S12 Login screen"]
+    S13["S13 Register screen"]
+    S14["S14 Reset password request screen"]
+    S15["S15 Update password screen and auth callback / deep links"]
+    S16["S16 Profile screen and change password"]
+    S17["S17 Landing page, top bar and user menu"]
+  end
+  subgraph v0_3_0["v0.3.0 Leagues"]
+    S18["S18 League model and LeagueService"]
+    S19["S19 Dashboard: league list grouped by status"]
+    S20["S20 Create league form"]
+    S21["S21 League detail shell and tabs"]
+    S22["S22 League lifecycle rules (pure Dart)"]
+    S23["S23 Archive and delete league actions"]
+  end
+  subgraph v0_4_0["v0.4.0 Teams & Schedule"]
+    S25["S25 Team model and TeamService"]
+    S26["S26 Teams tab: list and frozen states"]
+    S27["S27 Team create / edit dialogs"]
+    S28["S28 Delete team (anonymise) action"]
+    S30["S30 Schedule generator (pure Dart port)"]
+    S31["S31 Schedule generation service and controller"]
+    S32["S32 Generate-schedule button and locked states"]
+    S33["S33 Match model, MatchService (read) and Schedule tab list"]
+  end
+  subgraph v0_5_0["v0.5.0 Results & Standings"]
+    S34["S34 Volleyball score validation (pure Dart port)"]
+    S71["S71 Lifecycle trigger edge cases"]
+    S70["S70 Match result audit log (trigger)"]
+    S35["S35 Match result submission service"]
+    S36["S36 Set-by-set result dialog"]
+    S37["S37 Simple (score-only) result entry (optional)"]
+    S38["S38 Standings calculation and sort (pure Dart)"]
+    S39["S39 Standings controller and data source"]
+    S40["S40 Standings tab table UI"]
+    S41["S41 Standings refresh after results (revision-based)"]
+  end
+  subgraph v0_6_0["v0.6.0 Public pages"]
+    S42["S42 Public match detail service and anonymous access"]
+    S43["S43 Public match page"]
+    S44["S44 Match QR code (owner only)"]
+    S45["S45 Public league page: standings and schedule (NEW)"]
+    S46["S46 VolleyRef privacy policy pages (EN / PL) (superseded)"]
+    S67["S67 Static policy pages (HTML) for VolleyRef"]
+    S47["S47 Public pages hosting and SEO: decision record"]
+  end
+  subgraph v0_7_0["v0.7.0 Parity hardening (e2e, polish, cutover)"]
+    S48["S48 End-to-end smoke tests on the web build"]
+    S68["S68 Netlify edge function: per-page meta for link previews"]
+    S49["S49 RLS and visibility integration tests against a real Sup"]
+    S50["S50 Parity checklist and data verification"]
+    S51["S51 Responsive layout and accessibility polish"]
+    S52["S52 Error handling, offline and session-expiry behaviour"]
+    S53["S53 Cutover: deployment, DNS, auth redirect URLs, rollback"]
+  end
+  subgraph v0_8_0["v0.8.0 RBAC & invitations"]
+    S24["S24 League version (optimistic concurrency) handling"]
+    S54["S54 league_members table, enum and backfill"]
+    S55["S55 Role helper SQL functions"]
+    S56["S56 RLS policies rewrite on league_members"]
+    S69["S69 One-time result entry and owner-only correction"]
+    S57["S57 pgTAP tests for RLS and role helpers"]
+    S58["S58 Flutter model and service for league members"]
+    S59["S59 league_invitations table and policies"]
+    S60["S60 Invite edge function and custom SMTP"]
+    S61["S61 Members tab and role management UI"]
+    S62["S62 Invitation acceptance flow"]
+  end
+  subgraph v0_9_0["v0.9.0 Referee integration"]
+    S63["S63 match_referees table, referee role and RLS"]
+    S64["S64 Assign referee to match (UI)"]
+    S65["S65 Result submission by the assigned referee"]
+    S75["S75 RPC my_assigned_matches for the referee app"]
+    S76["S76 Supabase Auth configuration for the referee app clients"]
+    S66["S66 Referee app integration contract and identity decision"]
+  end
+  subgraph backlog["Backlog (deferred specs)"]
+    S29["S29 Team logo upload to Supabase Storage (deferred)"]
+  end
+  S01 --> S02
+  S01 --> S06
+  S01 --> S07
+  S01 --> S73
+  S02 --> S07
+  S02 --> S09
+  S03 --> S05
+  S03 --> S08
+  S03 --> S10
+  S04 --> S05
+  S04 --> S07
+  S04 --> S30
+  S04 --> S34
+  S05 --> S10
+  S05 --> S18
+  S06 --> S11
+  S06 --> S43
+  S06 --> S46
+  S06 --> S47
+  S06 --> S67
+  S07 --> S12
+  S07 --> S19
+  S07 --> S21
+  S07 --> S23
+  S07 --> S28
+  S07 --> S33
+  S07 --> S40
+  S07 --> S52
+  S08 --> S19
+  S08 --> S22
+  S10 --> S11
+  S10 --> S12
+  S10 --> S15
+  S10 --> S16
+  S10 --> S18
+  S10 --> S52
+  S11 --> S12
+  S11 --> S15
+  S11 --> S17
+  S11 --> S19
+  S11 --> S42
+  S11 --> S62
+  S12 --> S13
+  S12 --> S14
+  S12 --> S16
+  S14 --> S15
+  S15 --> S53
+  S16 --> S17
+  S18 --> S19
+  S18 --> S21
+  S18 --> S22
+  S18 --> S24
+  S18 --> S25
+  S18 --> S31
+  S18 --> S58
+  S19 --> S20
+  S19 --> S21
+  S19 --> S23
+  S21 --> S26
+  S21 --> S33
+  S21 --> S40
+  S21 --> S61
+  S22 --> S23
+  S22 --> S26
+  S22 --> S32
+  S23 --> S24
+  S25 --> S26
+  S25 --> S31
+  S25 --> S33
+  S25 --> S39
+  S26 --> S27
+  S26 --> S28
+  S26 --> S32
+  S27 --> S29
+  S27 --> S51
+  S30 --> S31
+  S31 --> S32
+  S31 --> S49
+  S33 --> S35
+  S33 --> S36
+  S33 --> S39
+  S33 --> S42
+  S33 --> S64
+  S34 --> S35
+  S34 --> S38
+  S34 --> S65
+  S35 --> S36
+  S35 --> S37
+  S35 --> S65
+  S35 --> S69
+  S36 --> S37
+  S36 --> S41
+  S36 --> S48
+  S36 --> S51
+  S38 --> S39
+  S39 --> S40
+  S39 --> S49
+  S40 --> S41
+  S40 --> S45
+  S40 --> S48
+  S40 --> S51
+  S42 --> S43
+  S42 --> S45
+  S42 --> S49
+  S43 --> S44
+  S43 --> S48
+  S43 --> S68
+  S44 --> S66
+  S45 --> S68
+  S47 --> S53
+  S47 --> S68
+  S48 --> S50
+  S49 --> S50
+  S50 --> S53
+  S53 --> S54
+  S54 --> S55
+  S55 --> S56
+  S56 --> S57
+  S56 --> S58
+  S56 --> S59
+  S56 --> S63
+  S56 --> S69
+  S58 --> S61
+  S58 --> S64
+  S59 --> S60
+  S59 --> S62
+  S60 --> S61
+  S60 --> S62
+  S63 --> S64
+  S63 --> S65
+  S63 --> S75
+  S65 --> S66
+  S65 --> S75
+  S65 --> S76
+  S67 --> S53
+  S68 --> S53
+  S70 --> S35
+  S70 --> S69
+  S71 --> S35
+  S72 --> S10
+  S75 --> S66
+  S76 --> S66
+```
+
+## Waves (parallelisable groups)
+
+Wave = longest dependency chain length to reach the spec. All specs in one wave can run in parallel.
+
+| Wave | Specs |
+|---|---|
+| 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0) |
+| 1 | S02 (v0.1.0), S05 (v0.1.0), S06 (v0.1.0), S08 (v0.1.0), S30 (v0.4.0), S34 (v0.5.0), S73 (v0.1.0) |
+| 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0) |
+| 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0) |
+| 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0) |
+| 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0) |
+| 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
+| 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
+| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0) |
+| 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
+| 10 | S50 (v0.7.0), S68 (v0.7.0) |
+| 11 | S53 (v0.7.0) |
+| 12 | S54 (v0.8.0) |
+| 13 | S55 (v0.8.0) |
+| 14 | S56 (v0.8.0) |
+| 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0) |
+| 16 | S60 (v0.8.0), S64 (v0.9.0), S65 (v0.9.0) |
+| 17 | S61 (v0.8.0), S62 (v0.8.0), S75 (v0.9.0), S76 (v0.9.0) |
+| 18 | S66 (v0.9.0) |
+
+## Critical path (migration)
+
+S03 -> S05 -> S10 -> S18 -> S19 -> S21 -> S33 -> S35 -> S36 -> S48 -> S50 -> S53
+
+## Notes
+
+- S01-S09, S72 and S73 have no feature dependencies: start there; S01, S03, S04 can start immediately in parallel.
+- After S05 + S10 + S11 land, leagues (S18-S23), and after S18/S25, teams and schedule domain work (S30, S34, S38 are pure Dart with no Supabase and can start right after S04).
+- S30 (schedule domain), S34 (scoring domain) and S38 (standings domain) are pure-Dart and can be done in parallel with all UI work.
+- Backend specs (S70, S71, S72) are small migrations with pgTAP tests; S70 and S71 must land before S35 is released, S72 before S10.
+- S47 is the decision record for public pages (Flutter Web + Netlify edge meta + static policy pages): it spawned S67 (static policy pages, supersedes S46) and S68 (edge meta injection); S53 (cutover) needs both.
+- S29 (logo upload) is deferred to the Backlog; S73 provides the default team avatar meanwhile. S41 keeps only the revision-based refresh.
+- S24 (version handling) moved to v0.8.0; v0.8.0 and v0.9.0 start only after S53 (cutover).
+- S66 (v0.9.0) records the identity decision (referee app uses Supabase Auth only); the referee-app side is a Backlog thread, not a spec here.

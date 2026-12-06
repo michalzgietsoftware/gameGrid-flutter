@@ -1,0 +1,322 @@
+# Roadmap: GameGrid Flutter migration
+
+Current version: **v0.0.0** (scaffold: app shell, l10n pipeline, Supabase config; no features).
+
+> **Release labels:** the `v0.X.0` numbering in this roadmap is for the NEW project only. What we are doing now is the migration series (v0.1.0 - v0.7.0); v0.8.0 and v0.9.0 are the next phase. These numbers are unrelated to the referee app's own versions (decision `docs/decisions/0011-release-labels-migration-series.md`).
+
+> **Goal:** replace the Astro/React frontend of GameGrid with a Flutter app (mobile + web, `supabase_flutter`) hosted on Netlify. **The Supabase backend is kept** (project, squashed migrations, RLS, functions, cron) until v0.8.0, except the small approved backend specs marked "backend" (S70, S71, S72). The legacy mobile-API-key endpoint (`externalLogin`, `X-API-Key`, rate limit) is NOT ported.
+
+> **Contract:** `docs/legacy/behaviour-inventory.md` is the behaviour contract for v0.1.0 - v0.7.0. RBAC (v0.8.0) and referee integration (v0.9.0) are the next phase and not part of the migration.
+
+> **Conventions:** every spec is `Draft` until the owner approves it; one spec = one PR; see `specification/README.md`. Dependency order and parallel work: `specification/dependency-graph.md`. Decisions: `docs/decisions/README.md`.
+
+## Release plan
+
+```
+v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client, branding and CI.  (11 specs)
+v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
+v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete.  (6 specs)
+v0.4.0  <- Teams and schedule at parity.  (8 specs)
+v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
+v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (7 specs)
+v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend.  (7 specs)
+v0.8.0  <- NEXT PHASE: role-based access (league_members), invitations by email, role management UI, one-time results, version handling.  (11 specs)
+v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; contract with the referee app (Supabase Auth only).  (6 specs)
+v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
+```
+
+74 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+
+## Owner decisions (all decided 2026-12-06)
+
+| Decision | Spec | Outcome | Record |
+|---|---|---|---|
+| Public pages hosting/SEO | S47 | Flutter Web + Netlify edge meta injection (C) + static policy pages (D) | [0001](../docs/decisions/0001-public-pages-hosting-and-seo.md) |
+| Results overwrite (Q-05) | S35, S69, S70 | Option b: parity + flag + audit log now; one-time entry + owner-only correction in v0.8.0 | [0002](../docs/decisions/0002-results-overwrite-policy.md) |
+| Lifecycle UI and match detail pages | S08 | ON everywhere | [0003](../docs/decisions/0003-feature-flags-default-on.md) |
+| Public league page | S45 | In scope | [0004](../docs/decisions/0004-public-league-page-in-scope.md) |
+| Login min length; redirect to `/login` | S11, S12 | No min length on login; `/login?redirect=<safe path>` | [0005](../docs/decisions/0005-auth-login-and-redirects.md) |
+| Optional extras | S24, S29, S37, S41 | S24 to v0.8.0; S29 Backlog; S37 in scope; S41 realtime Backlog | [0006](../docs/decisions/0006-optional-extras-scope.md) |
+| Old RPC/view security gaps (Q-06, Q-07) | S31, S38, S45, S49 | Closed by the squashed migrations; pgTAP in `supabase/tests/` | [0007](../docs/decisions/0007-security-gaps-closed-by-squashed-migrations.md) |
+| Role set | S54, S56, S63 | owner / admin / viewer, plus `referee` scoped to a match | [0008](../docs/decisions/0008-roles.md) |
+| Email provider | S60 | NOT decided: Backlog; transport interface + Inbucket dev impl | [0009](../docs/decisions/0009-transactional-email-provider-open.md) |
+| Referee app identity | S66, S75, S76 | Complete switch to Supabase Auth; referee-app side is a Backlog thread | [0010](../docs/decisions/0010-referee-app-identity-complete-switch.md) |
+| Release labels | all | v0.X.0 is for the new project only | [0011](../docs/decisions/0011-release-labels-migration-series.md) |
+| Hosting and secrets | CI | Netlify; external values as `TODO` in `.env` | [0012](../docs/decisions/0012-hosting-netlify-and-env-secrets.md) |
+
+Still open: the email provider and sender domain (Backlog), the referee-app migration thread (Backlog), and "Owner to confirm: any further backlog threads".
+
+---
+
+## v0.1.0 Foundation
+
+**Theme:** Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client and CI. No user-visible features.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S01 | App shell, theme and responsive layout scaffold | `2026-12-06_0900-app-shell-theme-layout.md` | Draft | deps: - |
+| S73 | App branding and default team logo from the VolleyRef asset | `2026-12-06_0900a-app-branding-and-default-team-logo.md` | Draft | deps: S01; NEW: reuses VolleyRef logo |
+| S02 | Localisation EN + PL, locale controller, ARB sync test | `2026-12-06_0905-l10n-en-pl-and-locale-controller.md` | Draft | deps: S01 |
+| S03 | Supabase client bootstrap and environment config | `2026-12-06_0910-supabase-bootstrap-and-app-config.md` | Draft | deps: - |
+| S72 | System users bootstrap and dev-only seed | `2026-12-06_0910a-system-users-bootstrap-and-dev-seed.md` | Draft | deps: -; NEW: backend, squash open question |
+| S04 | Result<T> and AppError types | `2026-12-06_0915-result-and-app-error-types.md` | Draft | deps: - |
+| S05 | Service/fake pattern, dependency injection and widget-test harness | `2026-12-06_0920-service-fake-pattern-and-test-harness.md` | Draft | deps: S03, S04 |
+| S06 | go_router skeleton and route table | `2026-12-06_0925-router-skeleton-and-route-table.md` | Draft | deps: S01 |
+| S07 | Feedback components: snackbar service, loading, error, empty state, confirm dialog | `2026-12-06_0930-feedback-components.md` | Draft | deps: S01, S02, S04 |
+| S08 | Feature flags (compile-time) and environment name | `2026-12-06_0935-feature-flags-and-env-name.md` | Approved | deps: S03; Decided 2026-12-06: flags ON everywhere |
+| S09 | CI: analyze, test, ARB check, web build | `2026-12-06_0940-ci-analyze-test-web-build.md` | Draft | deps: S02 |
+
+**Exit criteria:**
+
+- [ ] `flutter analyze` and `flutter test` green in CI on every PR.
+- [ ] App starts on web and one mobile target, shows placeholder routes for the whole legacy route table, EN/PL switchable.
+- [ ] ARB sync test, `Result`/`AppError`, fake pattern and `pumpApp` helper exist and are documented in `agent_docs/`.
+- [ ] Flags decision applied (S08: lifecycle and detail pages ON everywhere); branding assets in place (S73); system users bootstrap and dev seed in place (S72).
+
+---
+
+## v0.2.0 Auth & Profile
+
+**Theme:** Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S10 | AuthService and SessionController | `2026-12-06_0945-auth-service-and-session-controller.md` | Draft | deps: S72, S05, S03 |
+| S11 | Route guard and auth redirects | `2026-12-06_0950-route-guard-and-redirects.md` | Approved | deps: S06, S10; Decided 2026-12-06: `/login?redirect=` with open-redirect guard |
+| S12 | Login screen | `2026-12-06_0955-login-screen.md` | Approved | deps: S07, S10, S11; Decided 2026-12-06: no min length on login |
+| S13 | Register screen | `2026-12-06_1000-register-screen.md` | Draft | deps: S12 |
+| S14 | Reset password request screen | `2026-12-06_1005-reset-password-request-screen.md` | Draft | deps: S12 |
+| S15 | Update password screen and auth callback / deep links | `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md` | Draft | deps: S10, S11, S14 |
+| S16 | Profile screen and change password | `2026-12-06_1015-profile-screen-and-change-password.md` | Draft | deps: S10, S12 |
+| S17 | Landing page, top bar and user menu | `2026-12-06_1020-landing-and-top-bar-user-menu.md` | Draft | deps: S11, S16 |
+
+**Exit criteria:**
+
+- [ ] A legacy account signs in; register -> verify email -> sign in works; reset and change password work end to end on web and mobile deep links.
+- [ ] Route guard behaves per table in S11; signed-out users cannot open `/dashboard`.
+- [ ] Auth redirect URLs documented (`docs/auth-redirect-urls.md`).
+
+---
+
+## v0.3.0 Leagues
+
+**Theme:** League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S18 | League model and LeagueService | `2026-12-06_1025-league-model-and-service.md` | Draft | deps: S05, S10 |
+| S19 | Dashboard: league list grouped by status | `2026-12-06_1030-dashboard-league-list-by-status.md` | Draft | deps: S18, S07, S08, S11 |
+| S20 | Create league form | `2026-12-06_1035-create-league-form.md` | Draft | deps: S19 |
+| S21 | League detail shell and tabs | `2026-12-06_1040-league-detail-shell-and-tabs.md` | Draft | deps: S18, S07, S19 |
+| S22 | League lifecycle rules (pure Dart) | `2026-12-06_1045-league-lifecycle-rules-domain.md` | Draft | deps: S18, S08 |
+| S23 | Archive and delete league actions | `2026-12-06_1050-archive-and-delete-league.md` | Draft | deps: S19, S22, S07 |
+
+**Exit criteria:**
+
+- [ ] Owner can create, list (grouped), open, archive and delete leagues per lifecycle rules; other users' leagues are never listed.
+- [ ] League status shown matches DB status after schedule generation / results (verified manually against local Supabase).
+
+---
+
+## v0.4.0 Teams & Schedule
+
+**Theme:** Teams and schedule at parity.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S25 | Team model and TeamService | `2026-12-06_1100-team-model-and-service.md` | Draft | deps: S18 |
+| S26 | Teams tab: list and frozen states | `2026-12-06_1105-team-list-tab.md` | Draft | deps: S25, S21, S22 |
+| S27 | Team create / edit dialogs | `2026-12-06_1110-team-create-edit-dialogs.md` | Draft | deps: S26 |
+| S28 | Delete team (anonymise) action | `2026-12-06_1115-team-delete-anonymize.md` | Draft | deps: S26, S07 |
+| S30 | Schedule generator (pure Dart port) | `2026-12-06_1125-schedule-generator-domain.md` | Draft | deps: S04 |
+| S31 | Schedule generation service and controller | `2026-12-06_1130-schedule-generation-service-and-controller.md` | Draft | deps: S30, S25, S18 |
+| S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Draft | deps: S31, S26, S22 |
+| S33 | Match model, MatchService (read) and Schedule tab list | `2026-12-06_1140-match-model-and-schedule-list.md` | Draft | deps: S25, S21, S07 |
+
+**Exit criteria:**
+
+- [ ] Add/edit/anonymise teams with frozen states; generate a double round robin: 4 teams -> 12 matches, 6 -> 30; schedule list with filters.
+- [ ] Generated pairings identical to the old algorithm for the same ordered team ids (test vectors).
+- [ ] Q-07 closed by the squashed migrations (pgTAP `supabase/tests/schedule_generation.test.sql`); S29 logo upload deferred to the Backlog.
+
+---
+
+## v0.5.0 Results & Standings
+
+**Theme:** Results and standings at parity.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S34 | Volleyball score validation (pure Dart port) | `2026-12-06_1145-volleyball-score-validation-domain.md` | Draft | deps: S04 |
+| S71 | Lifecycle trigger edge cases (squash open questions) | `2026-12-06_1146-lifecycle-trigger-edge-cases.md` | Draft | deps: -; NEW: backend, squash open questions |
+| S70 | Match result audit log (trigger) | `2026-12-06_1147-match-result-audit-log.md` | Draft | deps: -; NEW: backend, audit of result changes |
+| S35 | Match result submission service | `2026-12-06_1150-match-result-service.md` | Approved | deps: S33, S34, S70, S71; Decided 2026-12-06 (Q-05 step 1): overwrite flag + audit log (S70) |
+| S36 | Set-by-set result dialog | `2026-12-06_1155-set-by-set-result-dialog.md` | Draft | deps: S35, S33 |
+| S37 | Simple (score-only) result entry (optional) | `2026-12-06_1200-simple-result-entry.md` | Draft | deps: S35, S36; In scope (decision 2026-12-06) |
+| S38 | Standings calculation and sort (pure Dart) | `2026-12-06_1205-standings-domain-calc-and-sort.md` | Draft | deps: S34 |
+| S39 | Standings controller and data source | `2026-12-06_1210-standings-controller-and-data-source.md` | Draft | deps: S38, S33, S25 |
+| S40 | Standings tab table UI | `2026-12-06_1215-standings-table-ui.md` | Draft | deps: S39, S21, S07 |
+| S41 | Standings refresh after results (revision-based) | `2026-12-06_1220-standings-refresh-after-results.md` | Draft | deps: S40, S36; Revision-based refresh only; realtime in Backlog |
+
+**Exit criteria:**
+
+- [ ] Set-by-set result entry rejects exactly what the old validator/trigger rejected; saving updates standings and (via trigger) league status.
+- [ ] Standings numbers and order equal the old SQL view for the same data (S49 parity test).
+- [ ] Q-05 step 1 applied (overwrite flag + audit log S70); S71 lifecycle edge cases fixed; S41 refresh is revision-based only.
+
+---
+
+## v0.6.0 Public pages
+
+**Theme:** Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S42 | Public match detail service and anonymous access | `2026-12-06_1225-public-match-service-and-anon-access.md` | Draft | deps: S33, S11 |
+| S43 | Public match page | `2026-12-06_1230-public-match-page.md` | Draft | deps: S42, S06 |
+| S44 | Match QR code (owner only) | `2026-12-06_1235-match-qr-code.md` | Draft | deps: S43 |
+| S45 | Public league page: standings and schedule (NEW) | `2026-12-06_1240-public-league-page.md` | Approved | deps: S40, S42; In scope (decision 2026-12-06); NEW |
+| S46 | VolleyRef privacy policy pages (EN / PL) | `2026-12-06_1245-volleyref-policy-pages.md` | Superseded | deps: S06; Superseded by S67 (decision S47 option D) |
+| S67 | Static policy pages (HTML) for VolleyRef | `2026-12-06_1245a-static-policy-pages.md` | Draft | deps: S06; NEW (from S47) |
+| S47 | Public pages hosting and SEO: decision record | `2026-12-06_1250-public-hosting-and-seo-decision.md` | Approved | deps: S06; Decision record (option C + D), 2026-12-06 |
+
+**Exit criteria:**
+
+- [ ] Anonymous sees public matches, gets 404 for private ones; QR only for the owner; QR payload byte-identical to legacy.
+- [ ] `/policies/volleyref` and `/pl` live as static HTML at identical URLs (S67).
+- [ ] Public league page live (S45); S47 decision (option C + D) recorded.
+
+---
+
+## v0.7.0 Parity hardening (e2e, polish, cutover)
+
+**Theme:** Prove parity, polish, and switch the frontend (Netlify, edge meta injection). After this release the Astro app is retired.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S48 | End-to-end smoke tests on the web build | `2026-12-06_1255-e2e-smoke-web.md` | Draft | deps: S36, S40, S43 |
+| S68 | Netlify edge function: per-page meta for link previews | `2026-12-06_1255a-netlify-edge-meta-injection.md` | Draft | deps: S43, S45, S47; NEW (from S47) |
+| S49 | RLS and visibility integration tests against a real Supabase | `2026-12-06_1300-rls-visibility-integration-tests.md` | Draft | deps: S42, S31, S39 |
+| S50 | Parity checklist and data verification | `2026-12-06_1305-parity-checklist-and-data-verification.md` | Draft | deps: S48, S49 |
+| S51 | Responsive layout and accessibility polish | `2026-12-06_1310-responsive-accessibility-polish.md` | Draft | deps: S40, S36, S27 |
+| S52 | Error handling, offline and session-expiry behaviour | `2026-12-06_1315-error-handling-offline-session-expiry.md` | Draft | deps: S10, S07 |
+| S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15 |
+
+**Exit criteria:**
+
+- [ ] E2E smoke green on the production build; RLS integration tests green; every inventory id covered in `docs/parity-checklist.md`.
+- [ ] Runbook rehearsed on staging; DNS switched; rollback available for 30 days; policy URLs verified; edge function (S68) live; Supabase migration history repaired.
+- [ ] Zero open `Q-*` items without an owner decision.
+
+---
+
+## v0.8.0 RBAC & invitations
+
+**Theme:** NEXT PHASE: role-based access (owner/admin/viewer in league_members), invitations by email (transport interface, provider TBD), role management UI, one-time results, version handling. First release allowed to change the schema.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S24 | League version (optimistic concurrency) handling | `2026-12-06_1055-league-version-concurrency.md` | Draft | deps: S18, S23; Moved from v0.3.0 (decision 2026-12-06): co-editors |
+| S54 | league_members table, enum and backfill | `2026-12-06_1325-league-members-schema.md` | Draft | deps: S53 |
+| S55 | Role helper SQL functions | `2026-12-06_1330-role-helper-functions.md` | Draft | deps: S54 |
+| S56 | RLS policies rewrite on league_members | `2026-12-06_1335-rls-policies-rewrite.md` | Draft | deps: S55 |
+| S69 | One-time result entry and owner-only correction | `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md` | Draft | deps: S56, S35, S70; NEW (from S35 decision) |
+| S57 | pgTAP tests for RLS and role helpers | `2026-12-06_1340-pgtap-rls-tests.md` | Draft | deps: S56 |
+| S58 | Flutter model and service for league members | `2026-12-06_1345-league-members-flutter-service.md` | Draft | deps: S56, S18 |
+| S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Draft | deps: S56 |
+| S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Draft | deps: S59; Email transport interface + Inbucket dev impl; provider in Backlog |
+| S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S58, S60, S21 |
+| S62 | Invitation acceptance flow | `2026-12-06_1405-invitation-accept-flow.md` | Draft | deps: S60, S59, S11 |
+
+**Exit criteria:**
+
+- [ ] pgTAP matrix green in CI (Q-06/Q-07 already closed by the squashed migrations); one-time result entry with owner-only correction (S69); version handling (S24).
+- [ ] Owner invites an admin by email; invitee accepts via link and sees the league; viewer cannot mutate.
+- [ ] Existing single-owner leagues behave exactly as before (backfill verified).
+
+---
+
+## v0.9.0 Referee integration
+
+**Theme:** NEXT PHASE: referees (role scoped to a match) assigned to matches and submitting results; contract with the referee app, which will use Supabase Auth only (complete switch).
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S63 | match_referees table, referee role and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Draft | deps: S56 |
+| S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Draft | deps: S63, S58, S33 |
+| S65 | Result submission by the assigned referee | `2026-12-06_1420-referee-result-submission.md` | Draft | deps: S63, S34, S35 |
+| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Draft | deps: S63, S65; NEW (split from S66) |
+| S76 | Supabase Auth configuration for the referee app clients | `2026-12-06_1423-auth-config-for-referee-app.md` | Draft | deps: S65; NEW (from S66 decision) |
+| S66 | Referee app integration contract and identity decision | `2026-12-06_1425-referee-app-integration-contract.md` | Approved | deps: S65, S44, S75, S76; Decision record: complete switch to Supabase Auth (2026-12-06) |
+
+**Exit criteria:**
+
+- [ ] Assigned referee submits a result once via RPC; standings update.
+- [ ] Contract document and golden QR test in place; identity decision recorded (complete switch to Supabase Auth, S66); `my_assigned_matches` (S75) and auth configuration (S76) done. The referee-app side is a Backlog thread.
+
+---
+
+## Backlog (unassigned)
+
+Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour inventory, and the owner decisions of 2026-12-06. No spec yet unless noted.
+
+| Item | Origin | Notes |
+|---|---|---|
+| **Owner to confirm: any further backlog threads** | owner message cut off after "SMTP," on 2026-12-06 | Ask the owner for the rest of the list. |
+| Transactional email provider and domain (SPF/DKIM/DMARC) | decision 0009, S60 | NOT decided. S60 stays Draft in v0.8.0 with an `EmailTransport` interface and a dev implementation (local Inbucket) so the release is not blocked. Production needs: provider choice, sender domain, DNS records, secrets (`TODO` in `.env`), Supabase Auth custom SMTP. |
+| Realtime standings | S41 (realtime part removed) | Needs `matches` in the `supabase_realtime` publication, RLS-aware filters, a Flutter channel service behind a flag. Revision-based refresh already ships in S41. |
+| Team logo upload to Storage | S29 (see Deferred specs below) | Needs bucket migration + picker dependency. Until then: URL field + default avatar (S73). |
+| Standings view returns NULL (not 0) points/wins for teams without points | squash open question | Client coalesces (S38 computes in Dart); a view fix is a small migration if another client needs it. |
+| **Referee app moves identity to Supabase Auth (GameGrid)** (CROSS-PROJECT thread) | decision 0010 | **Not started, needs its own brainstorming.** Section below. |
+| Tournament formats: knockout, single round robin, double elimination, Swiss, ladder | old roadmap v0.5.0 | Old code has `SchedulingAlgorithm` stubs; `generateSingleRoundRobin` exists in the old scheduler (port with S30 when needed). |
+| Cup + group-stage tournaments | old roadmap v1.0.0 | Needs a tournament model; revisit RBAC polymorphism then. |
+| Edit league name/season after creation | old roadmap v0.?.0 | Small spec once RBAC is in. |
+| Manual add and remove of matches | old roadmap v0.?.0 | Result correction itself is S69 (v0.8.0). |
+| Team roster (players with name and number) | old roadmap | New tables; backend change. |
+| Dark mode toggle (system mode already follows OS) | old roadmap | S01 gives the themes; add a setting. |
+| Additional languages beyond EN/PL | old roadmap v0.9.0 i18n | EN + PL ship from v0.1.0. |
+| Monetisation: subscription tiers, league limits, Stripe | `docs/legacy/planning/v0.4.0-rbac-monetization-plan.md` | Superseded parts: polymorphic RBAC. Tiers/limits idea still open. |
+| Public team pages (slug, social links, gallery) | same plan | BASIC+ tier idea. |
+| Archived leagues view and restore | inventory SCR-DASHBOARD | Archive is currently one-way in UI. |
+| DB-side lifecycle enforcement for team writes | S22 open question | Folded into S56 unless dropped. |
+| Unique team name per league (DB constraint) | Q-08, squash open question | Uniqueness is enforced only in the app (S27 check); a DB unique index needs a data check on production first. |
+| One round per week scheduling / smarter dates | Q-04 | Parity first (S30). |
+| Head-to-head and point-ratio tie-breakers | RULE-SORT | Current rule: points, set ratio, name. |
+| Ownership transfer | S61 non-goal |  |
+| QR download/print, shareable public links | SCR-MATCH |  |
+| Monitoring/crash reporting (old project: none; Sentry mentioned in TODO) | README | Add Crashlytics/Sentry decision. |
+| Live scoring from the referee app | old roadmap v1.0.0 | Builds on v0.9.0 contract. |
+
+### Deferred specs (kept for later)
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S29 | Team logo upload to Supabase Storage (optional, NEW) | `2026-12-06_1120-team-logo-upload-storage.md` | Deferred | deps: S27; Deferred to Backlog (decision 2026-12-06); branding and default avatar in S73 |
+
+### Cross-project thread: Referee app moves identity to Supabase Auth (GameGrid)
+
+Status: **Not started, needs its own brainstorming** (owner decision 2026-12-06: complete switch, referee app uses ONLY GameGrid/Supabase Auth; Firebase Auth dropped for users). Work happens in the referee app repo and is not part of this project's releases; this repo provides S66/S75/S76.
+
+**Inventory (read-only inspection of the referee app, facts):**
+
+| Area | Where | Dependency on Firebase identity |
+|---|---|---|
+| Sign-in | `lib/services/firebase_share_gateway.dart` (`ensureSignedIn`), `lib/providers/share_provider.dart` | Firebase Auth is used ANONYMOUSLY only (`signInAnonymously`): there are no user accounts in the referee app today, only an anonymous uid created on first share. |
+| Callable auth | `functions/src/index.ts` (`callerAuth`), `createShare.ts`, `stopShare.ts`, `getShareQuota.ts` | These callables throw `unauthenticated` without `request.auth.uid` and store `ownerUid`; `stopShare` checks `share.ownerUid === auth.uid`. `verifyPurchase` does NOT require auth. |
+| Firestore rules | `firestore.rules` | `shares/{id}` update and `chunks` writes require `request.auth.uid == ownerUid`. Security rules validate only Firebase Auth tokens: a Supabase JWT cannot be used there. |
+| Quota counters | `functions/src/share/quota.ts` (`quotaIdentity`) | Server-only `quota/{identityHash}_{window}` docs; key is SHA-256 of the root Play purchase token for paying users, else of `uid:<firebase uid>` (soft free-tier limit: reinstall resets it). Changing the uid space resets free-tier counters unless mapped. |
+| Premium / receipts | `lib/services/receipt_verifier.dart`, `functions/src/verify.ts`, `subscription_device_id_manager.dart` | Bound to the Google Play purchase token and a device id + salt, not to a uid. A real account would add the option to bind entitlements to the user (new work, not a migration). |
+| Remote Config | `lib/` (`firebase_remote_config`), `functions/src/share/remote_flags.ts` | Template-wide flags read by app and functions; no uid dependency (stays on Firebase unless moved). |
+| Account deletion | none found | No account concept, so no deletion flow; share data expires after at most 3 h and is purged every 15 minutes. A Supabase-account app needs deletion (store policy) and a policy-page update (S67). |
+| Web viewer | `web_viewer/` | Reads shares anonymously by UUID with the public Firebase config; unaffected by user identity. |
+
+**Migration options (to be brainstormed):**
+
+| Option | Idea | Risks |
+|---|---|---|
+| 1. Custom-token bridge | A Supabase edge function verifies the Supabase JWT and mints a Firebase custom token (uid = Supabase user id); the app calls `signInWithCustomToken`. Rules and callables stay unchanged. | Firebase Auth remains underneath (users never see it); a powerful service-account secret (token creator) must live in Supabase; two token lifetimes and refresh flows; existing anonymous uids and free-tier counters are orphaned; deletion must clear both systems. |
+| 2. Verify Supabase JWT in functions, drop Firestore client writes | Callables become HTTPS functions verifying the Supabase JWT (JWKS); live-share writes (today direct Firestore writes guarded by rules) go through functions. | Large rewrite of the share write path and rules tests (`test_rules`), higher latency and function cost for frequent live updates, quota/rate design to redo. |
+| 3. Move the share/quota backend to Supabase | Tables + RLS + edge functions (and Realtime for the viewer); `verifyPurchase` re-hosted as an edge function with the Play API credentials; Remote Config replaced. | Biggest scope: web viewer, purchase verification, TTL purge and App Check equivalents all move; two backends during transition; data not migrated (shares are ephemeral, which helps). |
+| 4. Research item | Firebase Identity Platform federation with an external OIDC/JWT issuer (Supabase JWKS). | Unverified feasibility; needs research before it is a real option. |
+
+Open for the brainstorming: whether premium entitlements should bind to the account, how anonymous users are handled, and whether anonymous sharing remains possible without sign-in.

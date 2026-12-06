@@ -1,0 +1,506 @@
+---
+/**
+ * Privacy Policy Page - VolleyRef Mobile App (Polish)
+ *
+ * This page displays the privacy policy for the VolleyRef mobile application
+ * in Polish language. It is accessible without authentication and follows GDPR requirements.
+ */
+import Layout from "@/layouts/Layout.astro";
+---
+
+<Layout title="Polityka Prywatności - VolleyRef" showHeader={false}>
+  <main class="min-h-screen bg-muted py-5 px-5">
+    <div class="mx-auto max-w-3xl rounded-lg bg-card p-6 shadow-md sm:p-10">
+      <div class="mb-5 text-right">
+        <a href="/policies/volleyref" class="text-primary hover:underline">English</a>
+        <span class="mx-2">|</span>
+        <span class="font-semibold">Polski</span>
+      </div>
+
+      <h1 class="mb-2 text-3xl font-bold text-foreground sm:text-4xl">Polityka Prywatności</h1>
+      <p class="mb-4 text-sm text-muted-foreground">Ostatnia aktualizacja: 6 grudnia 2026</p>
+
+      <div class="mb-6 rounded-lg border-l-4 border-primary bg-primary/10 p-4">
+        <p class="text-card-foreground">
+          <strong>Zgodność z RODO:</strong> Niniejsza Polityka Prywatności jest zgodna z Ogólnym Rozporządzeniem o Ochronie
+          Danych (UE) 2016/679 (RODO). Przetwarzamy Twoje dane osobowe wyłącznie za Twoją wyraźną zgodą lub na podstawie
+          innych podstaw prawnych określonych poniżej.
+        </p>
+      </div>
+
+      <!-- 1. Administrator Danych -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          1. Administrator Danych
+        </h2>
+        <p class="mb-4 text-card-foreground">Administratorem Twoich danych osobowych jest:</p>
+        <div class="rounded-lg bg-muted p-5">
+          <p class="font-semibold text-foreground">Michał Zgiet Software</p>
+          <p class="text-card-foreground">Michał Zgiet (działalność jednoosobowa)</p>
+          <p class="text-card-foreground">
+            Email: <a href="mailto:michalzgietsoftware@gmail.com" class="text-primary hover:underline"
+              >michalzgietsoftware@gmail.com</a
+            >
+          </p>
+          <p class="text-card-foreground">Adres: Pułtuska 50, 05-079 Okuniew, Polska</p>
+        </div>
+        <p class="mt-4 text-card-foreground">
+          W przypadku pytań dotyczących przetwarzania Twoich danych osobowych, prosimy o kontakt na powyższy adres
+          email.
+        </p>
+        <p class="mt-4 text-sm text-muted-foreground">
+          <strong>Inspektor Ochrony Danych:</strong> Nie powołaliśmy Inspektora Ochrony Danych, ponieważ nie jesteśmy do
+          tego zobowiązani na mocy art. 37 RODO (przetwarzanie na małą skalę przez jednoosobową działalność gospodarczą).
+        </p>
+      </section>
+
+      <!-- 2. Zbierane informacje -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          2. Zbierane informacje i podstawa prawna
+        </h2>
+
+        <h3 class="mb-3 mt-5 text-lg font-medium text-foreground">2.1 Dane przechowywane lokalnie na urządzeniu</h3>
+        <p class="mb-2 text-card-foreground">Aplikacja przechowuje następujące dane lokalnie na Twoim urządzeniu:</p>
+        <ul class="mb-3 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>Historia meczów i statystyki</li>
+          <li>Ustawienia aplikacji i preferencje (motyw, język, animacje)</li>
+          <li>Preferencje dotyczące zgód</li>
+          <li>Dane sesji gry do odzyskiwania meczu</li>
+        </ul>
+        <p class="mb-2 text-card-foreground">
+          <strong>Podstawa prawna:</strong> Prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO) - w celu zapewnienia
+          podstawowej funkcjonalności Aplikacji i dobrego doświadczenia użytkownika. Przeprowadziliśmy test równowagi i stwierdziliśmy,
+          że przechowywanie tych danych lokalnie nie narusza Twoich podstawowych praw, ponieważ dane nigdy nie opuszczają
+          Twojego urządzenia i masz nad nimi pełną kontrolę.
+        </p>
+        <p class="mb-4 text-card-foreground">
+          <strong>Uwaga:</strong> Te dane są przechowywane wyłącznie na Twoim urządzeniu i nie są przesyłane na nasze serwery
+          ani do żadnych podmiotów trzecich.
+        </p>
+
+        <h3 class="mb-3 mt-5 text-lg font-medium text-foreground">2.2 Dane analityczne (Firebase Analytics)</h3>
+        <p class="mb-2 text-card-foreground">
+          Za Twoją zgodą używamy Firebase Analytics do zbierania danych o użytkowaniu. Obejmuje to:
+        </p>
+        <ul class="mb-3 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>Wzorce użytkowania aplikacji i zaangażowanie w funkcje</li>
+          <li>Typ urządzenia i wersja systemu operacyjnego</li>
+          <li>Awarie aplikacji i dane dotyczące wydajności</li>
+          <li>Kraj/region (określany na podstawie adresu IP)</li>
+          <li>
+            <strong>Adres IP</strong> (dane osobowe - używany przez Firebase do geolokalizacji, następnie skracany)
+          </li>
+        </ul>
+        <p class="mb-4 text-card-foreground">
+          <strong>Podstawa prawna:</strong> Zgoda (art. 6 ust. 1 lit. a RODO) - możesz włączyć lub wyłączyć zbieranie danych
+          analitycznych w dowolnym momencie w Ustawienia → Prywatność.
+        </p>
+
+        <h3 class="mb-3 mt-5 text-lg font-medium text-foreground">2.3 Dane reklamowe (Google AdMob)</h3>
+        <p class="mb-2 text-card-foreground">
+          Za Twoją zgodą wyświetlamy spersonalizowane reklamy za pośrednictwem Google AdMob. Google zbiera:
+        </p>
+        <ul class="mb-3 ml-5 list-disc space-y-1 text-card-foreground">
+          <li><strong>Identyfikator reklamowy</strong> (dane osobowe - unikalny identyfikator urządzenia)</li>
+          <li><strong>Adres IP</strong> (dane osobowe)</li>
+          <li>Informacje o urządzeniu (model, wersja systemu)</li>
+          <li>Interakcje z reklamami (kliknięcia, wyświetlenia)</li>
+        </ul>
+        <p class="mb-2 text-card-foreground">
+          <strong>Podstawa prawna dla reklam spersonalizowanych:</strong> Zgoda (art. 6 ust. 1 lit. a RODO) - możesz zrezygnować
+          w Ustawienia → Prywatność.
+        </p>
+        <p class="mb-2 text-card-foreground">
+          <strong>Podstawa prawna dla reklam niespersonalizowanych:</strong> Prawnie uzasadniony interes (art. 6 ust. 1 lit.
+          f RODO) - w celu utrzymania bezpłatnej, wspieranej reklamami wersji Aplikacji. Przeprowadziliśmy test równowagi
+          i stwierdziliśmy, że wyświetlanie reklam niespersonalizowanych nie narusza Twoich podstawowych praw, ponieważ reklamy
+          te nie śledzą Twojego zachowania między aplikacjami ani nie tworzą profilu Twoich zainteresowań. Reklamy niespersonalizowane
+          nadal wymagają podstawowych informacji o urządzeniu i adresu IP do funkcjonowania.
+        </p>
+        <p class="mb-4 text-card-foreground">
+          <strong>Uwaga:</strong> Jeśli nie wyrazisz zgody na reklamy spersonalizowane, zobaczysz reklamy kontekstowe (niespersonalizowane).
+          Użytkownicy premium nie widzą żadnych reklam.
+        </p>
+
+        <h3 class="mb-3 mt-5 text-lg font-medium text-foreground">2.4 Dane zakupowe (Google Play Billing)</h3>
+        <p class="mb-2 text-card-foreground">Jeśli dokonujesz zakupów w aplikacji:</p>
+        <ul class="mb-3 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>Transakcja jest w całości przetwarzana przez Google Play</li>
+          <li>Otrzymujemy jedynie: status zakupu, datę wygaśnięcia subskrypcji i identyfikator transakcji</li>
+          <li><strong>Nie mamy</strong> dostępu do danych Twojej karty płatniczej ani adresu rozliczeniowego</li>
+        </ul>
+        <p class="text-card-foreground">
+          <strong>Podstawa prawna:</strong> Wykonanie umowy (art. 6 ust. 1 lit. b RODO) - niezbędne do świadczenia usług
+          subskrypcji premium.
+        </p>
+      </section>
+
+      <!-- 3. Pliki cookie i podobne technologie -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          3. Pliki cookie i podobne technologie
+        </h2>
+        <p class="mb-2 text-card-foreground">
+          Aplikacja i zintegrowane usługi podmiotów trzecich (Google AdMob, Firebase) mogą używać:
+        </p>
+        <ul class="mb-3 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>
+            <strong>Mobilny identyfikator reklamowy</strong> - resetowalny identyfikator na urządzeniu używany do personalizacji
+            reklam
+          </li>
+          <li><strong>Firebase Instance ID</strong> - używany do analityki i raportowania awarii</li>
+          <li><strong>Lokalne przechowywanie</strong> - do zapisywania preferencji i wyborów dotyczących zgód</li>
+        </ul>
+        <p class="mb-2 text-card-foreground">
+          Możesz zresetować swój identyfikator reklamowy lub zrezygnować z personalizacji reklam w ustawieniach
+          urządzenia:
+        </p>
+        <ul class="ml-5 list-disc space-y-1 text-card-foreground">
+          <li>
+            <strong>Android:</strong> Ustawienia → Google → Reklamy → Resetuj identyfikator reklamowy / Zrezygnuj z personalizacji
+            reklam
+          </li>
+        </ul>
+
+        <h3 class="mb-3 mt-5 text-lg font-medium text-foreground">Strona internetowa udostępnionego meczu</h3>
+        <p class="mb-2 text-card-foreground">
+          Strona internetowa udostępnionego meczu nie ustawia plików cookie, nie używa analityki i nie wymaga konta. Jeśli
+          widz wybierze „Zapamiętaj mój wybór na tym urządzeniu", strona zapisuje w pamięci lokalnej przeglądarki na tym
+          urządzeniu jedno ustawienie (listę ukrytych kolumn tabeli). Jest ono przechowywane do czasu, aż minie 30 dni bez
+          wizyty, nigdy nie jest do nas wysyłane i można je usunąć na stronie („Pokaż wszystkie" przy odznaczonym polu) lub
+          w ustawieniach przeglądarki.
+        </p>
+      </section>
+
+      <!-- 4. Międzynarodowe przekazywanie danych -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          4. Międzynarodowe przekazywanie danych
+        </h2>
+        <p class="mb-4 text-card-foreground">
+          Twoje dane mogą być przekazywane i przetwarzane w krajach poza Europejskim Obszarem Gospodarczym (EOG), w tym
+          w Stanach Zjednoczonych, gdzie Google (Firebase, AdMob) posiada serwery.
+        </p>
+        <p class="mb-2 text-card-foreground">Zapewniamy odpowiednie zabezpieczenia dla takich transferów poprzez:</p>
+        <ul class="mb-4 ml-5 list-disc space-y-1 text-card-foreground">
+          <li><strong>EU-U.S. Data Privacy Framework</strong> - Google LLC jest certyfikowany w ramach tego systemu</li>
+          <li><strong>Standardowe Klauzule Umowne (SKU)</strong> - zatwierdzone przez Komisję Europejską</li>
+        </ul>
+        <p class="text-card-foreground">
+          Więcej informacji o praktykach ochrony danych Google:
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary hover:underline">Polityka Prywatności Google</a
+          >
+        </p>
+      </section>
+
+      <!-- 5. Okresy przechowywania danych -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          5. Okresy przechowywania danych
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-border">
+                <th class="p-3 text-left font-semibold text-foreground">Rodzaj danych</th>
+                <th class="p-3 text-left font-semibold text-foreground">Okres przechowywania</th>
+              </tr>
+            </thead>
+            <tbody class="text-card-foreground">
+              <tr class="border-b border-border">
+                <td class="p-3">Lokalne dane aplikacji (mecze, ustawienia)</td>
+                <td class="p-3">Do momentu odinstalowania Aplikacji lub wyczyszczenia danych</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="p-3">Dane Firebase Analytics</td>
+                <td class="p-3">14 miesięcy (domyślna polityka przechowywania Firebase)</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="p-3">Dane AdMob</td>
+                <td class="p-3"
+                  >Zgodnie z <a
+                    href="https://support.google.com/admob/answer/6128543"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-primary hover:underline">polityką Google AdMob</a
+                  ></td
+                >
+              </tr>
+              <tr class="border-b border-border">
+                <td class="p-3">Dane zakupowe</td>
+                <td class="p-3">Czas trwania subskrypcji + 5 lat (wymogi podatkowe)</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="p-3">Zapisy zgód</td>
+                <td class="p-3">3 lata od daty wyrażenia zgody (dowód zgodności z RODO)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-sm text-muted-foreground">
+          <strong>Uwaga o zapisach zgód:</strong> Twoje preferencje dotyczące zgód są przechowywane lokalnie na Twoim urządzeniu.
+          Nie prowadzimy serwerowych rejestrów indywidualnych wyborów zgód. Zanonimizowane, zagregowane statystyki zgód mogą
+          być zbierane przez Firebase Analytics w celach monitorowania zgodności.
+        </p>
+      </section>
+
+      <!-- 6. Twoje prawa zgodnie z RODO -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          6. Twoje prawa zgodnie z RODO
+        </h2>
+        <p class="mb-4 text-card-foreground">
+          Na mocy Ogólnego Rozporządzenia o Ochronie Danych przysługują Ci następujące prawa:
+        </p>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">6.1 Prawo dostępu (art. 15)</h3>
+        <p class="mb-4 text-card-foreground">
+          Masz prawo uzyskać potwierdzenie, czy przetwarzamy Twoje dane osobowe, oraz uzyskać do nich dostęp. Obejmuje
+          to prawo do uzyskania kopii Twoich preferencji dotyczących zgód oraz informacji o tym, kiedy zgoda została
+          udzielona.
+        </p>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">6.2 Prawo do sprostowania (art. 16)</h3>
+        <p class="mb-4 text-card-foreground">Masz prawo żądać poprawienia nieprawidłowych danych osobowych.</p>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">
+          6.3 Prawo do usunięcia („prawo do bycia zapomnianym") (art. 17)
+        </h3>
+        <p class="mb-2 text-card-foreground">Masz prawo żądać usunięcia swoich danych osobowych. Możesz:</p>
+        <ul class="mb-4 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>Usunąć dane lokalne przez Ustawienia → Prywatność → Wyczyść dane lokalne</li>
+          <li>Skontaktować się z nami, aby zażądać usunięcia wszelkich danych, które możemy posiadać</li>
+          <li>
+            Zarządzać danymi Google na <a
+              href="https://myaccount.google.com/data-and-privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-primary hover:underline">stronie Konta Google</a
+            >
+          </li>
+        </ul>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">
+          6.4 Prawo do ograniczenia przetwarzania (art. 18)
+        </h3>
+        <p class="mb-4 text-card-foreground">
+          Masz prawo żądać ograniczenia przetwarzania swoich danych osobowych w określonych okolicznościach.
+        </p>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">6.5 Prawo do przenoszenia danych (art. 20)</h3>
+        <p class="mb-4 text-card-foreground">
+          Masz prawo otrzymać swoje dane osobowe w ustrukturyzowanym, powszechnie używanym formacie nadającym się do
+          odczytu maszynowego.
+        </p>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">6.6 Prawo do sprzeciwu (art. 21)</h3>
+        <p class="mb-2 text-card-foreground">
+          Masz prawo sprzeciwić się przetwarzaniu opartemu na prawnie uzasadnionym interesie. Możesz:
+        </p>
+        <ul class="mb-4 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>Wyłączyć zbieranie danych analitycznych w Ustawienia → Prywatność</li>
+          <li>Wyłączyć reklamy spersonalizowane w Ustawienia → Prywatność</li>
+        </ul>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">6.7 Prawo do wycofania zgody (art. 7 ust. 3)</h3>
+        <p class="mb-4 text-card-foreground">
+          Masz prawo wycofać swoją zgodę w dowolnym momencie. Wycofanie zgody nie wpływa na zgodność z prawem
+          przetwarzania dokonanego przed jej wycofaniem. Możesz zmienić swoje preferencje dotyczące zgód w Ustawienia →
+          Prywatność.
+        </p>
+
+        <h3 class="mb-2 mt-4 text-base font-medium text-foreground">6.8 Prawo do wniesienia skargi</h3>
+        <p class="mb-2 text-card-foreground">Masz prawo wnieść skargę do organu nadzorczego. W Polsce jest to:</p>
+        <div class="mb-4 rounded-lg bg-muted p-4">
+          <p class="font-medium text-foreground">Urząd Ochrony Danych Osobowych (UODO)</p>
+          <p class="text-card-foreground">ul. Stawki 2, 00-193 Warszawa</p>
+          <p class="text-card-foreground">
+            Strona: <a
+              href="https://uodo.gov.pl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-primary hover:underline">https://uodo.gov.pl</a
+            >
+          </p>
+        </div>
+
+        <p class="mb-2 text-card-foreground">
+          Aby skorzystać z któregokolwiek z tych praw, prosimy o kontakt:
+          <a href="mailto:michalzgietsoftware@gmail.com" class="text-primary hover:underline"
+            >michalzgietsoftware@gmail.com</a
+          >
+        </p>
+        <p class="text-card-foreground">Odpowiemy na Twoje żądanie w ciągu miesiąca.</p>
+      </section>
+
+      <!-- 7. Udostępnianie danych -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          7. Udostępnianie danych
+        </h2>
+        <p class="mb-2 text-card-foreground">Nie sprzedajemy Twoich danych osobowych. Udostępniamy dane wyłącznie:</p>
+        <ul class="ml-5 list-disc space-y-1 text-card-foreground">
+          <li>
+            <strong>Google LLC</strong> (Firebase Analytics, AdMob, Play Billing) - jako podmiot przetwarzający dane do celów
+            analityki, reklam i przetwarzania płatności
+          </li>
+          <li><strong>Organy prawne</strong> - wyłącznie jeśli wymaga tego prawo lub nakaz sądowy</li>
+        </ul>
+      </section>
+
+      <!-- 8. Usługi podmiotów trzecich -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          8. Usługi podmiotów trzecich
+        </h2>
+        <p class="mb-2 text-card-foreground">
+          Aplikacja korzysta z następujących usług podmiotów trzecich, z których każda ma własną politykę prywatności:
+        </p>
+        <ul class="ml-5 list-disc space-y-1 text-card-foreground">
+          <li>
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-primary hover:underline">Usługi Google Play</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://firebase.google.com/support/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-primary hover:underline">Firebase Analytics</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://support.google.com/admob/answer/6128543"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-primary hover:underline">Google AdMob</a
+            >
+          </li>
+        </ul>
+      </section>
+
+      <!-- 9. Zautomatyzowane podejmowanie decyzji -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          9. Zautomatyzowane podejmowanie decyzji i profilowanie
+        </h2>
+        <p class="mb-4 text-card-foreground">
+          Nie wykorzystujemy Twoich danych osobowych do zautomatyzowanego podejmowania decyzji ani profilowania, które
+          wywołałoby skutki prawne lub w podobny sposób istotnie na Ciebie wpływało (art. 22 RODO).
+        </p>
+        <p class="text-card-foreground">
+          <strong>Uwaga:</strong> Google AdMob może wykorzystywać zautomatyzowane systemy do wyboru reklam do wyświetlenia
+          na podstawie Twoich zainteresowań i zachowań. Jednak takie targetowanie reklam nie stanowi zautomatyzowanego podejmowania
+          decyzji w rozumieniu art. 22 RODO, ponieważ nie wywołuje skutków prawnych ani podobnie istotnych wobec Ciebie.
+        </p>
+      </section>
+
+      <!-- 10. Prywatność dzieci -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          10. Prywatność dzieci
+        </h2>
+        <p class="mb-4 text-card-foreground">
+          Aplikacja nie jest przeznaczona dla dzieci poniżej <strong>16 roku życia</strong> (zgodnie z art. 8 RODO i prawem
+          polskim).
+        </p>
+        <p class="text-card-foreground">
+          Nie zbieramy świadomie danych osobowych od dzieci poniżej 16 lat. Jeśli jesteś rodzicem lub opiekunem i
+          uważasz, że Twoje dziecko przekazało nam dane osobowe, prosimy o natychmiastowy kontakt pod adresem
+          <a href="mailto:michalzgietsoftware@gmail.com" class="text-primary hover:underline"
+            >michalzgietsoftware@gmail.com</a
+          >, a podejmiemy kroki w celu usunięcia takich informacji.
+        </p>
+      </section>
+
+      <!-- 11. Środki bezpieczeństwa -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          11. Środki bezpieczeństwa
+        </h2>
+        <p class="mb-2 text-card-foreground">
+          Wdrażamy odpowiednie środki techniczne i organizacyjne w celu ochrony Twoich danych osobowych, w tym:
+        </p>
+        <ul class="mb-4 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>
+            <strong>Szyfrowanie podczas przesyłu</strong> - wszystkie dane przesyłane do usług podmiotów trzecich wykorzystują
+            szyfrowanie TLS/HTTPS
+          </li>
+          <li>
+            <strong>Bezpieczne lokalne przechowywanie</strong> - dane aplikacji są przechowywane w prywatnym obszarze przechowywania
+            aplikacji, niedostępnym dla innych aplikacji
+          </li>
+          <li>
+            <strong>Minimalizacja zbierania danych</strong> - zbieramy tylko dane niezbędne do funkcjonowania Aplikacji
+          </li>
+          <li>
+            <strong>Regularne aktualizacje</strong> - regularnie aktualizujemy Aplikację w celu usunięcia luk bezpieczeństwa
+          </li>
+          <li>
+            <strong>Brak przechowywania na serwerze</strong> - nie prowadzimy własnych serwerów; Twoje dane meczowe pozostają
+            na Twoim urządzeniu
+          </li>
+        </ul>
+        <div class="rounded-lg border-l-4 border-yellow-500 bg-yellow-50 p-4 dark:bg-yellow-900/20">
+          <p class="text-card-foreground">
+            <strong>Ważne:</strong> Żadna metoda elektronicznego przechowywania ani transmisji nie jest w 100% bezpieczna.
+            Mimo że staramy się chronić Twoje dane, nie możemy zagwarantować absolutnego bezpieczeństwa.
+          </p>
+        </div>
+      </section>
+
+      <!-- 12. Zmiany w Polityce Prywatności -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">
+          12. Zmiany w Polityce Prywatności
+        </h2>
+        <p class="mb-2 text-card-foreground">
+          Możemy od czasu do czasu aktualizować niniejszą Politykę Prywatności. O istotnych zmianach powiadomimy:
+        </p>
+        <ul class="mb-4 ml-5 list-disc space-y-1 text-card-foreground">
+          <li>Publikując nową Politykę Prywatności na tej stronie</li>
+          <li>Aktualizując datę „Ostatnia aktualizacja"</li>
+          <li>Wyświetlając powiadomienie w Aplikacji (w przypadku istotnych zmian)</li>
+        </ul>
+        <p class="text-card-foreground">Zalecamy okresowe przeglądanie niniejszej Polityki Prywatności.</p>
+      </section>
+
+      <!-- 13. Kontakt -->
+      <section class="mb-8">
+        <h2 class="mb-4 mt-8 border-b-2 border-primary pb-2 text-xl font-semibold text-foreground">13. Kontakt</h2>
+        <p class="mb-4 text-card-foreground">
+          Jeśli masz pytania dotyczące niniejszej Polityki Prywatności lub chcesz skorzystać ze swoich praw, skontaktuj
+          się z nami:
+        </p>
+        <div class="rounded-lg bg-muted p-5">
+          <p class="font-semibold text-foreground">Michał Zgiet Software</p>
+          <p class="text-card-foreground">
+            Email: <a href="mailto:michalzgietsoftware@gmail.com" class="text-primary hover:underline"
+              >michalzgietsoftware@gmail.com</a
+            >
+          </p>
+          <p class="text-card-foreground">Czas odpowiedzi: do miesiąca</p>
+        </div>
+      </section>
+
+      <!-- Ostrzeżenie o zgodzie -->
+      <div class="mt-8 rounded-lg border-l-4 border-yellow-500 bg-yellow-50 p-5 dark:bg-yellow-900/20">
+        <p class="text-card-foreground">
+          <strong>Wymagana zgoda:</strong> Przed zbieraniem danych analitycznych lub wyświetlaniem spersonalizowanych reklam,
+          poprosimy o Twoją wyraźną zgodę poprzez okno dialogowe zgody w Aplikacji. Możesz zarządzać swoimi preferencjami
+          w dowolnym momencie w Ustawienia → Prywatność.
+        </p>
+      </div>
+    </div>
+  </main>
+</Layout>

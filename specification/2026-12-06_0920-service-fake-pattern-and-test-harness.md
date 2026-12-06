@@ -1,0 +1,78 @@
+# S05 Service/fake pattern, dependency injection and widget-test harness
+
+**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S05
+
+**Depends on:** `2026-12-06_0910-supabase-bootstrap-and-app-config.md`, `2026-12-06_0915-result-and-app-error-types.md`
+
+## TLDR
+
+Define how services are declared (abstract interface in `lib/services/`, Supabase implementation in `lib/services/supabase/`, hand-written fake in `test/fakes/`), how they are injected (constructor injection; an `AppDependencies` holder exposed through one `InheritedWidget`, no GlobalKey, no service locator) and ship the `pumpApp` test helper.
+
+## Goal
+
+Make every later controller testable without a network and give agents one copy-paste pattern.
+
+## Non-goals
+
+- No concrete domain service (those come with each feature spec).
+- No state-management package; `ChangeNotifier` + `ValueNotifier` only.
+
+## Legacy behaviour reference
+
+See [`docs/legacy/behaviour-inventory.md`](../docs/legacy/behaviour-inventory.md) (search the ids below).
+
+- Section 0 and section 8: the old Node layer is replaced by services; RLS is now the only server-side guard.
+
+## Files to create / change
+
+| Path | Action | Purpose |
+|---|---|---|
+| `lib/app_dependencies.dart` | create | `AppDependencies` (holds service interfaces) + `Dependencies.of(context)` `InheritedWidget` |
+| `lib/services/supabase/README.md` | create | one paragraph: Supabase calls only here, every method returns `Future<Result<T>>` |
+| `lib/controllers/base_controller.dart` | create | `LoadableController` mixin: `ViewState {idle, loading, ready, error}`, `AppError? error`, guard against notify-after-dispose |
+| `test/fakes/fake_supabase_helpers.dart` | create | helpers to build `Ok`/`Err` quickly; recording fakes |
+| `test/helpers/pump_app.dart` | create | `pumpApp(tester, child, {AppDependencies deps, Locale locale})` wrapping `MaterialApp` with l10n delegates and `AppTheme` |
+| `lib/AGENTS.md` | create | micro map: where services, fakes, controllers live; rule 'services return Result' |
+
+## Service API
+
+None in this spec.
+
+## Controller API
+
+```dart
+mixin LoadableController on ChangeNotifier {
+  ViewState get state;
+  AppError? get error;
+  Future<void> run(Future<Result<void>> Function() action); // sets loading, maps Err to error, notifies
+}
+```
+
+## l10n keys
+
+None new (reuse existing keys; no hardcoded strings).
+
+## Acceptance criteria
+
+- [ ] `LoadableController` implemented and unit-tested (loading -> ready, loading -> error, dispose safety).
+- [ ] `pumpApp` renders a widget with EN and PL locales.
+- [ ] Pattern documented in `agent_docs/architecture.md` (services, fakes, DI, controller lifecycle owned by the page `State`).
+- [ ] Lint rule or review checklist item: no import of `supabase_flutter` outside `lib/services/supabase/` and `lib/main.dart`.
+
+## Tests to write
+
+- `test/controllers/base_controller_test.dart`: state transitions, dispose safety
+- `test/helpers/pump_app_test.dart`: smoke
+
+## Open questions
+
+None.
+
+## Done when
+
+- [ ] Acceptance criteria above all checked
+- [ ] `flutter analyze` clean and `flutter test` green
+- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [ ] One PR for this spec only
