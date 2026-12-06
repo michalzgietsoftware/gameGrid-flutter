@@ -1,0 +1,83 @@
+# Netlify configuration. Hosting decision: docs/decisions/0001-... and 0012-...
+# Flutter Web is built in GitHub Actions (.github/workflows/build-web.yml) and only build/web is deployed
+# with the Netlify CLI. Secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID: TODO (see agent_docs/ci-cd.md).
+
+[build]
+  publish = "build/web"
+  # Edge functions directory: enabled by spec S68 (per-page meta for link previews), together with the
+  # [[edge_functions]] blocks below.
+  # edge_functions = "netlify/edge-functions"
+
+# ---- Static policy pages (spec S67): served before the SPA fallback, URLs unchanged (status 200, no redirect).
+# Uncomment when web/policies/ exists.
+# [[redirects]]
+#   from = "/policies/volleyref"
+#   to = "/policies/volleyref/index.html"
+#   status = 200
+# [[redirects]]
+#   from = "/policies/volleyref/pl"
+#   to = "/policies/volleyref/pl/index.html"
+#   status = 200
+
+# ---- SPA fallback: every other path is handled by go_router.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# ---- Edge function for link-preview meta (spec S68). Bots only; humans pass through untouched.
+# [[edge_functions]]
+#   path = "/matches/*"
+#   function = "meta-injection"
+# [[edge_functions]]
+#   path = "/public/leagues/*"
+#   function = "meta-injection"
+# [[edge_functions]]
+#   path = "/leagues/*"
+#   function = "meta-injection"
+
+# ---- Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # CSP NOTE: report-only until the e2e smoke tests (S48) pass on the production build, then rename the key to
+    # Content-Security-Policy. Flutter Web needs: inline bootstrap script, wasm (CanvasKit), CanvasKit and fonts from
+    # gstatic unless self-hosted, and Supabase REST/Auth/Realtime. Replace https://*.supabase.co by the exact
+    # project host once SUPABASE_URL is known (TODO) and drop 'unsafe-inline' if the bootstrap is moved to a file.
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://www.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+# ---- Caching: entry files are never cached so a deploy is picked up at once; unversioned
+# Flutter assets get a week with revalidation; icons are rarely changed.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/flutter_bootstrap.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/flutter_service_worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+[[headers]]
+  for = "/canvaskit/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -33,7 +33,7 @@ jobs:
       - run: flutter pub get
 
       - name: Set up signing (skipped when secrets are absent)
-        if: ${{ env.KEYSTORE_B64 != '' }}
+        if: ${{ env.KEYSTORE_B64 != '' && env.KEYSTORE_B64 != 'TODO' }}
         run: |
           echo "$KEYSTORE_B64" | base64 -d > android/app/upload.jks
           cat > android/key.properties <<EOF
@@ -50,8 +50,8 @@ jobs:
           flutter build apk --release $DEFINES
 
       - name: Note about signing
-        if: ${{ env.KEYSTORE_B64 == '' }}
-        run: echo "::warning::Built with debug signing (ANDROID_KEYSTORE_BASE64 not set). Not suitable for the Play Store."
+        if: ${{ env.KEYSTORE_B64 == '' || env.KEYSTORE_B64 == 'TODO' }}
+        run: echo "::warning::Built with debug signing (ANDROID_KEYSTORE_BASE64 not set / TODO). Not suitable for the Play Store."
 
       - uses: actions/upload-artifact@v4
         with:

@@ -6,6 +6,7 @@
 
 ```
 app_smoke_test.dart   - boots GameGridApp and checks the placeholder page
+services/app_config_test.dart - AppConfig: empty and TODO values mean not configured
 ```
 
 Planned folders (create with the first test): controllers, services, domain, components, pages, fakes (shared fake services).

@@ -1,19 +1,21 @@
 # CI/CD
 
-All workflows are in `.github/workflows/`. Third-party actions are pinned to major versions, every workflow has a `concurrency` group and least-privilege `permissions:`.
+All workflows are in `.github/workflows/`. Third-party actions are pinned to major versions, every workflow has a `concurrency` group and least-privilege `permissions:`. Hosting is Netlify (decision `docs/decisions/0012-hosting-netlify-and-env-secrets.md`). Every external value is a `TODO` until the owner provides it; deploy jobs skip with a notice while secrets are TODO or unset, so CI is green on a fresh repository.
 
 ## Workflows
 
 | File | Trigger | What |
 |---|---|---|
-| `ci.yml` | PR, push to dev/master | pub get, gen-l10n drift check, `dart format --set-exit-if-changed`, analyze, tests + coverage artifact, `scripts/audit_claude_md.sh`, `scripts/loc_check.sh` |
+| `ci.yml` | PR, push to dev/master | pub get, gen-l10n drift check, `dart format --set-exit-if-changed`, analyze, tests + coverage artifact, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh` |
 | `supabase.yml` | PR / push touching `supabase/**` | `supabase start`, `db reset` from zero, `db lint`, `supabase test db` (pgTAP in `supabase/tests/`) |
-| `build-web.yml` | PR, push to master | build Flutter web (artifact); PR -> Cloudflare Pages preview, master -> production deploy |
-| `build-android.yml` | tags `v*` | appbundle + apk, signed when secrets exist, uploaded to the GitHub Release |
+| `build-web.yml` | PR, push to master | build Flutter web (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
+| `build-android.yml` | tags `v*` | appbundle + apk, signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
 | `release.yml` | tags `v*` | GitHub Release with notes generated from conventional commits |
-| `supabase-deploy.yml` | manual, or master after CI success | `supabase db push` to production behind Environment `production` |
+| `supabase-deploy.yml` | manual, or master after CI success | `supabase db push` and function deploy to production behind Environment `production`; skips with a notice while the Supabase secrets are TODO |
 
 ## Secrets and variables
+
+Local values live in `.env` (gitignored; template `.env.example`, every external value is `TODO`). `scripts/run_dev.sh` reads `.env` and passes only `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the app with `--dart-define`; it fails with a clear message when a value is `TODO`. `AppConfig.isSupabaseConfigured` is false for empty or `TODO` values.
 
 Repository secrets (Settings -> Secrets and variables -> Actions):
 
@@ -21,8 +23,8 @@ Repository secrets (Settings -> Secrets and variables -> Actions):
 |---|---|---|
 | `SUPABASE_URL` | build-web, build-android | public project URL baked into the build |
 | `SUPABASE_ANON_KEY` | build-web, build-android | anon / publishable key (public by design) |
-| `CLOUDFLARE_API_TOKEN` | build-web | token with "Cloudflare Pages: Edit" |
-| `CLOUDFLARE_ACCOUNT_ID` | build-web | |
+| `NETLIFY_AUTH_TOKEN` | build-web | Netlify personal access token |
+| `NETLIFY_SITE_ID` | build-web | site id (Site settings -> Site information) |
 | `ANDROID_KEYSTORE_BASE64` | build-android | `base64 -w0 upload.jks`; signing skipped when absent |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | build-android | |
 
@@ -34,19 +36,31 @@ Environment `production` secrets (Settings -> Environments -> production):
 | `SUPABASE_PROJECT_REF` | production project ref |
 | `SUPABASE_DB_PASSWORD` | production database password |
 
-Repository variables: `CLOUDFLARE_PAGES_PROJECT` (Pages project name, default `gamegrid`).
+Netlify site environment variables (for the edge function of S68, TODO): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (anon key only, never the service-role key).
+
+## TODO secrets checklist
+
+Nothing below is set yet. Tick each item when the value is provided (and replace the `TODO` in your local `.env` where the value is also needed locally).
+
+- [ ] `SUPABASE_URL` and `SUPABASE_ANON_KEY`: create/choose the Supabase project; local values come from `supabase start`. Add as repository secrets.
+- [ ] `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`: add to Environment `production`.
+- [ ] `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`: create the Netlify site (no Git connection needed, deploys come from Actions), add as repository secrets.
+- [ ] `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: create the upload keystore (only before the first Play release).
+- [ ] Netlify site env vars `SUPABASE_URL`, `SUPABASE_ANON_KEY` (needed when S68 lands).
+- [ ] SMTP/email provider values (Backlog: provider not decided).
+- [ ] Referee app deep-link scheme for Supabase redirect URLs (S76).
 
 ## Manual steps (cannot be done from the repo)
 
 1. Create GitHub Environment `production`: enable Required reviewers (add the owner), restrict deployment branches to `master`.
 2. Branch protection for `master` and `dev`: require PR, require status checks `CI / checks`, `Supabase / migrations` (when relevant), require linear history optional, block force pushes, require review from CODEOWNERS on `master`.
-3. Add the secrets above; create the Cloudflare Pages project (Direct Upload type) named as `CLOUDFLARE_PAGES_PROJECT`.
+3. Add the secrets above (see the checklist).
 4. Enable Dependabot alerts and Actions "Allow GitHub Actions to create and approve pull requests" only if needed.
 5. Replace the CODEOWNERS placeholder `@aboshii` if the owner changes.
 
-## Swapping the web host
+## Netlify
 
-`build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about Cloudflare. To switch to Firebase Hosting, Netlify or GitHub Pages replace the single "Deploy" step (and its secrets) with the equivalent action; the build job and artifact name stay the same.
+`build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about the host. `netlify.toml` (repo root) holds the SPA redirect `/* /index.html 200`, security headers (CSP is report-only until the e2e smoke tests pass), cache headers and the edge function declarations (commented until S68; static policy pages S67 are served before the SPA fallback). Previews are `https://pr-<number>--<site>.netlify.app`.
 
 ## Release flow
 

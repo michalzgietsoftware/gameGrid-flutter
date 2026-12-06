@@ -70,5 +70,5 @@ build/
 .dart_tool/
 .flutter-plugins-dependencies
 .firebase/
-.wrangler/
+.netlify/
 node_modules/

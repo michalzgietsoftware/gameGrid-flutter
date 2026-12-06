@@ -5,7 +5,7 @@
 ## File map
 
 ```
-app_config.dart   - AppConfig: SUPABASE_URL / SUPABASE_ANON_KEY read from --dart-define
+app_config.dart   - AppConfig: SUPABASE_URL / SUPABASE_ANON_KEY read from --dart-define; empty or `TODO` = not configured
 ```
 
 Planned: one abstract interface plus one Supabase implementation per area, e.g. league_repository.dart (interface) and supabase_league_repository.dart; auth_service.dart.

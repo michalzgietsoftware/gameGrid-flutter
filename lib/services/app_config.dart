@@ -8,9 +8,15 @@ class AppConfig {
     supabaseAnonKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
 
+  /// Placeholder used in `.env.example` for values the owner has not provided yet.
+  static const String todoPlaceholder = 'TODO';
+
   final String supabaseUrl;
   final String supabaseAnonKey;
 
+  /// True only when both values are set and neither is empty or the `TODO` placeholder.
   bool get isSupabaseConfigured =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+      _isReal(supabaseUrl) && _isReal(supabaseAnonKey);
+
+  static bool _isReal(String v) => v.isNotEmpty && v != todoPlaceholder;
 }

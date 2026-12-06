@@ -59,5 +59,8 @@ jobs:
       - name: Audit CLAUDE.md files
         run: scripts/audit_claude_md.sh
 
+      - name: Check specs (files, roadmap, graph, links)
+        run: scripts/check_specs.sh
+
       - name: LOC check
         run: scripts/loc_check.sh

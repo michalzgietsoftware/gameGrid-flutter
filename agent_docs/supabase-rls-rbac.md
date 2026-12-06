@@ -13,6 +13,8 @@ The legacy schema scopes data by league owner (see `supabase/migrations/`, espec
 
 ## Planned model: `league_members`
 
+> Decided 2026-12-06 (`docs/decisions/0008-roles.md`): the league roles are `owner`, `admin` and `viewer` only; the `referee` role is scoped to ONE match through `match_referees` (specs S54, S63), not a league-wide role. The sketch below is the older idea and is superseded by those specs.
+
 ```
 league_members(
   league_id  uuid references leagues(id) on delete cascade,
@@ -53,4 +55,4 @@ pgTAP in `supabase/tests/`: for each table and operation test anon, authenticate
 
 ## Referee integration (planned)
 
-Referee app writes results as a `referee` member through a narrow RPC (not direct table writes); design in a future spec.
+The referee app writes results through the narrow RPC `submit_match_result` (S65), as the user assigned to that match in `match_referees` (S63); it signs in with Supabase Auth only (decision `docs/decisions/0010-referee-app-identity-complete-switch.md`). Results are one-time entries; only the owner can correct them (S69).

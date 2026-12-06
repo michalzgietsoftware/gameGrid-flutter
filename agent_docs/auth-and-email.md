@@ -9,6 +9,8 @@
 
 ## Custom SMTP (production)
 
+The provider and sender domain are NOT decided yet (Backlog item "Transactional email provider and domain (SPF/DKIM/DMARC)", decision `docs/decisions/0009-transactional-email-provider-open.md`). Invitation emails (S60) go through an `EmailTransport` interface with a dev implementation on local Inbucket, so development is not blocked. SMTP values stay `TODO` until the owner decides.
+
 Default Supabase SMTP is rate-limited and for testing only. Configure a provider (Resend, Postmark, SES, Mailgun) in Dashboard -> Authentication -> SMTP, or via `[auth.email.smtp]` in `config.toml` with `env(SMTP_PASS)`. Use a dedicated sending subdomain, e.g. `mail.<domain>`.
 
 ## DNS: SPF, DKIM, DMARC
@@ -23,6 +25,10 @@ Default Supabase SMTP is rate-limited and for testing only. Configure a provider
 - Owner invites by email -> row in an `invitations` table (league_id, email, role, token hash, expires_at) -> email with a link `https://<app>/invite/<token>`.
 - Accepting requires a signed-in user whose verified email matches; a `security definer` RPC consumes the token and inserts into `league_members`.
 - Tokens are single use, expire, and only their hash is stored. RLS: only owners list/create invitations for their league.
+
+## Referee app sign-in
+
+Decision 2026-12-06 (`docs/decisions/0010-referee-app-identity-complete-switch.md`): the referee app will use only Supabase Auth (GameGrid accounts) for sign-in; Firebase Auth is dropped for users. Backend work: S75, S76. The referee-app side is a Backlog thread in `specification/roadmap.md`.
 
 ## Email templates
 
