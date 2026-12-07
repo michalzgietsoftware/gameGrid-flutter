@@ -871,6 +871,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logo must be a valid URL'**
   String get validationLogoUrl;
+
+  /// Title of the delete team confirmation dialog (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete team'**
+  String get teamDeleteTitle;
+
+  /// Delete team dialog question. {name} is the team name (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete team \"{name}\"?'**
+  String teamDeleteQuestion(String name);
+
+  /// Delete team dialog note: the team is renamed and its logo removed, the row and its matches stay (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'The team will be anonymized, but all associated data (matches, results) will be preserved.'**
+  String get teamDeleteNote;
+
+  /// Success snackbar after a team was anonymised (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'Team deleted successfully!'**
+  String get teamDeleted;
 }
 
 class _AppLocalizationsDelegate

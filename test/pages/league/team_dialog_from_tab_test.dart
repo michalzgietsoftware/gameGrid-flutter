@@ -104,7 +104,7 @@ void main() {
     expect(fake.recorder.countOf('update'), 1);
   });
 
-  testWidgets('Delete stays a no-op until S28 (no dialog, no change)', (
+  testWidgets('Delete on a team card confirms and anonymises the team (S28)', (
     tester,
   ) async {
     final fake = FakeTeamService(teams: [team('t1', 'Bears')]);
@@ -112,9 +112,23 @@ void main() {
 
     await tester.tap(find.widgetWithText(TextButton, 'Delete').first);
     await tester.pumpAndSettle();
+    expect(find.text('Delete team'), findsOneWidget);
+    expect(
+      find.textContaining('Are you sure you want to delete team "Bears"?'),
+      findsOneWidget,
+    );
 
-    expect(find.byType(Dialog), findsNothing);
-    expect(find.text('Bears'), findsOneWidget);
-    expect(fake.recorder.countOf('anonymizeDelete'), 0);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Delete'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Team deleted successfully!'), findsOneWidget);
+    expect(find.text('[Deleted Team] Bears'), findsOneWidget);
+    expect(fake.recorder.countOf('anonymizeDelete'), 1);
   });
 }

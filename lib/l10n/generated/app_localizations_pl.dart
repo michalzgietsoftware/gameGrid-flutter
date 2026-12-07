@@ -441,4 +441,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get validationLogoUrl => 'Logo musi być poprawnym adresem URL';
+
+  @override
+  String get teamDeleteTitle => 'Usuń drużynę';
+
+  @override
+  String teamDeleteQuestion(String name) {
+    return 'Czy na pewno usunąć drużynę \"$name\"?';
+  }
+
+  @override
+  String get teamDeleteNote =>
+      'Drużyna zostanie zanonimizowana, ale wszystkie powiązane dane (mecze, wyniki) zostaną zachowane.';
+
+  @override
+  String get teamDeleted => 'Drużyna usunięta!';
 }

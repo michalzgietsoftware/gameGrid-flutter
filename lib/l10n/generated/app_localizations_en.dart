@@ -441,4 +441,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationLogoUrl => 'Logo must be a valid URL';
+
+  @override
+  String get teamDeleteTitle => 'Delete team';
+
+  @override
+  String teamDeleteQuestion(String name) {
+    return 'Are you sure you want to delete team \"$name\"?';
+  }
+
+  @override
+  String get teamDeleteNote =>
+      'The team will be anonymized, but all associated data (matches, results) will be preserved.';
+
+  @override
+  String get teamDeleted => 'Team deleted successfully!';
 }

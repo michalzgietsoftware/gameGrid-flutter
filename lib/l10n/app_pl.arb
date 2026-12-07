@@ -167,5 +167,9 @@
   "teamAlreadyExists": "Drużyna już istnieje",
   "teamAdded": "Drużyna dodana!",
   "teamUpdated": "Drużyna zaktualizowana!",
-  "validationLogoUrl": "Logo musi być poprawnym adresem URL"
+  "validationLogoUrl": "Logo musi być poprawnym adresem URL",
+  "teamDeleteTitle": "Usuń drużynę",
+  "teamDeleteQuestion": "Czy na pewno usunąć drużynę \"{name}\"?",
+  "teamDeleteNote": "Drużyna zostanie zanonimizowana, ale wszystkie powiązane dane (mecze, wyniki) zostaną zachowane.",
+  "teamDeleted": "Drużyna usunięta!"
 }

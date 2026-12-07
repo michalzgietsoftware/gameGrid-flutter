@@ -23,6 +23,9 @@ class TeamsController extends ChangeNotifier with LoadableController {
   List<Team> _teamList = const [];
   AppError? _refreshError;
 
+  /// Team ids with an anonymising delete in flight (duplicate calls are refused).
+  final Set<String> _removing = {};
+
   /// The teams of the last successful fetch, ordered by name (the service orders them).
   List<Team> get teams => List.unmodifiable(_teamList);
 
@@ -58,11 +61,21 @@ class TeamsController extends ChangeNotifier with LoadableController {
     return result;
   }
 
-  /// Anonymising delete of [team] (the row is kept), then refreshes the list.
+  /// Anonymising delete of [team] (S28: the row is kept, renamed to `[Deleted Team] <name>`), then
+  /// refreshes the list. The league status is not checked here: a frozen league returns the
+  /// service's `Conflict(leagueStateForbidsTeamChange)` and the list stays as it was. A second call
+  /// for a team whose request is still in flight returns at once without a service call.
   Future<Result<void>> remove(Team team) async {
-    final result = await _service.anonymizeDelete(team);
-    if (result is Ok<void>) await _refresh();
-    return result;
+    if (!_removing.add(team.id)) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    try {
+      final result = await _service.anonymizeDelete(team);
+      if (result is Ok<void>) await _refresh();
+      return result;
+    } finally {
+      _removing.remove(team.id);
+    }
   }
 
   /// Background refresh after a mutation. Never enters [ViewState.loading]. On failure the list and

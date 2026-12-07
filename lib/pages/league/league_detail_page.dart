@@ -12,17 +12,13 @@ import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/league_rules.dart';
 import '../../models/league.dart';
-import '../../models/team.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
+import 'delete_team_dialog.dart';
 import 'league_header.dart';
 import 'league_tabs.dart';
 import 'team_dialog.dart';
 import 'teams_tab.dart';
-
-/// Placeholder callback for the Teams tab's Delete button until S28 (delete team) wires it: the
-/// button shows and responds to taps, but nothing happens yet. Add and Edit open the team dialog (S27).
-void _teamNotWired(Team team) {}
 
 /// Number of tabs: Teams, Schedule, Standings, in [LeagueTab] order.
 const int _tabCount = 3;
@@ -160,8 +156,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
                 onAdd: () => showTeamDialog(context, teams: _teams),
                 onEdit: (team) =>
                     showTeamDialog(context, teams: _teams, team: team),
-                // S28 seam: replace with the delete action.
-                onDelete: _teamNotWired,
+                onDelete: (team) =>
+                    showDeleteTeamDialog(context, teams: _teams, team: team),
               ),
               LeagueScheduleTab(controller: _controller),
               LeagueStandingsTab(controller: _controller),

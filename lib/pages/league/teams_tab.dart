@@ -17,8 +17,8 @@ import 'team_card.dart';
 /// loading and error states of [controller].
 ///
 /// The page passes the league (for its status) and the [LeagueRules] built from the feature flags.
-/// Add and Edit are constructor callbacks wired to the team dialog (S27). Delete is still a callback
-/// the page passes as a no-op until S28 wires it, so that button shows but does nothing. When the team
+/// Add, Edit and Delete are constructor callbacks: the page wires Add and Edit to the team dialog (S27)
+/// and Delete to the confirm dialog (S28). When the team
 /// cannot change (`LeagueRules.canModifyTeams` is false) the buttons are disabled, the blocker's
 /// conflict text is shown under the Add button and as the tooltip of each disabled button. A failed
 /// background refresh shows its message under the Add button and keeps the list on screen.

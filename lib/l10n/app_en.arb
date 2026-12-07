@@ -575,5 +575,26 @@
   "validationLogoUrl": "Logo must be a valid URL",
   "@validationLogoUrl": {
     "description": "Field error when the logo is not an absolute http or https URL (S27)."
+  },
+  "teamDeleteTitle": "Delete team",
+  "@teamDeleteTitle": {
+    "description": "Title of the delete team confirmation dialog (S28)."
+  },
+  "teamDeleteQuestion": "Are you sure you want to delete team \"{name}\"?",
+  "@teamDeleteQuestion": {
+    "description": "Delete team dialog question. {name} is the team name (S28).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamDeleteNote": "The team will be anonymized, but all associated data (matches, results) will be preserved.",
+  "@teamDeleteNote": {
+    "description": "Delete team dialog note: the team is renamed and its logo removed, the row and its matches stay (S28)."
+  },
+  "teamDeleted": "Team deleted successfully!",
+  "@teamDeleted": {
+    "description": "Success snackbar after a team was anonymised (S28)."
   }
 }
