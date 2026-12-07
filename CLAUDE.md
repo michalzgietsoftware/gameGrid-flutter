@@ -90,3 +90,5 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes
 - Skill `.claude/skills/claude-md-audit/SKILL.md` - audits all CLAUDE.md files
+- Skill `.claude/skills/implement/SKILL.md` - generator (haiku) / verifier (sonnet) loop that implements specs by id
+- `hitl-todo.md` - owner-only TODOs (external values, CI variables, hosted-project steps)

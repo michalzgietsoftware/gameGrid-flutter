@@ -57,7 +57,7 @@ void main() {
     ),
     'auth 403 forbidden': (
       const AuthException('Not allowed', statusCode: '403'),
-      isA<Unauthenticated>(),
+      isA<Forbidden>(),
     ),
     'auth 500 server error': (
       const AuthException('Oops', statusCode: '500'),

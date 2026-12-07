@@ -43,8 +43,9 @@ AppError _fromAuth(AuthException e) {
     case 422:
       return Validation(const {}, e.message);
     case 401:
-    case 403:
       return const Unauthenticated();
+    case 403:
+      return const Forbidden();
   }
   return Unknown(e);
 }
