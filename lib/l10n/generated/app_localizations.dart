@@ -739,6 +739,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finished: {date}'**
   String leagueFinished(String date);
+
+  /// Title of the delete league confirmation dialog (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete league'**
+  String get deleteLeagueTitle;
+
+  /// Delete league dialog question. {name} is the league name (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete league \"{name}\"?'**
+  String deleteLeagueQuestion(String name);
+
+  /// Delete league dialog warning about the cascade delete (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'All associated data (teams, matches, results) will be permanently deleted.'**
+  String get deleteLeagueWarning;
+
+  /// Success snackbar after deleting a league. {name} is the league name (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'League \"{name}\" deleted successfully'**
+  String deleteLeagueDone(String name);
+
+  /// Title of the error snackbar when deleting a league fails (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Failed'**
+  String get deleteLeagueFailed;
+
+  /// Title of the archive league confirmation dialog (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Archive League'**
+  String get archiveLeagueTitle;
+
+  /// Body of the archive league confirmation dialog (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving hides the league from your dashboard but keeps all teams, matches and results.'**
+  String get archiveLeagueBody;
+
+  /// Success snackbar after archiving a league. {name} is the league name (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'League \"{name}\" archived'**
+  String archiveLeagueDone(String name);
+
+  /// Generic archive action label, used as the archive confirm button (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get commonArchive;
 }
 
 class _AppLocalizationsDelegate

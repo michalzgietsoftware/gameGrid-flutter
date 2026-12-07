@@ -198,19 +198,31 @@ void main() {
 
   group('archive', () {
     test(
-      'patches archived_at for the id and owner, selecting the id back',
+      're-reads the status, then patches archived_at for the id and owner',
       () async {
-        server.reply = const StubReply(200, [
-          {'id': 'league-1'},
+        server.queue.addAll([
+          const StubReply(200, [
+            {'status': 'STARTED'},
+          ]),
+          const StubReply(200, [
+            {'id': 'league-1'},
+          ]),
         ]);
 
         final result = await service.archive('league-1');
 
-        final request = server.single();
+        expect(server.requests, hasLength(2));
+        final read = server.requests.first;
+        expect(read.method, 'GET');
+        expect(read.query['select'], 'status');
+        expect(read.query['id'], 'eq.league-1');
+        expect(read.query['user_id'], 'eq.user-1');
+        final request = server.requests.last;
         expect(request.method, 'PATCH');
         expect(request.path, '/rest/v1/leagues');
         expect(request.query['id'], 'eq.league-1');
         expect(request.query['user_id'], 'eq.user-1');
+        expect(request.query['status'], 'neq.PLANNED');
         expect(request.query['select'], 'id');
         final archivedAt =
             (request.body as Map<String, dynamic>)['archived_at'] as String;
@@ -219,11 +231,41 @@ void main() {
       },
     );
 
-    test('zero rows (not owned or missing) is NotFound', () async {
-      server.reply = const StubReply(200, []);
+    test('FINISHED league is archived too', () async {
+      server.queue.addAll([
+        const StubReply(200, [
+          {'status': 'FINISHED'},
+        ]),
+        const StubReply(200, [
+          {'id': 'league-1'},
+        ]),
+      ]);
 
-      expect(_errorOf(await service.archive('league-1')), isA<NotFound>());
+      expect(await service.archive('league-1'), isA<Ok<void>>());
+      expect(server.requests.last.method, 'PATCH');
     });
+
+    test('PLANNED league is Conflict and no update is sent', () async {
+      server.reply = const StubReply(200, [
+        {'status': 'PLANNED'},
+      ]);
+
+      final error = _errorOf(await service.archive('league-1'));
+
+      expect(error, isA<Conflict>());
+      expect((error as Conflict).kind, ConflictKind.leagueStateForbidsArchive);
+      expect(server.requests.map((r) => r.method), ['GET']);
+    });
+
+    test(
+      'zero rows on the re-read (not owned or missing) is NotFound',
+      () async {
+        server.reply = const StubReply(200, []);
+
+        expect(_errorOf(await service.archive('league-1')), isA<NotFound>());
+        expect(server.requests.map((r) => r.method), ['GET']);
+      },
+    );
 
     test('malformed uuid (22P02) is NotFound, not Unknown', () async {
       server.reply = const StubReply(400, _pgrstBadUuid);
@@ -243,26 +285,56 @@ void main() {
   });
 
   group('delete', () {
-    test('deletes by id and owner', () async {
-      server.reply = const StubReply(200, [
-        {'id': 'league-1'},
-      ]);
+    test(
+      're-reads the status, then deletes by id and owner while PLANNED',
+      () async {
+        server.queue.addAll([
+          const StubReply(200, [
+            {'status': 'PLANNED'},
+          ]),
+          const StubReply(200, [
+            {'id': 'league-1'},
+          ]),
+        ]);
 
-      final result = await service.delete('league-1');
+        final result = await service.delete('league-1');
 
-      final request = server.single();
-      expect(request.method, 'DELETE');
-      expect(request.path, '/rest/v1/leagues');
-      expect(request.query['id'], 'eq.league-1');
-      expect(request.query['user_id'], 'eq.user-1');
-      expect(result, isA<Ok<void>>());
-    });
+        expect(server.requests, hasLength(2));
+        expect(server.requests.first.method, 'GET');
+        expect(server.requests.first.query['select'], 'status');
+        final request = server.requests.last;
+        expect(request.method, 'DELETE');
+        expect(request.path, '/rest/v1/leagues');
+        expect(request.query['id'], 'eq.league-1');
+        expect(request.query['user_id'], 'eq.user-1');
+        expect(request.query['status'], 'eq.PLANNED');
+        expect(result, isA<Ok<void>>());
+      },
+    );
 
-    test('zero rows (not owned or missing) is NotFound', () async {
-      server.reply = const StubReply(200, []);
+    for (final status in ['STARTED', 'FINISHED']) {
+      test('$status league is Conflict and no delete is sent', () async {
+        server.reply = StubReply(200, [
+          {'status': status},
+        ]);
 
-      expect(_errorOf(await service.delete('league-1')), isA<NotFound>());
-    });
+        final error = _errorOf(await service.delete('league-1'));
+
+        expect(error, isA<Conflict>());
+        expect((error as Conflict).kind, ConflictKind.leagueStateForbidsDelete);
+        expect(server.requests.map((r) => r.method), ['GET']);
+      });
+    }
+
+    test(
+      'zero rows on the re-read (not owned or missing) is NotFound',
+      () async {
+        server.reply = const StubReply(200, []);
+
+        expect(_errorOf(await service.delete('league-1')), isA<NotFound>());
+        expect(server.requests.map((r) => r.method), ['GET']);
+      },
+    );
 
     test('malformed uuid (22P02) is NotFound, not Unknown', () async {
       server.reply = const StubReply(400, _pgrstBadUuid);

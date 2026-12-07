@@ -31,9 +31,10 @@ abstract class LeagueService {
 
   Future<Result<League>> create(CreateLeagueInput input);
 
-  /// Sets `archived_at`. The state rule (which statuses may be archived) is enforced by the caller.
+  /// Sets `archived_at`. A PLANNED league is refused with `Conflict(leagueStateForbidsArchive)` (S23).
   Future<Result<void>> archive(String leagueId);
 
-  /// Deletes the league and, through the database cascade, its teams and matches.
+  /// Deletes the league and, through the database cascade, its teams and matches. Only a PLANNED
+  /// league may be deleted; any other status is refused with `Conflict(leagueStateForbidsDelete)` (S23).
   Future<Result<void>> delete(String leagueId);
 }

@@ -6,8 +6,9 @@ import 'package:game_grid/services/league_service.dart';
 
 import 'fake_supabase_helpers.dart';
 
-/// In-memory [LeagueService] that applies the same owner and archive rules as the Supabase service:
-/// only leagues of [userId] are visible, archived leagues are hidden from [listMine].
+/// In-memory [LeagueService] that applies the same owner and state rules as the Supabase service:
+/// only leagues of [userId] are visible, archived leagues are hidden from [listMine], archive refuses
+/// PLANNED leagues and delete refuses leagues that are not PLANNED (Conflict kinds, as S23).
 ///
 /// Set [listMineError] and the other `*Error` fields to make a method fail with that [AppError].
 /// Every call is recorded in [recorder].
@@ -97,6 +98,9 @@ class FakeLeagueService implements LeagueService {
     if (archiveError != null) return Err(archiveError!);
     final index = _indexOwned(leagueId);
     if (index == null) return const Err(NotFound());
+    if (leagues[index].status == LeagueStatus.planned) {
+      return const Err(Conflict(ConflictKind.leagueStateForbidsArchive));
+    }
     leagues[index] = leagues[index].copyWith(archivedAt: _now());
     return const Ok<void>(null);
   }
@@ -107,6 +111,9 @@ class FakeLeagueService implements LeagueService {
     if (deleteError != null) return Err(deleteError!);
     final index = _indexOwned(leagueId);
     if (index == null) return const Err(NotFound());
+    if (leagues[index].status != LeagueStatus.planned) {
+      return const Err(Conflict(ConflictKind.leagueStateForbidsDelete));
+    }
     leagues.removeAt(index);
     return const Ok<void>(null);
   }

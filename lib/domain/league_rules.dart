@@ -23,22 +23,36 @@ class LeagueRules {
       canModifyTeams(league) && teamCount >= 4;
 
   /// The league may be deleted: PLANNED and the `league.deleteLeague` flag is on.
-  bool canDelete(League league) =>
-      flags.deleteLeague && deleteBlocker(league) == null;
+  bool canDelete(League league) => canDeleteStatus(league.status);
 
   /// The league may be archived: STARTED or FINISHED and the `league.lifecycle` flag is on.
-  bool canArchive(League league) =>
-      flags.lifecycle && archiveBlocker(league) == null;
+  bool canArchive(League league) => canArchiveStatus(league.status);
+
+  /// [canDelete] for a list row, which carries the status but not the whole league (S23).
+  bool canDeleteStatus(LeagueStatus status) =>
+      flags.deleteLeague && deleteBlockerForStatus(status) == null;
+
+  /// [canArchive] for a list row, which carries the status but not the whole league (S23).
+  bool canArchiveStatus(LeagueStatus status) =>
+      flags.lifecycle && archiveBlockerForStatus(status) == null;
 
   /// Why deleting is blocked by the league state, or null when the state allows it.
   ConflictKind? deleteBlocker(League league) =>
-      league.status == LeagueStatus.planned
-      ? null
-      : ConflictKind.leagueStateForbidsDelete;
+      deleteBlockerForStatus(league.status);
 
   /// Why archiving is blocked by the league state, or null when the state allows it.
   ConflictKind? archiveBlocker(League league) =>
-      league.status == LeagueStatus.planned
+      archiveBlockerForStatus(league.status);
+
+  /// [deleteBlocker] for a status alone (S23). Deleting is allowed only while PLANNED.
+  ConflictKind? deleteBlockerForStatus(LeagueStatus status) =>
+      status == LeagueStatus.planned
+      ? null
+      : ConflictKind.leagueStateForbidsDelete;
+
+  /// [archiveBlocker] for a status alone (S23). Archiving is refused while PLANNED.
+  ConflictKind? archiveBlockerForStatus(LeagueStatus status) =>
+      status == LeagueStatus.planned
       ? ConflictKind.leagueStateForbidsArchive
       : null;
 

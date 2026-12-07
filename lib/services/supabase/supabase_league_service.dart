@@ -98,11 +98,19 @@ class SupabaseLeagueService implements LeagueService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
+      // The state is re-read here: the UI rule is not enough (S23). PLANNED leagues are deleted, not archived.
+      final status = await _ownedStatus(leagueId, me);
+      if (status is Err<LeagueStatus>) return Err(status.error);
+      if ((status as Ok<LeagueStatus>).value == LeagueStatus.planned) {
+        return const Err(Conflict(ConflictKind.leagueStateForbidsArchive));
+      }
+      // The status filter repeats the check in the same statement, so a concurrent change cannot slip through.
       final rows = await provider.client
           .from(_table)
           .update({'archived_at': DateTime.now().toUtc().toIso8601String()})
           .eq('id', leagueId)
           .eq('user_id', me)
+          .neq('status', LeagueStatus.planned.value)
           .select('id');
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
@@ -116,17 +124,36 @@ class SupabaseLeagueService implements LeagueService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
+      // The state is re-read before the delete (S23): only PLANNED leagues may be deleted.
+      final status = await _ownedStatus(leagueId, me);
+      if (status is Err<LeagueStatus>) return Err(status.error);
+      if ((status as Ok<LeagueStatus>).value != LeagueStatus.planned) {
+        return const Err(Conflict(ConflictKind.leagueStateForbidsDelete));
+      }
       final rows = await provider.client
           .from(_table)
           .delete()
           .eq('id', leagueId)
           .eq('user_id', me)
+          .eq('status', LeagueStatus.planned.value)
           .select('id');
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(mapError(e, st));
     }
+  }
+
+  /// The status of a league owned by [me]; zero rows (missing or not owned) is NotFound. Throws
+  /// like the other calls, so the caller's catch maps malformed ids and PostgREST errors.
+  Future<Result<LeagueStatus>> _ownedStatus(String leagueId, String me) async {
+    final rows = await provider.client
+        .from(_table)
+        .select('status')
+        .eq('id', leagueId)
+        .eq('user_id', me);
+    if (rows.isEmpty) return const Err(NotFound());
+    return Ok(LeagueStatus.fromJson(rows.first['status'] as String));
   }
 }
 

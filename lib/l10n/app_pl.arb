@@ -145,5 +145,14 @@
   "leagueBackToDashboard": "Wróć do panelu",
   "leagueCreated": "Utworzono: {date}",
   "leagueStartDate": "Data startu: {date}",
-  "leagueFinished": "Zakończono: {date}"
+  "leagueFinished": "Zakończono: {date}",
+  "deleteLeagueTitle": "Usuń ligę",
+  "deleteLeagueQuestion": "Czy na pewno usunąć ligę \"{name}\"?",
+  "deleteLeagueWarning": "Wszystkie powiązane dane (drużyny, mecze, wyniki) zostaną trwale usunięte.",
+  "deleteLeagueDone": "Liga \"{name}\" została usunięta",
+  "deleteLeagueFailed": "Nie udało się usunąć",
+  "archiveLeagueTitle": "Archiwizuj ligę",
+  "archiveLeagueBody": "Archiwizacja ukrywa ligę w panelu, ale zachowuje drużyny, mecze i wyniki.",
+  "archiveLeagueDone": "Liga \"{name}\" została zarchiwizowana",
+  "commonArchive": "Archiwizuj"
 }

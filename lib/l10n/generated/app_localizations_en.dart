@@ -367,4 +367,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String leagueFinished(String date) {
     return 'Finished: $date';
   }
+
+  @override
+  String get deleteLeagueTitle => 'Delete league';
+
+  @override
+  String deleteLeagueQuestion(String name) {
+    return 'Are you sure you want to delete league \"$name\"?';
+  }
+
+  @override
+  String get deleteLeagueWarning =>
+      'All associated data (teams, matches, results) will be permanently deleted.';
+
+  @override
+  String deleteLeagueDone(String name) {
+    return 'League \"$name\" deleted successfully';
+  }
+
+  @override
+  String get deleteLeagueFailed => 'Delete Failed';
+
+  @override
+  String get archiveLeagueTitle => 'Archive League';
+
+  @override
+  String get archiveLeagueBody =>
+      'Archiving hides the league from your dashboard but keeps all teams, matches and results.';
+
+  @override
+  String archiveLeagueDone(String name) {
+    return 'League \"$name\" archived';
+  }
+
+  @override
+  String get commonArchive => 'Archive';
 }

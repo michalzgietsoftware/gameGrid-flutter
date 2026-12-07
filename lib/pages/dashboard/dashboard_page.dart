@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
+import '../../components/app_error_message.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/confirm_dialog.dart';
 import '../../components/empty_view.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/dashboard_controller.dart';
+import '../../controllers/league_actions_controller.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
+import '../../domain/league_rules.dart';
+import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league_summary.dart';
 import 'create_league_dialog.dart';
@@ -34,19 +39,107 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   bool _initialised = false;
   late DashboardController _controller;
+  late LeagueActionsController _actions;
+  late LeagueRules _rules;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialised) return;
     _initialised = true;
-    _controller = DashboardController(Dependencies.of(context).leagues)..load();
+    final deps = Dependencies.of(context);
+    _rules = LeagueRules(deps.flags);
+    _controller = DashboardController(deps.leagues)..load();
+    _actions = LeagueActionsController(deps.leagues, _rules);
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _actions.dispose();
     super.dispose();
+  }
+
+  /// Confirms and deletes a PLANNED league (S23). On success: success snackbar and list refresh. On
+  /// failure the dialog stays open with the inline error and an error snackbar is shown as well.
+  Future<void> _deleteLeague(LeagueSummary league) async {
+    final l10n = AppLocalizations.of(context);
+    final done = await showConfirmDialog(
+      context,
+      title: l10n.deleteLeagueTitle,
+      message:
+          '${l10n.deleteLeagueQuestion(league.name)}\n\n${l10n.deleteLeagueWarning}',
+      confirmLabel: l10n.commonDelete,
+      destructive: true,
+      onConfirm: () => _runAction(
+        () => _actions.delete(league.id, league.status),
+        failureTitle: l10n.deleteLeagueFailed,
+      ),
+    );
+    if (!done || !mounted) return;
+    const SnackbarService().showSuccess(
+      context,
+      l10n.deleteLeagueDone(league.name),
+    );
+    _controller.refresh();
+  }
+
+  /// Confirms and archives a STARTED or FINISHED league (S23). Same flow as delete; a failure shows
+  /// the mapped error without a title.
+  Future<void> _archiveLeague(LeagueSummary league) async {
+    final l10n = AppLocalizations.of(context);
+    final done = await showConfirmDialog(
+      context,
+      title: l10n.archiveLeagueTitle,
+      message: l10n.archiveLeagueBody,
+      confirmLabel: l10n.commonArchive,
+      onConfirm: () =>
+          _runAction(() => _actions.archive(league.id, league.status)),
+    );
+    if (!done || !mounted) return;
+    const SnackbarService().showSuccess(
+      context,
+      l10n.archiveLeagueDone(league.name),
+    );
+    _controller.refresh();
+  }
+
+  /// Runs one action for the confirm dialog and shows an error snackbar on failure. [failureTitle]
+  /// (when given) is the first line of that snackbar.
+  Future<Result<void>> _runAction(
+    Future<Result<void>> Function() action, {
+    String? failureTitle,
+  }) async {
+    final result = await action();
+    if (result case Err(:final error) when mounted) {
+      final message = appErrorMessage(context, error);
+      const SnackbarService().showError(
+        context,
+        failureTitle == null ? message : '$failureTitle\n$message',
+      );
+    }
+    return result;
+  }
+
+  /// The S23 action buttons of one card, from [LeagueRules] (flags and state). Disabled while the
+  /// league has a request in flight.
+  List<Widget> _actionsFor(BuildContext context, LeagueSummary league) {
+    final l10n = AppLocalizations.of(context);
+    final busy = _actions.busyIds.contains(league.id);
+    return [
+      if (_rules.canDeleteStatus(league.status))
+        IconButton(
+          tooltip: l10n.deleteLeagueTitle,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: busy ? null : () => _deleteLeague(league),
+        ),
+      if (_rules.canArchiveStatus(league.status))
+        IconButton(
+          tooltip: l10n.archiveLeagueTitle,
+          icon: const Icon(Icons.archive_outlined),
+          onPressed: busy ? null : () => _archiveLeague(league),
+        ),
+    ];
   }
 
   /// Opens the create league form (S20). A created league reloads the list in the background and
@@ -73,7 +166,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
       ],
       body: ListenableBuilder(
-        listenable: _controller,
+        listenable: Listenable.merge([_controller, _actions]),
         builder: (context, _) => _body(context),
       ),
     );
@@ -155,6 +248,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     leagues: section.leagues,
                     columns: columns,
                     showLifecycle: lifecycle,
+                    actionsFor: (league) => _actionsFor(context, league),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
@@ -199,11 +293,13 @@ class _CardGrid extends StatelessWidget {
     required this.leagues,
     required this.columns,
     required this.showLifecycle,
+    required this.actionsFor,
   });
 
   final List<LeagueSummary> leagues;
   final int columns;
   final bool showLifecycle;
+  final List<Widget> Function(LeagueSummary league) actionsFor;
 
   @override
   Widget build(BuildContext context) {
@@ -227,6 +323,7 @@ class _CardGrid extends StatelessWidget {
                     ? LeagueCard(
                         league: rowLeagues[i],
                         showLifecycle: showLifecycle,
+                        actions: actionsFor(rowLeagues[i]),
                       )
                     : const SizedBox.shrink(),
               ),

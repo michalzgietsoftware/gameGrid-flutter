@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Loopback HTTP server for tests that drive a real HTTP client (for example PostgREST through
-/// `SupabaseClient`). It records every request and answers with [reply], set before the call.
-/// Call [stop] from tearDown.
+/// `SupabaseClient`). It records every request and answers with [queue] first (one reply per request,
+/// in order), then with [reply]. Set them before the call. Call [stop] from tearDown.
 class StubReply {
   const StubReply(this.status, this.body);
 
@@ -38,6 +38,9 @@ class StubHttpServer {
   final List<StubRequest> requests = [];
   StubReply reply = const StubReply(200, []);
 
+  /// Replies for the next requests, in order; [reply] answers once this is empty.
+  final List<StubReply> queue = [];
+
   Future<void> start() async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     _server = server;
@@ -53,10 +56,11 @@ class StubHttpServer {
           body: raw.isEmpty ? null : jsonDecode(raw),
         ),
       );
+      final next = queue.isEmpty ? reply : queue.removeAt(0);
       request.response
-        ..statusCode = reply.status
+        ..statusCode = next.status
         ..headers.contentType = ContentType.json
-        ..write(jsonEncode(reply.body));
+        ..write(jsonEncode(next.body));
       await request.response.close();
     });
   }

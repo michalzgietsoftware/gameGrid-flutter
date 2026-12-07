@@ -474,5 +474,56 @@
         "example": "Jun 30, 2027"
       }
     }
+  },
+  "deleteLeagueTitle": "Delete league",
+  "@deleteLeagueTitle": {
+    "description": "Title of the delete league confirmation dialog (S23)."
+  },
+  "deleteLeagueQuestion": "Are you sure you want to delete league \"{name}\"?",
+  "@deleteLeagueQuestion": {
+    "description": "Delete league dialog question. {name} is the league name (S23).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteLeagueWarning": "All associated data (teams, matches, results) will be permanently deleted.",
+  "@deleteLeagueWarning": {
+    "description": "Delete league dialog warning about the cascade delete (S23)."
+  },
+  "deleteLeagueDone": "League \"{name}\" deleted successfully",
+  "@deleteLeagueDone": {
+    "description": "Success snackbar after deleting a league. {name} is the league name (S23).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteLeagueFailed": "Delete Failed",
+  "@deleteLeagueFailed": {
+    "description": "Title of the error snackbar when deleting a league fails (S23)."
+  },
+  "archiveLeagueTitle": "Archive League",
+  "@archiveLeagueTitle": {
+    "description": "Title of the archive league confirmation dialog (S23)."
+  },
+  "archiveLeagueBody": "Archiving hides the league from your dashboard but keeps all teams, matches and results.",
+  "@archiveLeagueBody": {
+    "description": "Body of the archive league confirmation dialog (S23)."
+  },
+  "archiveLeagueDone": "League \"{name}\" archived",
+  "@archiveLeagueDone": {
+    "description": "Success snackbar after archiving a league. {name} is the league name (S23).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonArchive": "Archive",
+  "@commonArchive": {
+    "description": "Generic archive action label, used as the archive confirm button (S23)."
   }
 }
