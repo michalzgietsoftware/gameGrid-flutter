@@ -3,7 +3,7 @@
 # Usage: scripts/run_dev.sh [flutter run args...]   e.g. scripts/run_dev.sh -d chrome
 # Only the app defines (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME, APP_VERSION from scripts/version.sh) are passed to the app (never tokens or keystore values).
 set -eu
-cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
+cd "$(git rev-parse --show-toplevel 2>/dev/null || echo "$(dirname "$0")/..")"
 
 ENV_FILE=${ENV_FILE:-.env}
 if [ ! -f "$ENV_FILE" ]; then

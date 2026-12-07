@@ -6,11 +6,14 @@
 #   SITE_URL is http://127.0.0.1:<port>: supabase/config.toml allow-lists that origin (not localhost).
 # Android (emulator or USB phone): runs `adb reverse tcp:<API port> tcp:<API port>` for each connected device
 #   so that the 127.0.0.1 API URL works from the device (adb optional; see adb_reverse_android).
-# With no device flag and no connected Android device, the target defaults to Chrome (`-d chrome`, one line on stderr).
+# With no device flag and no connected Android device, the target defaults to the Flutter web server (`-d web-server`).
+#   The script prints the URL on stderr and opens NO browser: open http://127.0.0.1:<port>/ in your own browser.
+#   `-d chrome` (explicit) makes Flutter launch a browser itself, for the debug connection.
+# Before a web target starts, the script checks that the port is free and exits 1 with a message when it is not.
 # On the Chrome target, an unset CHROME_EXECUTABLE is filled from the first Chromium-based browser on PATH (setup_chrome).
 # The temp env file holds the local anon key: it is created with mktemp, chmod 600 and removed on exit.
 set -eu
-cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
+cd "$(git rev-parse --show-toplevel 2>/dev/null || echo "$(dirname "$0")/..")"
 
 port=${LOCAL_WEB_PORT:-3000}
 
@@ -126,6 +129,34 @@ has_device_flag() {
   return 1
 }
 
+# Prints the port a web target is served on: the value of --web-port X / --web-port=X from the arguments, else $port.
+web_port_value() {
+  local prev="" arg
+  for arg in "$@"; do
+    if [ "$prev" = "--web-port" ]; then
+      printf '%s\n' "$arg"
+      return 0
+    fi
+    case "$arg" in
+      --web-port=*) printf '%s\n' "${arg#--web-port=}"; return 0 ;;
+    esac
+    prev=$arg
+  done
+  printf '%s\n' "$port"
+  return 0
+}
+
+# Succeeds when something already listens on 127.0.0.1:<port>. Uses `ss -ltn` when it works, otherwise a bash
+# /dev/tcp probe. A failed check is silent and counts as "free" (Flutter then reports the real error).
+port_in_use() {
+  local out
+  if command -v ss >/dev/null 2>&1 && out=$(ss -ltn 2>/dev/null); then
+    printf '%s\n' "$out" | awk -v p="$1" '{ n = split($4, a, ":"); if (a[n] == p) found = 1 } END { exit !found }'
+    return
+  fi
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+
 # Runs `adb reverse` for the API port on every connected Android device (state "device").
 # Never aborts the script: problems are warnings on stderr.
 adb_reverse_android() {
@@ -153,19 +184,21 @@ adb_reverse_android() {
 }
 
 # No device flag and no connected Android device (adb missing, failing or no `device` state): Flutter would
-# find no supported target on Linux, so default to Chrome. With an Android device connected, Flutter picks it.
+# find no supported target on Linux, so serve the web app (no browser is opened). With an Android device
+# connected, Flutter picks it.
+serve_default=false
 if ! has_device_flag "$@"; then
   serials=""
   if adb=$(find_adb); then
     serials=$(list_android_serials "$adb")
   fi
   if [ -z "$serials" ]; then
-    echo "run-local: no Android device connected, using Chrome (pass -d <id> to choose another target)" >&2
-    set -- -d chrome "$@"
+    serve_default=true
+    set -- -d web-server "$@"
   fi
 fi
 
-# Target is the Chrome device (defaulted above or passed as `-d chrome`): make sure Flutter can find a browser.
+# Target is the Chrome device (passed as `-d chrome`): make sure Flutter can find a browser.
 if [ "$(device_arg "$@")" = chrome ]; then
   setup_chrome
 fi
@@ -185,6 +218,14 @@ done
 if [ "$web" = true ]; then
   [ "$has_host" = true ] || extra+=("--web-hostname=127.0.0.1")
   [ "$has_port" = true ] || extra+=("--web-port=$port")
+  web_port=$(web_port_value "$@")
+  if port_in_use "$web_port"; then
+    echo "error: port $web_port is already in use on 127.0.0.1 (another dev server or app?). Stop that process, or choose another port: LOCAL_WEB_PORT=3001 mise run run-local (or pass --web-port=<port> after --). SITE_URL follows LOCAL_WEB_PORT, but supabase/config.toml only allow-lists http://127.0.0.1:3000 for auth redirects, so sign-in redirects need port 3000." >&2
+    exit 1
+  fi
+  if [ "$serve_default" = true ]; then
+    echo "run-local: no Android device connected, serving the web app (no browser is opened): open http://127.0.0.1:$web_port/ in your browser (pass -d <id> to choose another target)" >&2
+  fi
 fi
 
 adb_reverse_android "$@"
