@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/design/backdrop_painter.dart';
 import 'package:game_grid/components/loading_view.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/design/app_theme.dart';
@@ -61,7 +62,7 @@ void _useSize(WidgetTester tester, Size size) {
 
 void main() {
   testWidgets('renders every section', (tester) async {
-    _useSize(tester, const Size(800, 3000));
+    _useSize(tester, const Size(800, 4200));
     await _pumpGallery(tester);
 
     expect(find.text('Dev gallery'), findsOneWidget);
@@ -80,7 +81,7 @@ void main() {
   testWidgets('success and error snackbar buttons show a snackbar', (
     tester,
   ) async {
-    _useSize(tester, const Size(800, 3000));
+    _useSize(tester, const Size(800, 4200));
     await _pumpGallery(tester);
 
     await tester.tap(find.text('Success snackbar'));
@@ -95,7 +96,7 @@ void main() {
   testWidgets('confirm that succeeds closes the dialog and reports it', (
     tester,
   ) async {
-    _useSize(tester, const Size(800, 3000));
+    _useSize(tester, const Size(800, 4200));
     await _pumpGallery(tester);
 
     await tester.tap(find.text('Confirm succeeds'));
@@ -111,7 +112,7 @@ void main() {
   testWidgets('a throwing confirm keeps the dialog open with the error', (
     tester,
   ) async {
-    _useSize(tester, const Size(800, 3000));
+    _useSize(tester, const Size(800, 4200));
     await _pumpGallery(tester);
 
     await tester.tap(find.text('Confirm throws'));
@@ -133,7 +134,7 @@ void main() {
   testWidgets('the language toggle switches the localised sample', (
     tester,
   ) async {
-    _useSize(tester, const Size(800, 3000));
+    _useSize(tester, const Size(800, 4200));
     final controller = await _pumpGallery(tester);
     expect(
       find.text('Localised sample: League admin for amateur volleyball'),
@@ -147,11 +148,31 @@ void main() {
     expect(find.text('Localised sample: $_plWelcome'), findsOneWidget);
   });
 
+  testWidgets('the Flat/Painted toggle switches the page backdrop', (
+    tester,
+  ) async {
+    _useSize(tester, const Size(800, 4200));
+    await _pumpGallery(tester);
+    // Matched by painter type: the gallery's own widgets also use CustomPaint.
+    Finder backdropPaint() => find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is AppBackdropPainter,
+    );
+    expect(backdropPaint(), findsOneWidget);
+
+    await tester.tap(find.text('Flat'));
+    await _settle(tester);
+    expect(backdropPaint(), findsNothing);
+
+    await tester.tap(find.text('Painted'));
+    await _settle(tester);
+    expect(backdropPaint(), findsOneWidget);
+  });
+
   for (final width in [360.0, 1400.0]) {
     testWidgets('lays out without overflow at ${width.toInt()} dp', (
       tester,
     ) async {
-      _useSize(tester, Size(width, 3000));
+      _useSize(tester, Size(width, 4200));
       await _pumpGallery(tester);
 
       expect(tester.takeException(), isNull);

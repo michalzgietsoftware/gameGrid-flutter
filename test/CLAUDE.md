@@ -8,20 +8,23 @@
 app_smoke_test.dart   - boots GameGridApp: valid config shows the placeholder, invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
 app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config, dev gallery enabled only for local
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
-pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, no overflow at 360 and 1400 dp
+pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate()
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
-components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp)
+components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses
 components/breakpoints_test.dart - isWide threshold at 840 dp
 components/error_view_test.dart - ErrorView: one message per AppError subtype, Conflict generic message, Retry callback
 components/confirm_dialog_test.dart - showConfirmDialog: destructive line, buttons disabled while pending, closes on success, stays open on failure, cancel
 components/feedback_views_test.dart - LoadingView (spinner, skeleton), EmptyView (action), SnackbarService (4 s auto-dismiss, error colour)
 components/app_logo_test.dart - AppLogo: renders the registered asset, size, EN and PL semantics label
 components/team_avatar_test.dart - TeamAvatar: null, empty, blank (default asset), URL (network), HTTP 404 via debugNetworkImageHttpClientProvider (default asset), one semantics node in every state
-design/app_theme_test.dart - light and dark themes build and differ in brightness
+design/backdrop_test.dart - AppBackdrop: painted (AppBackdropPainter) vs flat (page colour) in both brightnesses, toggling flat keeps a stateful child's State, painter shouldRepaint
+design/app_theme_test.dart - both brightnesses: scaffold, ColorScheme, card, buttons, chip, dialog, sheet, list tile, input, navigation bar/rail, app bar, snackbar (radii, colours, Roboto)
+design/palette_test.dart - every shared palette token vs the referee values at c88b4dfc (literal table), WCAG contrast rules for text, borders, status colours, white on fills
+design/palette_usage_test.dart - no Color(0x...) literal and no ColorScheme.fromSeed outside lib/design/palette.dart (exceptions: none)
 design/tokens_test.dart - WCAG AA contrast for the success snackbar token and error colours in light and dark
 controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via FakePreferencesService
 controllers/base_controller_test.dart - LoadableController: idle, loading -> ready, loading -> error, clears error, dispose safety

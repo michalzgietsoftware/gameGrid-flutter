@@ -48,6 +48,10 @@ Services translate Supabase errors into a small set of app exceptions; controlle
 
 `go_router` in `lib/app.dart`. Public routes (match page via QR) need no session; admin routes redirect to sign-in when there is no session. Redirects are UX only; RLS enforces access.
 
+## Design system
+
+Provenance: the palette, the component format and the bundled Roboto are a one-time copy of the referee app's v0.6.0 design (`refereeApp` repo, commit `c88b4dfc`), made in S80. There is no runtime link or sync; a palette change in the referee app is a new spec here. Layers: `lib/design/palette.dart` (hex values only) -> `tokens.dart` (`AppColors`, context-aware) and `component_tokens.dart` -> `theme_components.dart` / `app_theme.dart` (Material 3 themes, no `ColorScheme.fromSeed`). Fonts: `assets/fonts/` (Roboto, Apache 2.0). Rules and file map: `lib/design/CLAUDE.md`.
+
 ## Security stance
 
 The client is untrusted. Authorization lives in RLS (`agent_docs/supabase-rls-rbac.md`). Only the anon / publishable key ships in the app, supplied through `--dart-define`.

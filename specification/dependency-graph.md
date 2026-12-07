@@ -21,6 +21,7 @@ flowchart LR
     S77["S77 Launcher icon and web favicon from the VolleyRef logo"]
     S78["S78 Foundation follow-ups: wiring, test gaps, avatar semantics"]
     S79["S79 Dev component gallery and mise run run-local"]
+    S80["S80 Adopt the referee app design: palette, backdrop, component format"]
   end
   subgraph v0_2_0["v0.2.0 Auth & Profile"]
     S10["S10 AuthService and SessionController"]
@@ -127,6 +128,9 @@ flowchart LR
   S07 --> S79
   S73 --> S79
   S78 --> S79
+  S01 --> S80
+  S07 --> S80
+  S79 --> S80
   S06 --> S11
   S06 --> S43
   S06 --> S46
@@ -266,7 +270,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 1 | S02 (v0.1.0), S05 (v0.1.0), S06 (v0.1.0), S08 (v0.1.0), S30 (v0.4.0), S34 (v0.5.0), S73 (v0.1.0) |
 | 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1) |
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1) |
-| 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0) |
+| 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0), S80 (v0.1.1) |
 | 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0) |
 | 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |

@@ -72,6 +72,19 @@ flutter:
   assets:
     - assets/images/volleyref_logo.png
 
+  # Bundled Roboto (S80, Apache 2.0, see assets/fonts/README.md). No network font loading.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
@@ -108,5 +121,5 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/images/volleyref_logo.png"
-    background_color: "#3949AB"
-    theme_color: "#3949AB"
+    background_color: "#ECEFF4"
+    theme_color: "#0B5FC9"

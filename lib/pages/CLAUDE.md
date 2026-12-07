@@ -9,8 +9,8 @@ home_page.dart   - placeholder landing page (shows whether Supabase is configure
 config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names
 placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern
 not_found_page.dart - 404 for unknown paths, with a link to the landing page
-dev_gallery_page.dart - DEV ONLY (S79): /dev/gallery, registered only when ENV_NAME=local; shows the shared components, theme and the EN/PL/system toggle. English dev strings are allowed in this file and in dev_gallery/ (header comment in each file); every other user-facing string uses l10n
-dev_gallery/ - sections of the gallery: gallery_section.dart (titled block), feedback_section.dart (snackbars, LoadingView, ErrorView per AppError kind, EmptyView, confirm dialog), locale_section.dart (LocaleController toggle), theme_section.dart (colour, status and type samples), avatar_section.dart (TeamAvatar, AppLogo)
+dev_gallery_page.dart - DEV ONLY (S79): /dev/gallery, registered only when ENV_NAME=local; StatefulWidget that owns the gallery-local Flat/Painted backdrop ValueNotifier (S80); shows the shared components, theme and the EN/PL/system toggle. English dev strings are allowed in this file and in dev_gallery/ (header comment in each file); every other user-facing string uses l10n
+dev_gallery/ - sections of the gallery: gallery_section.dart (titled block), feedback_section.dart (snackbars, LoadingView, ErrorView per AppError kind, EmptyView, confirm dialog), locale_section.dart (LocaleController toggle), theme_section.dart (palette swatches, status colours, type samples, Flat/Painted backdrop toggle), avatar_section.dart (TeamAvatar, AppLogo)
 ```
 
 Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match, pages/auth), each with its own `CLAUDE.md` once it has more than ~5 files.

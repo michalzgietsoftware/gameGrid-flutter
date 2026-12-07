@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/components/app_scaffold.dart';
+import 'package:game_grid/design/app_theme.dart';
+import 'package:game_grid/design/backdrop.dart';
 import 'package:game_grid/design/tokens.dart';
 
 const _bodyKey = Key('body');
 
-Future<void> _pumpAt(WidgetTester tester, Size size) async {
+Future<void> _pumpAt(
+  WidgetTester tester,
+  Size size, {
+  bool flat = false,
+  Brightness brightness = Brightness.light,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -13,8 +20,14 @@ Future<void> _pumpAt(WidgetTester tester, Size size) async {
 
   await tester.pumpWidget(
     MaterialApp(
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: brightness == Brightness.dark
+          ? ThemeMode.dark
+          : ThemeMode.light,
       home: AppScaffold(
         title: 'Title',
+        flat: flat,
         body: const SizedBox.expand(key: _bodyKey),
       ),
     ),
@@ -40,4 +53,45 @@ void main() {
     expect(body.width, AppLayout.maxContentWidth - 2 * AppSpacing.gutter);
     expect(body.center.dx, closeTo(1400 / 2, 0.5));
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      '${brightness.name}: painted backdrop by default, transparent scaffold',
+      (tester) async {
+        await _pumpAt(tester, const Size(800, 800), brightness: brightness);
+
+        expect(find.byType(AppBackdrop), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppBackdrop),
+            matching: find.byType(CustomPaint),
+          ),
+          findsOneWidget,
+        );
+        final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+        expect(scaffold.backgroundColor, Colors.transparent);
+      },
+    );
+
+    testWidgets('${brightness.name}: flat uses the theme page colour', (
+      tester,
+    ) async {
+      await _pumpAt(
+        tester,
+        const Size(800, 800),
+        flat: true,
+        brightness: brightness,
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBackdrop),
+          matching: find.byType(CustomPaint),
+        ),
+        findsNothing,
+      );
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.backgroundColor, isNull);
+    });
+  }
 }

@@ -5,7 +5,7 @@
 ## File map
 
 ```
-app_scaffold.dart - AppScaffold: app bar, SafeArea, content capped at 1100 dp, 16 dp gutter
+app_scaffold.dart - AppScaffold: app bar, AppBackdrop (painted by default, `flat: true` for the plain page colour; transparent scaffold when painted), SafeArea, content capped at 1100 dp, 16 dp gutter
 breakpoints.dart  - isWide(context): true at >= 840 dp
 app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError -> l10n text (never server text)
 error_view.dart  - ErrorView(error, onRetry?): localised message + Retry button
