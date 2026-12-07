@@ -1,10 +1,12 @@
 import 'app_dependencies.dart';
 import 'controllers/locale_controller.dart';
+import 'controllers/session_controller.dart';
 import 'domain/app_env.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/preferences_service.dart';
+import 'services/supabase/supabase_auth_service.dart';
 import 'services/supabase_provider.dart';
 
 /// Everything `main()` hands to the widget tree, built by [bootstrapApp].
@@ -54,12 +56,21 @@ Future<AppBootstrap> bootstrapApp({
       : null;
   final localeController = LocaleController(preferences);
   await localeController.load();
+  // Without Supabase the provider is never read: the auth service then reports no session.
+  final auth = SupabaseAuthService(
+    provider: supabase ?? SupabaseProvider(),
+    siteUrl: config.siteUrl,
+  );
+  final session = SessionController(auth);
+  if (supabase != null) session.start();
   return AppBootstrap(
     config: config,
     dependencies: AppDependencies(
       preferences: preferences,
       flags: FeatureFlags.forEnv(config.env),
       buildInfo: BuildInfo(version: config.appVersion, envName: config.envName),
+      auth: auth,
+      session: session,
     ),
     localeController: localeController,
     supabase: supabase,

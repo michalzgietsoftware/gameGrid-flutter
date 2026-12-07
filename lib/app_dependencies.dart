@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import 'controllers/session_controller.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
+import 'services/auth_service.dart';
 import 'services/preferences_service.dart';
 
 /// Every service the UI may reach, built once in `main.dart` and passed down.
@@ -13,9 +15,17 @@ class AppDependencies {
     required this.preferences,
     required this.flags,
     required this.buildInfo,
+    required this.auth,
+    required this.session,
   });
 
   final PreferencesService preferences;
+
+  /// Sign-in, registration and password operations (see `AuthService`, S10).
+  final AuthService auth;
+
+  /// Who is signed in; started once by `bootstrapApp` when Supabase is configured.
+  final SessionController session;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

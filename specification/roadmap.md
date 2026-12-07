@@ -120,7 +120,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S10 | AuthService and SessionController | `2026-12-06_0945-auth-service-and-session-controller.md` | Draft | deps: S72, S05, S03 |
+| S10 | AuthService and SessionController | `2026-12-06_0945-auth-service-and-session-controller.md` | Done | deps: S72, S05, S03 |
 | S11 | Route guard and auth redirects | `2026-12-06_0950-route-guard-and-redirects.md` | Approved | deps: S06, S10; Decided 2026-12-06: `/login?redirect=` with open-redirect guard |
 | S12 | Login screen | `2026-12-06_0955-login-screen.md` | Approved | deps: S07, S10, S11; Decided 2026-12-06: no min length on login |
 | S13 | Register screen | `2026-12-06_1000-register-screen.md` | Draft | deps: S12 |

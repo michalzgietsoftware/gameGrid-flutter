@@ -11,6 +11,7 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 
 import '../fakes/fake_preferences_service.dart';
+import '../helpers/test_dependencies.dart';
 
 const _bodyKey = Key('body');
 
@@ -27,7 +28,7 @@ Future<void> _pumpAt(
 
   await tester.pumpWidget(
     Dependencies(
-      dependencies: AppDependencies(
+      dependencies: fakeDependencies(
         preferences: FakePreferencesService(),
         flags: const FeatureFlags.allOn(),
         buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),

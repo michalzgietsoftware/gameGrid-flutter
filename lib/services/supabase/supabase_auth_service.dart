@@ -1,0 +1,188 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../domain/app_error.dart';
+import '../../domain/result.dart';
+import '../../models/app_user.dart';
+import '../../models/auth_models.dart';
+import '../auth_service.dart';
+import '../error_mapper.dart';
+import '../supabase_provider.dart';
+
+/// [AuthService] on top of `supabase.auth` (GoTrueClient).
+///
+/// The client is read on every call, never in the constructor, so building the service does not
+/// touch `Supabase.instance` (the app may run with an invalid config).
+class SupabaseAuthService implements AuthService {
+  SupabaseAuthService({required this.provider, required this.siteUrl});
+
+  final SupabaseProvider provider;
+  final String siteUrl;
+
+  GoTrueClient get _auth => provider.client.auth;
+
+  /// Target of the emails (confirmation, reset). The plain site URL until the callback route exists (S15).
+  String get _redirectTo => siteUrl;
+
+  @override
+  AppUser? get currentUser {
+    try {
+      final user = _auth.currentUser;
+      return user == null ? null : _toAppUser(user);
+    } catch (_) {
+      // Supabase is not initialised (invalid config): there is no session.
+      return null;
+    }
+  }
+
+  @override
+  Stream<AuthEvent> get events {
+    try {
+      return _auth.onAuthStateChange.expand((state) {
+        final event = _toAuthEvent(state);
+        return event == null ? const <AuthEvent>[] : [event];
+      });
+    } catch (_) {
+      return const Stream<AuthEvent>.empty();
+    }
+  }
+
+  @override
+  Future<Result<AppUser>> signIn(String email, String password) async {
+    try {
+      final response = await _auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      final user = response.user;
+      if (user == null) {
+        return Err(Unknown(StateError('signInWithPassword returned no user')));
+      }
+      return Ok(_toAppUser(user));
+    } on AuthRetryableFetchException catch (e, st) {
+      return _fail(e, st);
+    } on AuthException {
+      // Generic on purpose: wrong password and unconfirmed email look the same to the user.
+      return const Err(Validation({}, null));
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+  }
+
+  @override
+  Future<Result<RegistrationOutcome>> signUp(
+    String email,
+    String password,
+  ) async {
+    try {
+      final response = await _auth.signUp(
+        email: email,
+        password: password,
+        emailRedirectTo: _redirectTo,
+      );
+      return Ok(
+        response.session != null
+            ? RegistrationOutcome.signedIn
+            : RegistrationOutcome.needsEmailVerification,
+      );
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+  }
+
+  @override
+  Future<Result<void>> signOut() async {
+    try {
+      await _auth.signOut();
+      return const Ok<void>(null);
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+  }
+
+  @override
+  Future<Result<void>> requestPasswordReset(String email) async {
+    try {
+      await _auth.resetPasswordForEmail(email, redirectTo: _redirectTo);
+      return const Ok<void>(null);
+    } on AuthRetryableFetchException catch (e, st) {
+      return _fail(e, st);
+    } on AuthException {
+      // Anti-enumeration: an unknown email gets the same success as a known one.
+      return const Ok<void>(null);
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+  }
+
+  @override
+  Future<Result<void>> setNewPassword(String newPassword) async {
+    try {
+      await _auth.updateUser(UserAttributes(password: newPassword));
+      return const Ok<void>(null);
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+  }
+
+  @override
+  Future<Result<void>> changePassword(
+    String oldPassword,
+    String newPassword,
+  ) async {
+    final user = currentUser;
+    if (user == null) return const Err(Unauthenticated());
+    try {
+      try {
+        await _auth.signInWithPassword(
+          email: user.email,
+          password: oldPassword,
+        );
+      } on AuthRetryableFetchException catch (e, st) {
+        return _fail(e, st);
+      } on AuthException {
+        return const Err(Validation({'oldPassword': 'invalid'}, null));
+      }
+      await _auth.updateUser(UserAttributes(password: newPassword));
+      // The password is already changed: a failed sign-out must not turn this into an Err.
+      try {
+        await _auth.signOut();
+      } catch (_) {}
+      return const Ok<void>(null);
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+  }
+
+  /// Maps a failure to [Network] for fetch failures (no response, or 5xx), otherwise through [mapError].
+  /// `mapError` does not classify [AuthRetryableFetchException] itself, so it is handled here.
+  Result<T> _fail<T>(Object e, StackTrace st) => Err<T>(
+    e is AuthRetryableFetchException ? const Network() : mapError(e, st),
+  );
+
+  /// Maps a Supabase auth event to the app's [AuthEvent]. Returns null for events the app ignores.
+  /// The initial session becomes signedIn or signedOut depending on whether a session is stored.
+  AuthEvent? _toAuthEvent(AuthState state) {
+    switch (state.event) {
+      case AuthChangeEvent.initialSession:
+        return state.session != null ? AuthEvent.signedIn : AuthEvent.signedOut;
+      case AuthChangeEvent.signedIn:
+        return AuthEvent.signedIn;
+      case AuthChangeEvent.signedOut:
+        return AuthEvent.signedOut;
+      case AuthChangeEvent.passwordRecovery:
+        return AuthEvent.passwordRecovery;
+      case AuthChangeEvent.tokenRefreshed:
+        return AuthEvent.tokenRefreshed;
+      default:
+        return null;
+    }
+  }
+
+  AppUser _toAppUser(User user) => AppUser(
+    id: user.id,
+    email: user.email ?? '',
+    emailConfirmedAt: user.emailConfirmedAt == null
+        ? null
+        : DateTime.tryParse(user.emailConfirmedAt!),
+  );
+}

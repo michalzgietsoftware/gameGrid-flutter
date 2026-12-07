@@ -12,6 +12,7 @@ import 'package:game_grid/pages/dev_gallery_page.dart';
 import 'package:game_grid/domain/build_info.dart';
 
 import '../fakes/fake_preferences_service.dart';
+import '../helpers/test_dependencies.dart';
 
 const _plWelcome = 'Panel ligi dla amatorskiej siatkówki';
 
@@ -20,7 +21,7 @@ const _plWelcome = 'Panel ligi dla amatorskiej siatkówki';
 Future<LocaleController> _pumpGallery(WidgetTester tester) async {
   final controller = LocaleController(FakePreferencesService());
   await controller.load();
-  final deps = AppDependencies(
+  final deps = fakeDependencies(
     preferences: FakePreferencesService(),
     flags: const FeatureFlags.allOn(),
     buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),

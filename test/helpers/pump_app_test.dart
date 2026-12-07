@@ -7,6 +7,7 @@ import 'package:game_grid/services/preferences_service.dart';
 import 'package:game_grid/domain/build_info.dart';
 
 import 'pump_app.dart';
+import 'test_dependencies.dart';
 
 class _NoopPreferences implements PreferencesService {
   @override
@@ -32,7 +33,7 @@ class _Probe extends StatelessWidget {
 }
 
 void main() {
-  final deps = AppDependencies(
+  final deps = fakeDependencies(
     preferences: _NoopPreferences(),
     flags: const FeatureFlags.allOn(),
     buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),

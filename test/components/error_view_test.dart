@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/components/error_view.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/feature_flags.dart';
@@ -8,6 +7,7 @@ import 'package:game_grid/services/preferences_service.dart';
 import 'package:game_grid/domain/build_info.dart';
 
 import '../helpers/pump_app.dart';
+import '../helpers/test_dependencies.dart';
 
 class _NoopPreferences implements PreferencesService {
   @override
@@ -20,7 +20,7 @@ class _NoopPreferences implements PreferencesService {
   Future<void> remove(String key) async {}
 }
 
-final _deps = AppDependencies(
+final _deps = fakeDependencies(
   preferences: _NoopPreferences(),
   flags: const FeatureFlags.allOn(),
   buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),

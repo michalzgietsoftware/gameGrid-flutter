@@ -1,6 +1,6 @@
 # S10 AuthService and SessionController
 
-**Status:** Draft | **Release:** v0.2.0 Auth & Profile | **ID:** S10
+**Status:** Done | **Release:** v0.2.0 Auth & Profile | **ID:** S10
 
 **Depends on:** `2026-12-06_0910a-system-users-bootstrap-and-dev-seed.md`, `2026-12-06_0920-service-fake-pattern-and-test-harness.md`, `2026-12-06_0910-supabase-bootstrap-and-app-config.md`
 
@@ -67,11 +67,11 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] `signIn` maps every auth failure to `Validation` with a generic 'invalid email or password' kind (old behaviour: no distinction between wrong password and unconfirmed email).
-- [ ] `resetPassword` returns `Ok` even when the email is unknown (anti-enumeration) except for network errors.
-- [ ] `changePassword(old,new)` = re-authenticate with `signInWithPassword` using the current email, then `updateUser`, then `signOut` (old behaviour). Wrong old password -> `Validation({'oldPassword': ...})`.
-- [ ] `SessionController.status` is `unknown` until the first auth event/`currentSession` read, then `signedIn` or `signedOut`; passwordRecovery event sets `recoveryPending=true`.
-- [ ] Redirect URLs come from `AppConfig.siteUrl` (S03).
+- [x] `signIn` maps every auth failure to `Validation` with a generic 'invalid email or password' kind (old behaviour: no distinction between wrong password and unconfirmed email).
+- [x] `resetPassword` returns `Ok` even when the email is unknown (anti-enumeration) except for network errors.
+- [x] `changePassword(old,new)` = re-authenticate with `signInWithPassword` using the current email, then `updateUser`, then `signOut` (old behaviour). Wrong old password -> `Validation({'oldPassword': ...})`.
+- [x] `SessionController.status` is `unknown` until the first auth event/`currentSession` read, then `signedIn` or `signedOut`; passwordRecovery event sets `recoveryPending=true`.
+- [x] Redirect URLs come from `AppConfig.siteUrl` (S03).
 
 ## Tests to write
 
@@ -84,9 +84,34 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [x] One commit for this spec only (branch dev, no PRs)
+
+## Backtrack
+
+Implementation deviations (S10 implementation, same change as the code):
+
+- `AuthEvent` and `RegistrationOutcome` live in `lib/models/auth_models.dart` (the spec left the location open). `AppUser` is in `lib/models/app_user.dart` without a Flutter or Supabase import; the mapping from the Supabase user is in `supabase/supabase_auth_service.dart`.
+- The controller is `lib/controllers/session_controller.dart` and listens to `AuthService.events` (the spec said `Stream<AuthChange>`, which is not an app type).
+- Added `SessionController.start()` (subscribes, and sets `signedIn` at once when a stored user exists). `bootstrapApp` calls it only when Supabase is configured.
+- Added `SessionController.clearRecoveryPending()`, needed by S15.
+- The initial session event is mapped to `signedIn` or `signedOut` (`initialSession` is not in the spec's event list). Other Supabase events (`userUpdated`, `mfaChallengeVerified`, `userDeleted`) are ignored.
+- Redirect URLs: a private `_redirectTo` getter in `SupabaseAuthService` returns `siteUrl` for both `emailRedirectTo` and `redirectTo`. S15 changes the callback path there.
+- `mapError` does not classify `AuthRetryableFetchException` (it becomes `Unknown`). `SupabaseAuthService` maps it to `Network` itself. Moving that case into `error_mapper.dart` would be cleaner; not done here to keep the change inside the listed files.
+- `signIn`: every `AuthException` becomes `Validation({}, null)`, except fetch failures, which become `Network` (a 5xx also counts as a fetch failure).
+- `requestPasswordReset`: every `AuthException` (including rate limits) returns `Ok`; fetch failures return `Err(Network)`.
+- `changePassword`: no current user gives `Unauthenticated`; a wrong old password gives `Validation({'oldPassword': 'invalid'}, null)`.
+- `currentUser` and `events` are not `Result` getters. They return null or an empty stream when the client cannot be read, so they never throw.
+- `SessionController.signOut()` returns `Future<void>` as specified, so a failed `Err` from the service is dropped. A sign-out failure is therefore not shown. Revisit if S16 needs it.
+- `setNewPassword` with no session gets `AuthSessionMissingException` (status 400), which `mapError` turns into `Validation`. The legacy "link expired" (401) message is not reproduced; S15 has to handle it.
+- Test wiring beyond the listed files: `test/helpers/test_dependencies.dart` gained `fakeDependencies(...)`, and about 9 widget and helper tests switched from `AppDependencies(` to it. `test/app_bootstrap_test.dart` mocks the Supabase client so `start()` runs without the network.
+- No `lib/models/CLAUDE.md` was created: the root CLAUDE.md does not list a micro map for `lib/models/`.
+- `signIn` returns `Err(Unknown)` when Supabase returns no user (no session data to map).
+- With an invalid config `session.start()` is never called, so the status stays `unknown` permanently; `ConfigErrorPage` is shown instead, so no screen depends on it.
+- `changePassword`: a `signOut` failure after a successful `updateUser` is ignored and the method returns `Ok` (the password did change).
+
+Open question (unchanged, still open): registration with an already-registered email may return an obfuscated success (no error) when confirmation is on. Not verified against a live project. The `signUp` tests cover only the two response shapes given by the mocked client.

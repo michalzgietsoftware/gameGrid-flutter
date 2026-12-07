@@ -7,6 +7,7 @@
 ```
 base_controller.dart - LoadableController mixin: ViewState {idle, loading, ready, error}, AppError? error, run(action) maps Err to error, no notify after dispose
 locale_controller.dart - LocaleController: language override (null = system), persisted under `pref_locale` via PreferencesService
+session_controller.dart - SessionController (S10): SessionStatus {unknown, signedIn, signedOut}, user, recoveryPending; start() once, listens to AuthService.events; signOut(); clearRecoveryPending()
 ```
 
 Planned: auth_controller.dart, leagues_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).

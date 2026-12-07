@@ -2,10 +2,12 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_bootstrap.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/services/app_config.dart';
 import 'package:game_grid/services/supabase_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'fakes/fake_preferences_service.dart';
 
@@ -23,13 +25,23 @@ const _invalid = AppConfig(
   envName: '',
 );
 
-/// Records how often Supabase would be initialised; never touches the network.
+class _MockSupabaseClient extends Mock implements SupabaseClient {}
+
+class _MockGoTrue extends Mock implements GoTrueClient {}
+
+/// Records how often Supabase would be initialised. Returns a provider over a mocked client
+/// (no session, no events), so `SessionController.start()` runs without the network.
 class _InitRecorder {
   int calls = 0;
 
   Future<SupabaseProvider> call(AppConfig config) async {
     calls++;
-    return SupabaseProvider();
+    final auth = _MockGoTrue();
+    when(() => auth.currentUser).thenReturn(null);
+    when(() => auth.onAuthStateChange).thenAnswer((_) => const Stream.empty());
+    final client = _MockSupabaseClient();
+    when(() => client.auth).thenReturn(auth);
+    return SupabaseProvider(client: client);
   }
 }
 

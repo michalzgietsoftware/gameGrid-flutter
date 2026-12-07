@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/components/app_logo.dart';
 import 'package:game_grid/components/team_avatar.dart';
 import 'package:game_grid/domain/feature_flags.dart';
@@ -13,6 +12,7 @@ import 'package:game_grid/domain/build_info.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/pump_app.dart';
+import '../helpers/test_dependencies.dart';
 
 class _NoopPreferences implements PreferencesService {
   @override
@@ -31,7 +31,7 @@ class _MockRequest extends Mock implements HttpClientRequest {}
 
 class _MockResponse extends Mock implements HttpClientResponse {}
 
-final _deps = AppDependencies(
+final _deps = fakeDependencies(
   preferences: _NoopPreferences(),
   flags: const FeatureFlags.allOn(),
   buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),

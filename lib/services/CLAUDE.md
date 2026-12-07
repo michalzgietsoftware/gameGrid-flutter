@@ -9,10 +9,11 @@ app_config.dart   - AppConfig: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NA
 supabase_provider.dart - SupabaseProvider: owns the one SupabaseClient (only class reading Supabase.instance); test seam via constructor
 preferences_service.dart - PreferencesService interface (getString/setString/remove) and SharedPreferencesService, the only code importing shared_preferences
 error_mapper.dart - mapError(Object, StackTrace) -> AppError: maps PostgrestException, AuthException, network and timeout errors; anything else -> Unknown
-supabase/         - the only folder for Supabase implementations of the interfaces above (one README.md, then supabase_<area>_service.dart per area); every method returns Future<Result<T>>
+auth_service.dart - AuthService interface (S10): currentUser, events (AuthEvent stream), signIn, signUp, signOut, requestPasswordReset, setNewPassword, changePassword; all return Result
+supabase/         - the only folder for Supabase implementations of the interfaces above (one README.md, then supabase_<area>_service.dart per area, e.g. supabase_auth_service.dart); every method returns Future<Result<T>>
 ```
 
-Planned: one abstract interface per area here, e.g. league_repository.dart (interface), with its Supabase implementation in supabase/ as supabase_league_repository.dart; auth_service.dart.
+Planned: one abstract interface per area here, e.g. league_repository.dart (interface), with its Supabase implementation in supabase/ as supabase_league_repository.dart.
 
 ## Who calls whom
 

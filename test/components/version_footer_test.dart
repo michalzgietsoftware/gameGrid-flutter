@@ -7,8 +7,9 @@ import 'package:game_grid/domain/feature_flags.dart';
 
 import '../fakes/fake_preferences_service.dart';
 import '../helpers/pump_app.dart';
+import '../helpers/test_dependencies.dart';
 
-AppDependencies _deps(String version) => AppDependencies(
+AppDependencies _deps(String version) => fakeDependencies(
   preferences: FakePreferencesService(),
   flags: const FeatureFlags.allOn(),
   buildInfo: BuildInfo(version: version, envName: 'local'),
