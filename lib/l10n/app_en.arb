@@ -53,5 +53,21 @@
   "commonLanguage": "Language",
   "@commonLanguage": {
     "description": "Label for the language setting."
+  },
+  "routerPlaceholderBody": "This screen is not built yet.",
+  "@routerPlaceholderBody": {
+    "description": "Shown on placeholder routes until their screen is built."
+  },
+  "notFoundTitle": "Page not found",
+  "@notFoundTitle": {
+    "description": "Title of the 404 page."
+  },
+  "notFoundBody": "The page you are looking for does not exist.",
+  "@notFoundBody": {
+    "description": "Body text of the 404 page."
+  },
+  "notFoundGoHome": "Go to home page",
+  "@notFoundGoHome": {
+    "description": "Button on the 404 page that opens the landing page."
   }
 }

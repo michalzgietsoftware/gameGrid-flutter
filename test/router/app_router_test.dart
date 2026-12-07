@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/pages/home_page.dart';
+import 'package:game_grid/pages/not_found_page.dart';
+import 'package:game_grid/pages/placeholder_page.dart';
+import 'package:game_grid/router/app_router.dart';
+import 'package:game_grid/router/routes.dart';
+import 'package:go_router/go_router.dart';
+
+Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
+  final router = createRouter();
+  await tester.pumpWidget(
+    MaterialApp.router(
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ),
+  );
+  router.go(location);
+  await tester.pumpAndSettle();
+  return router;
+}
+
+PlaceholderPage placeholderOf(WidgetTester tester) =>
+    tester.widget<PlaceholderPage>(find.byType(PlaceholderPage));
+
+void main() {
+  group('route table', () {
+    final cases = <String, String>{
+      '/login': Routes.login,
+      '/register': Routes.register,
+      '/reset-password': Routes.resetPassword,
+      '/update-password': Routes.updatePassword,
+      '/profile': Routes.profile,
+      '/dashboard': Routes.dashboard,
+      '/leagues/abc-123': Routes.league,
+      '/matches/9f1c2d3e': Routes.match,
+      '/policies/volleyref': Routes.policyVolleyref,
+      '/policies/volleyref/pl': Routes.policyVolleyrefPl,
+    };
+
+    for (final entry in cases.entries) {
+      testWidgets('${entry.key} shows the placeholder for ${entry.value}', (
+        tester,
+      ) async {
+        await pumpRouter(tester, entry.key);
+
+        expect(find.byType(PlaceholderPage), findsOneWidget);
+        expect(placeholderOf(tester).routeName, entry.value);
+        expect(find.byType(NotFoundPage), findsNothing);
+      });
+    }
+
+    testWidgets('landing path shows the home page', (tester) async {
+      await pumpRouter(tester, Routes.landing);
+
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('league page parses ?tab= and defaults to teams', (
+      tester,
+    ) async {
+      await pumpRouter(tester, '/leagues/abc?tab=schedule');
+      expect(placeholderOf(tester).note, 'schedule');
+
+      await pumpRouter(tester, '/leagues/abc?tab=standings');
+      expect(placeholderOf(tester).note, 'standings');
+
+      await pumpRouter(tester, '/leagues/abc');
+      expect(placeholderOf(tester).note, 'teams');
+
+      await pumpRouter(tester, '/leagues/abc?tab=bogus');
+      expect(placeholderOf(tester).note, 'teams');
+    });
+  });
+
+  group('not found', () {
+    testWidgets('unknown path shows NotFoundPage', (tester) async {
+      await pumpRouter(tester, '/no/such/page');
+
+      expect(find.byType(NotFoundPage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+    });
+
+    testWidgets('404 link goes back to the landing page', (tester) async {
+      await pumpRouter(tester, '/no/such/page');
+      await tester.tap(find.byType(TextButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+  });
+
+  group('LeagueTab.fromQuery', () {
+    test('maps known names and falls back to teams', () {
+      expect(LeagueTab.fromQuery('teams'), LeagueTab.teams);
+      expect(LeagueTab.fromQuery('schedule'), LeagueTab.schedule);
+      expect(LeagueTab.fromQuery('standings'), LeagueTab.standings);
+      expect(LeagueTab.fromQuery(null), LeagueTab.teams);
+      expect(LeagueTab.fromQuery('Schedule'), LeagueTab.teams);
+    });
+  });
+}

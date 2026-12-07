@@ -47,4 +47,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonLanguage => 'Language';
+
+  @override
+  String get routerPlaceholderBody => 'This screen is not built yet.';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundBody => 'The page you are looking for does not exist.';
+
+  @override
+  String get notFoundGoHome => 'Go to home page';
 }

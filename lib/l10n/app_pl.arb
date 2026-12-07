@@ -11,5 +11,9 @@
   "commonEdit": "Edytuj",
   "commonLoading": "Ładowanie...",
   "commonRequired": "Pole {field} jest wymagane",
-  "commonLanguage": "Język"
+  "commonLanguage": "Język",
+  "routerPlaceholderBody": "Ten ekran nie jest jeszcze gotowy.",
+  "notFoundTitle": "Nie znaleziono strony",
+  "notFoundBody": "Strona, której szukasz, nie istnieje.",
+  "notFoundGoHome": "Przejdź na stronę główną"
 }

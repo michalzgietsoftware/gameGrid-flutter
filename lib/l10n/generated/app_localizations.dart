@@ -169,6 +169,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get commonLanguage;
+
+  /// Shown on placeholder routes until their screen is built.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen is not built yet.'**
+  String get routerPlaceholderBody;
+
+  /// Title of the 404 page.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get notFoundTitle;
+
+  /// Body text of the 404 page.
+  ///
+  /// In en, this message translates to:
+  /// **'The page you are looking for does not exist.'**
+  String get notFoundBody;
+
+  /// Button on the 404 page that opens the landing page.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home page'**
+  String get notFoundGoHome;
 }
 
 class _AppLocalizationsDelegate

@@ -7,13 +7,15 @@
 ```
 home_page.dart   - placeholder landing page (shows whether Supabase is configured)
 config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names
+placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern
+not_found_page.dart - 404 for unknown paths, with a link to the landing page
 ```
 
 Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match, pages/auth), each with its own `CLAUDE.md` once it has more than ~5 files.
 
 ## Who calls whom
 
-`lib/app.dart` (go_router) -> pages -> controllers + lib/components. Controllers are injected via constructor (no global singletons, no `GlobalKey`).
+`lib/router/app_router.dart` (go_router) -> pages -> controllers + lib/components. Controllers are injected via constructor (no global singletons, no `GlobalKey`).
 
 ## Invariants
 
@@ -24,6 +26,6 @@ Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, 
 
 ## Where new behaviour goes
 
-New screen -> a file here plus a `GoRoute` in `lib/app.dart`. Reusable widget used by 2+ screens -> lib/components.
+New screen -> a file here plus a `GoRoute` in `lib/router/app_router.dart` (replace its PlaceholderPage builder). Reusable widget used by 2+ screens -> lib/components.
 
 Size: soft limit ~400 LOC per file; extract widgets into components or a feature widgets folder.

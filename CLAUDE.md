@@ -39,6 +39,7 @@ lib/
   controllers/   # ChangeNotifier controllers: all screen logic
   models/        # plain data classes (fromJson / toJson)
   pages/         # thin screens (views)
+  router/        # go_router route table (URL contract), 404 handling
   components/    # shared presentation widgets
   design/        # tokens (colours, spacing, radii, layout) and light/dark themes
   services/      # Supabase access wrappers (only place that imports supabase_flutter)
@@ -87,7 +88,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
 - `agent_docs/error-codes.md` - backend error codes (Postgres, PostgREST, Auth) and their `AppError` mapping
 - `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME), config/ files
-- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
+- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/router/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes
 - Skill `.claude/skills/claude-md-audit/SKILL.md` - audits all CLAUDE.md files

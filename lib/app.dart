@@ -6,7 +6,7 @@ import 'controllers/locale_controller.dart';
 import 'design/app_theme.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'pages/config_error_page.dart';
-import 'pages/home_page.dart';
+import 'router/app_router.dart';
 import 'services/app_config.dart';
 import 'services/supabase_provider.dart';
 
@@ -18,20 +18,7 @@ class GameGridApp extends StatelessWidget {
     this.supabase,
     this.localeController,
   }) : _locale = localeController ?? ValueNotifier<Locale?>(null),
-       _router = GoRouter(
-         routes: [
-           GoRoute(
-             path: '/',
-             builder: (context, state) {
-               final problems = config.validate();
-               if (problems.isNotEmpty) {
-                 return ConfigErrorPage(problems: problems);
-               }
-               return HomePage(supabaseConfigured: config.isSupabaseConfigured);
-             },
-           ),
-         ],
-       );
+       _router = createRouter();
 
   final AppConfig config;
 
@@ -63,6 +50,14 @@ class GameGridApp extends StatelessWidget {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: _router,
+        // Invalid configuration replaces every route, not only `/`.
+        builder: (context, child) {
+          final problems = config.validate();
+          if (problems.isNotEmpty) {
+            return ConfigErrorPage(problems: problems);
+          }
+          return child!;
+        },
       ),
     );
   }

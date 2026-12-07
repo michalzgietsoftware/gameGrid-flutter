@@ -19,6 +19,7 @@ controllers/base_controller_test.dart - LoadableController: idle, loading -> rea
 helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of returns the injected deps
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
 fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
+router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery)
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
 ```
 

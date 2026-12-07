@@ -1,6 +1,6 @@
 # S06 go_router skeleton and route table
 
-**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S06
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S06
 
 **Depends on:** `2026-12-06_0900-app-shell-theme-layout.md`
 
@@ -48,10 +48,10 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] All routes in the section-1 table exist (except `/api-test` and `/api/**`).
-- [ ] `/leagues/:leagueId` accepts `?tab=teams|schedule|standings`.
-- [ ] Web: path URL strategy (no `#`) via `usePathUrlStrategy()` in `main.dart`; hosting rewrite rule documented (S53).
-- [ ] Unknown paths show `NotFoundPage`.
+- [x] All routes in the section-1 table exist (except `/api-test` and `/api/**`).
+- [x] `/leagues/:leagueId` accepts `?tab=teams|schedule|standings`.
+- [x] Web: path URL strategy (no `#`) via `usePathUrlStrategy()` in `main.dart`; hosting rewrite rule documented (S53).
+- [x] Unknown paths show `NotFoundPage`.
 
 ## Tests to write
 
@@ -63,9 +63,9 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/CLAUDE.md`; this repo uses CLAUDE.md) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
