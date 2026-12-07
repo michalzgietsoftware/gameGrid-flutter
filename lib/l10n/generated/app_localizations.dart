@@ -799,6 +799,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Archive'**
   String get commonArchive;
+
+  /// Teams tab: button that opens the add-team dialog (S27). Disabled with the frozen tooltip once the league has started.
+  ///
+  /// In en, this message translates to:
+  /// **'Add team'**
+  String get teamsAdd;
+
+  /// Teams tab empty state: the league has no teams yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No teams. Add the first team to start.'**
+  String get teamsEmpty;
 }
 
 class _AppLocalizationsDelegate

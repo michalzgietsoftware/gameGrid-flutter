@@ -15,6 +15,8 @@ Parity with DLG-DELETE-TEAM.
 ## Non-goals
 
 - No hard delete; no restore.
+- S26 seam: this spec must replace the no-op `onAdd` / `onEdit` / `onDelete` callbacks that `LeagueDetailPage` passes to `TeamsTab` (`lib/pages/league/teams_tab.dart`), wiring the real dialog or action.
+
 
 ## Legacy behaviour reference
 

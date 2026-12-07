@@ -405,4 +405,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonArchive => 'Archive';
+
+  @override
+  String get teamsAdd => 'Add team';
+
+  @override
+  String get teamsEmpty => 'No teams. Add the first team to start.';
 }

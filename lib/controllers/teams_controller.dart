@@ -1,0 +1,89 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/app_error.dart';
+import '../domain/result.dart';
+import '../models/team.dart';
+import '../services/team_service.dart';
+import 'base_controller.dart';
+
+/// Teams tab (S26): the teams of one league, and the mutations S27 and S28 use.
+///
+/// [load] is the first fetch and the retry after an error; it shows [ViewState.loading]. A successful
+/// add, update or remove refreshes the list in the background, so [teams] reflects the server. A
+/// failed mutation returns its [Err] and leaves [teams] and the state as they were: the caller shows
+/// the message. A failed background refresh after a successful mutation keeps the last list on screen
+/// (the state stays ready) and sets [refreshError]; it never replaces the list with the error view.
+/// The controller does not check the league status; the page consults `LeagueRules`.
+class TeamsController extends ChangeNotifier with LoadableController {
+  TeamsController(this._service, this.leagueId);
+
+  final TeamService _service;
+  final String leagueId;
+
+  List<Team> _teamList = const [];
+  AppError? _refreshError;
+
+  /// The teams of the last successful fetch, ordered by name (the service orders them).
+  List<Team> get teams => List.unmodifiable(_teamList);
+
+  /// The error of the last background refresh that failed, or null. Cleared by the next successful
+  /// fetch. The list stays on screen while this is set.
+  AppError? get refreshError => _refreshError;
+
+  /// First fetch, or retry after an error. Shows [ViewState.loading].
+  Future<void> load() => run(_fetch);
+
+  /// Adds a team, then refreshes the list. A [Conflict] (duplicate name) is returned as is.
+  Future<Result<Team>> add(String name, String? logoUrl) async {
+    final result = await _service.add(leagueId, name: name, logoUrl: logoUrl);
+    if (result is Ok<Team>) await _refresh();
+    return result;
+  }
+
+  /// Changes the name and/or logo of [team], then refreshes the list.
+  Future<Result<Team>> update(
+    Team team, {
+    String? name,
+    String? logoUrl,
+  }) async {
+    final result = await _service.update(team.id, name: name, logoUrl: logoUrl);
+    if (result is Ok<Team>) await _refresh();
+    return result;
+  }
+
+  /// Anonymising delete of [team] (the row is kept), then refreshes the list.
+  Future<Result<void>> remove(Team team) async {
+    final result = await _service.anonymizeDelete(team);
+    if (result is Ok<void>) await _refresh();
+    return result;
+  }
+
+  /// Background refresh after a mutation. Never enters [ViewState.loading]. On failure the list and
+  /// the state stay as they were and [refreshError] is set.
+  Future<void> _refresh() async {
+    final result = await _service.list(leagueId);
+    switch (result) {
+      case Ok<List<Team>>(:final value):
+        await run(() async => _apply(value), showLoading: false);
+      case Err<List<Team>>(:final error):
+        _refreshError = error;
+        notifyListeners();
+    }
+  }
+
+  Future<Result<void>> _fetch() async {
+    final result = await _service.list(leagueId);
+    return switch (result) {
+      Ok<List<Team>>(:final value) => _apply(value),
+      Err<List<Team>>(:final error) => _fail(error),
+    };
+  }
+
+  Result<void> _apply(List<Team> value) {
+    _teamList = value;
+    _refreshError = null;
+    return const Ok<void>(null);
+  }
+
+  Result<void> _fail(AppError error) => Err<void>(error);
+}

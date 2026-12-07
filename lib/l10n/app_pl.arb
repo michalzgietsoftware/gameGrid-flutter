@@ -155,5 +155,7 @@
   "archiveLeagueTitle": "Archiwizuj ligę",
   "archiveLeagueBody": "Archiwizacja ukrywa ligę w panelu, ale zachowuje drużyny, mecze i wyniki.",
   "archiveLeagueDone": "Liga \"{name}\" została zarchiwizowana",
-  "commonArchive": "Archiwizuj"
+  "commonArchive": "Archiwizuj",
+  "teamsAdd": "Dodaj drużynę",
+  "teamsEmpty": "Brak drużyn. Dodaj pierwszą, aby zacząć."
 }

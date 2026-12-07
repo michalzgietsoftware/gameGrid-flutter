@@ -165,9 +165,9 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S25 | Team model and TeamService | `2026-12-06_1100-team-model-and-service.md` | Done | deps: S18 |
-| S26 | Teams tab: list and frozen states | `2026-12-06_1105-team-list-tab.md` | Draft | deps: S25, S21, S22 |
-| S27 | Team create / edit dialogs | `2026-12-06_1110-team-create-edit-dialogs.md` | Draft | deps: S26 |
-| S28 | Delete team (anonymise) action | `2026-12-06_1115-team-delete-anonymize.md` | Draft | deps: S26, S07 |
+| S26 | Teams tab: list and frozen states | `2026-12-06_1105-team-list-tab.md` | Done | deps: S25, S21, S22 |
+| S27 | Team create / edit dialogs | `2026-12-06_1110-team-create-edit-dialogs.md` | Draft | deps: S26; replaces the no-op `onAdd` / `onEdit` seam of `TeamsTab` (S26) |
+| S28 | Delete team (anonymise) action | `2026-12-06_1115-team-delete-anonymize.md` | Draft | deps: S26, S07; replaces the no-op `onDelete` seam of `TeamsTab` (S26) |
 | S30 | Schedule generator (pure Dart port) | `2026-12-06_1125-schedule-generator-domain.md` | Draft | deps: S04 |
 | S31 | Schedule generation service and controller | `2026-12-06_1130-schedule-generation-service-and-controller.md` | Draft | deps: S30, S25, S18 |
 | S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Draft | deps: S31, S26, S22 |

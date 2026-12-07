@@ -13,6 +13,7 @@ import 'package:game_grid/models/league.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/league/league_header.dart';
 import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/teams_tab.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
@@ -96,8 +97,7 @@ Finder _tab(String label) => find.widgetWithText(Tab, label);
 
 /// The tab body widgets that are on stage (the TabBarView keeps the others off stage).
 Finder get _onStageTab => find.byWidgetPredicate(
-  (w) =>
-      w is LeagueTeamsTab || w is LeagueScheduleTab || w is LeagueStandingsTab,
+  (w) => w is TeamsTab || w is LeagueScheduleTab || w is LeagueStandingsTab,
   skipOffstage: true,
 );
 
@@ -183,7 +183,7 @@ void main() {
       expect(_tab('Teams'), findsOneWidget);
       expect(_tab('Schedule'), findsOneWidget);
       expect(_tab('Standings'), findsOneWidget);
-      expect(find.byType(LeagueTeamsTab), findsOneWidget);
+      expect(find.byType(TeamsTab), findsOneWidget);
     });
 
     testWidgets('tapping a tab shows it and writes ?tab= with replace', (
@@ -211,7 +211,7 @@ void main() {
       await _pump(tester, location: '/leagues/l1?tab=standings');
 
       expect(find.byType(LeagueStandingsTab), findsOneWidget);
-      expect(find.byType(LeagueTeamsTab), findsNothing);
+      expect(find.byType(TeamsTab), findsNothing);
     });
 
     testWidgets('a URL change moves the selected tab', (tester) async {
@@ -227,7 +227,7 @@ void main() {
     testWidgets('unknown tab value falls back to Teams', (tester) async {
       await _pump(tester, location: '/leagues/l1?tab=bogus');
 
-      expect(find.byType(LeagueTeamsTab), findsOneWidget);
+      expect(find.byType(TeamsTab), findsOneWidget);
     });
   });
 
@@ -243,7 +243,7 @@ void main() {
 
       expect(find.text('League not found.'), findsOneWidget);
       expect(find.text('Not found.'), findsNothing);
-      expect(find.byType(LeagueTeamsTab), findsNothing);
+      expect(find.byType(TeamsTab), findsNothing);
     });
 
     testWidgets("another user's league shows the same not-found text", (
@@ -297,7 +297,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Summer Cup'), findsWidgets);
-      expect(find.byType(LeagueTeamsTab), findsOneWidget);
+      expect(find.byType(TeamsTab), findsOneWidget);
     });
   });
 

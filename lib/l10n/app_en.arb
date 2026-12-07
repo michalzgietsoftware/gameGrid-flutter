@@ -527,5 +527,13 @@
   "commonArchive": "Archive",
   "@commonArchive": {
     "description": "Generic archive action label, used as the archive confirm button (S23)."
+  },
+  "teamsAdd": "Add team",
+  "@teamsAdd": {
+    "description": "Teams tab: button that opens the add-team dialog (S27). Disabled with the frozen tooltip once the league has started."
+  },
+  "teamsEmpty": "No teams. Add the first team to start.",
+  "@teamsEmpty": {
+    "description": "Teams tab empty state: the league has no teams yet."
   }
 }

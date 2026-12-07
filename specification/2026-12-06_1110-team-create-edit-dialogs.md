@@ -15,6 +15,8 @@ Parity with DLG-ADD-TEAM / DLG-EDIT-TEAM.
 ## Non-goals
 
 - No image upload (S29).
+- S26 seam: this spec must replace the no-op `onAdd` / `onEdit` / `onDelete` callbacks that `LeagueDetailPage` passes to `TeamsTab` (`lib/pages/league/teams_tab.dart`), wiring the real dialog or action.
+
 
 ## Legacy behaviour reference
 

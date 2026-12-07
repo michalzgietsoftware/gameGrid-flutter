@@ -7,13 +7,22 @@ import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
+import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
+import '../../domain/league_rules.dart';
 import '../../models/league.dart';
+import '../../models/team.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'league_header.dart';
 import 'league_tabs.dart';
+import 'teams_tab.dart';
+
+/// Placeholder callbacks for the Teams tab until S27 (create and edit dialogs) and S28 (delete) wire
+/// them: the buttons show and respond to taps, but nothing happens yet.
+void _teamActionNotWired() {}
+void _teamNotWired(Team team) {}
 
 /// Number of tabs: Teams, Schedule, Standings, in [LeagueTab] order.
 const int _tabCount = 3;
@@ -41,6 +50,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     with SingleTickerProviderStateMixin {
   bool _initialised = false;
   late LeagueDetailController _controller;
+  late TeamsController _teams;
   late final TabController _tabs;
 
   @override
@@ -59,6 +69,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     if (_initialised) return;
     _initialised = true;
     _controller = _createController();
+    _teams = _createTeams();
   }
 
   @override
@@ -67,7 +78,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     if (widget.leagueId != oldWidget.leagueId) {
       // Another league on the same route: never show the previous one under the new id.
       _controller.dispose();
+      _teams.dispose();
       _controller = _createController();
+      _teams = _createTeams();
     }
     // URL changed (back or forward, or a link): move the tab bar to match. A tap already did.
     if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
@@ -76,6 +89,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   LeagueDetailController _createController() =>
       LeagueDetailController(Dependencies.of(context).leagues, widget.leagueId)
         ..load();
+
+  TeamsController _createTeams() =>
+      TeamsController(Dependencies.of(context).teams, widget.leagueId)..load();
 
   /// A finished tap or swipe on a tab writes the tab to the URL. A changed URL is handled in
   /// [didUpdateWidget], so the two never loop: the index already matches the route then.
@@ -89,6 +105,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   @override
   void dispose() {
     _tabs.dispose();
+    _teams.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -118,7 +135,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     }
     if (league == null) return const LoadingView();
     final l10n = AppLocalizations.of(context);
-    final lifecycle = Dependencies.of(context).flags.lifecycle;
+    final deps = Dependencies.of(context);
+    final lifecycle = deps.flags.lifecycle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -135,7 +153,14 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
           child: TabBarView(
             controller: _tabs,
             children: [
-              LeagueTeamsTab(controller: _controller),
+              TeamsTab(
+                controller: _teams,
+                league: league,
+                rules: LeagueRules(deps.flags),
+                onAdd: _teamActionNotWired,
+                onEdit: _teamNotWired,
+                onDelete: _teamNotWired,
+              ),
               LeagueScheduleTab(controller: _controller),
               LeagueStandingsTab(controller: _controller),
             ],

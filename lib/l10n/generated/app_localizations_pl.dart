@@ -405,4 +405,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get commonArchive => 'Archiwizuj';
+
+  @override
+  String get teamsAdd => 'Dodaj drużynę';
+
+  @override
+  String get teamsEmpty => 'Brak drużyn. Dodaj pierwszą, aby zacząć.';
 }
