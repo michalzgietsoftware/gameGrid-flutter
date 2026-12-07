@@ -54,7 +54,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S01 | App shell, theme and responsive layout scaffold | `2026-12-06_0900-app-shell-theme-layout.md` | Draft | deps: - |
+| S01 | App shell, theme and responsive layout scaffold | `2026-12-06_0900-app-shell-theme-layout.md` | Done | deps: - |
 | S73 | App branding and default team logo from the VolleyRef asset | `2026-12-06_0900a-app-branding-and-default-team-logo.md` | Draft | deps: S01; NEW: reuses VolleyRef logo |
 | S02 | Localisation EN + PL, locale controller, ARB sync test | `2026-12-06_0905-l10n-en-pl-and-locale-controller.md` | Draft | deps: S01 |
 | S03 | Supabase client bootstrap and environment config | `2026-12-06_0910-supabase-bootstrap-and-app-config.md` | Draft | deps: - |

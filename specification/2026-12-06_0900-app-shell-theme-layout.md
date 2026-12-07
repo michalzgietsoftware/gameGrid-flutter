@@ -1,6 +1,6 @@
 # S01 App shell, theme and responsive layout scaffold
 
-**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S01
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S01
 
 **Depends on:** none
 
@@ -52,10 +52,10 @@ Keep tokens in plain Dart constants; do not add a theming package. Dark mode is 
 
 ## Acceptance criteria
 
-- [ ] `AppTheme.light()` and `.dark()` exist and are used by `GameGridApp` (`themeMode: system`).
-- [ ] `AppScaffold` limits content width to 1100 dp and keeps a 16 dp gutter below 600 dp.
-- [ ] Status colours for PLANNED / STARTED / FINISHED defined once in `AppColors` (used by S19/S22).
-- [ ] No literal colour or spacing numbers outside `lib/design/` in files created by this spec.
+- [x] `AppTheme.light()` and `.dark()` exist and are used by `GameGridApp` (`themeMode: system`).
+- [x] `AppScaffold` limits content width to 1100 dp and keeps a 16 dp gutter below 600 dp.
+- [x] Status colours for PLANNED / STARTED / FINISHED defined once in `AppColors` (used by S19/S22).
+- [x] No literal colour or spacing numbers outside `lib/design/` in files created by this spec.
 
 ## Tests to write
 
@@ -68,9 +68,9 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

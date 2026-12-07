@@ -7,9 +7,12 @@
 ```
 app_smoke_test.dart   - boots GameGridApp and checks the placeholder page
 services/app_config_test.dart - AppConfig: empty and TODO values mean not configured
+components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp)
+components/breakpoints_test.dart - isWide threshold at 840 dp
+design/app_theme_test.dart - light and dark themes build and differ in brightness
 ```
 
-Planned folders (create with the first test): controllers, services, domain, components, pages, fakes (shared fake services).
+Planned folders (create with the first test): controllers, domain, pages, fakes (shared fake services).
 
 ## Who calls whom
 

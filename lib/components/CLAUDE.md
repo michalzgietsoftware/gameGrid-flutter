@@ -4,7 +4,10 @@
 
 ## File map
 
-Currently empty (only this guide).
+```
+app_scaffold.dart - AppScaffold: app bar, SafeArea, content capped at 1100 dp, 16 dp gutter
+breakpoints.dart  - isWide(context): true at >= 840 dp
+```
 
 ## Who calls whom
 

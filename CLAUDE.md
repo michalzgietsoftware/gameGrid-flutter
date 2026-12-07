@@ -39,6 +39,7 @@ lib/
   models/        # plain data classes (fromJson / toJson)
   pages/         # thin screens (views)
   components/    # shared presentation widgets
+  design/        # tokens (colours, spacing, radii, layout) and light/dark themes
   services/      # Supabase access wrappers (only place that imports supabase_flutter)
   domain/        # pure Dart rules: standings, schedule, set validation
   l10n/          # app_en.arb, app_pl.arb (+ generated/)
@@ -82,7 +83,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/auth-and-email.md` - Supabase Auth, custom SMTP, SPF/DKIM/DMARC, invitations
 - `agent_docs/ci-cd.md` - workflows, Netlify hosting, TODO secrets checklist, branch protection
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
-- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
+- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes
 - Skill `.claude/skills/claude-md-audit/SKILL.md` - audits all CLAUDE.md files
