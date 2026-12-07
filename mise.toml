@@ -38,6 +38,7 @@ run = "scripts/run_dev.sh"
 [tasks.run-local]
 description = "Run the app against the local Supabase stack (needs db-start); extra args go to flutter run"
 run = "scripts/run_local.sh"
+raw = true # attach stdin/TTY so flutter run gets r (hot reload) and R (hot restart)
 
 [tasks.analyze]
 run = "flutter analyze"
