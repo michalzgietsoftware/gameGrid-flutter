@@ -913,6 +913,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Team deleted successfully!'**
   String get teamDeleted;
+
+  /// Button on the Teams tab that generates the league schedule (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Generate schedule'**
+  String get scheduleGenerate;
+
+  /// Generate schedule button label while the schedule is being generated (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Generating...'**
+  String get scheduleGenerating;
+
+  /// Info box and disabled-button tooltip when the league has fewer than 4 teams (S32). {count} is the current number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 4 teams are required (currently: {count}/4 teams).'**
+  String scheduleMinTeams(int count);
+
+  /// Success message after the schedule was generated (S32), as a snackbar and inline. {count} is the number of matches created.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule generated! ({count} matches)'**
+  String scheduleGenerated(int count);
+
+  /// Title of the help dialog about how the schedule is generated, and the info button's label (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Circle method'**
+  String get scheduleInfoTitle;
+
+  /// Body of the help dialog about the circle method used for the schedule (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.'**
+  String get scheduleInfoBody;
 }
 
 class _AppLocalizationsDelegate

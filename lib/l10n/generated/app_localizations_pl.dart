@@ -467,4 +467,27 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get teamDeleted => 'Drużyna usunięta!';
+
+  @override
+  String get scheduleGenerate => 'Generuj terminarz';
+
+  @override
+  String get scheduleGenerating => 'Generowanie...';
+
+  @override
+  String scheduleMinTeams(int count) {
+    return 'Wymagane są co najmniej 4 drużyny (obecnie: $count/4).';
+  }
+
+  @override
+  String scheduleGenerated(int count) {
+    return 'Terminarz wygenerowany! ($count meczów)';
+  }
+
+  @override
+  String get scheduleInfoTitle => 'Metoda kołowa';
+
+  @override
+  String get scheduleInfoBody =>
+      'Każda drużyna gra z każdą inną dwa razy (dom i wyjazd). Drużyny rotują w kole, aby równomiernie rozkładać mecze u siebie i na wyjeździe.';
 }

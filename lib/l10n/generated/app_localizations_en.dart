@@ -466,4 +466,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamDeleted => 'Team deleted successfully!';
+
+  @override
+  String get scheduleGenerate => 'Generate schedule';
+
+  @override
+  String get scheduleGenerating => 'Generating...';
+
+  @override
+  String scheduleMinTeams(int count) {
+    return 'At least 4 teams are required (currently: $count/4 teams).';
+  }
+
+  @override
+  String scheduleGenerated(int count) {
+    return 'Schedule generated! ($count matches)';
+  }
+
+  @override
+  String get scheduleInfoTitle => 'Circle method';
+
+  @override
+  String get scheduleInfoBody =>
+      'Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.';
 }

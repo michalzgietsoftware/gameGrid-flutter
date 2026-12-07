@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/components/error_view.dart';
 import 'package:game_grid/components/loading_view.dart';
 import 'package:game_grid/components/team_avatar.dart';
+import 'package:game_grid/controllers/schedule_controller.dart';
 import 'package:game_grid/controllers/teams_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/feature_flags.dart';
@@ -13,6 +14,7 @@ import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/team_card.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 
+import '../../fakes/fake_schedule_service.dart';
 import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
@@ -91,6 +93,8 @@ Future<void> _pump(
         controller: controller,
         league: league,
         rules: LeagueRules(flags),
+        schedule: ScheduleController(FakeScheduleService()),
+        onScheduleCreated: () {},
         onAdd: () => log.adds++,
         onEdit: (t) => log.edited.add(t.name),
         onDelete: (t) => log.deleted.add(t.name),
@@ -270,7 +274,7 @@ void main() {
         expect(_enabled(tester, 'Delete'), isFalse);
         expect(
           find.byTooltip('Teams are frozen. League has started.'),
-          findsNWidgets(3),
+          findsNWidgets(4),
         );
 
         await tester.tap(_button('Edit'));

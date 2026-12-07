@@ -7,6 +7,7 @@ import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
+import '../../controllers/schedule_controller.dart';
 import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
@@ -47,6 +48,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   bool _initialised = false;
   late LeagueDetailController _controller;
   late TeamsController _teams;
+  late ScheduleController _schedule;
   late final TabController _tabs;
 
   @override
@@ -66,6 +68,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _initialised = true;
     _controller = _createController();
     _teams = _createTeams();
+    _schedule = ScheduleController(Dependencies.of(context).schedule);
   }
 
   @override
@@ -75,8 +78,10 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       // Another league on the same route: never show the previous one under the new id.
       _controller.dispose();
       _teams.dispose();
+      _schedule.dispose();
       _controller = _createController();
       _teams = _createTeams();
+      _schedule = ScheduleController(Dependencies.of(context).schedule);
     }
     // URL changed (back or forward, or a link): move the tab bar to match. A tap already did.
     if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
@@ -98,10 +103,18 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     context.go(Routes.leagueTabPath(widget.leagueId, tab));
   }
 
+  /// After a schedule was generated (S32): show the Schedule tab and refresh the league, whose status
+  /// may have changed.
+  void _onScheduleCreated() {
+    context.go(Routes.leagueTabPath(widget.leagueId, LeagueTab.schedule));
+    _controller.reload();
+  }
+
   @override
   void dispose() {
     _tabs.dispose();
     _teams.dispose();
+    _schedule.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -153,6 +166,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
                 controller: _teams,
                 league: league,
                 rules: LeagueRules(deps.flags),
+                schedule: _schedule,
+                onScheduleCreated: _onScheduleCreated,
                 onAdd: () => showTeamDialog(context, teams: _teams),
                 onEdit: (team) =>
                     showTeamDialog(context, teams: _teams, team: team),

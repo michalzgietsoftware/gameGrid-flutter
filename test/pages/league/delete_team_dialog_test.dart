@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/controllers/schedule_controller.dart';
 import 'package:game_grid/controllers/teams_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/feature_flags.dart';
@@ -14,6 +15,7 @@ import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/delete_team_dialog.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 
+import '../../fakes/fake_schedule_service.dart';
 import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
@@ -76,6 +78,8 @@ Future<TeamsController> _pump(
           controller: controller,
           league: _league(),
           rules: LeagueRules(const FeatureFlags.allOn()),
+          schedule: ScheduleController(FakeScheduleService()),
+          onScheduleCreated: () {},
           onAdd: () {},
           onEdit: (_) {},
           onDelete: (team) =>

@@ -1,0 +1,148 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/design/app_theme.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/team.dart';
+import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/schedule_generate_section.dart';
+import 'package:game_grid/router/app_router.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_preferences_service.dart';
+import '../../fakes/fake_schedule_service.dart';
+import '../../fakes/fake_team_service.dart';
+import '../../helpers/bundled_fonts.dart';
+import '../../helpers/test_dependencies.dart';
+
+League _league({String id = 'l1', String name = 'Summer Cup'}) => League(
+  id: id,
+  userId: 'user-1',
+  name: name,
+  seasonName: 'Season 2027',
+  status: LeagueStatus.planned,
+  startDate: DateTime.utc(2027, 3, 1, 12),
+  isPublic: false,
+  createdAt: DateTime.utc(2026, 1, 1, 12),
+  updatedAt: DateTime.utc(2026, 1, 1, 12),
+  version: 1,
+);
+
+List<Team> _fourTeams() => [
+  for (var i = 1; i <= 4; i++) Team(id: 't$i', leagueId: 'l1', name: 'Team $i'),
+];
+
+/// Mounts the real route table on the league page's Teams tab and returns the router.
+Future<GoRouter> _pump(
+  WidgetTester tester, {
+  required FakeLeagueService leagues,
+  required FakeScheduleService schedule,
+}) async {
+  final deps = fakeDependencies(
+    preferences: FakePreferencesService(),
+    flags: const FeatureFlags.allOn(),
+    buildInfo: const BuildInfo(version: 'v0.4.0', envName: 'local'),
+    leagues: leagues,
+    teams: FakeTeamService(teams: _fourTeams()),
+    schedule: schedule,
+  );
+  final router = createRouter();
+  await tester.pumpWidget(
+    Dependencies(
+      dependencies: deps,
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  router.go('/leagues/l1?tab=teams');
+  await tester.pumpAndSettle();
+  return router;
+}
+
+/// The index of the tab bar on the league page (0 Teams, 1 Schedule, 2 Standings).
+int _selectedTab(WidgetTester tester) =>
+    tester.widget<TabBar>(find.byType(TabBar)).controller!.index;
+
+void main() {
+  setUpAll(loadBundledRoboto);
+
+  testWidgets(
+    'success: snackbar, Schedule tab selected and the league reloaded',
+    (tester) async {
+      final leagues = FakeLeagueService(leagues: [_league()]);
+      final schedule = FakeScheduleService()..matchesCreated = 12;
+      final router = await _pump(tester, leagues: leagues, schedule: schedule);
+      final loadsBefore = leagues.recorder.countOf('getMine');
+      expect(_selectedTab(tester), 0);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Schedule generated! (12 matches)'), findsWidgets);
+      expect(schedule.recorder.countOf('generate'), 1);
+      expect(
+        router.routeInformationProvider.value.uri.toString(),
+        '/leagues/l1?tab=schedule',
+      );
+      expect(_selectedTab(tester), 1);
+      expect(find.byType(LeagueScheduleTab), findsOneWidget);
+      expect(leagues.recorder.countOf('getMine'), loadsBefore + 1);
+    },
+  );
+
+  testWidgets(
+    'league changed while generating: no navigation, banner or snackbar for the new league',
+    (tester) async {
+      final gate = Completer<void>();
+      final leagues = FakeLeagueService(
+        leagues: [
+          _league(),
+          _league(id: 'l2', name: 'Winter Cup'),
+        ],
+      );
+      final schedule = FakeScheduleService()
+        ..matchesCreated = 12
+        ..gate = gate;
+      final router = await _pump(tester, leagues: leagues, schedule: schedule);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+      await tester.pump();
+      expect(schedule.recorder.countOf('generate'), 1);
+
+      // The user opens another league on the same route while the request is in flight.
+      router.go('/leagues/l2?tab=teams');
+      await tester.pumpAndSettle();
+      expect(find.text('Winter Cup'), findsWidgets);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routeInformationProvider.value.uri.toString(),
+        '/leagues/l2?tab=teams',
+      );
+      expect(_selectedTab(tester), 0);
+      expect(find.byKey(scheduleSuccessKey), findsNothing);
+      expect(find.text('Schedule generated! (12 matches)'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+    },
+  );
+}

@@ -174,5 +174,11 @@
   "teamDeleteTitle": "Usuń drużynę",
   "teamDeleteQuestion": "Czy na pewno usunąć drużynę \"{name}\"?",
   "teamDeleteNote": "Drużyna zostanie zanonimizowana, ale wszystkie powiązane dane (mecze, wyniki) zostaną zachowane.",
-  "teamDeleted": "Drużyna usunięta!"
+  "teamDeleted": "Drużyna usunięta!",
+  "scheduleGenerate": "Generuj terminarz",
+  "scheduleGenerating": "Generowanie...",
+  "scheduleMinTeams": "Wymagane są co najmniej 4 drużyny (obecnie: {count}/4).",
+  "scheduleGenerated": "Terminarz wygenerowany! ({count} meczów)",
+  "scheduleInfoTitle": "Metoda kołowa",
+  "scheduleInfoBody": "Każda drużyna gra z każdą inną dwa razy (dom i wyjazd). Drużyny rotują w kole, aby równomiernie rozkładać mecze u siebie i na wyjeździe."
 }

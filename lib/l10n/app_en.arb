@@ -608,5 +608,35 @@
   "teamDeleted": "Team deleted successfully!",
   "@teamDeleted": {
     "description": "Success snackbar after a team was anonymised (S28)."
+  },
+  "scheduleGenerate": "Generate schedule",
+  "@scheduleGenerate": {
+    "description": "Button on the Teams tab that generates the league schedule (S32)."
+  },
+  "scheduleGenerating": "Generating...",
+  "@scheduleGenerating": {
+    "description": "Generate schedule button label while the schedule is being generated (S32)."
+  },
+  "scheduleMinTeams": "At least 4 teams are required (currently: {count}/4 teams).",
+  "@scheduleMinTeams": {
+    "description": "Info box and disabled-button tooltip when the league has fewer than 4 teams (S32). {count} is the current number of teams.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scheduleGenerated": "Schedule generated! ({count} matches)",
+  "@scheduleGenerated": {
+    "description": "Success message after the schedule was generated (S32), as a snackbar and inline. {count} is the number of matches created.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scheduleInfoTitle": "Circle method",
+  "@scheduleInfoTitle": {
+    "description": "Title of the help dialog about how the schedule is generated, and the info button's label (S32)."
+  },
+  "scheduleInfoBody": "Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.",
+  "@scheduleInfoBody": {
+    "description": "Body of the help dialog about the circle method used for the schedule (S32)."
   }
 }
