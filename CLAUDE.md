@@ -75,6 +75,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - Before any non-trivial work (several files, schema/RLS change, l10n, new screen) write a spec in `specification/` first; register it in `specification/roadmap.md`.
 - One small PR per spec step; link the spec in the PR. Tests and l10n ship with the change.
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`); scope optional.
+- **Backtrack rule:** if implementation deviates from a spec (different signature, extra file, changed criterion, skipped item), record it in that spec under `## Backtrack` in the same commit.
 - Branches: `dev` is the working branch, `master` holds releases. Feature branches `feat/<topic>` / `fix/<topic>` off `dev`, PR into `dev`. Tags `vX.Y.Z` on `master` trigger release builds.
 - **Docs rule:** any change that adds, removes or renames files in a folder MUST update that folder's `CLAUDE.md` in the same change. Run `scripts/audit_claude_md.sh` (or the `claude-md-audit` skill) before opening a PR.
 - Before a PR: `dart format .`, `flutter analyze`, `flutter test`, both ARB files, audit script.

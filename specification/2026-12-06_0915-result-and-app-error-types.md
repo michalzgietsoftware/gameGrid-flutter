@@ -77,3 +77,12 @@ None new (reuse existing keys; no hardcoded strings).
 - [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only (open at PR time)
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- `lib/services/CLAUDE.md` amended: services may import `Result` and `AppError` from `lib/domain/` (the spec puts them in domain).
+- `SocketException` / `ClientException` are matched by the prefix of `toString()`, because `dart:io` breaks Flutter web and `http` is not a direct dependency.
+- `23505` maps to `Conflict(duplicateTeamName)` as a placeholder: the schema has no unique constraint on team name yet (see `agent_docs/error-codes.md`).
+- Owner decisions after implementation: `AuthException` 403 -> `Forbidden` (was `Unauthenticated`); `P0001` -> `Conflict(businessRuleViolation)` (was `Validation(message)`); added `agent_docs/error-codes.md` as the code library.

@@ -69,3 +69,12 @@ None new (reuse existing keys; no hardcoded strings).
 - [x] Relevant micro maps (`lib/**/CLAUDE.md`; this repo uses CLAUDE.md) and `CLAUDE.md` updated if files/ownership changed
 - [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- Four ARB keys added in EN and PL (`routerPlaceholderBody`, `notFoundTitle`, `notFoundBody`, `notFoundGoHome`) although the spec lists no new l10n keys; the 404 and placeholder pages need localized text.
+- `/` builds `HomePage(supabaseConfigured: true)` instead of a placeholder, to keep the existing smoke test; safe because the `MaterialApp.router` builder in `app.dart` replaces every route with `ConfigErrorPage` when config is invalid (S03 handoff). That builder is not covered by a test on a deep route.
+- Added `lib/router/CLAUDE.md`, and `flutter_web_plugins` as a direct dependency in `pubspec.yaml` (needed by `usePathUrlStrategy`). The hosting rewrite criterion is met by the existing SPA fallback in `netlify.toml`.
+- The league placeholder shows the parsed tab name as non-localized technical text (placeholder only).

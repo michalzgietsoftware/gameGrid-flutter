@@ -76,3 +76,13 @@ None.
 - [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- `AppConfig` keeps the raw `envName` string and exposes `AppEnv? env` (null for an unknown name) instead of `final AppEnv env`, so `validate()` can report an invalid `ENV_NAME`.
+- `validate()` returns define names (e.g. `SITE_URL`), not prose, so the service layer holds no user-facing text.
+- `agent_docs/environment-setup.md` did not exist; created it instead of changing it. Also added `config/env.example.json` and `.gitignore` entries.
+- Out of the file list but required (verifier issue): `scripts/run_dev.sh`, `.env.example`, `.github/workflows/build-web.yml`, `build-android.yml` and `agent_docs/ci-cd.md` now pass/document `SITE_URL` and `ENV_NAME` (CI reads them from repository variables `vars.SITE_URL` / `vars.ENV_NAME`; owner TODO in `hitl-todo.md`).
+- The config check was first wired only on `/`; S06 moved it to a `MaterialApp.router` builder covering every route.

@@ -96,3 +96,13 @@ None.
 - [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- `lib/main.dart` is not wired to `LocaleController`: the saved locale is not read at runtime yet. Wiring lands with S16/S17 (language picker).
+- `agent_docs/localization.md` edited (key naming convention) because an acceptance criterion requires it; the file is not in the file table.
+- Existing one-line `@key` entries in `app_en.arb` were reformatted to multi-line by the JSON rewrite (cosmetic).
+- `SharedPreferencesService` (concrete) lives in `lib/services/preferences_service.dart` next to the abstract interface; `FakePreferencesService` lives inside `test/controllers/locale_controller_test.dart`.
+- No test for the `locale` binding in `lib/app.dart` (verifier minor).

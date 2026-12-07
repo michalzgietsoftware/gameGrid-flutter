@@ -72,3 +72,12 @@ Decision (2026-12-06): system/archive users stay in migrations (required in prod
 - [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- The guard also re-bans the baseline rows (`banned_until` distinct from `infinity`) and upserts the two profiles (`full_name`), because the signup trigger would otherwise name the system user 'user'.
+- The system user gets the email `system@example.com` (the baseline gave it none); the archive row keeps `archive@example.com`.
+- `seed.sql` sets the six GoTrue token columns to empty strings (otherwise password login returns a 500) and creates all seed leagues as private, because existing pgTAP tests count public rows globally.
+- Guard not tested on a real hosted project, only locally via `supabase db reset`.

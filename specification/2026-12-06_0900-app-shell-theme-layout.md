@@ -74,3 +74,10 @@ None.
 - [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- Gutter is a fixed 16 dp at every width; the spec only defines it below 600 dp, so wider screens rely on the 1100 dp max content width.
+- Added `lib/design/CLAUDE.md` (micro map for the new folder) and a `design/` entry in the root `CLAUDE.md`; not in the file table.

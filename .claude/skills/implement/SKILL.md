@@ -61,6 +61,7 @@ Constraints (from CLAUDE.md):
 - Comments and docs in English, match the surrounding density. Tests mirror lib/ under test/ (flutter_test, mocktail).
 - Docs rule: any file added/removed/renamed in a folder -> update that folder's CLAUDE.md in the same change.
 - Soft limit ~400 LOC per Dart file (CI warns at 500, fails at 1000).
+- BACKTRACK: any deviation from the spec (different signature, extra or skipped file, changed criterion, new ARB key, wording fix) goes into the spec under a `## Backtrack` section (bullets, with the reason) in the same change.
 - Touch only the files the spec lists (plus the CLAUDE.md maps they require). If something outside the list must
   change (scripts, workflows, other specs), report it instead of doing it, unless it is a verifier issue.
 Verification before returning: dart format . && flutter analyze && flutter test && scripts/audit_claude_md.sh
@@ -91,6 +92,7 @@ Review: `git status` + `git diff` + untracked files against the spec's acceptanc
 - consumers of a changed contract still work: grep scripts/, .github/workflows/, netlify.toml, agent_docs/ for
   anything that reads the changed config, env vars, file names or APIs (a new required define that
   scripts/CI do not pass is a real defect)
+- every deviation from the spec is recorded under `## Backtrack` in that spec (diff vs spec, not only the generator's report)
 - no Dart file crossing the LOC limits
 Run: flutter analyze, flutter test, scripts/audit_claude_md.sh (+ loc_check.sh, check_specs.sh; supabase db reset /
   supabase test db for backend slices; full flutter test on iteration 3 and for the last slice).
@@ -102,6 +104,7 @@ ISSUES: numbered, each with severity (blocker/major/minor), file:line, problem, 
 
 ## Finish (verdict OK)
 
+0. Check the spec has a `## Backtrack` section listing every deviation reported by generator and verifier (orchestrator may add missing bullets; docs only).
 1. Orchestrator updates bookkeeping if the generator did not: spec `Status`, ticked acceptance criteria / "Done when" (leave "One PR" open until a PR exists), the spec's row in `specification/roadmap.md`. Docs edits only - never production code.
 2. Run `scripts/check_specs.sh` if specs or the roadmap changed.
 3. Commit on the current branch, one commit per spec, Conventional Commits (`feat:`, `fix:`, `test:`, ...; scope optional, e.g. `feat(supabase):`), message ends with the attribution line from the session's system reminder. Do not merge or push unless the owner asks.

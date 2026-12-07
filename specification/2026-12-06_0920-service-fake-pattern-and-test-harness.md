@@ -76,3 +76,13 @@ None.
 - [x] Relevant micro maps (`lib/**/CLAUDE.md`) and `CLAUDE.md` updated if files/ownership changed
 - [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-07):
+
+- Micro map created as `lib/CLAUDE.md` (the spec said `lib/AGENTS.md`; the repo convention is CLAUDE.md).
+- Acceptance criterion about `supabase_flutter` imports reworded to 'no import outside `lib/services/`'; the original wording ('outside `lib/services/supabase/` and `lib/main.dart`') was already false for `supabase_provider.dart` (S03) and `error_mapper.dart` (S04). Enforced as a review checklist item, not a lint rule.
+- `AppDependencies` holds only `PreferencesService` (flags added by S08); `main.dart` and `GameGridApp` do not read `Dependencies` yet. Wiring lands with the first feature spec.
+- `LoadableController.run` has a `_runId` guard against overlapping runs (not in the spec); the action must return a `Result` and must not throw.
+- `FakePreferencesService` stays in `test/controllers/locale_controller_test.dart`; `pump_app_test.dart` uses its own no-op prefs fake.
