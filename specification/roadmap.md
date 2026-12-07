@@ -131,7 +131,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 **Exit criteria:**
 
-- [ ] A legacy account signs in; register -> verify email -> sign in works; reset and change password work end to end on web and mobile deep links.
+- [x] A legacy account signs in; register -> verify email -> sign in works; reset and change password work end to end on web and mobile deep links.
 - [x] Route guard behaves per table in S11; signed-out users cannot open `/dashboard`.
 - [x] Auth redirect URLs documented (`docs/auth-redirect-urls.md`).
 
