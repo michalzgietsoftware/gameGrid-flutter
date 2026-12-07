@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_auth_service.dart';
 import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_team_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_router.dart';
@@ -193,6 +194,7 @@ void main() {
       auth: gated,
       session: session,
       leagues: FakeLeagueService(),
+      teams: FakeTeamService(),
     );
     auth = gated;
     await pump(tester);

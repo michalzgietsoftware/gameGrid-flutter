@@ -21,6 +21,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_auth_service.dart';
 import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_team_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_app.dart';
@@ -49,6 +50,7 @@ AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
   auth: auth,
   session: SessionController(auth),
   leagues: FakeLeagueService(),
+  teams: FakeTeamService(),
 );
 
 void main() {

@@ -1,6 +1,6 @@
 # S25 Team model and TeamService
 
-**Status:** Draft | **Release:** v0.4.0 Teams & Schedule | **ID:** S25
+**Status:** Done | **Release:** v0.4.0 Teams & Schedule | **ID:** S25
 
 **Depends on:** `2026-12-06_1025-league-model-and-service.md`
 
@@ -53,11 +53,11 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] `list(leagueId)`: `teams.select().eq('league_id').order('name')`.
-- [ ] `add`: duplicate check by exact `name` within league (`maybeSingle`), then insert; duplicate -> `Conflict(duplicateTeamName)`.
-- [ ] `update(teamId, {name?, logoUrl?})`: at least one field required else `Validation`; duplicate check excludes the team itself.
-- [ ] `anonymizeDelete(team)` updates name and nulls the logo; never issues a SQL DELETE.
-- [ ] Service does not check league status; the controller consults `LeagueRules` (S22).
+- [x] `list(leagueId)`: `teams.select().eq('league_id').order('name')`.
+- [x] `add`: duplicate check by exact `name` within league (`maybeSingle`), then insert; duplicate -> `Conflict(duplicateTeamName)`.
+- [x] `update(teamId, {name?, logoUrl?})`: at least one field required else `Validation`; duplicate check excludes the team itself.
+- [x] `anonymizeDelete(team)` updates name and nulls the logo; never issues a SQL DELETE.
+- [x] Service does not check league status; the controller consults `LeagueRules` (S22).
 
 ## Tests to write
 
@@ -70,9 +70,21 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+1. **No new l10n key.** `ConflictKind.duplicateTeamName` already existed, and `app_error_message.dart` already maps it to the generic `errorConflict` text. The switch needed no new arm and no ARB change, so the spec's "no new keys" holds.
+2. **Duplicate pre-checks use `limit(1)` lists, not `maybeSingle`.** postgrest-dart 2.9 re-wraps a maybeSingle error body as a status-coded `PostgrestException` (a `22P02` arrives as `code: '400'`), so a malformed id would be Unknown. The lists give the same duplicate semantics. `update` also pre-reads the team (`league_id`) with a `limit(1)` list when a name is given; this extra GET is not in the spec, and it is needed to scope the duplicate check to the league.
+3. **Malformed ids are NotFound.** `list`, `add`, `update` and `anonymizeDelete` map `22P02` to NotFound, as S21 does for the league service. `list` with a malformed league id is therefore NotFound.
+4. **`update` argument rules.** No field (`name`, `logoUrl`, `clearLogo`) is `Validation({}, null)` with no request. `clearLogo` wins over `logoUrl`.
+5. **Wiring (not in the spec's file table).** `AppDependencies` gained a required `teams: TeamService` field, as `leagues` has. Changed: `lib/app_dependencies.dart`, `lib/app_bootstrap.dart` (builds `SupabaseTeamService`), `test/helpers/test_dependencies.dart` (`teams` parameter, default `FakeTeamService`), and the five test files that construct `AppDependencies` directly (`profile_page_test`, `login_page_test`, `user_menu_test`, `app_top_bar_test`, `update_password_page_test`), each passing `FakeTeamService()`.
+6. **Tests against the stub server.** As in S18 Backtrack 5, the service tests run the real `SupabaseClient` on `helpers/stub_http_server.dart` and assert method, path, query, Prefer and body. `FakeTeamService` has no dedicated test; it is exercised through the consumers that will use it (S26 onward).
+7. **Team model.** `Team` has `==`, `hashCode` and `toString` (as `League` does), but no `copyWith`; nothing needs it yet.
+8. **Open question not changed.** The name is not trimmed or validated for emptiness (the DB column is `not null` only). Anonymising an already anonymised team prefixes again (`[Deleted Team] [Deleted Team] X`). Both are left for the teams UI spec (S26) to decide.
+

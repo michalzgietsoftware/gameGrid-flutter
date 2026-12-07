@@ -8,6 +8,7 @@ import 'services/app_config.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
 import 'services/supabase/supabase_league_service.dart';
+import 'services/supabase/supabase_team_service.dart';
 import 'services/supabase_provider.dart';
 
 /// Everything `main()` hands to the widget tree, built by [bootstrapApp].
@@ -66,6 +67,7 @@ Future<AppBootstrap> bootstrapApp({
     provider: provider,
     currentUserId: () => auth.currentUser?.id,
   );
+  final teams = SupabaseTeamService(provider: provider);
   if (supabase != null) session.start();
   return AppBootstrap(
     config: config,
@@ -76,6 +78,7 @@ Future<AppBootstrap> bootstrapApp({
       auth: auth,
       session: session,
       leagues: leagues,
+      teams: teams,
     ),
     localeController: localeController,
     supabase: supabase,

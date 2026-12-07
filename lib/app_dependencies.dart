@@ -6,6 +6,7 @@ import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
 import 'services/league_service.dart';
 import 'services/preferences_service.dart';
+import 'services/team_service.dart';
 
 /// Every service the UI may reach, built once in `main.dart` and passed down.
 ///
@@ -19,6 +20,7 @@ class AppDependencies {
     required this.auth,
     required this.session,
     required this.leagues,
+    required this.teams,
   });
 
   final PreferencesService preferences;
@@ -31,6 +33,9 @@ class AppDependencies {
 
   /// League data for the signed-in owner (see `LeagueService`, S18).
   final LeagueService leagues;
+
+  /// Team data for a league (see `TeamService`, S25).
+  final TeamService teams;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

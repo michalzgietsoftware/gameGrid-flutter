@@ -164,7 +164,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S25 | Team model and TeamService | `2026-12-06_1100-team-model-and-service.md` | Draft | deps: S18 |
+| S25 | Team model and TeamService | `2026-12-06_1100-team-model-and-service.md` | Done | deps: S18 |
 | S26 | Teams tab: list and frozen states | `2026-12-06_1105-team-list-tab.md` | Draft | deps: S25, S21, S22 |
 | S27 | Team create / edit dialogs | `2026-12-06_1110-team-create-edit-dialogs.md` | Draft | deps: S26 |
 | S28 | Delete team (anonymise) action | `2026-12-06_1115-team-delete-anonymize.md` | Draft | deps: S26, S07 |

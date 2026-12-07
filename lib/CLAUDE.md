@@ -8,7 +8,7 @@
 main.dart           - entry point, kept thin: bootstrapApp, then runApp(Dependencies(GameGridApp))
 app_bootstrap.dart  - bootstrapApp(config, preferences): AppBootstrap (Supabase when valid, LocaleController loaded, AppDependencies with FeatureFlags.forEnv and BuildInfo from config, enableDevGallery via isDevGalleryEnabled: local only); pure wiring, tested
 app.dart            - GameGridApp: MaterialApp.router, theme, l10n, router from router/app_router.dart
-app_dependencies.dart - AppDependencies (service interfaces: auth, leagues; SessionController, FeatureFlags, BuildInfo for the footer) and Dependencies.of(context) InheritedWidget
+app_dependencies.dart - AppDependencies (service interfaces: auth, leagues, teams; SessionController, FeatureFlags, BuildInfo for the footer) and Dependencies.of(context) InheritedWidget
 ```
 
 Sub-folders: controllers/, components/, design/, domain/, l10n/, models/, pages/, router/, services/.

@@ -10,11 +10,12 @@ supabase_provider.dart - SupabaseProvider: owns the one SupabaseClient (only cla
 preferences_service.dart - PreferencesService interface (getString/setString/remove) and SharedPreferencesService, the only code importing shared_preferences
 error_mapper.dart - mapError(Object, StackTrace) -> AppError: maps PostgrestException, AuthException, network and timeout errors; anything else -> Unknown
 league_service.dart - LeagueService interface (S18): listMine (grouped by status), getMine, create (CreateLeagueInput), archive, delete; all return Result; archive refuses PLANNED and delete refuses non-PLANNED with Conflict (S23)
+team_service.dart - TeamService interface (S25): list (by name), add and update (duplicate name -> Conflict(duplicateTeamName), update needs one field), anonymizeDelete (renames to `[Deleted Team] <name>`, clears the logo, never DELETE); all return Result; the league status is not checked here
 auth_service.dart - AuthService interface (S10): currentUser, events (AuthEvent stream), signIn, signUp, signOut, requestPasswordReset, setNewPassword, changePassword; all return Result
 supabase/         - the only folder for Supabase implementations of the interfaces above (one README.md, then supabase_<area>_service.dart per area, e.g. supabase_auth_service.dart); every method returns Future<Result<T>>; supabase_league_service.dart takes the owner id from a `String? Function()` (no user -> Unauthenticated, no query), every owner-scoped query keeps its explicit `user_id` filter. supabase_auth_service.dart picks the email redirect target by `isWeb` (default kIsWeb): web `<siteUrl>/auth/callback`, mobile `io.gamegrid.app://auth-callback` (S15); reset uses the same target (no query, S15 Backtrack item 8 as amended)
 ```
 
-Pattern: one abstract interface per area here (e.g. league_service.dart), with its Supabase implementation in supabase/ (supabase_league_service.dart).
+Pattern: one abstract interface per area here (e.g. league_service.dart), with its Supabase implementation in supabase/ (supabase_league_service.dart). supabase_team_service.dart (S25) pre-checks duplicates with `limit(1)` lists, not `maybeSingle` (postgrest-dart 2.9 would hide a 22P02 code).
 
 ## Who calls whom
 
