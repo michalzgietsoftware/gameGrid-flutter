@@ -140,6 +140,20 @@ void main() {
       controller.dispose();
     });
 
+    test('update passes clearLogo through and clears the logo', () async {
+      final fake = FakeTeamService(
+        teams: [_team('t1', 'Bears', logo: 'https://a.io/b.png')],
+      );
+      final controller = TeamsController(fake, 'l1');
+      await controller.load();
+
+      await controller.update(controller.teams.single, clearLogo: true);
+
+      expect(_argsOf(fake, 'update'), ['t1', null, null, true]);
+      expect(controller.teams.single.logoUrl, isNull);
+      controller.dispose();
+    });
+
     test('remove anonymises the team and refreshes the list', () async {
       final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
       final controller = TeamsController(fake, 'l1');

@@ -40,13 +40,20 @@ class TeamsController extends ChangeNotifier with LoadableController {
     return result;
   }
 
-  /// Changes the name and/or logo of [team], then refreshes the list.
+  /// Changes the name and/or logo of [team], then refreshes the list. [clearLogo] removes the logo
+  /// and wins over [logoUrl].
   Future<Result<Team>> update(
     Team team, {
     String? name,
     String? logoUrl,
+    bool clearLogo = false,
   }) async {
-    final result = await _service.update(team.id, name: name, logoUrl: logoUrl);
+    final result = await _service.update(
+      team.id,
+      name: name,
+      logoUrl: logoUrl,
+      clearLogo: clearLogo,
+    );
     if (result is Ok<Team>) await _refresh();
     return result;
   }

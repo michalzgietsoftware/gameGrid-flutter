@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/design/app_theme.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/models/league.dart';
+import 'package:game_grid/router/app_router.dart';
+
+import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_preferences_service.dart';
+import '../../fakes/fake_team_service.dart';
+import '../../helpers/bundled_fonts.dart';
+import '../../helpers/team_dialog_helpers.dart';
+import '../../helpers/test_dependencies.dart';
+
+League _league() => League(
+  id: 'l1',
+  userId: 'user-1',
+  name: 'Summer Cup',
+  seasonName: 'Season 2027',
+  status: LeagueStatus.planned,
+  startDate: DateTime.utc(2027, 3, 1, 12),
+  isPublic: false,
+  createdAt: DateTime.utc(2026, 1, 1, 12),
+  updatedAt: DateTime.utc(2026, 1, 1, 12),
+  version: 1,
+);
+
+/// Mounts the real route table on the league page's Teams tab.
+Future<void> _pump(WidgetTester tester, FakeTeamService teams) async {
+  final deps = fakeDependencies(
+    preferences: FakePreferencesService(),
+    flags: const FeatureFlags.allOn(),
+    buildInfo: const BuildInfo(version: 'v0.4.0', envName: 'local'),
+    leagues: FakeLeagueService(leagues: [_league()]),
+    teams: teams,
+  );
+  final router = createRouter();
+  await tester.pumpWidget(
+    Dependencies(
+      dependencies: deps,
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  router.go('/leagues/l1?tab=teams');
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(loadBundledRoboto);
+
+  testWidgets('Add team on the Teams tab opens the dialog and saves a team', (
+    tester,
+  ) async {
+    await _pump(tester, FakeTeamService());
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Add team'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add new team'), findsOneWidget);
+
+    await enter(tester, name: 'Lions');
+    await tapSave(tester);
+
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Team added successfully!'), findsOneWidget);
+    expect(find.text('Lions'), findsOneWidget);
+  });
+
+  testWidgets('Edit on a team card opens the prefilled edit form and saves', (
+    tester,
+  ) async {
+    final fake = FakeTeamService(
+      teams: [team('t1', 'Bears', logo: 'https://a.io/bears.png')],
+    );
+    await _pump(tester, fake);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Edit').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit team'), findsOneWidget);
+    expect(find.text('https://a.io/bears.png'), findsOneWidget);
+
+    await enter(tester, name: 'Bulls');
+    await tapSave(tester);
+
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Team updated successfully!'), findsOneWidget);
+    expect(find.text('Bulls'), findsOneWidget);
+    expect(find.text('Bears'), findsNothing);
+    expect(fake.recorder.countOf('update'), 1);
+  });
+
+  testWidgets('Delete stays a no-op until S28 (no dialog, no change)', (
+    tester,
+  ) async {
+    final fake = FakeTeamService(teams: [team('t1', 'Bears')]);
+    await _pump(tester, fake);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Delete').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Bears'), findsOneWidget);
+    expect(fake.recorder.countOf('anonymizeDelete'), 0);
+  });
+}

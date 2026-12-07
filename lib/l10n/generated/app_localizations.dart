@@ -811,6 +811,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No teams. Add the first team to start.'**
   String get teamsEmpty;
+
+  /// Title of the add team dialog or bottom sheet (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Add new team'**
+  String get teamDialogAddTitle;
+
+  /// Title of the edit team dialog or bottom sheet (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit team'**
+  String get teamDialogEditTitle;
+
+  /// Label of the team name field (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team Name'**
+  String get teamName;
+
+  /// Label of the optional team logo URL field (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Logo (URL)'**
+  String get teamLogoUrl;
+
+  /// Field error when the team name is empty after trimming (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team name is required'**
+  String get teamNameRequired;
+
+  /// Field error when the team name is longer than 100 characters after trimming (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team name cannot exceed 100 characters'**
+  String get teamNameTooLong;
+
+  /// Field error on the team name when another team of the league has the same name (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team already exists'**
+  String get teamAlreadyExists;
+
+  /// Success snackbar after a team was added (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team added successfully!'**
+  String get teamAdded;
+
+  /// Success snackbar after a team was changed (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team updated successfully!'**
+  String get teamUpdated;
+
+  /// Field error when the logo is not an absolute http or https URL (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Logo must be a valid URL'**
+  String get validationLogoUrl;
 }
 
 class _AppLocalizationsDelegate

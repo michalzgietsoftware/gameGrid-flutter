@@ -411,4 +411,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamsEmpty => 'No teams. Add the first team to start.';
+
+  @override
+  String get teamDialogAddTitle => 'Add new team';
+
+  @override
+  String get teamDialogEditTitle => 'Edit team';
+
+  @override
+  String get teamName => 'Team Name';
+
+  @override
+  String get teamLogoUrl => 'Logo (URL)';
+
+  @override
+  String get teamNameRequired => 'Team name is required';
+
+  @override
+  String get teamNameTooLong => 'Team name cannot exceed 100 characters';
+
+  @override
+  String get teamAlreadyExists => 'Team already exists';
+
+  @override
+  String get teamAdded => 'Team added successfully!';
+
+  @override
+  String get teamUpdated => 'Team updated successfully!';
+
+  @override
+  String get validationLogoUrl => 'Logo must be a valid URL';
 }

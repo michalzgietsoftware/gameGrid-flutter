@@ -157,5 +157,15 @@
   "archiveLeagueDone": "Liga \"{name}\" została zarchiwizowana",
   "commonArchive": "Archiwizuj",
   "teamsAdd": "Dodaj drużynę",
-  "teamsEmpty": "Brak drużyn. Dodaj pierwszą, aby zacząć."
+  "teamsEmpty": "Brak drużyn. Dodaj pierwszą, aby zacząć.",
+  "teamDialogAddTitle": "Nowa drużyna",
+  "teamDialogEditTitle": "Edytuj drużynę",
+  "teamName": "Nazwa drużyny",
+  "teamLogoUrl": "Logo (URL)",
+  "teamNameRequired": "Nazwa drużyny jest wymagana",
+  "teamNameTooLong": "Nazwa drużyny nie może przekraczać 100 znaków",
+  "teamAlreadyExists": "Drużyna już istnieje",
+  "teamAdded": "Drużyna dodana!",
+  "teamUpdated": "Drużyna zaktualizowana!",
+  "validationLogoUrl": "Logo musi być poprawnym adresem URL"
 }

@@ -411,4 +411,34 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get teamsEmpty => 'Brak drużyn. Dodaj pierwszą, aby zacząć.';
+
+  @override
+  String get teamDialogAddTitle => 'Nowa drużyna';
+
+  @override
+  String get teamDialogEditTitle => 'Edytuj drużynę';
+
+  @override
+  String get teamName => 'Nazwa drużyny';
+
+  @override
+  String get teamLogoUrl => 'Logo (URL)';
+
+  @override
+  String get teamNameRequired => 'Nazwa drużyny jest wymagana';
+
+  @override
+  String get teamNameTooLong => 'Nazwa drużyny nie może przekraczać 100 znaków';
+
+  @override
+  String get teamAlreadyExists => 'Drużyna już istnieje';
+
+  @override
+  String get teamAdded => 'Drużyna dodana!';
+
+  @override
+  String get teamUpdated => 'Drużyna zaktualizowana!';
+
+  @override
+  String get validationLogoUrl => 'Logo musi być poprawnym adresem URL';
 }

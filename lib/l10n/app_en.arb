@@ -535,5 +535,45 @@
   "teamsEmpty": "No teams. Add the first team to start.",
   "@teamsEmpty": {
     "description": "Teams tab empty state: the league has no teams yet."
+  },
+  "teamDialogAddTitle": "Add new team",
+  "@teamDialogAddTitle": {
+    "description": "Title of the add team dialog or bottom sheet (S27)."
+  },
+  "teamDialogEditTitle": "Edit team",
+  "@teamDialogEditTitle": {
+    "description": "Title of the edit team dialog or bottom sheet (S27)."
+  },
+  "teamName": "Team Name",
+  "@teamName": {
+    "description": "Label of the team name field (S27)."
+  },
+  "teamLogoUrl": "Logo (URL)",
+  "@teamLogoUrl": {
+    "description": "Label of the optional team logo URL field (S27)."
+  },
+  "teamNameRequired": "Team name is required",
+  "@teamNameRequired": {
+    "description": "Field error when the team name is empty after trimming (S27)."
+  },
+  "teamNameTooLong": "Team name cannot exceed 100 characters",
+  "@teamNameTooLong": {
+    "description": "Field error when the team name is longer than 100 characters after trimming (S27)."
+  },
+  "teamAlreadyExists": "Team already exists",
+  "@teamAlreadyExists": {
+    "description": "Field error on the team name when another team of the league has the same name (S27)."
+  },
+  "teamAdded": "Team added successfully!",
+  "@teamAdded": {
+    "description": "Success snackbar after a team was added (S27)."
+  },
+  "teamUpdated": "Team updated successfully!",
+  "@teamUpdated": {
+    "description": "Success snackbar after a team was changed (S27)."
+  },
+  "validationLogoUrl": "Logo must be a valid URL",
+  "@validationLogoUrl": {
+    "description": "Field error when the logo is not an absolute http or https URL (S27)."
   }
 }
