@@ -6,6 +6,7 @@
 #   SITE_URL is http://127.0.0.1:<port>: supabase/config.toml allow-lists that origin (not localhost).
 # Android (emulator or USB phone): runs `adb reverse tcp:<API port> tcp:<API port>` for each connected device
 #   so that the 127.0.0.1 API URL works from the device (adb optional; see adb_reverse_android).
+# With no device flag and no connected Android device, the target defaults to Chrome (`-d chrome`, one line on stderr).
 # The temp env file holds the local anon key: it is created with mktemp, chmod 600 and removed on exit.
 set -eu
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
@@ -76,6 +77,22 @@ device_arg() {
   done
 }
 
+# Prints the serials of the Android devices in state "device" (one per line; empty when adb fails).
+list_android_serials() {
+  "$1" devices 2>/dev/null | awk '$2 == "device" {print $1}' || true
+}
+
+# Succeeds when the arguments contain a device flag (-d X, -dX, --device-id X, --device-id=X).
+has_device_flag() {
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      -d|-d?*|--device-id|--device-id=*) return 0 ;;
+    esac
+  done
+  return 1
+}
+
 # Runs `adb reverse` for the API port on every connected Android device (state "device").
 # Never aborts the script: problems are warnings on stderr.
 adb_reverse_android() {
@@ -90,7 +107,7 @@ adb_reverse_android() {
     esac
     return 0
   fi
-  serials=$("$adb" devices 2>/dev/null | awk '$2 == "device" {print $1}') || serials=""
+  serials=$(list_android_serials "$adb")
   printf '%s\n' "$serials" | while IFS= read -r serial; do
     [ -n "$serial" ] || continue
     if "$adb" -s "$serial" reverse "tcp:$api_port" "tcp:$api_port" >/dev/null 2>&1; then
@@ -101,6 +118,19 @@ adb_reverse_android() {
   done
   return 0
 }
+
+# No device flag and no connected Android device (adb missing, failing or no `device` state): Flutter would
+# find no supported target on Linux, so default to Chrome. With an Android device connected, Flutter picks it.
+if ! has_device_flag "$@"; then
+  serials=""
+  if adb=$(find_adb); then
+    serials=$(list_android_serials "$adb")
+  fi
+  if [ -z "$serials" ]; then
+    echo "run-local: no Android device connected, using Chrome (pass -d <id> to choose another target)" >&2
+    set -- -d chrome "$@"
+  fi
+fi
 
 # Web targets need a fixed port so that SITE_URL matches the browser origin.
 extra=()
