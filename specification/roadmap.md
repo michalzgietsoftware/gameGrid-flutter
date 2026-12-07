@@ -14,7 +14,7 @@ Current version: **v0.0.0** (scaffold: app shell, l10n pipeline, Supabase config
 
 ```
 v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client, branding and CI.  (11 specs)
-v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app wiring and the test gaps closed.  (2 specs)
+v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app wiring, the test gaps closed and a dev component gallery with a local run task.  (3 specs)
 v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
 v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete.  (6 specs)
 v0.4.0  <- Teams and schedule at parity.  (8 specs)
@@ -26,7 +26,7 @@ v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; cont
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-76 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+77 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -83,12 +83,14 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S77 | Launcher icon and web favicon from the VolleyRef logo | `2026-12-07_0900-launcher-icon-and-favicon.md` | Done | deps: S73; NEW: v0.1.1, owner decision 2026-12-07 |
-| S78 | Foundation follow-ups: wiring, test gaps and avatar semantics | `2026-12-07_0910-foundation-follow-ups.md` | Approved | deps: S02, S05, S73; NEW: v0.1.1, owner decision 2026-12-07 |
+| S78 | Foundation follow-ups: wiring, test gaps and avatar semantics | `2026-12-07_0910-foundation-follow-ups.md` | Done | deps: S02, S05, S73; NEW: v0.1.1, owner decision 2026-12-07 |
+| S79 | Dev component gallery and `mise run run-local` | `2026-12-07_0920-dev-gallery-and-local-run-task.md` | Approved | deps: S07, S06, S73, S78; NEW: v0.1.1, owner request 2026-12-07 |
 
 **Exit criteria:**
 
 - [x] Installed app and browser tab show the VolleyRef mark, not the Flutter logo (S77).
-- [ ] `main.dart` builds the real dependencies and locale; locale binding and config-error routing are tested (S78).
+- [x] `main.dart` builds the real dependencies and locale; locale binding and config-error routing are tested (S78).
+- [ ] `/dev/gallery` (local env only) and `mise run run-local` work against the local Supabase stack (S79).
 
 ---
 

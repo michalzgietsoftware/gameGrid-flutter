@@ -20,7 +20,7 @@ Constructor injection only. `main.dart` builds the concrete services, creates co
 
 - An abstract interface in `lib/services/` (e.g. league_repository.dart). The Supabase implementation in `lib/services/supabase/` (e.g. supabase_league_repository.dart) is the code importing `supabase_flutter` for that area; nothing outside `lib/services/` imports it.
 - Every service method returns `Future<Result<T>>` (`lib/domain/result.dart`); a thrown error becomes `Err(mapError(e, st))` (see `error-codes.md`).
-- `lib/app_dependencies.dart`: `AppDependencies` holds the service interfaces; `Dependencies.of(context)` reads them from an `InheritedWidget`. Wiring lands with the first feature spec: `main.dart` will build the concrete services and provide them through `Dependencies`; until then nothing reads it in the app. No GlobalKey, no service locator.
+- `lib/app_dependencies.dart`: `AppDependencies` holds the service interfaces; `Dependencies.of(context)` reads them from an `InheritedWidget`. `lib/app_bootstrap.dart` (`bootstrapApp`) builds the dependencies, the loaded `LocaleController` and the Supabase provider; `main.dart` wraps `GameGridApp` in `Dependencies`. Feature screens read it through `Dependencies.of`. No GlobalKey, no service locator.
 - Fakes: hand-written classes in `test/fakes/` implementing the interface and recording calls through `CallRecorder`. Helpers `ok`, `okVoid`, `err` build results. Mocks (`mocktail`) are allowed for a single test.
 - Widget tests use `pumpApp(tester, child, deps: ..., locale: ...)` from `test/helpers/pump_app.dart`.
 

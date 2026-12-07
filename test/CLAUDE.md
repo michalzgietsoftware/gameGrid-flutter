@@ -5,7 +5,8 @@
 ## File map
 
 ```
-app_smoke_test.dart   - boots GameGridApp (valid config shows the placeholder; invalid config shows ConfigErrorPage)
+app_smoke_test.dart   - boots GameGridApp: valid config shows the placeholder, invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
+app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate()
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
@@ -18,14 +19,15 @@ components/error_view_test.dart - ErrorView: one message per AppError subtype, C
 components/confirm_dialog_test.dart - showConfirmDialog: destructive line, buttons disabled while pending, closes on success, stays open on failure, cancel
 components/feedback_views_test.dart - LoadingView (spinner, skeleton), EmptyView (action), SnackbarService (4 s auto-dismiss, error colour)
 components/app_logo_test.dart - AppLogo: renders the registered asset, size, EN and PL semantics label
-components/team_avatar_test.dart - TeamAvatar: null, empty, blank (default asset), URL (network), URL load error (default asset)
+components/team_avatar_test.dart - TeamAvatar: null, empty, blank (default asset), URL (network), HTTP 404 via debugNetworkImageHttpClientProvider (default asset), one semantics node in every state
 design/app_theme_test.dart - light and dark themes build and differ in brightness
 design/tokens_test.dart - WCAG AA contrast for the success snackbar token and error colours in light and dark
-controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via an in-memory FakePreferencesService (defined in the test file)
+controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via FakePreferencesService
 controllers/base_controller_test.dart - LoadableController: idle, loading -> ready, loading -> error, clears error, dispose safety
 helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of returns the injected deps
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
 fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
+fakes/fake_preferences_service.dart - FakePreferencesService: in-memory PreferencesService with an inspectable values map
 router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery)
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha

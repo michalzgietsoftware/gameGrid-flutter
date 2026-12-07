@@ -14,7 +14,7 @@ empty_view.dart  - EmptyView(icon, title, body, actionLabel?, onAction?): empty 
 snackbar_service.dart - SnackbarService(showSuccess / showError(context, message)): 4 s floating snackbar via ScaffoldMessenger.of
 confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm awaited, buttons disabled while pending, Err keeps the dialog open
 app_logo.dart - AppLogo({size}): brand image (assets/images/volleyref_logo.png, brandLogoAsset), localised appLogoSemantics label
-team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image
+team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)
 ```
 
 ## Who calls whom

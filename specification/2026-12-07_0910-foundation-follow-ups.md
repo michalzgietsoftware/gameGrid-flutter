@@ -1,6 +1,6 @@
 # S78 Foundation follow-ups: wiring, test gaps and avatar semantics
 
-**Status:** Approved | **Release:** v0.1.1 Foundation follow-ups | **ID:** S78
+**Status:** Done | **Release:** v0.1.1 Foundation follow-ups | **ID:** S78
 
 **Depends on:** `2026-12-06_0905-l10n-en-pl-and-locale-controller.md`, `2026-12-06_0920-service-fake-pattern-and-test-harness.md`, `2026-12-06_0900a-app-branding-and-default-team-logo.md`
 
@@ -31,11 +31,11 @@ The app that starts is the app that is tested: real wiring for preferences, flag
 
 ## Acceptance criteria
 
-- [ ] `main.dart` builds `AppDependencies`, a loaded `LocaleController` and exposes them via `Dependencies`; a stored locale preference is applied at start.
-- [ ] Locale binding and config-error-on-deep-route are covered by tests.
-- [ ] `TeamAvatar` exposes exactly one semantics label in every state (tested).
-- [ ] The avatar error test no longer relies on default test HTTP behaviour or timing.
-- [ ] `flutter analyze` clean, `flutter test` green, `flutter build web --release` builds with the four defines.
+- [x] `main.dart` builds `AppDependencies`, a loaded `LocaleController` and exposes them via `Dependencies`; a stored locale preference is applied at start.
+- [x] Locale binding and config-error-on-deep-route are covered by tests.
+- [x] `TeamAvatar` exposes exactly one semantics label in every state (tested).
+- [x] The avatar error test no longer relies on default test HTTP behaviour or timing.
+- [x] `flutter analyze` clean, `flutter test` green, `flutter build web --release` builds with the four defines.
 
 ## Open questions
 
@@ -43,11 +43,17 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] Micro maps / `CLAUDE.md` updated; audit script green
-- [ ] Roadmap row and dependency graph updated
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] Micro maps / `CLAUDE.md` updated; audit script green
+- [x] Roadmap row and dependency graph updated
 
 ## Backtrack
 
-(none yet)
+- `main.dart` does not call `SharedPreferences.getInstance()` itself. `SharedPreferencesService` (the existing implementation) obtains the instance per call, so `main()` builds `SharedPreferencesService()` and `bootstrapApp` loads the locale through it. Behaviour is the same: the stored locale is applied at start.
+- Wiring function is `lib/app_bootstrap.dart` (`bootstrapApp`, `AppBootstrap`), as the spec's example name. It takes an injectable `initializeSupabase` so tests never reach the network. `lib/app.dart` is unchanged; `main.dart` wraps `GameGridApp` in `Dependencies`.
+- The config-error-on-deep-route and locale tests extend `test/app_smoke_test.dart` (the spec allows "or extend") instead of creating `test/app_test.dart`. The deep route is set through `platformDispatcher.defaultRouteNameTestValue`.
+- The URL-error avatar test does not use `HttpOverrides` as the spec says. It uses a mocked `HttpClient` installed through Flutter's public debug hook `debugNetworkImageHttpClientProvider` (answers 404, no real I/O), restored inside the test body because flutter_test checks painting debug variables before `tearDown`. Added a network "still loading" case with a request that never completes.
+- `FakePreferencesService` moved from `test/controllers/locale_controller_test.dart` to `test/fakes/fake_preferences_service.dart` (now used by three test files). The locale test imports it; its assertions are unchanged.
+- `agent_docs/architecture.md` said wiring lands with the first feature spec; updated to describe the bootstrap as it now is. Not in the spec's file table.
+- `test/components/team_avatar_test.dart` network-state semantics case uses the never-answering client. Checked against the previous `TeamAvatar` (2026-12-07): the semantics tests also pass on the old widget, because `errorBuilder` replaces the failed network image, so the old code already exposed one label in all three states. The `Semantics` wrapper is therefore a defensive change (single label independent of image internals) and the tests are regression guards, not proof of a fixed bug. The S73 verifier note about a duplicate label was not reproducible.

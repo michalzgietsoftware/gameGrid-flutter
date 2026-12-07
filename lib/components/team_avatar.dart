@@ -5,6 +5,9 @@ import 'app_logo.dart';
 
 /// Circular team avatar: the team's logo URL, or the default brand image when the URL is
 /// null, empty or fails to load (for example when logo upload, S29, is still deferred).
+///
+/// Exposes exactly one semantics node in every state: the label sits on the outer [Semantics]
+/// and the images beneath it are excluded from semantics.
 class TeamAvatar extends StatelessWidget {
   const TeamAvatar({super.key, this.logoUrl, required this.size});
 
@@ -17,30 +20,32 @@ class TeamAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = logoUrl?.trim();
-    final semanticLabel = AppLocalizations.of(context).teamAvatarSemantics;
     final Widget image = (url == null || url.isEmpty)
-        ? _defaultImage(semanticLabel)
+        ? _defaultImage()
         : Image.network(
             url,
             width: size,
             height: size,
             fit: BoxFit.cover,
-            semanticLabel: semanticLabel,
-            errorBuilder: (context, error, stackTrace) =>
-                _defaultImage(semanticLabel),
+            excludeFromSemantics: true,
+            errorBuilder: (context, error, stackTrace) => _defaultImage(),
           );
-    return ClipOval(
-      child: SizedBox(width: size, height: size, child: image),
+    return Semantics(
+      label: AppLocalizations.of(context).teamAvatarSemantics,
+      image: true,
+      child: ClipOval(
+        child: SizedBox(width: size, height: size, child: image),
+      ),
     );
   }
 
-  Widget _defaultImage(String semanticLabel) {
+  Widget _defaultImage() {
     return Image.asset(
       brandLogoAsset,
       width: size,
       height: size,
       fit: BoxFit.cover,
-      semanticLabel: semanticLabel,
+      excludeFromSemantics: true,
     );
   }
 }

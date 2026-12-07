@@ -2,28 +2,8 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
-import 'package:game_grid/services/preferences_service.dart';
 
-/// In-memory [PreferencesService] for controller tests.
-class FakePreferencesService implements PreferencesService {
-  FakePreferencesService([Map<String, String>? initial])
-    : values = {...?initial};
-
-  final Map<String, String> values;
-
-  @override
-  Future<String?> getString(String key) async => values[key];
-
-  @override
-  Future<void> setString(String key, String value) async {
-    values[key] = value;
-  }
-
-  @override
-  Future<void> remove(String key) async {
-    values.remove(key);
-  }
-}
+import '../fakes/fake_preferences_service.dart';
 
 void main() {
   group('LocaleController', () {

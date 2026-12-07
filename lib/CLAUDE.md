@@ -5,7 +5,8 @@
 ## File map
 
 ```
-main.dart           - entry point: reads AppConfig, initialises Supabase when valid, runs GameGridApp
+main.dart           - entry point, kept thin: bootstrapApp, then runApp(Dependencies(GameGridApp))
+app_bootstrap.dart  - bootstrapApp(config, preferences): AppBootstrap (Supabase when valid, LocaleController loaded, AppDependencies with FeatureFlags.forEnv); pure wiring, tested
 app.dart            - GameGridApp: MaterialApp.router, theme, l10n, router from router/app_router.dart
 app_dependencies.dart - AppDependencies (service interfaces and FeatureFlags) and Dependencies.of(context) InheritedWidget
 ```

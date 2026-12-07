@@ -1,0 +1,57 @@
+import 'app_dependencies.dart';
+import 'controllers/locale_controller.dart';
+import 'domain/feature_flags.dart';
+import 'services/app_config.dart';
+import 'services/preferences_service.dart';
+import 'services/supabase_provider.dart';
+
+/// Everything `main()` hands to the widget tree, built by [bootstrapApp].
+class AppBootstrap {
+  const AppBootstrap({
+    required this.config,
+    required this.dependencies,
+    required this.localeController,
+    required this.supabase,
+  });
+
+  final AppConfig config;
+
+  /// Services and flags, exposed to the tree through `Dependencies`.
+  final AppDependencies dependencies;
+
+  /// Already loaded with the persisted language override.
+  final LocaleController localeController;
+
+  /// Null while the configuration is invalid (Supabase is then not initialised).
+  final SupabaseProvider? supabase;
+}
+
+/// Initialises Supabase from a validated config. Tests pass a fake.
+typedef SupabaseInitializer = Future<SupabaseProvider> Function(
+  AppConfig config,
+);
+
+/// Builds the app's dependencies and loads the stored locale. Pure wiring, no widgets.
+///
+/// Supabase is initialised only when [config] validates; otherwise the app shows
+/// `ConfigErrorPage`. Feature flags follow `config.env` (unknown or missing: all off).
+Future<AppBootstrap> bootstrapApp({
+  required AppConfig config,
+  required PreferencesService preferences,
+  SupabaseInitializer initializeSupabase = SupabaseProvider.initialize,
+}) async {
+  final supabase = config.validate().isEmpty
+      ? await initializeSupabase(config)
+      : null;
+  final localeController = LocaleController(preferences);
+  await localeController.load();
+  return AppBootstrap(
+    config: config,
+    dependencies: AppDependencies(
+      preferences: preferences,
+      flags: FeatureFlags.forEnv(config.env),
+    ),
+    localeController: localeController,
+    supabase: supabase,
+  );
+}
