@@ -12,17 +12,23 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Pinned Flutter SDK (stable channel). Bump deliberately, together with the local SDK (agent_docs/ci-cd.md).
+  FLUTTER_VERSION: '3.47.9'
+
 jobs:
-  checks:
-    name: checks
+  # Formatting, l10n drift, static analysis and repo hygiene (CLAUDE.md maps, specs, file sizes).
+  analyze:
+    name: analyze
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Cache pub packages
@@ -46,6 +52,38 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: Audit CLAUDE.md files
+        run: scripts/audit_claude_md.sh
+
+      - name: Check specs (files, roadmap, graph, links)
+        run: scripts/check_specs.sh
+
+      - name: LOC check
+        run: scripts/loc_check.sh
+
+  # Unit and widget tests, including the EN/PL ARB sync test (test/l10n/arb_sync_test.dart).
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter pub get
+
       - name: Test with coverage
         run: flutter test --coverage
 
@@ -56,11 +94,36 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: warn
 
-      - name: Audit CLAUDE.md files
-        run: scripts/audit_claude_md.sh
+  # Compile gate: the web build must succeed with placeholder defines, independent of secrets.
+  # Deployment (Netlify) lives in build-web.yml, not here.
+  build-web:
+    name: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Check specs (files, roadmap, graph, links)
-        run: scripts/check_specs.sh
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
 
-      - name: LOC check
-        run: scripts/loc_check.sh
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - run: flutter pub get
+
+      # Dummy placeholder values only: this job must not read repository secrets or variables.
+      # The real values are injected by build-web.yml (preview and production builds).
+      - name: Build web with placeholder defines
+        run: |
+          flutter build web --release \
+            --dart-define=SUPABASE_URL=https://placeholder.supabase.co \
+            --dart-define=SUPABASE_ANON_KEY=ci-placeholder-anon-key \
+            --dart-define=SITE_URL=https://placeholder.example.com \
+            --dart-define=ENV_NAME=local

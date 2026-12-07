@@ -6,12 +6,14 @@ All workflows are in `.github/workflows/`. Third-party actions are pinned to maj
 
 | File | Trigger | What |
 |---|---|---|
-| `ci.yml` | PR, push to dev/master | pub get, gen-l10n drift check, `dart format --set-exit-if-changed`, analyze, tests + coverage artifact, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh` |
+| `ci.yml` | PR, push to dev/master | three jobs: `analyze` (gen-l10n drift check, `dart format --set-exit-if-changed`, `flutter analyze`, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh`); `test` (`flutter test --coverage`, incl. the EN/PL ARB sync test, coverage artifact); `build-web` (`flutter build web --release` with placeholder dart-defines, no secrets). Status check names: `CI / analyze`, `CI / test`, `CI / build-web` |
 | `supabase.yml` | PR / push touching `supabase/**` | `supabase start`, `db reset` from zero, `db lint`, `supabase test db` (pgTAP in `supabase/tests/`) |
 | `build-web.yml` | PR, push to master | build Flutter web (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
 | `build-android.yml` | tags `v*` | appbundle + apk, signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
 | `release.yml` | tags `v*` | GitHub Release with notes generated from conventional commits |
 | `supabase-deploy.yml` | manual, or master after CI success | `supabase db push` and function deploy to production behind Environment `production`; skips with a notice while the Supabase secrets are TODO |
+
+Flutter SDK pin: `FLUTTER_VERSION` in the `env:` block of `ci.yml` (currently `3.47.9`, stable channel, used by every job through `subosito/flutter-action`). Bump it together with the local SDK (`flutter --version`) in one PR. Pub packages are cached per job (key from `pubspec.lock`).
 
 ## Secrets and variables
 
@@ -56,7 +58,7 @@ Nothing below is set yet. Tick each item when the value is provided (and replace
 ## Manual steps (cannot be done from the repo)
 
 1. Create GitHub Environment `production`: enable Required reviewers (add the owner), restrict deployment branches to `master`.
-2. Branch protection for `master` and `dev`: require PR, require status checks `CI / checks`, `Supabase / migrations` (when relevant), require linear history optional, block force pushes, require review from CODEOWNERS on `master`.
+2. Branch protection for `master` and `dev`: require PR, require status checks `CI / analyze`, `CI / test`, `CI / build-web`, `Supabase / migrations` (when relevant), require linear history optional, block force pushes, require review from CODEOWNERS on `master`.
 3. Add the secrets above (see the checklist).
 4. Enable Dependabot alerts and Actions "Allow GitHub Actions to create and approve pull requests" only if needed.
 5. Replace the CODEOWNERS placeholder `@aboshii` if the owner changes.

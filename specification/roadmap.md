@@ -64,7 +64,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S06 | go_router skeleton and route table | `2026-12-06_0925-router-skeleton-and-route-table.md` | Done | deps: S01 |
 | S07 | Feedback components: snackbar service, loading, error, empty state, confirm dialog | `2026-12-06_0930-feedback-components.md` | Done | deps: S01, S02, S04 |
 | S08 | Feature flags (compile-time) and environment name | `2026-12-06_0935-feature-flags-and-env-name.md` | Done | deps: S03; Decided 2026-12-06: flags ON everywhere |
-| S09 | CI: analyze, test, ARB check, web build | `2026-12-06_0940-ci-analyze-test-web-build.md` | Draft | deps: S02 |
+| S09 | CI: analyze, test, ARB check, web build | `2026-12-06_0940-ci-analyze-test-web-build.md` | Done | deps: S02 |
 
 **Exit criteria:**
 
