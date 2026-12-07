@@ -17,6 +17,8 @@ components/breakpoints_test.dart - isWide threshold at 840 dp
 components/error_view_test.dart - ErrorView: one message per AppError subtype, Conflict generic message, Retry callback
 components/confirm_dialog_test.dart - showConfirmDialog: destructive line, buttons disabled while pending, closes on success, stays open on failure, cancel
 components/feedback_views_test.dart - LoadingView (spinner, skeleton), EmptyView (action), SnackbarService (4 s auto-dismiss, error colour)
+components/app_logo_test.dart - AppLogo: renders the registered asset, size, EN and PL semantics label
+components/team_avatar_test.dart - TeamAvatar: null, empty, blank (default asset), URL (network), URL load error (default asset)
 design/app_theme_test.dart - light and dark themes build and differ in brightness
 design/tokens_test.dart - WCAG AA contrast for the success snackbar token and error colours in light and dark
 controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via an in-memory FakePreferencesService (defined in the test file)

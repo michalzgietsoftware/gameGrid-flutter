@@ -50,4 +50,7 @@ abstract final class AppLayout {
 
   /// Height of one placeholder row in the `LoadingView` skeleton.
   static const double skeletonRowHeight = 56;
+
+  /// Default edge length of `AppLogo` (square).
+  static const double logoSize = 32;
 }

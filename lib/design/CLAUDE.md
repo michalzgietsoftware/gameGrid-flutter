@@ -5,7 +5,7 @@
 ## File map
 
 ```
-tokens.dart    - AppColors (seed, planned/started/finished), AppSpacing, AppRadius, AppLayout (max content width, wide breakpoint)
+tokens.dart    - AppColors (seed, planned/started/finished), AppSpacing, AppRadius, AppLayout (max content width, wide breakpoint, feedback icon and skeleton row sizes, logo size)
 app_theme.dart - AppTheme.light() / AppTheme.dark() via ColorScheme.fromSeed
 ```
 

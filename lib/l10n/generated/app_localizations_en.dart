@@ -90,4 +90,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCannotUndo => 'This operation cannot be undone.';
+
+  @override
+  String get appLogoSemantics => 'GameGrid logo';
+
+  @override
+  String get teamAvatarSemantics => 'Team logo';
 }

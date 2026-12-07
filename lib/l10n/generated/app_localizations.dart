@@ -247,6 +247,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This operation cannot be undone.'**
   String get commonCannotUndo;
+
+  /// Screen reader label of the GameGrid brand logo.
+  ///
+  /// In en, this message translates to:
+  /// **'GameGrid logo'**
+  String get appLogoSemantics;
+
+  /// Screen reader label of a team avatar image (logo or default).
+  ///
+  /// In en, this message translates to:
+  /// **'Team logo'**
+  String get teamAvatarSemantics;
 }
 
 class _AppLocalizationsDelegate

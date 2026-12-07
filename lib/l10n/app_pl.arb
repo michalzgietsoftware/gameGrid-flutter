@@ -24,5 +24,7 @@
   "errorConflict": "Ta zmiana koliduje z aktualnymi danymi. Odśwież i spróbuj ponownie.",
   "errorValidation": "Część danych jest nieprawidłowa. Sprawdź formularz i spróbuj ponownie.",
   "commonConfirm": "Potwierdź",
-  "commonCannotUndo": "Tej operacji nie można cofnąć."
+  "commonCannotUndo": "Tej operacji nie można cofnąć.",
+  "appLogoSemantics": "Logo GameGrid",
+  "teamAvatarSemantics": "Logo drużyny"
 }

@@ -1,6 +1,6 @@
 # S73 App branding and default team logo from the VolleyRef asset
 
-**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S73
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S73
 
 **Depends on:** `2026-12-06_0900-app-shell-theme-layout.md`
 
@@ -52,10 +52,10 @@ None in this spec.
 
 ## Acceptance criteria
 
-- [ ] `assets/images/volleyref_logo.png` is registered in `pubspec.yaml` and loads in a widget test (no missing-asset exception).
-- [ ] `TeamAvatar(logoUrl: null)` and `TeamAvatar(logoUrl: '')` render the default asset; a non-empty URL renders a network image whose `errorBuilder` shows the default asset.
-- [ ] `AppLogo` has a localised semantics label; no hardcoded strings.
-- [ ] Consumers (S17 top bar, S26 team list, S33 match row, S40 standings, S43 match page) use `TeamAvatar`/`AppLogo` when they land; this spec only provides the components.
+- [x] `assets/images/volleyref_logo.png` is registered in `pubspec.yaml` and loads in a widget test (no missing-asset exception).
+- [x] `TeamAvatar(logoUrl: null)` and `TeamAvatar(logoUrl: '')` render the default asset; a non-empty URL renders a network image whose `errorBuilder` shows the default asset.
+- [x] `AppLogo` has a localised semantics label; no hardcoded strings.
+- [x] Consumers (S17 top bar, S26 team list, S33 match row, S40 standings, S43 match page) use `TeamAvatar`/`AppLogo` when they land; this spec only provides the components.
 
 ## Tests to write
 
@@ -68,9 +68,17 @@ None. Decided 2026-12-06 (owner): reuse the VolleyRef logo asset for branding an
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/CLAUDE.md`, the repo's name for AGENTS.md) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+- `lib/design/tokens.dart`: added `AppLayout.logoSize = 32` so the `AppLogo` default is a token, not a literal (no literal sizes outside `lib/design`). `lib/design/CLAUDE.md` updated. The `AppLogo({double size = 32})` signature is unchanged. Reason: project rule on tokens.
+- `lib/components/app_logo.dart` exports the `brandLogoAsset` constant, which `team_avatar.dart` reuses (single source for the asset path). Not a separate file.
+- `TeamAvatar` also treats a whitespace-only URL as empty (default asset, no network request). Reason: a blank `teams.logo_url` would otherwise request an invalid URL.
+- Tests: `team_avatar_test.dart` has an extra blank-URL case and `app_logo_test.dart` has extra size, asset-load and PL-label cases beyond the two listed in the spec. Additions only; no acceptance criterion changed.
+- Checklist wording: "micro maps (`lib/**/AGENTS.md`)" read as `CLAUDE.md`, as the repo uses CLAUDE.md files.

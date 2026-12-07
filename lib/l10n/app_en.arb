@@ -105,5 +105,13 @@
   "commonCannotUndo": "This operation cannot be undone.",
   "@commonCannotUndo": {
     "description": "Warning line shown on destructive confirmation dialogs."
+  },
+  "appLogoSemantics": "GameGrid logo",
+  "@appLogoSemantics": {
+    "description": "Screen reader label of the GameGrid brand logo."
+  },
+  "teamAvatarSemantics": "Team logo",
+  "@teamAvatarSemantics": {
+    "description": "Screen reader label of a team avatar image (logo or default)."
   }
 }

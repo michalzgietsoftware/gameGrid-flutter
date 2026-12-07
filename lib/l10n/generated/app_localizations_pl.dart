@@ -88,4 +88,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get commonCannotUndo => 'Tej operacji nie można cofnąć.';
+
+  @override
+  String get appLogoSemantics => 'Logo GameGrid';
+
+  @override
+  String get teamAvatarSemantics => 'Logo drużyny';
 }
