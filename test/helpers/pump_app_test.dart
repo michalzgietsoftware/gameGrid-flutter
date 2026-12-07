@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/services/preferences_service.dart';
 
@@ -30,7 +31,10 @@ class _Probe extends StatelessWidget {
 }
 
 void main() {
-  final deps = AppDependencies(preferences: _NoopPreferences());
+  final deps = AppDependencies(
+    preferences: _NoopPreferences(),
+    flags: const FeatureFlags.allOn(),
+  );
 
   setUp(() => _seen = null);
 

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'domain/feature_flags.dart';
 import 'services/preferences_service.dart';
 
 /// Every service the UI may reach, built once in `main.dart` and passed down.
@@ -7,9 +8,12 @@ import 'services/preferences_service.dart';
 /// Holds abstract service interfaces only, so tests substitute fakes. Feature specs add their
 /// service interfaces here. There is no service locator: nothing reads this from a global.
 class AppDependencies {
-  const AppDependencies({required this.preferences});
+  const AppDependencies({required this.preferences, required this.flags});
 
   final PreferencesService preferences;
+
+  /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
+  final FeatureFlags flags;
 }
 
 /// Exposes [AppDependencies] to the widget tree. Read it with [Dependencies.of].

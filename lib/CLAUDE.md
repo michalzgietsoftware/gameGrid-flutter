@@ -7,7 +7,7 @@
 ```
 main.dart           - entry point: reads AppConfig, initialises Supabase when valid, runs GameGridApp
 app.dart            - GameGridApp: MaterialApp.router, theme, l10n, router from router/app_router.dart
-app_dependencies.dart - AppDependencies (service interfaces) and Dependencies.of(context) InheritedWidget
+app_dependencies.dart - AppDependencies (service interfaces and FeatureFlags) and Dependencies.of(context) InheritedWidget
 ```
 
 Sub-folders: controllers/, components/, design/, domain/, l10n/, models/, pages/, router/, services/.

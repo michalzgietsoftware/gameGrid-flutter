@@ -1,6 +1,6 @@
 # S08 Feature flags (compile-time) and environment name
 
-**Status:** Approved | **Release:** v0.1.0 Foundation | **ID:** S08
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S08
 
 **Depends on:** `2026-12-06_0910-supabase-bootstrap-and-app-config.md`
 
@@ -28,7 +28,8 @@ See [`docs/legacy/behaviour-inventory.md`](../docs/legacy/behaviour-inventory.md
 
 | Path | Action | Purpose |
 |---|---|---|
-| `lib/domain/feature_flags.dart` | create | `FeatureFlags({registerAccount, deleteLeague, lifecycle, detailPages})`, `FeatureFlags.forEnv(AppEnv)` |
+| `lib/domain/feature_flags.dart` | create | `FeatureFlags({registerAccount, deleteLeague, lifecycle, detailPages})`, `FeatureFlags.forEnv(AppEnv?)` (null = unknown env) |
+| `lib/domain/app_env.dart` | create | `AppEnv` enum moved here from `lib/services/app_config.dart` so domain does not import services |
 | `lib/app_dependencies.dart` | change | expose `flags` |
 
 ## Service API
@@ -47,11 +48,13 @@ None new (reuse existing keys; no hardcoded strings).
 
 **Decision (2026-12-06, owner):** lifecycle UI and match detail pages are ON everywhere (flags default `true`). The old production had both OFF; the DB trigger and cron already drive league status and match pages are public by design. S50 records this as an approved deviation. Record: `docs/decisions/0003-feature-flags-default-on.md`.
 
+**Implementation note:** `AppEnv` moved to `lib/domain/app_env.dart` (services import it, domain never imports services). `forEnv` takes `AppEnv?` because `AppConfig.env` is null for an unknown `ENV_NAME`, and that case must yield all flags off.
+
 ## Acceptance criteria
 
-- [ ] Defaults follow the old table for `local` and `integration` (all on).
-- [ ] `lifecycle` and `detailPages` default to `true` in `local`, `integration` and `prod` (decision 2026-12-06, see Design notes).
-- [ ] Unknown env name -> all flags off (old behaviour).
+- [x] Defaults follow the old table for `local` and `integration` (all on).
+- [x] `lifecycle` and `detailPages` default to `true` in `local`, `integration` and `prod` (decision 2026-12-06, see Design notes).
+- [x] Unknown env name -> all flags off (old behaviour).
 
 ## Tests to write
 
@@ -63,9 +66,9 @@ None. Resolved 2026-12-06 (see Design notes).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/CLAUDE.md`; this repo uses CLAUDE.md, not AGENTS.md) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

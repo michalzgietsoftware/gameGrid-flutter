@@ -1,5 +1,4 @@
-/// Deployment environment, set by the `ENV_NAME` define.
-enum AppEnv { local, integration, prod }
+import '../domain/app_env.dart';
 
 /// Build-time configuration read from `--dart-define` (or `--dart-define-from-file`).
 class AppConfig {

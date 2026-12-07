@@ -9,6 +9,7 @@ app_smoke_test.dart   - boots GameGridApp (valid config shows the placeholder; i
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate()
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
+domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
 components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp)
