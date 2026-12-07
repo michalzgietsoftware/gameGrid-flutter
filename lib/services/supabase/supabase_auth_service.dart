@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/app_error.dart';
@@ -13,21 +14,39 @@ import '../supabase_provider.dart';
 /// The client is read on every call, never in the constructor, so building the service does not
 /// touch `Supabase.instance` (the app may run with an invalid config).
 class SupabaseAuthService implements AuthService {
-  SupabaseAuthService({required this.provider, required this.siteUrl});
+  SupabaseAuthService({
+    required this.provider,
+    required this.siteUrl,
+    this.isWeb = kIsWeb,
+  });
+
+  /// Mobile deep link of the auth callback (S15). Its scheme must match the Android intent filter
+  /// and the iOS URL types; the list of redirect URLs is in `docs/auth-redirect-urls.md`.
+  static const String mobileCallbackUrl = 'io.gamegrid.app://auth-callback';
 
   final SupabaseProvider provider;
   final String siteUrl;
+
+  /// True on web: emails link to `<siteUrl>/auth/callback`. False on mobile: they link to
+  /// [mobileCallbackUrl]. Injected so tests run both targets on the Dart VM.
+  final bool isWeb;
 
   GoTrueClient get _auth => provider.client.auth;
 
   /// The site URL without trailing slashes, so the paths below join with exactly one `/`.
   String get _baseUrl => siteUrl.replaceFirst(RegExp(r'/+$'), '');
 
-  /// Target of the reset email. The callback route (S15) hands the recovery link to the update page.
-  String get _redirectTo => '$_baseUrl/auth/callback?type=recovery';
+  /// Target of the callback URL for [type] (`recovery`, or null for sign-up confirmations).
+  String _callbackUrl({String? type}) {
+    final base = isWeb ? '$_baseUrl/auth/callback' : mobileCallbackUrl;
+    return type == null ? base : '$base?type=$type';
+  }
 
-  /// Target of the sign-up confirmation email (S13). The callback route itself is built in S15.
-  String get _signUpRedirectTo => '$_baseUrl/auth/callback';
+  /// Target of the reset email. The callback hands the recovery session to the update password page.
+  String get _redirectTo => _callbackUrl(type: 'recovery');
+
+  /// Target of the sign-up confirmation email (S13).
+  String get _signUpRedirectTo => _callbackUrl();
 
   @override
   AppUser? get currentUser {

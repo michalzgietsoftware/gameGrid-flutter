@@ -6,6 +6,9 @@ abstract class Routes {
   static const String register = '/register';
   static const String resetPassword = '/reset-password';
   static const String updatePassword = '/update-password';
+
+  /// Landing page of the verification and recovery links (S15). Web only: mobile uses the deep link.
+  static const String authCallback = '/auth/callback';
   static const String profile = '/profile';
   static const String dashboard = '/dashboard';
   static const String policyVolleyref = '/policies/volleyref';

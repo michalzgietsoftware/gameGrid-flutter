@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
+import 'package:game_grid/pages/auth/auth_callback_page.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/auth/register_page.dart';
 import 'package:game_grid/pages/auth/reset_password_page.dart';
+import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/home_page.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
@@ -46,7 +48,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/update-password': Routes.updatePassword,
       '/profile': Routes.profile,
       '/dashboard': Routes.dashboard,
       '/leagues/abc-123': Routes.league,
@@ -90,6 +91,43 @@ void main() {
       expect(find.byType(ResetPasswordPage), findsOneWidget);
       expect(find.byType(PlaceholderPage), findsNothing);
       expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('update-password path shows the update password page', (
+      tester,
+    ) async {
+      await pumpRouter(tester, Routes.updatePassword);
+
+      expect(find.byType(UpdatePasswordPage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('auth callback path shows the callback page', (tester) async {
+      final router = createRouter();
+      await tester.pumpWidget(
+        Dependencies(
+          dependencies: testAppDependencies(),
+          child: MaterialApp.router(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      router.go('/auth/callback?type=recovery');
+      await tester.pump();
+
+      expect(find.byType(AuthCallbackPage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+
+      // Unmount before the 10 s timeout so no timer is left pending.
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('landing path shows the home page', (tester) async {

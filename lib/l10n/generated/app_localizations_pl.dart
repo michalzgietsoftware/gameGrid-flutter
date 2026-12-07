@@ -163,4 +163,24 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get resetBackToSignIn => 'Wróć do logowania';
+
+  @override
+  String get updatePasswordTitle => 'Ustaw nowe hasło';
+
+  @override
+  String get updatePasswordNew => 'Nowe hasło';
+
+  @override
+  String get updatePasswordSubmit => 'Zmień hasło';
+
+  @override
+  String get updatePasswordDone => 'Hasło zostało zmienione';
+
+  @override
+  String get updatePasswordExpired =>
+      'Link wygasł lub jest nieprawidłowy. Poproś o nowy link do resetu hasła.';
+
+  @override
+  String get authCallbackFailed =>
+      'Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link.';
 }

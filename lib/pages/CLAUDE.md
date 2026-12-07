@@ -11,14 +11,16 @@ placeholder_page.dart - stand-in for a route whose screen is not built yet; show
 auth/login_page.dart - LoginPage (S12): email + password form, `?redirect=` (safeRedirectPath, else /dashboard) and `?error=` (plain text in the banner); state in LoginController, created in State from Dependencies.of(context).auth
 auth/register_page.dart - RegisterPage (S13): email, password, confirm form; success state replaces the form with the "check your inbox" text (email shown) and a "Go to sign in" button; no automatic sign-in; state in RegisterController
 auth/reset_password_page.dart - ResetPasswordPage (S14): email form, EN/PL, Enter submits; success replaces the form with the fixed `resetSent` text and a back-to-sign-in button; state in ResetPasswordController
-auth/auth_error_banner.dart - AuthErrorBanner: failure banner above an auth form, live region; shared by login and register
+auth/auth_callback_page.dart - AuthCallbackPage (S15, web `/auth/callback`): spinner (LoadingView) until AuthCallbackController decides; then replaces itself with `/update-password` (type=recovery), `/dashboard` (other types) or `/login?error=<provider text or authCallbackFailed>`; navigates once, the controller starts after the first frame
+auth/update_password_page.dart - UpdatePasswordPage (S15, `/update-password`): new password and confirm (autofill newPassword), Enter submits; expired link replaces the form with `updatePasswordExpired` and a link to `/reset-password`; success shows `updatePasswordDone`, then `/dashboard` after 3 s; state in UpdatePasswordController
+auth/auth_error_banner.dart - AuthErrorBanner: failure banner above an auth form, live region; shared by the auth pages
 splash_page.dart - shown by the auth guard while the session status is unknown (S11): a centred spinner (LoadingView, labelled commonLoading)
 not_found_page.dart - 404 for unknown paths, with a link to the landing page
 dev_gallery_page.dart - DEV ONLY (S79): /dev/gallery, registered only when ENV_NAME=local; StatefulWidget that owns the gallery-local Flat/Painted backdrop ValueNotifier (S80); shows the shared components, theme and the EN/PL/system toggle. English dev strings are allowed in this file and in dev_gallery/ (header comment in each file); every other user-facing string uses l10n
 dev_gallery/ - sections of the gallery: gallery_section.dart (titled block), feedback_section.dart (snackbars, LoadingView, ErrorView per AppError kind, EmptyView, confirm dialog), locale_section.dart (LocaleController toggle), theme_section.dart (palette swatches, status colours, type samples, Flat/Painted backdrop toggle), avatar_section.dart (TeamAvatar, AppLogo)
 ```
 
-Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match; pages/auth holds login, register and reset password pages so far), each with its own `CLAUDE.md` once it has more than ~5 files.
+Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match; pages/auth holds login, register, reset password, update password and the auth callback so far), each with its own `CLAUDE.md` once it has more than ~5 files.
 
 ## Who calls whom
 

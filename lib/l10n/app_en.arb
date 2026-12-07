@@ -204,5 +204,29 @@
   "resetBackToSignIn": "Back to sign in",
   "@resetBackToSignIn": {
     "description": "Button in the reset success state and link back to the login page from the reset form."
+  },
+  "updatePasswordTitle": "Set a new password",
+  "@updatePasswordTitle": {
+    "description": "Page title of the update password page (recovery link)."
+  },
+  "updatePasswordNew": "New password",
+  "@updatePasswordNew": {
+    "description": "Label of the new password field on the update password page; also the field name in the required-field message."
+  },
+  "updatePasswordSubmit": "Update password",
+  "@updatePasswordSubmit": {
+    "description": "Submit button of the update password form."
+  },
+  "updatePasswordDone": "Password successfully updated",
+  "@updatePasswordDone": {
+    "description": "Success text on the update password page; the user is sent to the dashboard a few seconds later."
+  },
+  "updatePasswordExpired": "Reset link has expired or is invalid. Please request a new password reset.",
+  "@updatePasswordExpired": {
+    "description": "Shown on the update password page when the recovery session is missing or the link has expired. The text links to the reset password page."
+  },
+  "authCallbackFailed": "This link is invalid or has expired. Try signing in, or request a new link.",
+  "@authCallbackFailed": {
+    "description": "Shown on the login page when a verification or recovery link could not be used and the provider gave no error text."
   }
 }

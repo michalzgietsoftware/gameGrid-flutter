@@ -86,5 +86,11 @@
   "resetBackToSignIn": "Wróć do logowania",
   "@resetBackToSignIn": {
     "description": "Button in the reset success state and link back to the login page from the reset form."
-  }
+  },
+  "updatePasswordTitle": "Ustaw nowe hasło",
+  "updatePasswordNew": "Nowe hasło",
+  "updatePasswordSubmit": "Zmień hasło",
+  "updatePasswordDone": "Hasło zostało zmienione",
+  "updatePasswordExpired": "Link wygasł lub jest nieprawidłowy. Poproś o nowy link do resetu hasła.",
+  "authCallbackFailed": "Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link."
 }

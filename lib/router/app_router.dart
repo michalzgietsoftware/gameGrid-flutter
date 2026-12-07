@@ -4,9 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../controllers/locale_controller.dart';
+import '../pages/auth/auth_callback_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/auth/reset_password_page.dart';
+import '../pages/auth/update_password_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
@@ -22,7 +24,7 @@ typedef RedirectFn = FutureOr<String?> Function(
 
 /// Builds the app router with the full legacy route table.
 ///
-/// Every route currently shows a [PlaceholderPage]; feature specs replace the
+/// Routes without a screen yet show a [PlaceholderPage]; feature specs replace the
 /// builder of their own route. [refresh] re-runs [redirect] when it notifies
 /// (the auth session in S11). Unknown paths show [NotFoundPage].
 ///
@@ -76,7 +78,14 @@ GoRouter createRouter({
         path: Routes.resetPassword,
         builder: (context, state) => const ResetPasswordPage(),
       ),
-      _placeholder(Routes.updatePassword),
+      GoRoute(
+        path: Routes.updatePassword,
+        builder: (context, state) => const UpdatePasswordPage(),
+      ),
+      GoRoute(
+        path: Routes.authCallback,
+        builder: (context, state) => AuthCallbackPage(uri: state.uri),
+      ),
       _placeholder(Routes.profile),
       _placeholder(Routes.dashboard),
       GoRoute(

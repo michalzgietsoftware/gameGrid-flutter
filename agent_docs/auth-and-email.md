@@ -6,6 +6,7 @@
 - A signup trigger creates the `profiles` row (migration `create_profile_on_signup_trigger`).
 - Local config: `supabase/config.toml` (`[auth]`, `[auth.email]`). Local emails land in Inbucket (Mailpit) at the port from `config.toml`.
 - Redirect URLs (site URL, additional redirect URLs) must list the web host and the mobile deep-link scheme; set them in the dashboard for production.
+  The list per environment, and the mobile deep link `io.gamegrid.app://auth-callback`, are in `docs/auth-redirect-urls.md` (S15).
 
 ## Custom SMTP (production)
 

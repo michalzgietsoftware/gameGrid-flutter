@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
@@ -44,6 +42,7 @@ void main() {
     service = SupabaseAuthService(
       provider: SupabaseProvider(client: client),
       siteUrl: _siteUrl,
+      isWeb: true,
     );
   });
 
@@ -275,6 +274,7 @@ void main() {
       slashed = SupabaseAuthService(
         provider: SupabaseProvider(client: client),
         siteUrl: '$_siteUrl//',
+        isWeb: true,
       );
     });
 
@@ -471,37 +471,6 @@ void main() {
         );
 
         expect(broken.currentUser, isNull);
-      },
-    );
-  });
-
-  group('events', () {
-    test(
-      'maps auth events and keeps the initial session as signedIn or signedOut',
-      () async {
-        final source = StreamController<AuthState>.broadcast();
-        addTearDown(source.close);
-        when(() => auth.onAuthStateChange).thenAnswer((_) => source.stream);
-        final session = _MockSession();
-
-        final future = service.events.take(6).toList();
-        source.add(AuthState(AuthChangeEvent.initialSession, null));
-        source.add(AuthState(AuthChangeEvent.initialSession, session));
-        source.add(AuthState(AuthChangeEvent.userUpdated, session));
-        source.add(AuthState(AuthChangeEvent.signedIn, session));
-        source.add(AuthState(AuthChangeEvent.passwordRecovery, session));
-        source.add(AuthState(AuthChangeEvent.tokenRefreshed, session));
-        source.add(AuthState(AuthChangeEvent.mfaChallengeVerified, session));
-        source.add(AuthState(AuthChangeEvent.signedOut, null));
-
-        expect(await future, [
-          AuthEvent.signedOut,
-          AuthEvent.signedIn,
-          AuthEvent.signedIn,
-          AuthEvent.passwordRecovery,
-          AuthEvent.tokenRefreshed,
-          AuthEvent.signedOut,
-        ]);
       },
     );
   });

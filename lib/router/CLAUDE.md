@@ -5,8 +5,8 @@
 ## File map
 
 ```
-routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery, splash; query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
-app_router.dart - createRouter({refresh, redirect, enableDevGallery, localeController}): GoRouter with the full route table, /splash (SplashPage), NotFoundPage as errorBuilder; /dev/gallery registered only when enableDevGallery is true; RedirectFn typedef
+routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, authCallback, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery, splash; query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
+app_router.dart - createRouter({refresh, redirect, enableDevGallery, localeController}): GoRouter with the full route table, /splash (SplashPage), /update-password (UpdatePasswordPage), /auth/callback (AuthCallbackPage, S15), NotFoundPage as errorBuilder; /dev/gallery registered only when enableDevGallery is true; RedirectFn typedef
 auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPending}) (the S11 redirect rules: unknown -> /splash, protected -> /login?redirect=, signed-in auth pages -> /dashboard) and safeRedirectPath(raw) (open-redirect check for the redirect value, shared with S12)
 ```
 
@@ -20,7 +20,7 @@ auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPend
 - Every route in the legacy table exists; `/api-test` and `/api/**` are not ported.
 - Adding a screen: replace the `PlaceholderPage` builder of its route in `app_router.dart`; do not add a second route for the same path.
 - Redirects are UX only; RLS enforces access.
-- Protected: `/dashboard`, `/profile`, `/leagues/*`. Public: `/`, `/login`, `/register`, `/reset-password`, `/update-password`, `/matches/*`, `/policies/*`. `/matches/*`, `/policies/*` and `/dev/gallery` never wait for the session (no redirect at all).
+- Protected: `/dashboard`, `/profile`, `/leagues/*`. Public: `/`, `/login`, `/register`, `/reset-password`, `/update-password`, `/auth/callback`, `/matches/*`, `/policies/*`. `/matches/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` never wait for the session (no redirect at all). The callback waits for the session itself (S15).
 - Unknown session status redirects every other path to `/splash?redirect=<requested path>`; the splash resolves with the same rules once the status is known.
 - The `redirect` query value is untrusted: read it only through `safeRedirectPath`. The guard builds `redirect` only from the requested in-app path.
 - `/dev/gallery` exists only when `enableDevGallery` is true (ENV_NAME=local, decided in `isDevGalleryEnabled` in `lib/app_bootstrap.dart`); otherwise it is a 404.
@@ -29,3 +29,5 @@ auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPend
 ## Where new behaviour goes
 
 New route or path parameter -> `routes.dart` (constant) and `app_router.dart` (builder). A new protected or public path -> the rules in `auth_guard.dart` and its table test. Tests in `test/router/`.
+
+Auth links (S15): web emails land on `/auth/callback` (see `docs/auth-redirect-urls.md`). Mobile gap: the deep link `io.gamegrid.app://auth-callback?...` reaches go_router as `/` (empty path normalised), so a recovery link ends on `/update-password` through the `/` rule (recoveryPending), a sign-up link on `/dashboard`, and a provider error link on `/` without a message. Not mapped to `/auth/callback` (see Backtrack item 12 of the S15 spec).

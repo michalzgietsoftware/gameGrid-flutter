@@ -165,4 +165,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetBackToSignIn => 'Back to sign in';
+
+  @override
+  String get updatePasswordTitle => 'Set a new password';
+
+  @override
+  String get updatePasswordNew => 'New password';
+
+  @override
+  String get updatePasswordSubmit => 'Update password';
+
+  @override
+  String get updatePasswordDone => 'Password successfully updated';
+
+  @override
+  String get updatePasswordExpired =>
+      'Reset link has expired or is invalid. Please request a new password reset.';
+
+  @override
+  String get authCallbackFailed =>
+      'This link is invalid or has expired. Try signing in, or request a new link.';
 }

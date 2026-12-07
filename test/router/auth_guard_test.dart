@@ -46,6 +46,14 @@ void main() {
     (SessionStatus.unknown, '/matches/abc', _allOn, false, null),
     (SessionStatus.unknown, '/policies/volleyref', _allOn, false, null),
     (SessionStatus.unknown, '/dev/gallery', _allOn, false, null),
+    (SessionStatus.unknown, '/auth/callback', _allOn, false, null),
+    (
+      SessionStatus.unknown,
+      '/auth/callback?type=recovery',
+      _allOn,
+      false,
+      null,
+    ),
 
     // Signed out.
     (SessionStatus.signedOut, '/', _allOn, false, null),
@@ -56,6 +64,14 @@ void main() {
     (SessionStatus.signedOut, '/matches/9f1c', _allOn, false, null),
     (SessionStatus.signedOut, '/policies/volleyref/pl', _allOn, false, null),
     (SessionStatus.signedOut, '/dev/gallery', _allOn, false, null),
+    (SessionStatus.signedOut, '/auth/callback', _allOn, false, null),
+    (
+      SessionStatus.signedOut,
+      '/auth/callback?type=recovery',
+      _allOn,
+      true,
+      null,
+    ),
     (SessionStatus.signedOut, '/dashboard', _allOn, false, _loginDashboard),
     (
       SessionStatus.signedOut,
@@ -93,6 +109,8 @@ void main() {
     (SessionStatus.signedIn, '/matches/9f1c', _allOn, false, null),
     (SessionStatus.signedIn, '/policies/volleyref', _allOn, false, null),
     (SessionStatus.signedIn, '/dev/gallery', _allOn, false, null),
+    (SessionStatus.signedIn, '/auth/callback', _allOn, false, null),
+    (SessionStatus.signedIn, '/auth/callback?type=signup', _allOn, false, null),
     (SessionStatus.signedIn, '/dashboard', _allOn, false, null),
     (SessionStatus.signedIn, '/leagues/abc', _allOn, false, null),
     (SessionStatus.signedIn, '/profile', _allOn, false, null),
@@ -112,7 +130,7 @@ void main() {
       '/dashboard',
     ),
 
-    // Recovery: the recovery link lands on `/`, so the auth pages go to update-password.
+    // Recovery: the callback page hands over to update-password; `/` and the auth pages are the fallback.
     (SessionStatus.signedIn, '/update-password', _allOn, true, null),
     (SessionStatus.signedIn, '/', _allOn, true, '/update-password'),
     (SessionStatus.signedIn, '/login', _allOn, true, '/update-password'),

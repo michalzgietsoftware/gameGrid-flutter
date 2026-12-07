@@ -11,6 +11,8 @@ register_controller.dart - RegisterController (S13): validates email, password (
 reset_password_controller.dart - ResetPasswordController (S14): validates the email (domain validator, no service call when invalid), submit(email), double-submit guard, sent after success (same for known and unknown emails), banner ResetBanner {network, unknown}
 login_controller.dart - LoginController (S12): validates email and password (domain validators, no service call when invalid), submit(email, password) -> bool, one submit in flight, banner LoginBanner {invalidCredentials, network, unknown}, `?error=` text clipped to 200 chars
 session_controller.dart - SessionController (S10): SessionStatus {unknown, signedIn, signedOut}, user, recoveryPending; start() once, listens to AuthService.events; signOut(); clearRecoveryPending()
+update_password_controller.dart - UpdatePasswordController (S15): validates password (min 8) and confirm (domain validators, no call when invalid), submit({password, confirm}), double-submit guard; typed passwordError/confirmError; banner UpdatePasswordBanner {network, unknown}; Validation or Unauthenticated sets linkExpired; success clears the session's recoveryPending
+auth_callback_controller.dart - AuthCallbackController (S15): reads type, error and error_description from the query and the fragment; start() waits for the SessionController (10 s timeout); AuthCallbackOutcome {recovery, dashboard, failed} decided once; errorDescription clipped to 200 chars (untrusted text); no navigation (the page navigates)
 ```
 
 Planned: auth_controller.dart, leagues_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).

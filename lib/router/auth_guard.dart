@@ -2,7 +2,7 @@ import '../controllers/session_controller.dart';
 import '../domain/feature_flags.dart';
 import 'routes.dart';
 
-/// Paths that never wait for the session and are never redirected.
+/// Path prefixes that never wait for the session and are never redirected.
 const _alwaysOpenPrefixes = ['/matches/', '/policies/'];
 
 /// Characters that never belong in a redirect value: controls, DEL and whitespace.
@@ -11,11 +11,13 @@ final _controlOrSpace = RegExp(r'[\x00-\x20\x7F\s]');
 /// The auth redirect for [uri] (go_router `redirect`), or null when the location may render.
 ///
 /// Rules (S11, decision 0005):
-/// - `/matches/*`, `/policies/*` and `/dev/gallery` are never redirected, whatever the status.
+/// - `/matches/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` are never redirected, whatever
+///   the status. The callback page waits for the session itself (S15).
 /// - Unknown status: every other path goes to `/splash`, carrying the requested path.
 /// - `/splash` with a known status resolves to the carried path (or `/`) with the same rules.
 /// - Signed in on `/`, `/login` or `/register` goes to `/dashboard`; with [recoveryPending] to
-///   `/update-password` (the recovery link lands on `/`).
+///   `/update-password`. The recovery link lands on `/auth/callback?type=recovery`, which hands over
+///   to `/update-password` itself; this rule is the fallback when the link opens on another path.
 /// - Signed out on a protected path (`/dashboard`, `/leagues/*`, `/profile`) goes to
 ///   `/login?redirect=<requested path and query>`.
 /// - `/register` goes to `/` when `flags.registerAccount` is off (signed out only).
@@ -124,7 +126,9 @@ String _requested(Uri uri) =>
     uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
 
 bool _isAlwaysOpen(String path) =>
-    path == Routes.devGallery || _alwaysOpenPrefixes.any(path.startsWith);
+    path == Routes.devGallery ||
+    path == Routes.authCallback ||
+    _alwaysOpenPrefixes.any(path.startsWith);
 
 bool _isProtected(String path) =>
     path == Routes.dashboard ||

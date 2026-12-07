@@ -385,6 +385,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to sign in'**
   String get resetBackToSignIn;
+
+  /// Page title of the update password page (recovery link).
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get updatePasswordTitle;
+
+  /// Label of the new password field on the update password page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get updatePasswordNew;
+
+  /// Submit button of the update password form.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get updatePasswordSubmit;
+
+  /// Success text on the update password page; the user is sent to the dashboard a few seconds later.
+  ///
+  /// In en, this message translates to:
+  /// **'Password successfully updated'**
+  String get updatePasswordDone;
+
+  /// Shown on the update password page when the recovery session is missing or the link has expired. The text links to the reset password page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link has expired or is invalid. Please request a new password reset.'**
+  String get updatePasswordExpired;
+
+  /// Shown on the login page when a verification or recovery link could not be used and the provider gave no error text.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid or has expired. Try signing in, or request a new link.'**
+  String get authCallbackFailed;
 }
 
 class _AppLocalizationsDelegate
