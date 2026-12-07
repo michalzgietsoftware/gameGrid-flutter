@@ -85,6 +85,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/auth-and-email.md` - Supabase Auth, custom SMTP, SPF/DKIM/DMARC, invitations
 - `agent_docs/ci-cd.md` - workflows, Netlify hosting, TODO secrets checklist, branch protection
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
+- `agent_docs/error-codes.md` - backend error codes (Postgres, PostgREST, Auth) and their `AppError` mapping
 - `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME), config/ files
 - `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules

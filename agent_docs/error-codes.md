@@ -1,0 +1,33 @@
+# Error codes
+
+How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/services/error_mapper.dart`. Keep this table and the mapper in sync: a new mapped code means a new row here and a case in `test/services/error_mapper_test.dart`.
+
+## Postgres / PostgREST (`PostgrestException.code`)
+
+| Code | Meaning | `AppError` | Where it comes from |
+|---|---|---|---|
+| `23505` | `unique_violation`: a unique or primary key already exists | `Conflict(duplicateTeamName)` | Only primary keys today, the schema has NO unique constraint on team name (see TODO below) |
+| `42501` | `insufficient_privilege`: RLS or grant rejected the statement | `Forbidden` | RLS policies, revoked grants |
+| `PGRST116` | PostgREST: a single-row request (`.single()`) matched 0 or many rows | `NotFound` | `select ... .single()` on a missing id |
+| `P0001` | `raise_exception`: PL/pgSQL `raise exception` with no custom SQLSTATE; the message is the text from the function | `Validation(message)` | `validate_set_scores` (set score rules), `created_by`/`updated_by` audit triggers, other `raise exception` in migrations |
+| message contains `row-level security` | RLS `with check` failure reported without a code | `Forbidden` | RLS policies |
+| anything else | unexpected | `Unknown(cause)` | - |
+
+## Supabase Auth (`AuthException.statusCode`)
+
+| Status | `AppError` |
+|---|---|
+| 400, 422 | `Validation(message)` |
+| 401 | `Unauthenticated` |
+| 403 | `Forbidden` |
+| other / missing | `Unknown(cause)` |
+
+## Transport
+
+| Exception | `AppError` |
+|---|---|
+| `TimeoutException`, `SocketException`, `ClientException` (matched by `toString()` prefix, see mapper comment) | `Network` |
+
+## TODO
+
+- `ConflictKind` has nine values but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.

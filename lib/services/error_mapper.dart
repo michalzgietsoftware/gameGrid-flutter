@@ -19,7 +19,7 @@ AppError mapError(Object e, StackTrace st) {
 
 AppError _fromPostgrest(PostgrestException e) {
   switch (e.code) {
-    // Unique violation. The only unique key the domain has is the team name per league.
+    // Unique violation. Placeholder kind: the schema has no team-name constraint yet, see agent_docs/error-codes.md.
     case '23505':
       return const Conflict(ConflictKind.duplicateTeamName);
     // insufficient_privilege, also used for RLS rejections.
