@@ -370,5 +370,55 @@
   "statusFinished": "FINISHED",
   "@statusFinished": {
     "description": "League status badge: finished league."
+  },
+  "createLeagueTitle": "Create New League",
+  "@createLeagueTitle": {
+    "description": "Title of the create league dialog or bottom sheet (S20)."
+  },
+  "createLeagueDescription": "Enter the details of your volleyball league. You can add teams after creating it.",
+  "@createLeagueDescription": {
+    "description": "Intro text under the title of the create league form (S20)."
+  },
+  "createLeagueName": "League Name",
+  "@createLeagueName": {
+    "description": "Label of the league name field; also the field name in the validation messages (S20)."
+  },
+  "createLeagueSeason": "Season Name",
+  "@createLeagueSeason": {
+    "description": "Label of the season name field; also the field name in the required-field message (S20)."
+  },
+  "createLeagueStartDate": "Start Date",
+  "@createLeagueStartDate": {
+    "description": "Label of the start date field; the value is the chosen date (S20)."
+  },
+  "createLeaguePublic": "Public League",
+  "@createLeaguePublic": {
+    "description": "Label of the public league checkbox (S20)."
+  },
+  "createLeaguePublicHint": "Public leagues can be viewed by anyone. Private leagues are only visible to you.",
+  "@createLeaguePublicHint": {
+    "description": "Hint under the public league checkbox (S20)."
+  },
+  "createLeagueSubmit": "Create League",
+  "@createLeagueSubmit": {
+    "description": "Submit button of the create league form (S20)."
+  },
+  "createLeagueSuccess": "League created",
+  "@createLeagueSuccess": {
+    "description": "Success snackbar after a league was created on the dashboard (S20)."
+  },
+  "validationStartDatePast": "Start date cannot be in the past",
+  "@validationStartDatePast": {
+    "description": "Field error when the chosen start date is before today (S20)."
+  },
+  "validationMaxLength100": "{field} cannot exceed 100 characters",
+  "@validationMaxLength100": {
+    "description": "Field error when a text field is longer than 100 characters after trimming (S20).",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "League Name"
+      }
+    }
   }
 }

@@ -296,4 +296,42 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get statusFinished => 'ZAKOŃCZONA';
+
+  @override
+  String get createLeagueTitle => 'Nowa liga';
+
+  @override
+  String get createLeagueDescription =>
+      'Podaj dane ligi siatkówki. Drużyny dodasz po jej utworzeniu.';
+
+  @override
+  String get createLeagueName => 'Nazwa ligi';
+
+  @override
+  String get createLeagueSeason => 'Nazwa sezonu';
+
+  @override
+  String get createLeagueStartDate => 'Data startu';
+
+  @override
+  String get createLeaguePublic => 'Liga publiczna';
+
+  @override
+  String get createLeaguePublicHint =>
+      'Ligi publiczne może oglądać każdy. Ligi prywatne widzisz tylko Ty.';
+
+  @override
+  String get createLeagueSubmit => 'Utwórz ligę';
+
+  @override
+  String get createLeagueSuccess => 'Liga utworzona';
+
+  @override
+  String get validationStartDatePast =>
+      'Data startu nie może być w przeszłości';
+
+  @override
+  String validationMaxLength100(String field) {
+    return '$field nie może przekraczać 100 znaków';
+  }
 }

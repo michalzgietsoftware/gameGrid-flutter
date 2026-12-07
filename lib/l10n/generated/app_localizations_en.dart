@@ -297,4 +297,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusFinished => 'FINISHED';
+
+  @override
+  String get createLeagueTitle => 'Create New League';
+
+  @override
+  String get createLeagueDescription =>
+      'Enter the details of your volleyball league. You can add teams after creating it.';
+
+  @override
+  String get createLeagueName => 'League Name';
+
+  @override
+  String get createLeagueSeason => 'Season Name';
+
+  @override
+  String get createLeagueStartDate => 'Start Date';
+
+  @override
+  String get createLeaguePublic => 'Public League';
+
+  @override
+  String get createLeaguePublicHint =>
+      'Public leagues can be viewed by anyone. Private leagues are only visible to you.';
+
+  @override
+  String get createLeagueSubmit => 'Create League';
+
+  @override
+  String get createLeagueSuccess => 'League created';
+
+  @override
+  String get validationStartDatePast => 'Start date cannot be in the past';
+
+  @override
+  String validationMaxLength100(String field) {
+    return '$field cannot exceed 100 characters';
+  }
 }

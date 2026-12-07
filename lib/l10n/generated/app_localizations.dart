@@ -619,6 +619,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FINISHED'**
   String get statusFinished;
+
+  /// Title of the create league dialog or bottom sheet (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create New League'**
+  String get createLeagueTitle;
+
+  /// Intro text under the title of the create league form (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the details of your volleyball league. You can add teams after creating it.'**
+  String get createLeagueDescription;
+
+  /// Label of the league name field; also the field name in the validation messages (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'League Name'**
+  String get createLeagueName;
+
+  /// Label of the season name field; also the field name in the required-field message (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Season Name'**
+  String get createLeagueSeason;
+
+  /// Label of the start date field; the value is the chosen date (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get createLeagueStartDate;
+
+  /// Label of the public league checkbox (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Public League'**
+  String get createLeaguePublic;
+
+  /// Hint under the public league checkbox (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Public leagues can be viewed by anyone. Private leagues are only visible to you.'**
+  String get createLeaguePublicHint;
+
+  /// Submit button of the create league form (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create League'**
+  String get createLeagueSubmit;
+
+  /// Success snackbar after a league was created on the dashboard (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'League created'**
+  String get createLeagueSuccess;
+
+  /// Field error when the chosen start date is before today (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Start date cannot be in the past'**
+  String get validationStartDatePast;
+
+  /// Field error when a text field is longer than 100 characters after trimming (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'{field} cannot exceed 100 characters'**
+  String validationMaxLength100(String field);
 }
 
 class _AppLocalizationsDelegate

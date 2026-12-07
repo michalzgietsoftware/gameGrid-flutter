@@ -5,12 +5,14 @@ import '../../components/app_scaffold.dart';
 import '../../components/empty_view.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league_summary.dart';
+import 'create_league_dialog.dart';
 import 'league_card.dart';
 
 /// Grid widths: one column below [_twoColumnsFrom], two up to [_threeColumnsFrom], then three.
@@ -47,14 +49,28 @@ class _DashboardPageState extends State<DashboardPage> {
     super.dispose();
   }
 
+  /// Opens the create league form (S20). A created league reloads the list in the background and
+  /// shows a success snackbar.
+  Future<void> _createLeague() async {
+    final league = await showCreateLeague(context);
+    if (league == null || !mounted) return;
+    _controller.refresh();
+    const SnackbarService().showSuccess(
+      context,
+      AppLocalizations.of(context).createLeagueSuccess,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.dashboardTitle,
-      // Disabled until the create league form exists (S20 enables it).
       actions: [
-        TextButton(onPressed: null, child: Text(l10n.dashboardCreateLeague)),
+        TextButton(
+          onPressed: _createLeague,
+          child: Text(l10n.dashboardCreateLeague),
+        ),
       ],
       body: ListenableBuilder(
         listenable: _controller,
@@ -86,9 +102,8 @@ class _DashboardPageState extends State<DashboardPage> {
           icon: Icons.sports_volleyball,
           title: l10n.dashboardEmptyTitle,
           body: l10n.dashboardEmptyBody,
-          // Disabled until the create league form exists (S20 enables it).
           actionLabel: l10n.dashboardEmptyCta,
-          onAction: null,
+          onAction: _createLeague,
         ),
       );
     }

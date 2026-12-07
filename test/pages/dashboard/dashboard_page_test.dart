@@ -155,7 +155,7 @@ void main() {
   });
 
   group('states', () {
-    testWidgets('no leagues: empty state with the disabled create button', (
+    testWidgets('no leagues: empty state with enabled create buttons', (
       tester,
     ) async {
       await _pump(tester, leagues: FakeLeagueService());
@@ -165,11 +165,11 @@ void main() {
       final cta = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Create Your First League'),
       );
-      expect(cta.onPressed, isNull);
+      expect(cta.onPressed, isNotNull);
       final header = tester.widget<TextButton>(
         find.widgetWithText(TextButton, 'Create New League'),
       );
-      expect(header.onPressed, isNull);
+      expect(header.onPressed, isNotNull);
     });
 
     testWidgets(
@@ -242,6 +242,63 @@ void main() {
       expect(_card('p1'), findsOneWidget);
       expect(_card('s1'), findsOneWidget);
     });
+  });
+
+  group('create league (S20)', () {
+    testWidgets('the header button opens the form', (tester) async {
+      await _pump(tester, leagues: _fake());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(TextButton, 'Create New League'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.widgetWithText(FilledButton, 'Create League'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the empty state CTA opens the form', (tester) async {
+      await _pump(tester, leagues: FakeLeagueService());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Create Your First League'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.widgetWithText(FilledButton, 'Create League'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'a created league appears in the list and a success snackbar shows',
+      (tester) async {
+        final fake = FakeLeagueService();
+        await _pump(tester, leagues: fake);
+        await tester.pumpAndSettle();
+        expect(find.text('Winter Cup'), findsNothing);
+
+        await tester.tap(find.text('Create Your First League'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'League Name'),
+          'Winter Cup',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Season Name'),
+          '2027',
+        );
+        await tester.tap(find.widgetWithText(FilledButton, 'Create League'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(fake.recorder.countOf('create'), 1);
+        expect(fake.recorder.countOf('listMine'), 2);
+        expect(find.text('Winter Cup'), findsOneWidget);
+        expect(find.text('League created'), findsOneWidget);
+      },
+    );
   });
 
   group('layout', () {

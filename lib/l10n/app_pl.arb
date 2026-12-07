@@ -125,5 +125,16 @@
   "dashboardEmptyCta": "Utwórz pierwszą ligę",
   "statusPlanned": "PLANOWANA",
   "statusStarted": "TRWA",
-  "statusFinished": "ZAKOŃCZONA"
+  "statusFinished": "ZAKOŃCZONA",
+  "createLeagueTitle": "Nowa liga",
+  "createLeagueDescription": "Podaj dane ligi siatkówki. Drużyny dodasz po jej utworzeniu.",
+  "createLeagueName": "Nazwa ligi",
+  "createLeagueSeason": "Nazwa sezonu",
+  "createLeagueStartDate": "Data startu",
+  "createLeaguePublic": "Liga publiczna",
+  "createLeaguePublicHint": "Ligi publiczne może oglądać każdy. Ligi prywatne widzisz tylko Ty.",
+  "createLeagueSubmit": "Utwórz ligę",
+  "createLeagueSuccess": "Liga utworzona",
+  "validationStartDatePast": "Data startu nie może być w przeszłości",
+  "validationMaxLength100": "{field} nie może przekraczać 100 znaków"
 }
