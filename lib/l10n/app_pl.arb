@@ -2,5 +2,14 @@
   "@@locale": "pl",
   "appTitle": "GameGrid",
   "placeholderWelcome": "Panel ligi dla amatorskiej siatkówki",
-  "placeholderNotConfigured": "Supabase nie jest skonfigurowany. Przekaż SUPABASE_URL i SUPABASE_ANON_KEY przez --dart-define."
+  "placeholderNotConfigured": "Supabase nie jest skonfigurowany. Przekaż SUPABASE_URL i SUPABASE_ANON_KEY przez --dart-define.",
+  "commonCancel": "Anuluj",
+  "commonSave": "Zapisz",
+  "commonSaving": "Zapisywanie...",
+  "commonRetry": "Spróbuj ponownie",
+  "commonDelete": "Usuń",
+  "commonEdit": "Edytuj",
+  "commonLoading": "Ładowanie...",
+  "commonRequired": "Pole {field} jest wymagane",
+  "commonLanguage": "Język"
 }

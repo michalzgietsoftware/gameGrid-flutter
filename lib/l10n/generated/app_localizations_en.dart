@@ -18,4 +18,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placeholderNotConfigured =>
       'Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonSaving => 'Saving...';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonLoading => 'Loading...';
+
+  @override
+  String commonRequired(String field) {
+    return '$field is required';
+  }
+
+  @override
+  String get commonLanguage => 'Language';
 }

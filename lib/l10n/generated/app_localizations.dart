@@ -115,6 +115,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.'**
   String get placeholderNotConfigured;
+
+  /// Cancel button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Save button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// Label while a save is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get commonSaving;
+
+  /// Retry button after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// Delete button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// Edit button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// Label while data is loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get commonLoading;
+
+  /// Validation message for an empty required form field.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required'**
+  String commonRequired(String field);
+
+  /// Label for the language setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get commonLanguage;
 }
 
 class _AppLocalizationsDelegate

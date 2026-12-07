@@ -1,6 +1,6 @@
 # S02 Localisation EN + PL, locale controller, ARB sync test
 
-**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S02
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S02
 
 **Depends on:** `2026-12-06_0900-app-shell-theme-layout.md`
 
@@ -74,10 +74,10 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Acceptance criteria
 
-- [ ] Key naming convention documented in `agent_docs/localization.md`: `<area><Thing>` camelCase, e.g. `loginTitle`, `commonCancel`.
-- [ ] `LocaleController.locale` is `null` (follow system) until `setLocale` is called; value persisted under `pref_locale`.
-- [ ] ARB sync test is part of `flutter test` and fails on a missing PL key.
-- [ ] Every key has a `@key` description in the EN file.
+- [x] Key naming convention documented in `agent_docs/localization.md`: `<area><Thing>` camelCase, e.g. `loginTitle`, `commonCancel`.
+- [x] `LocaleController.locale` is `null` (follow system) until `setLocale` is called; value persisted under `pref_locale`.
+- [x] ARB sync test is part of `flutter test` and fails on a missing PL key.
+- [x] Every key has a `@key` description in the EN file.
 
 ## Tests to write
 
@@ -90,9 +90,9 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

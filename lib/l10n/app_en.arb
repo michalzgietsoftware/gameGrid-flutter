@@ -1,9 +1,57 @@
 {
   "@@locale": "en",
   "appTitle": "GameGrid",
-  "@appTitle": {"description": "Application name shown in the title bar and app switcher."},
+  "@appTitle": {
+    "description": "Application name shown in the title bar and app switcher."
+  },
   "placeholderWelcome": "League admin for amateur volleyball",
-  "@placeholderWelcome": {"description": "Subtitle on the placeholder home page."},
+  "@placeholderWelcome": {
+    "description": "Subtitle on the placeholder home page."
+  },
   "placeholderNotConfigured": "Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.",
-  "@placeholderNotConfigured": {"description": "Shown on the home page when Supabase dart-defines are missing."}
+  "@placeholderNotConfigured": {
+    "description": "Shown on the home page when Supabase dart-defines are missing."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Cancel button label."
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Save button label."
+  },
+  "commonSaving": "Saving...",
+  "@commonSaving": {
+    "description": "Label while a save is in progress."
+  },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Retry button after an error."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Delete button label."
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Edit button label."
+  },
+  "commonLoading": "Loading...",
+  "@commonLoading": {
+    "description": "Label while data is loading."
+  },
+  "commonRequired": "{field} is required",
+  "@commonRequired": {
+    "description": "Validation message for an empty required form field.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "commonLanguage": "Language",
+  "@commonLanguage": {
+    "description": "Label for the language setting."
+  }
 }

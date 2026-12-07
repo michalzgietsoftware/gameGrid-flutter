@@ -4,7 +4,11 @@
 
 ## File map
 
-Currently empty. Planned: auth_controller.dart, leagues_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).
+```
+locale_controller.dart - LocaleController: language override (null = system), persisted under `pref_locale` via PreferencesService
+```
+
+Planned: auth_controller.dart, leagues_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).
 
 ## Who calls whom
 

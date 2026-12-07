@@ -14,9 +14,11 @@ services/supabase_provider_test.dart - SupabaseProvider returns the injected cli
 components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp)
 components/breakpoints_test.dart - isWide threshold at 840 dp
 design/app_theme_test.dart - light and dark themes build and differ in brightness
+controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via an in-memory FakePreferencesService (defined in the test file)
+l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
 ```
 
-Planned folders (create with the first test): controllers, fakes (shared fake services).
+Planned folders: fakes (shared fake services, once two tests need the same fake).
 
 ## Who calls whom
 
