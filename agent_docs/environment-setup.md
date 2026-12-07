@@ -38,6 +38,8 @@ flutter run --dart-define-from-file=config/env.local.json
 
 `scripts/run_local.sh` (task `run-local`) reads `supabase status -o env` and writes a temp env file (`mktemp`, `chmod 600`, removed on exit) with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL=http://127.0.0.1:3000` and `ENV_NAME=local`, then runs `run_dev.sh` with it. No key is typed or committed. It fails with a clear message when Supabase is not running. Extra arguments go to `flutter run`, for example `mise run run-local -- -d chrome`. With no device flag and no connected Android device (adb missing, failing or no `device` state), it runs on Chrome and prints one line on stderr (no Linux desktop target: the project does not support it). On web targets it adds `--web-hostname=127.0.0.1 --web-port=3000` (port overridable with `LOCAL_WEB_PORT`) so the origin matches `SITE_URL` and the origin allow-listed in `supabase/config.toml`. `/dev/gallery` (component gallery) exists only in this environment (S79).
 
+**Browser detection.** On the Chrome target, an unset `CHROME_EXECUTABLE` is filled in by `run_local.sh`. It probes `PATH` in this order: `google-chrome`, `google-chrome-stable`, `chromium`, `chromium-browser`, `brave-browser`, `microsoft-edge`. Google Chrome is left to Flutter, which finds it alone. Any other match is exported as `CHROME_EXECUTABLE` and reported on one stderr line. A `CHROME_EXECUTABLE` already set (non-empty) is kept unchanged, and so is any value in `.env` (mise loads it). With no browser found, the script prints a warning and continues, and Flutter reports the missing device.
+
 The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME` from repository variables (see `agent_docs/ci-cd.md`).
 
 ### Android emulator / phone (`adb reverse`)

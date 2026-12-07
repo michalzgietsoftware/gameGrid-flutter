@@ -7,6 +7,7 @@
 # Android (emulator or USB phone): runs `adb reverse tcp:<API port> tcp:<API port>` for each connected device
 #   so that the 127.0.0.1 API URL works from the device (adb optional; see adb_reverse_android).
 # With no device flag and no connected Android device, the target defaults to Chrome (`-d chrome`, one line on stderr).
+# On the Chrome target, an unset CHROME_EXECUTABLE is filled from the first Chromium-based browser on PATH (setup_chrome).
 # The temp env file holds the local anon key: it is created with mktemp, chmod 600 and removed on exit.
 set -eu
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
@@ -82,6 +83,38 @@ list_android_serials() {
   "$1" devices 2>/dev/null | awk '$2 == "device" {print $1}' || true
 }
 
+# Prints "<command> <path>" for the first Chromium-based browser on PATH (order: google-chrome, google-chrome-stable,
+# chromium, chromium-browser, brave-browser, microsoft-edge); returns 1 when none is found.
+find_chrome() {
+  local name path
+  for name in google-chrome google-chrome-stable chromium chromium-browser brave-browser microsoft-edge; do
+    if path=$(command -v "$name" 2>/dev/null) && [ -n "$path" ]; then
+      printf '%s %s\n' "$name" "$path"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Sets CHROME_EXECUTABLE for Flutter's chrome device when the caller has not set it. google-chrome is left to
+# Flutter (it finds that binary itself). Never aborts: a missing browser is a warning on stderr.
+setup_chrome() {
+  local found name path
+  [ -z "${CHROME_EXECUTABLE:-}" ] || return 0
+  if ! found=$(find_chrome 2>/dev/null); then
+    echo "warning: no Chromium-based browser found on PATH (google-chrome, chromium, brave-browser, microsoft-edge). Flutter needs one for the web target: install one, or set CHROME_EXECUTABLE to its path (for example in .env, which mise loads). Flutter will report the missing device next." >&2
+    return 0
+  fi
+  name=${found%% *}
+  path=${found#* }
+  case "$name" in
+    google-chrome|google-chrome-stable) return 0 ;;
+  esac
+  export CHROME_EXECUTABLE="$path"
+  echo "run-local: using $path as CHROME_EXECUTABLE" >&2
+  return 0
+}
+
 # Succeeds when the arguments contain a device flag (-d X, -dX, --device-id X, --device-id=X).
 has_device_flag() {
   local arg
@@ -130,6 +163,11 @@ if ! has_device_flag "$@"; then
     echo "run-local: no Android device connected, using Chrome (pass -d <id> to choose another target)" >&2
     set -- -d chrome "$@"
   fi
+fi
+
+# Target is the Chrome device (defaulted above or passed as `-d chrome`): make sure Flutter can find a browser.
+if [ "$(device_arg "$@")" = chrome ]; then
+  setup_chrome
 fi
 
 # Web targets need a fixed port so that SITE_URL matches the browser origin.
