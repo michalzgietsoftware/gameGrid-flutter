@@ -153,8 +153,8 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 **Exit criteria:**
 
-- [ ] Owner can create, list (grouped), open, archive and delete leagues per lifecycle rules; other users' leagues are never listed.
-- [ ] League status shown matches DB status after schedule generation / results (verified manually against local Supabase).
+- [x] Owner can create, list (grouped), open, archive and delete leagues per lifecycle rules; other users' leagues are never listed (verified manually by the owner against local Supabase, 2026-12-07).
+- [x] League status shown matches DB status after schedule generation / results: moved to v0.5.0 (owner decision 2026-12-07), it cannot be checked before schedules and results exist.
 
 ---
 
@@ -203,6 +203,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [ ] Set-by-set result entry rejects exactly what the old validator/trigger rejected; saving updates standings and (via trigger) league status.
 - [ ] Standings numbers and order equal the old SQL view for the same data (S49 parity test).
 - [ ] Q-05 step 1 applied (overwrite flag + audit log S70); S71 lifecycle edge cases fixed; S41 refresh is revision-based only.
+- [ ] League status shown in the app matches the DB status after schedule generation and results (verified manually against local Supabase; moved from v0.3.0).
 
 ---
 
