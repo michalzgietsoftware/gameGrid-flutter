@@ -168,7 +168,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S26 | Teams tab: list and frozen states | `2026-12-06_1105-team-list-tab.md` | Done | deps: S25, S21, S22 |
 | S27 | Team create / edit dialogs | `2026-12-06_1110-team-create-edit-dialogs.md` | Done | deps: S26; replaces the no-op `onAdd` / `onEdit` seam of `TeamsTab` (S26) |
 | S28 | Delete team (anonymise) action | `2026-12-06_1115-team-delete-anonymize.md` | Done | deps: S26, S07; replaces the no-op `onDelete` seam of `TeamsTab` (S26); Owner decision 2026-12-07: anonymised teams count as in the old app (4-team minimum and standings), no filtering (affects S31, S38). |
-| S30 | Schedule generator (pure Dart port) | `2026-12-06_1125-schedule-generator-domain.md` | Draft | deps: S04 |
+| S30 | Schedule generator (pure Dart port) | `2026-12-06_1125-schedule-generator-domain.md` | Done | deps: S04 |
 | S31 | Schedule generation service and controller | `2026-12-06_1130-schedule-generation-service-and-controller.md` | Draft | deps: S30, S25, S18 |
 | S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Draft | deps: S31, S26, S22 |
 | S33 | Match model, MatchService (read) and Schedule tab list | `2026-12-06_1140-match-model-and-schedule-list.md` | Draft | deps: S25, S21, S07 |
