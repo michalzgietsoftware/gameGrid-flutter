@@ -5,7 +5,7 @@
 ## File map
 
 ```
-app_config.dart   - AppConfig: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME read from --dart-define; validate() lists missing/invalid defines; parses ENV_NAME into AppEnv (enum in lib/domain/app_env.dart)
+app_config.dart   - AppConfig: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME read from --dart-define; optional APP_VERSION (default `unknown`, not validated); validate() lists missing/invalid defines; parses ENV_NAME into AppEnv (enum in lib/domain/app_env.dart)
 supabase_provider.dart - SupabaseProvider: owns the one SupabaseClient (only class reading Supabase.instance); test seam via constructor
 preferences_service.dart - PreferencesService interface (getString/setString/remove) and SharedPreferencesService, the only code importing shared_preferences
 error_mapper.dart - mapError(Object, StackTrace) -> AppError: maps PostgrestException, AuthException, network and timeout errors; anything else -> Unknown

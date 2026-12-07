@@ -4,6 +4,7 @@ import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/services/preferences_service.dart';
+import 'package:game_grid/domain/build_info.dart';
 
 import 'pump_app.dart';
 
@@ -34,6 +35,7 @@ void main() {
   final deps = AppDependencies(
     preferences: _NoopPreferences(),
     flags: const FeatureFlags.allOn(),
+    buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
   );
 
   setUp(() => _seen = null);

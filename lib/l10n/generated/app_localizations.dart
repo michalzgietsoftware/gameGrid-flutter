@@ -259,6 +259,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Team logo'**
   String get teamAvatarSemantics;
+
+  /// Screen reader label of the footer that shows the build version and environment name.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {version}, environment {env}'**
+  String versionFooterSemantics(String version, String env);
 }
 
 class _AppLocalizationsDelegate

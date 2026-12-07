@@ -58,6 +58,22 @@ void main() {
     expect(boot.localeController.locale, isNull);
   });
 
+  test('build info comes from the config (APP_VERSION and ENV_NAME)', () async {
+    final boot = await bootstrapApp(
+      config: const AppConfig(
+        supabaseUrl: '',
+        supabaseAnonKey: '',
+        siteUrl: '',
+        envName: 'integration',
+        appVersion: 'v0.1.2-dev.1',
+      ),
+      preferences: FakePreferencesService(),
+    );
+
+    expect(boot.dependencies.buildInfo.version, 'v0.1.2-dev.1');
+    expect(boot.dependencies.buildInfo.envName, 'integration');
+  });
+
   test('the dependencies carry the same preferences instance', () async {
     final prefs = FakePreferencesService();
 

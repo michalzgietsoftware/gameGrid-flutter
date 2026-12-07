@@ -96,4 +96,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamAvatarSemantics => 'Team logo';
+
+  @override
+  String versionFooterSemantics(String version, String env) {
+    return 'Build $version, environment $env';
+  }
 }

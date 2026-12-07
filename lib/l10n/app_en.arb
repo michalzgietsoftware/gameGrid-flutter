@@ -113,5 +113,13 @@
   "teamAvatarSemantics": "Team logo",
   "@teamAvatarSemantics": {
     "description": "Screen reader label of a team avatar image (logo or default)."
+  },
+  "versionFooterSemantics": "Build {version}, environment {env}",
+  "@versionFooterSemantics": {
+    "description": "Screen reader label of the footer that shows the build version and environment name.",
+    "placeholders": {
+      "version": {"type": "String"},
+      "env": {"type": "String"}
+    }
   }
 }

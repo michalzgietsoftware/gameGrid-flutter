@@ -6,15 +6,18 @@
 
 ```
 app_smoke_test.dart   - boots GameGridApp: valid config shows the placeholder, invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
-app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config, dev gallery enabled only for local
+app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config, dev gallery enabled only for local, BuildInfo from APP_VERSION and ENV_NAME
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
-services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate()
+services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate(); appVersion default `unknown`, validate() unaffected by it
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
-components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses
+components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses; version footer below the body, no overflow at 320 dp
+components/version_footer_test.dart - VersionFooter: label, selectable, EN and PL semantics label, `unknown` without APP_VERSION, wraps at 320 dp
+domain/build_info_test.dart - BuildInfo: exact tag, ahead of tag, dev-suffixed tag, dirty, bare sha, unknown, empty
+scripts/version_sh_test.dart - scripts/version.sh in a temp git repo: unknown without commits, tag, ahead, dirty, bare sha (skipped without git)
 components/breakpoints_test.dart - isWide threshold at 840 dp
 components/error_view_test.dart - ErrorView: one message per AppError subtype, Conflict generic message, Retry callback
 components/confirm_dialog_test.dart - showConfirmDialog: destructive line, buttons disabled while pending, closes on success, stays open on failure, cancel
@@ -34,6 +37,7 @@ fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and 
 fakes/fake_preferences_service.dart - FakePreferencesService: in-memory PreferencesService with an inspectable values map
 router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery), /dev/gallery 404 by default and present with enableDevGallery
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
+helpers/test_dependencies.dart - testAppDependencies(): AppDependencies with fakes, all flags on and a BuildInfo, for whole-tree tests
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha
 ```
 

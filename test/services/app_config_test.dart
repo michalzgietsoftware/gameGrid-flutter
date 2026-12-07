@@ -92,4 +92,25 @@ void main() {
     expect(withEnv('integration').env, AppEnv.integration);
     expect(withEnv('prod').env, AppEnv.prod);
   });
+
+  test('appVersion defaults to unknown and does not affect validate()', () {
+    expect(_valid.appVersion, 'unknown');
+    expect(_valid.validate(), isEmpty);
+  });
+
+  test('appVersion without the define is unknown (fromEnvironment)', () {
+    expect(AppConfig.fromEnvironment().appVersion, 'unknown');
+  });
+
+  test('a configured appVersion is kept and validate() stays empty', () {
+    const c = AppConfig(
+      supabaseUrl: 'http://127.0.0.1:54321',
+      supabaseAnonKey: 'k',
+      siteUrl: 'http://localhost:8080',
+      envName: 'local',
+      appVersion: 'v0.1.2',
+    );
+    expect(c.appVersion, 'v0.1.2');
+    expect(c.validate(), isEmpty);
+  });
 }

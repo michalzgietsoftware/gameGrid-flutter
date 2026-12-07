@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../design/backdrop.dart';
 import '../design/tokens.dart';
+import 'version_footer.dart';
 
 /// Page chrome shared by every screen: app bar, painted backdrop (or the flat
 /// page colour with [flat]), safe area, centred content capped at
-/// [AppLayout.maxContentWidth] and a [AppSpacing.gutter] side gutter.
+/// [AppLayout.maxContentWidth] and a [AppSpacing.gutter] side gutter, and the
+/// [VersionFooter] line under the body (S81).
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     super.key,
@@ -35,21 +37,28 @@ class AppScaffold extends StatelessWidget {
       body: AppBackdrop(
         flat: flat,
         child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppLayout.maxContentWidth,
-              ),
-              // Expands the body to the full available height and width.
-              child: SizedBox.expand(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.gutter,
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppLayout.maxContentWidth,
+                    ),
+                    // Expands the body to the full available height and width.
+                    child: SizedBox.expand(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.gutter,
+                        ),
+                        child: body,
+                      ),
+                    ),
                   ),
-                  child: body,
                 ),
               ),
-            ),
+              const VersionFooter(),
+            ],
           ),
         ),
       ),

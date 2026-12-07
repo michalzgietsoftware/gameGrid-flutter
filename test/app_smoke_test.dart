@@ -1,13 +1,14 @@
-import 'dart:ui' show Locale;
-
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app.dart';
+import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/pages/config_error_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
 import 'package:game_grid/services/app_config.dart';
 
 import 'fakes/fake_preferences_service.dart';
+import 'helpers/test_dependencies.dart';
 
 const _validConfig = AppConfig(
   supabaseUrl: 'http://127.0.0.1:54321',
@@ -26,6 +27,13 @@ const _invalidConfig = AppConfig(
 const _welcomeEn = 'League admin for amateur volleyball';
 const _welcomePl = 'Panel ligi dla amatorskiej siatkówki';
 
+/// The app mounted the way `main.dart` mounts it: [Dependencies] above [GameGridApp].
+Widget _app(AppConfig config, {LocaleController? localeController}) =>
+    Dependencies(
+      dependencies: testAppDependencies(),
+      child: GameGridApp(config: config, localeController: localeController),
+    );
+
 /// Starts the app on [route] (go_router reads the initial location from the platform).
 void _startAt(WidgetTester tester, String route) {
   tester.binding.platformDispatcher.defaultRouteNameTestValue = route;
@@ -36,7 +44,7 @@ void _startAt(WidgetTester tester, String route) {
 
 void main() {
   testWidgets('boots and shows the placeholder page', (tester) async {
-    await tester.pumpWidget(GameGridApp(config: _validConfig));
+    await tester.pumpWidget(_app(_validConfig));
     await tester.pumpAndSettle();
 
     expect(find.text('GameGrid'), findsOneWidget);
@@ -46,7 +54,7 @@ void main() {
   testWidgets('invalid config shows ConfigErrorPage instead of crashing', (
     tester,
   ) async {
-    await tester.pumpWidget(GameGridApp(config: _invalidConfig));
+    await tester.pumpWidget(_app(_invalidConfig));
     await tester.pumpAndSettle();
 
     expect(find.byType(ConfigErrorPage), findsOneWidget);
@@ -55,7 +63,7 @@ void main() {
 
   testWidgets('invalid config replaces a deep route too', (tester) async {
     _startAt(tester, '/leagues/abc?tab=schedule');
-    await tester.pumpWidget(GameGridApp(config: _invalidConfig));
+    await tester.pumpWidget(_app(_invalidConfig));
     await tester.pumpAndSettle();
 
     expect(find.byType(ConfigErrorPage), findsOneWidget);
@@ -67,7 +75,7 @@ void main() {
     tester,
   ) async {
     _startAt(tester, '/leagues/abc?tab=schedule');
-    await tester.pumpWidget(GameGridApp(config: _validConfig));
+    await tester.pumpWidget(_app(_validConfig));
     await tester.pumpAndSettle();
 
     expect(find.byType(ConfigErrorPage), findsNothing);
@@ -79,9 +87,7 @@ void main() {
     tester,
   ) async {
     final locale = LocaleController(FakePreferencesService());
-    await tester.pumpWidget(
-      GameGridApp(config: _validConfig, localeController: locale),
-    );
+    await tester.pumpWidget(_app(_validConfig, localeController: locale));
     await tester.pumpAndSettle();
     expect(find.text(_welcomeEn), findsOneWidget);
 
@@ -101,9 +107,7 @@ void main() {
       FakePreferencesService({LocaleController.prefKey: 'pl'}),
     );
     await tester.runAsync(locale.load);
-    await tester.pumpWidget(
-      GameGridApp(config: _validConfig, localeController: locale),
-    );
+    await tester.pumpWidget(_app(_validConfig, localeController: locale));
     await tester.pumpAndSettle();
 
     expect(find.text(_welcomePl), findsOneWidget);

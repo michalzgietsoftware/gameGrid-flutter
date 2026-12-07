@@ -15,6 +15,7 @@ Current version: **v0.0.0** (scaffold: app shell, l10n pipeline, Supabase config
 ```
 v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client, branding and CI.  (11 specs)
 v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app wiring, the test gaps closed, a dev component gallery with a local run task and the referee app look (palette, bundled Roboto, component format).  (4 specs)
+v0.1.2  <- Version footer: every page shows the app version from the git tag of the built commit and the environment under test.  (1 spec)
 v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
 v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete.  (6 specs)
 v0.4.0  <- Teams and schedule at parity.  (8 specs)
@@ -26,7 +27,7 @@ v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; cont
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-78 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+79 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -93,6 +94,23 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [x] `main.dart` builds the real dependencies and locale; locale binding and config-error routing are tested (S78).
 - [x] `/dev/gallery` (local env only) and `mise run run-local` work against the local Supabase stack (S79).
 - [x] Palette, component format and bundled Roboto match the referee app v0.6.0 look in light and dark; the painted backdrop is in place (S80). Light mode in Chrome not toggled, covered by tests only (see S80 Backtrack).
+
+---
+
+## v0.1.2 Version footer
+
+**Theme:** Every page shows which build is under test: the app version taken from the git tag of the built commit, and the environment name. The version is computed by `scripts/version.sh` and passed as a build define, never typed by hand.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S81 | Version footer from the git tag | `2026-12-07_1100-version-footer-from-git-tag.md` | Done | deps: S03, S01, S78; NEW: v0.1.2, owner request 2026-12-07 |
+
+**Exit criteria:**
+
+- [x] `scripts/version.sh` prints the tag of the built commit (`v0.1.2` on the tagged commit), `-N-g<sha>`, `-dirty` and `unknown` cases tested in a temp repo (S81).
+- [x] `VersionFooter` on every `AppScaffold` page, both themes and languages, no overflow at 320 dp (S81).
+- [x] `run_dev.sh` / `run_local.sh` and the CI builds pass `APP_VERSION` and fetch tags; `release.yml` ignores `-dev` tags (S81).
+- [ ] Tag `v0.1.2` on the completing commit and the footer shows it in a release web build (Chrome check, owner).
 
 ---
 

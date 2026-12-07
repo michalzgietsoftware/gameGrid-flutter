@@ -1,6 +1,6 @@
 # Environment setup (build-time config)
 
-The app reads four `--dart-define` values in `lib/services/app_config.dart`. Only these reach the app; tokens and keystore values never do.
+The app reads four required `--dart-define` values and one optional value in `lib/services/app_config.dart`. Only these reach the app; tokens and keystore values never do.
 
 | Define | Meaning |
 |---|---|
@@ -8,6 +8,7 @@ The app reads four `--dart-define` values in `lib/services/app_config.dart`. Onl
 | `SUPABASE_ANON_KEY` | Anon / publishable key (public by design; never the service-role key) |
 | `SITE_URL` | Public site URL. The single source for auth redirect values (`emailRedirectTo`, `redirectTo`) |
 | `ENV_NAME` | `local`, `integration` or `prod` |
+| `APP_VERSION` | Optional (not validated). The output of `scripts/version.sh` (`git describe --tags --always --dirty`); shown in the footer of every page (S81). Absent: `unknown` |
 
 ## Run with a define file
 
@@ -27,7 +28,11 @@ flutter run --dart-define-from-file=config/env.local.json
 
 ## Scripts
 
-`scripts/run_dev.sh` reads `.env` and passes all four defines (see `.env.example`; it fails on `TODO`). Its `ENV_FILE` variable selects another env file.
+`scripts/run_dev.sh` reads `.env` and passes the four defines plus `APP_VERSION=$(scripts/version.sh)` (see `.env.example`; it fails on `TODO`). Its `ENV_FILE` variable selects another env file.
+
+### App version (`APP_VERSION`, S81)
+
+`scripts/version.sh` prints `git describe --tags --always --dirty`. Tags: annotated `vX.Y.Z-dev.N` on spec commits, `vX.Y.Z` on the release commit (root `CLAUDE.md`, Workflow Rules). Examples: `v0.1.2` exactly on the tag, `v0.1.1-3-gabc1234` three commits ahead, `...-dirty` with local changes, a bare sha when no tag is reachable, `unknown` without git. Never type the version by hand. The footer (`lib/components/version_footer.dart`) shows `<version> · <env>`. Without the tags (a shallow clone) `git describe` falls back to a bare sha, so CI checkouts that build use `fetch-depth: 0`.
 
 ### Local backend: `mise run db-start`, then `mise run run-local`
 

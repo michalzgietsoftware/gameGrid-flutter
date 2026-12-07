@@ -32,6 +32,7 @@ supabase db push                              # production only, via the supabas
 scripts/audit_claude_md.sh                    # CLAUDE.md vs file tree
 scripts/loc_check.sh                          # file size gate
 scripts/check_specs.sh                        # specs vs roadmap, dependency graph and links
+scripts/version.sh                            # app version from git describe (APP_VERSION define; prints unknown without git)
 ```
 
 ## Project Structure
@@ -79,6 +80,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`); scope optional.
 - **Backtrack rule:** if implementation deviates from a spec (different signature, extra file, changed criterion, skipped item), record it in that spec under `## Backtrack` in the same commit.
 - Branches: `dev` is the working branch, `master` holds releases. Feature branches `feat/<topic>` / `fix/<topic>` off `dev`, PR into `dev`. Tags `vX.Y.Z` on `master` trigger release builds.
+- **Tagging:** every spec commit gets an annotated tag `vX.Y.Z-dev.N` (numbering restarts after each release); the release commit gets the plain `vX.Y.Z`. `-dev` tags never trigger `release.yml` or `build-android.yml`. Do not push tags in bulk (owner TODO in `hitl-todo.md`). The version shown in the app footer comes from `git describe` (`scripts/version.sh`, S81).
 - **Docs rule:** any change that adds, removes or renames files in a folder MUST update that folder's `CLAUDE.md` in the same change. Run `scripts/audit_claude_md.sh` (or the `claude-md-audit` skill) before opening a PR.
 - Before a PR: `dart format .`, `flutter analyze`, `flutter test`, both ARB files, audit script.
 
@@ -90,7 +92,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/ci-cd.md` - workflows, Netlify hosting, TODO secrets checklist, branch protection
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
 - `agent_docs/error-codes.md` - backend error codes (Postgres, PostgREST, Auth) and their `AppError` mapping
-- `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME), config/ files
+- `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME, APP_VERSION), config/ files
 - `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/router/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes

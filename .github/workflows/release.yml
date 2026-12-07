@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', '!v*-dev*']  # -dev tags (spec commits) never start a release
 
 concurrency:
   group: release-${{ github.ref }}

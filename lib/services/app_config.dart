@@ -7,6 +7,7 @@ class AppConfig {
     required this.supabaseAnonKey,
     required this.siteUrl,
     required this.envName,
+    this.appVersion = 'unknown',
   });
 
   /// Reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` and `ENV_NAME` from the compile-time environment.
@@ -15,6 +16,7 @@ class AppConfig {
     supabaseAnonKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
     siteUrl: String.fromEnvironment('SITE_URL'),
     envName: String.fromEnvironment('ENV_NAME'),
+    appVersion: String.fromEnvironment('APP_VERSION', defaultValue: 'unknown'),
   );
 
   /// Placeholder used in `.env.example` for values the owner has not provided yet.
@@ -28,6 +30,10 @@ class AppConfig {
 
   /// Raw `ENV_NAME` value. Use [env] for the parsed form.
   final String envName;
+
+  /// Optional `APP_VERSION` define from `scripts/version.sh` (`git describe`); `unknown` when absent.
+  /// Not part of [validate]: a build without it is still valid.
+  final String appVersion;
 
   /// Parsed [envName], or null when it is missing or not one of [AppEnv].
   AppEnv? get env => AppEnv.values.asNameMap()[envName];

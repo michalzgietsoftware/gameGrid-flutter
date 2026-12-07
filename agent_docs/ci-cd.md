@@ -6,11 +6,11 @@ All workflows are in `.github/workflows/`. Third-party actions are pinned to maj
 
 | File | Trigger | What |
 |---|---|---|
-| `ci.yml` | PR, push to dev/master | three jobs: `analyze` (gen-l10n drift check, `dart format --set-exit-if-changed`, `flutter analyze`, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh`); `test` (`flutter test --coverage`, incl. the EN/PL ARB sync test, coverage artifact); `build-web` (`flutter build web --release` with placeholder dart-defines, no secrets). Status check names: `CI / analyze`, `CI / test`, `CI / build-web` |
+| `ci.yml` | PR, push to dev/master | three jobs: `analyze` (gen-l10n drift check, `dart format --set-exit-if-changed`, `flutter analyze`, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh`); `test` (`flutter test --coverage`, incl. the EN/PL ARB sync test, coverage artifact); `build-web` (`flutter build web --release` with placeholder dart-defines and `APP_VERSION` from `scripts/version.sh`, checkout with `fetch-depth: 0`, no secrets). Status check names: `CI / analyze`, `CI / test`, `CI / build-web` |
 | `supabase.yml` | PR / push touching `supabase/**` | `supabase start`, `db reset` from zero, `db lint`, `supabase test db` (pgTAP in `supabase/tests/`) |
-| `build-web.yml` | PR, push to master | build Flutter web (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
-| `build-android.yml` | tags `v*` | appbundle + apk, signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
-| `release.yml` | tags `v*` | GitHub Release with notes generated from conventional commits |
+| `build-web.yml` | PR, push to master | build Flutter web with `APP_VERSION` (`fetch-depth: 0`) (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
+| `build-android.yml` | tags `v*`, not `v*-dev*` | appbundle + apk with `APP_VERSION` (`fetch-depth: 0`), signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
+| `release.yml` | tags `v*`, not `v*-dev*` | GitHub Release with notes generated from conventional commits. `-dev` tags never start it (`tags: ['v*', '!v*-dev*']`) |
 | `supabase-deploy.yml` | manual, or master after CI success | `supabase db push` and function deploy to production behind Environment `production`; skips with a notice while the Supabase secrets are TODO |
 
 Flutter SDK pin: `FLUTTER_VERSION` in the `env:` block of `ci.yml` (currently `3.47.9`, stable channel, used by every job through `subosito/flutter-action`). Bump it together with the local SDK (`flutter --version`) in one PR. Pub packages are cached per job (key from `pubspec.lock`).
@@ -66,6 +66,13 @@ Nothing below is set yet. Tick each item when the value is provided (and replace
 ## Netlify
 
 `build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about the host. `netlify.toml` (repo root) holds the SPA redirect `/* /index.html 200`, security headers (CSP is report-only until the e2e smoke tests pass), cache headers and the edge function declarations (commented until S68; static policy pages S67 are served before the SPA fallback). Previews are `https://pr-<number>--<site>.netlify.app`.
+
+## Tags and versions
+
+- Every spec commit gets an annotated tag `vX.Y.Z-dev.N` (restart `N` after each release); the release commit gets `vX.Y.Z`. The history up to `v0.1.1` is tagged retroactively.
+- `-dev` tags never trigger `release.yml` or `build-android.yml`; only `vX.Y.Z` does.
+- Tags are created deliberately, one at a time. Do not push tags in bulk (`git push origin --tags` is an owner step, `hitl-todo.md`).
+- `scripts/version.sh` (git describe) feeds `APP_VERSION` into every build; see `agent_docs/environment-setup.md`.
 
 ## Release flow
 

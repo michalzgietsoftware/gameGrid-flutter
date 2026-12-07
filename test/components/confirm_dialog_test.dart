@@ -9,6 +9,7 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/l10n/generated/app_localizations_en.dart';
 import 'package:game_grid/services/preferences_service.dart';
+import 'package:game_grid/domain/build_info.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -26,6 +27,7 @@ class _NoopPreferences implements PreferencesService {
 final _deps = AppDependencies(
   preferences: _NoopPreferences(),
   flags: const FeatureFlags.allOn(),
+  buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
 );
 
 final _en = AppLocalizationsEn();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:game_grid/app_dependencies.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
@@ -12,19 +13,23 @@ import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_preferences_service.dart';
+import '../helpers/test_dependencies.dart';
 
 Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
   final router = createRouter();
   await tester.pumpWidget(
-    MaterialApp.router(
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
+    Dependencies(
+      dependencies: testAppDependencies(),
+      child: MaterialApp.router(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
   );
   router.go(location);
@@ -97,15 +102,18 @@ void main() {
         localeController: LocaleController(FakePreferencesService()),
       );
       await tester.pumpWidget(
-        MaterialApp.router(
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: router,
+        Dependencies(
+          dependencies: testAppDependencies(),
+          child: MaterialApp.router(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
         ),
       );
       router.go(location);

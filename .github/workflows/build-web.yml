@@ -17,7 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Full history and tags: scripts/version.sh (git describe) needs them for APP_VERSION.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -35,7 +38,8 @@ jobs:
             --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
             --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
             --dart-define=SITE_URL="${{ vars.SITE_URL }}" \
-            --dart-define=ENV_NAME="${{ vars.ENV_NAME }}"
+            --dart-define=ENV_NAME="${{ vars.ENV_NAME }}" \
+            --dart-define=APP_VERSION="$(scripts/version.sh)"
 
       - uses: actions/upload-artifact@v4
         with:

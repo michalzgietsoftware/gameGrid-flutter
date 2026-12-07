@@ -26,5 +26,6 @@
   "commonConfirm": "Potwierdź",
   "commonCannotUndo": "Tej operacji nie można cofnąć.",
   "appLogoSemantics": "Logo GameGrid",
-  "teamAvatarSemantics": "Logo drużyny"
+  "teamAvatarSemantics": "Logo drużyny",
+  "versionFooterSemantics": "Wersja {version}, środowisko {env}"
 }

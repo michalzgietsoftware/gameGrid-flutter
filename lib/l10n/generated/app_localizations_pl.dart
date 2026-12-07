@@ -94,4 +94,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get teamAvatarSemantics => 'Logo drużyny';
+
+  @override
+  String versionFooterSemantics(String version, String env) {
+    return 'Wersja $version, środowisko $env';
+  }
 }

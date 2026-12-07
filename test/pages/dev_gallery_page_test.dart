@@ -9,6 +9,7 @@ import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
+import 'package:game_grid/domain/build_info.dart';
 
 import '../fakes/fake_preferences_service.dart';
 
@@ -22,6 +23,7 @@ Future<LocaleController> _pumpGallery(WidgetTester tester) async {
   final deps = AppDependencies(
     preferences: FakePreferencesService(),
     flags: const FeatureFlags.allOn(),
+    buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
   );
   await tester.pumpWidget(
     ListenableBuilder(

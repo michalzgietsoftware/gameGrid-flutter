@@ -1,6 +1,7 @@
 import 'app_dependencies.dart';
 import 'controllers/locale_controller.dart';
 import 'domain/app_env.dart';
+import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/preferences_service.dart';
@@ -58,6 +59,7 @@ Future<AppBootstrap> bootstrapApp({
     dependencies: AppDependencies(
       preferences: preferences,
       flags: FeatureFlags.forEnv(config.env),
+      buildInfo: BuildInfo(version: config.appVersion, envName: config.envName),
     ),
     localeController: localeController,
     supabase: supabase,

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/components/app_scaffold.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/design/backdrop.dart';
 import 'package:game_grid/design/tokens.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/l10n/generated/app_localizations.dart';
+
+import '../fakes/fake_preferences_service.dart';
 
 const _bodyKey = Key('body');
 
@@ -19,16 +26,30 @@ Future<void> _pumpAt(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: brightness == Brightness.dark
-          ? ThemeMode.dark
-          : ThemeMode.light,
-      home: AppScaffold(
-        title: 'Title',
-        flat: flat,
-        body: const SizedBox.expand(key: _bodyKey),
+    Dependencies(
+      dependencies: AppDependencies(
+        preferences: FakePreferencesService(),
+        flags: const FeatureFlags.allOn(),
+        buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
+      ),
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: brightness == Brightness.dark
+            ? ThemeMode.dark
+            : ThemeMode.light,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppScaffold(
+          title: 'Title',
+          flat: flat,
+          body: const SizedBox.expand(key: _bodyKey),
+        ),
       ),
     ),
   );
@@ -94,4 +115,23 @@ void main() {
       expect(scaffold.backgroundColor, isNull);
     });
   }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('${brightness.name}: version footer below the body', (
+      tester,
+    ) async {
+      await _pumpAt(tester, const Size(800, 800), brightness: brightness);
+
+      final body = tester.getRect(find.byKey(_bodyKey));
+      final footer = tester.getRect(find.text('v0.1.2 · local'));
+      expect(footer.top, greaterThanOrEqualTo(body.bottom));
+    });
+  }
+
+  testWidgets('version footer does not overflow at 320 dp', (tester) async {
+    await _pumpAt(tester, const Size(320, 640));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('v0.1.2 · local'), findsOneWidget);
+  });
 }
