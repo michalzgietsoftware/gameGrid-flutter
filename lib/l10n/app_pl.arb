@@ -70,5 +70,21 @@
   "validationPasswordsMismatch": "Hasła nie są takie same",
   "@validationPasswordsMismatch": {
     "description": "Field error when the confirmation differs from the password."
+  },
+  "resetTitle": "Resetowanie hasła",
+  "@resetTitle": {
+    "description": "Title of the reset password request page (app bar)."
+  },
+  "resetSubmit": "Wyślij link",
+  "@resetSubmit": {
+    "description": "Submit button of the reset password request form."
+  },
+  "resetSent": "Jeśli konto z tym adresem istnieje, wysłaliśmy link do zresetowania hasła. Link jest ważny przez 1 godzinę.",
+  "@resetSent": {
+    "description": "Success text after a reset request. Identical for known and unknown emails (anti-enumeration); mentions the 1-hour validity of the link."
+  },
+  "resetBackToSignIn": "Wróć do logowania",
+  "@resetBackToSignIn": {
+    "description": "Button in the reset success state and link back to the login page from the reset form."
   }
 }

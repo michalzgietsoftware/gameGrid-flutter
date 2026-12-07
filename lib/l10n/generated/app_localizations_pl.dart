@@ -150,4 +150,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get validationPasswordsMismatch => 'Hasła nie są takie same';
+
+  @override
+  String get resetTitle => 'Resetowanie hasła';
+
+  @override
+  String get resetSubmit => 'Wyślij link';
+
+  @override
+  String get resetSent =>
+      'Jeśli konto z tym adresem istnieje, wysłaliśmy link do zresetowania hasła. Link jest ważny przez 1 godzinę.';
+
+  @override
+  String get resetBackToSignIn => 'Wróć do logowania';
 }

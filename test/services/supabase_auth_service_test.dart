@@ -21,6 +21,7 @@ class _MockSession extends Mock implements Session {}
 class _MockUserResponse extends Mock implements UserResponse {}
 
 const _siteUrl = 'https://gamegrid.test';
+const _resetRedirect = '$_siteUrl/auth/callback?type=recovery';
 const _email = 'player@example.com';
 
 AppError _errorOf<T>(Result<T> result) => switch (result) {
@@ -299,27 +300,33 @@ void main() {
     });
 
     test('reset uses the site URL without trailing slashes', () async {
-      when(() => auth.resetPasswordForEmail(_email, redirectTo: _siteUrl))
+      when(() => auth.resetPasswordForEmail(_email, redirectTo: _resetRedirect))
           .thenAnswer((_) async {});
 
       await slashed.requestPasswordReset(_email);
 
-      verify(() => auth.resetPasswordForEmail(_email, redirectTo: _siteUrl))
-          .called(1);
+      verify(
+        () => auth.resetPasswordForEmail(_email, redirectTo: _resetRedirect),
+      ).called(1);
     });
   });
 
   group('requestPasswordReset', () {
-    test('returns Ok and passes the site URL as redirectTo', () async {
-      when(() => auth.resetPasswordForEmail(_email, redirectTo: _siteUrl))
-          .thenAnswer((_) async {});
+    test(
+      'returns Ok and passes the callback URL (type=recovery) as redirectTo',
+      () async {
+        when(
+          () => auth.resetPasswordForEmail(_email, redirectTo: _resetRedirect),
+        ).thenAnswer((_) async {});
 
-      final result = await service.requestPasswordReset(_email);
+        final result = await service.requestPasswordReset(_email);
 
-      expect(result, isA<Ok<void>>());
-      verify(() => auth.resetPasswordForEmail(_email, redirectTo: _siteUrl))
-          .called(1);
-    });
+        expect(result, isA<Ok<void>>());
+        verify(
+          () => auth.resetPasswordForEmail(_email, redirectTo: _resetRedirect),
+        ).called(1);
+      },
+    );
 
     test('returns Ok for an unknown email (anti-enumeration)', () async {
       when(

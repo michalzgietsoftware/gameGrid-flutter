@@ -152,4 +152,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPasswordsMismatch => 'Passwords do not match';
+
+  @override
+  String get resetTitle => 'Reset password';
+
+  @override
+  String get resetSubmit => 'Send reset link';
+
+  @override
+  String get resetSent =>
+      'If an account with that email exists, we\'ve sent a password reset link. The link will be active for 1 hour.';
+
+  @override
+  String get resetBackToSignIn => 'Back to sign in';
 }

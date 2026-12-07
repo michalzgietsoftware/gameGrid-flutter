@@ -124,7 +124,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S11 | Route guard and auth redirects | `2026-12-06_0950-route-guard-and-redirects.md` | Done | deps: S06, S10; Decided 2026-12-06: `/login?redirect=` with open-redirect guard |
 | S12 | Login screen | `2026-12-06_0955-login-screen.md` | Done | deps: S07, S10, S11; Decided 2026-12-06: no min length on login |
 | S13 | Register screen | `2026-12-06_1000-register-screen.md` | Done | deps: S12 |
-| S14 | Reset password request screen | `2026-12-06_1005-reset-password-request-screen.md` | Draft | deps: S12 |
+| S14 | Reset password request screen | `2026-12-06_1005-reset-password-request-screen.md` | Done | deps: S12 |
 | S15 | Update password screen and auth callback / deep links | `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md` | Draft | deps: S10, S11, S14 |
 | S16 | Profile screen and change password | `2026-12-06_1015-profile-screen-and-change-password.md` | Draft | deps: S10, S12 |
 | S17 | Landing page, top bar and user menu | `2026-12-06_1020-landing-and-top-bar-user-menu.md` | Draft | deps: S11, S16 |

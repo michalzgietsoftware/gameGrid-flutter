@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../controllers/locale_controller.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
+import '../pages/auth/reset_password_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
@@ -71,7 +72,10 @@ GoRouter createRouter({
         path: Routes.register,
         builder: (context, state) => const RegisterPage(),
       ),
-      _placeholder(Routes.resetPassword),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (context, state) => const ResetPasswordPage(),
+      ),
       _placeholder(Routes.updatePassword),
       _placeholder(Routes.profile),
       _placeholder(Routes.dashboard),

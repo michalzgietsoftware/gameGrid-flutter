@@ -7,6 +7,7 @@ import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/auth/register_page.dart';
+import 'package:game_grid/pages/auth/reset_password_page.dart';
 import 'package:game_grid/pages/home_page.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
@@ -45,7 +46,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/reset-password': Routes.resetPassword,
       '/update-password': Routes.updatePassword,
       '/profile': Routes.profile,
       '/dashboard': Routes.dashboard,
@@ -78,6 +78,16 @@ void main() {
       await pumpRouter(tester, Routes.register);
 
       expect(find.byType(RegisterPage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('reset-password path shows the reset password page', (
+      tester,
+    ) async {
+      await pumpRouter(tester, Routes.resetPassword);
+
+      expect(find.byType(ResetPasswordPage), findsOneWidget);
       expect(find.byType(PlaceholderPage), findsNothing);
       expect(find.byType(NotFoundPage), findsNothing);
     });

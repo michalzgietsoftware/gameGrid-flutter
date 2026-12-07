@@ -361,6 +361,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passwords do not match'**
   String get validationPasswordsMismatch;
+
+  /// Title of the reset password request page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetTitle;
+
+  /// Submit button of the reset password request form.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get resetSubmit;
+
+  /// Success text after a reset request. Identical for known and unknown emails (anti-enumeration); mentions the 1-hour validity of the link.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account with that email exists, we\'ve sent a password reset link. The link will be active for 1 hour.'**
+  String get resetSent;
+
+  /// Button in the reset success state and link back to the login page from the reset form.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get resetBackToSignIn;
 }
 
 class _AppLocalizationsDelegate

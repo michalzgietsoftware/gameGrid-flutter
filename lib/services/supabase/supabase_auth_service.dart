@@ -23,8 +23,8 @@ class SupabaseAuthService implements AuthService {
   /// The site URL without trailing slashes, so the paths below join with exactly one `/`.
   String get _baseUrl => siteUrl.replaceFirst(RegExp(r'/+$'), '');
 
-  /// Target of the reset email. The plain site URL until the callback route exists (S15).
-  String get _redirectTo => _baseUrl;
+  /// Target of the reset email. The callback route (S15) hands the recovery link to the update page.
+  String get _redirectTo => '$_baseUrl/auth/callback?type=recovery';
 
   /// Target of the sign-up confirmation email (S13). The callback route itself is built in S15.
   String get _signUpRedirectTo => '$_baseUrl/auth/callback';

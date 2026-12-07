@@ -12,7 +12,7 @@ auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPend
 
 ## Who calls whom
 
-`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (currently `PlaceholderPage`, `HomePage`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query; `RegisterPage` on `/register`). The guard reads only the session and the flags, never Supabase.
+`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (currently `PlaceholderPage`, `HomePage`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query; `RegisterPage` on `/register`, `ResetPasswordPage` on `/reset-password`). The guard reads only the session and the flags, never Supabase.
 
 ## Invariants
 
