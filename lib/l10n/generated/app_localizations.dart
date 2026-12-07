@@ -685,6 +685,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{field} cannot exceed 100 characters'**
   String validationMaxLength100(String field);
+
+  /// League detail page title (app bar) while the league is loading or unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'League'**
+  String get leagueTitle;
+
+  /// League page tab: teams (default tab).
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get leagueTabTeams;
+
+  /// League page tab: match schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get leagueTabSchedule;
+
+  /// League page tab: standings table.
+  ///
+  /// In en, this message translates to:
+  /// **'Standings'**
+  String get leagueTabStandings;
+
+  /// League page message when the league does not exist or belongs to another user. Never says which.
+  ///
+  /// In en, this message translates to:
+  /// **'League not found.'**
+  String get leagueNotFound;
+
+  /// Button on the league not-found view: go to the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get leagueBackToDashboard;
+
+  /// League header line with the creation date.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: {date}'**
+  String leagueCreated(String date);
+
+  /// League header line with the scheduled start date (lifecycle flag on).
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date: {date}'**
+  String leagueStartDate(String date);
+
+  /// League header line with the finish date (lifecycle flag on, only when the league is finished).
+  ///
+  /// In en, this message translates to:
+  /// **'Finished: {date}'**
+  String leagueFinished(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@
 ```
 base_controller.dart - LoadableController mixin: ViewState {idle, loading, ready, error}, AppError? error, run(action, {showLoading = true}) maps Err to error (showLoading false keeps the state until the result: background refresh), no notify after dispose
 dashboard_controller.dart - DashboardController (S19): groups (GroupedLeagues from LeagueService.listMine), total, hasLoaded; load() shows loading, refresh() runs without the loading state and keeps the groups on screen; error keeps the AppError, retry is load()
+league_detail_controller.dart - LeagueDetailController(LeagueService, leagueId) (S21): league (null while loading or after a failed fetch), load() shows loading and is the retry, reload() runs without the loading state; NotFound (also another user's league) and other errors are kept in error and clear the league
 create_league_controller.dart - CreateLeagueController(LeagueService, clock) (S20): setStartDate, setPublic, submit({name, season}) -> Future<League?> (validates first, no call when invalid, trims, sends leagueStartInstant as startDate, double-submit guard), reset(); fieldErrors (typed CreateLeagueErrors), bannerError (AppError), isSubmitting; one controller per opening of the form, no notify after dispose
 locale_controller.dart - LocaleController: language override (null = system), persisted under `pref_locale` via PreferencesService
 register_controller.dart - RegisterController (S13): validates email, password (min 8) and confirmation (domain validators, no service call when invalid), submit({email, password, confirm}), one submit in flight and none after success; typed field errors (AuthFieldError), banner RegisterBanner {emailAlreadyRegistered, network, unknown}; succeeded + submittedEmail (verification needed or signed in both succeed)
@@ -18,7 +19,7 @@ change_password_controller.dart - ChangePasswordController (S16): validates curr
 auth_callback_controller.dart - AuthCallbackController (S15): reads type, error and error_description from the query and the fragment; start() waits for the SessionController (10 s timeout); AuthCallbackOutcome {recovery, dashboard, failed} decided once; errorDescription clipped to 200 chars (untrusted text); no navigation (the page navigates)
 ```
 
-Planned: auth_controller.dart, leagues_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).
+Planned: auth_controller.dart, teams_controller.dart, matches_controller.dart, standings_controller.dart (one controller per feature, named `<feature>_controller.dart`).
 
 ## Who calls whom
 

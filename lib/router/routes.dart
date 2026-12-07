@@ -27,6 +27,12 @@ abstract class Routes {
   static String leaguePath(String leagueId) =>
       '/leagues/${Uri.encodeComponent(leagueId)}';
 
+  /// The league page location for [leagueId] with the `?tab=` query of [tab].
+  static String leagueTabPath(String leagueId, LeagueTab tab) => Uri(
+    path: leaguePath(leagueId),
+    queryParameters: {leagueTabQuery: tab.name},
+  ).toString();
+
   /// Route pattern with the `:matchId` path parameter.
   static const String match = '/matches/:matchId';
 

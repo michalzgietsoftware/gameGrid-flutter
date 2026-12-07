@@ -112,6 +112,12 @@ void main() {
       expect(_errorOf(await service.getMine('other')), isA<NotFound>());
     });
 
+    test('malformed uuid (22P02) is NotFound, not Unknown', () async {
+      server.reply = const StubReply(400, _pgrstBadUuid);
+
+      expect(_errorOf(await service.getMine('abc')), isA<NotFound>());
+    });
+
     test('no user gives Unauthenticated and sends no request', () async {
       currentUser = null;
 
@@ -219,6 +225,12 @@ void main() {
       expect(_errorOf(await service.archive('league-1')), isA<NotFound>());
     });
 
+    test('malformed uuid (22P02) is NotFound, not Unknown', () async {
+      server.reply = const StubReply(400, _pgrstBadUuid);
+
+      expect(_errorOf(await service.archive('abc')), isA<NotFound>());
+    });
+
     test('no user gives Unauthenticated and sends no request', () async {
       currentUser = null;
 
@@ -250,6 +262,12 @@ void main() {
       server.reply = const StubReply(200, []);
 
       expect(_errorOf(await service.delete('league-1')), isA<NotFound>());
+    });
+
+    test('malformed uuid (22P02) is NotFound, not Unknown', () async {
+      server.reply = const StubReply(400, _pgrstBadUuid);
+
+      expect(_errorOf(await service.delete('abc')), isA<NotFound>());
     });
 
     test('no user gives Unauthenticated and sends no request', () async {
@@ -319,6 +337,13 @@ void main() {
 AppError _errorOf<T>(Result<T> result) => switch (result) {
   Err<T>(:final error) => error,
   Ok<T>() => fail('expected an Err, got $result'),
+};
+
+const Map<String, dynamic> _pgrstBadUuid = {
+  'code': '22P02',
+  'message': 'invalid input syntax for type uuid: "abc"',
+  'details': null,
+  'hint': null,
 };
 
 const Map<String, dynamic> _pgrstNoRows = {

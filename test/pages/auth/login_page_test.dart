@@ -12,7 +12,7 @@ import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
-import 'package:game_grid/pages/placeholder_page.dart';
+import 'package:game_grid/pages/league/league_detail_page.dart';
 import 'package:game_grid/services/app_config.dart';
 import 'package:go_router/go_router.dart';
 
@@ -295,10 +295,7 @@ void main() {
       );
 
       expect(location, '/leagues/x');
-      expect(
-        tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).routeName,
-        '/leagues/:leagueId',
-      );
+      expect(find.byType(LeagueDetailPage), findsOneWidget);
     });
 
     testWidgets('without a redirect the user lands on /dashboard', (

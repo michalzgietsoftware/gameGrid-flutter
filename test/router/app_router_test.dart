@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/models/league.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
 import 'package:game_grid/pages/auth/auth_callback_page.dart';
@@ -12,6 +13,8 @@ import 'package:game_grid/pages/auth/register_page.dart';
 import 'package:game_grid/pages/auth/reset_password_page.dart';
 import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/landing_page.dart';
+import 'package:game_grid/pages/league/league_detail_page.dart';
+import 'package:game_grid/pages/league/league_tabs.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/profile/profile_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
@@ -21,6 +24,7 @@ import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_preferences_service.dart';
 import '../helpers/test_dependencies.dart';
+import '../fakes/fake_league_service.dart';
 
 Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
   final router = createRouter();
@@ -50,7 +54,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/leagues/abc-123': Routes.league,
       '/matches/9f1c2d3e': Routes.match,
       '/policies/volleyref': Routes.policyVolleyref,
       '/policies/volleyref/pl': Routes.policyVolleyrefPl,
@@ -159,20 +162,67 @@ void main() {
       expect(find.byType(NotFoundPage), findsNothing);
     });
 
-    testWidgets('league page parses ?tab= and defaults to teams', (
+    testWidgets('league path shows the league page (S21)', (tester) async {
+      await pumpRouter(tester, '/leagues/abc-123');
+
+      expect(find.byType(LeagueDetailPage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('league page selects the tab from ?tab= (default teams)', (
       tester,
     ) async {
-      await pumpRouter(tester, '/leagues/abc?tab=schedule');
-      expect(placeholderOf(tester).note, 'schedule');
+      final leagues = FakeLeagueService(
+        leagues: [
+          League(
+            id: 'abc',
+            userId: 'user-1',
+            name: 'Cup',
+            seasonName: '2027',
+            status: LeagueStatus.planned,
+            startDate: DateTime.utc(2027, 3, 1, 12),
+            isPublic: false,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+            version: 1,
+          ),
+        ],
+      );
+      Future<void> pumpLeague(String location) async {
+        final router = createRouter();
+        await tester.pumpWidget(
+          Dependencies(
+            dependencies: testAppDependencies(leagues: leagues),
+            child: MaterialApp.router(
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        router.go(location);
+        await tester.pumpAndSettle();
+      }
 
-      await pumpRouter(tester, '/leagues/abc?tab=standings');
-      expect(placeholderOf(tester).note, 'standings');
+      Finder onStage<T extends Widget>() => find.byType(T, skipOffstage: true);
 
-      await pumpRouter(tester, '/leagues/abc');
-      expect(placeholderOf(tester).note, 'teams');
+      await pumpLeague('/leagues/abc?tab=schedule');
+      expect(onStage<LeagueScheduleTab>(), findsOneWidget);
 
-      await pumpRouter(tester, '/leagues/abc?tab=bogus');
-      expect(placeholderOf(tester).note, 'teams');
+      await pumpLeague('/leagues/abc?tab=standings');
+      expect(onStage<LeagueStandingsTab>(), findsOneWidget);
+
+      await pumpLeague('/leagues/abc');
+      expect(onStage<LeagueTeamsTab>(), findsOneWidget);
+
+      await pumpLeague('/leagues/abc?tab=bogus');
+      expect(onStage<LeagueTeamsTab>(), findsOneWidget);
     });
   });
 

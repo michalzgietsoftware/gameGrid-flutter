@@ -420,5 +420,59 @@
         "example": "League Name"
       }
     }
+  },
+  "leagueTitle": "League",
+  "@leagueTitle": {
+    "description": "League detail page title (app bar) while the league is loading or unavailable."
+  },
+  "leagueTabTeams": "Teams",
+  "@leagueTabTeams": {
+    "description": "League page tab: teams (default tab)."
+  },
+  "leagueTabSchedule": "Schedule",
+  "@leagueTabSchedule": {
+    "description": "League page tab: match schedule."
+  },
+  "leagueTabStandings": "Standings",
+  "@leagueTabStandings": {
+    "description": "League page tab: standings table."
+  },
+  "leagueNotFound": "League not found.",
+  "@leagueNotFound": {
+    "description": "League page message when the league does not exist or belongs to another user. Never says which."
+  },
+  "leagueBackToDashboard": "Back to dashboard",
+  "@leagueBackToDashboard": {
+    "description": "Button on the league not-found view: go to the dashboard."
+  },
+  "leagueCreated": "Created: {date}",
+  "@leagueCreated": {
+    "description": "League header line with the creation date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 7, 2026"
+      }
+    }
+  },
+  "leagueStartDate": "Start Date: {date}",
+  "@leagueStartDate": {
+    "description": "League header line with the scheduled start date (lifecycle flag on).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Mar 1, 2027"
+      }
+    }
+  },
+  "leagueFinished": "Finished: {date}",
+  "@leagueFinished": {
+    "description": "League header line with the finish date (lifecycle flag on, only when the league is finished).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2027"
+      }
+    }
   }
 }

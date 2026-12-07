@@ -334,4 +334,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String validationMaxLength100(String field) {
     return '$field cannot exceed 100 characters';
   }
+
+  @override
+  String get leagueTitle => 'League';
+
+  @override
+  String get leagueTabTeams => 'Teams';
+
+  @override
+  String get leagueTabSchedule => 'Schedule';
+
+  @override
+  String get leagueTabStandings => 'Standings';
+
+  @override
+  String get leagueNotFound => 'League not found.';
+
+  @override
+  String get leagueBackToDashboard => 'Back to dashboard';
+
+  @override
+  String leagueCreated(String date) {
+    return 'Created: $date';
+  }
+
+  @override
+  String leagueStartDate(String date) {
+    return 'Start Date: $date';
+  }
+
+  @override
+  String leagueFinished(String date) {
+    return 'Finished: $date';
+  }
 }

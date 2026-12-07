@@ -334,4 +334,37 @@ class AppLocalizationsPl extends AppLocalizations {
   String validationMaxLength100(String field) {
     return '$field nie może przekraczać 100 znaków';
   }
+
+  @override
+  String get leagueTitle => 'Liga';
+
+  @override
+  String get leagueTabTeams => 'Drużyny';
+
+  @override
+  String get leagueTabSchedule => 'Terminarz';
+
+  @override
+  String get leagueTabStandings => 'Tabela';
+
+  @override
+  String get leagueNotFound => 'Nie znaleziono ligi.';
+
+  @override
+  String get leagueBackToDashboard => 'Wróć do panelu';
+
+  @override
+  String leagueCreated(String date) {
+    return 'Utworzono: $date';
+  }
+
+  @override
+  String leagueStartDate(String date) {
+    return 'Data startu: $date';
+  }
+
+  @override
+  String leagueFinished(String date) {
+    return 'Zakończono: $date';
+  }
 }

@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../domain/app_error.dart';
 import '../../domain/result.dart';
 import '../../models/league.dart';
@@ -19,6 +21,10 @@ class SupabaseLeagueService implements LeagueService {
   final String? Function() currentUserId;
 
   static const String _table = 'leagues';
+
+  /// Postgres `invalid_text_representation`: the id is not a uuid. Such an id cannot name a league,
+  /// so id-based methods report it as NotFound (S21), like an unknown id.
+  static const String _invalidUuid = '22P02';
 
   /// Columns of the list projection; must match the fields of [LeagueSummary.fromJson].
   static const String _summaryColumns =
@@ -56,6 +62,7 @@ class SupabaseLeagueService implements LeagueService {
           .single();
       return Ok(League.fromJson(row));
     } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
       return Err(mapError(e, st));
     }
   }
@@ -99,6 +106,7 @@ class SupabaseLeagueService implements LeagueService {
           .select('id');
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
       return Err(mapError(e, st));
     }
   }
@@ -116,7 +124,11 @@ class SupabaseLeagueService implements LeagueService {
           .select('id');
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
       return Err(mapError(e, st));
     }
   }
 }
+
+bool _isMalformedId(Object e) =>
+    e is PostgrestException && e.code == SupabaseLeagueService._invalidUuid;

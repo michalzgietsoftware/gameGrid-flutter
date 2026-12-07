@@ -6,6 +6,7 @@ import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/config_error_page.dart';
+import 'package:game_grid/pages/league/league_detail_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
 import 'package:game_grid/services/app_config.dart';
 
@@ -101,7 +102,7 @@ void main() {
     expect(find.text('SUPABASE_URL'), findsOneWidget);
   });
 
-  testWidgets('valid config shows the router content on a deep route', (
+  testWidgets('valid config shows the league page on a deep route', (
     tester,
   ) async {
     _startAt(tester, '/leagues/abc?tab=schedule');
@@ -109,8 +110,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ConfigErrorPage), findsNothing);
-    expect(find.byType(PlaceholderPage), findsOneWidget);
-    expect(find.text('schedule'), findsOneWidget);
+    // No league in the fake service: the league page shows its not-found state (S21).
+    expect(find.byType(LeagueDetailPage), findsOneWidget);
+    expect(find.byType(PlaceholderPage), findsNothing);
+    expect(find.text('League not found.'), findsOneWidget);
   });
 
   testWidgets('changing the LocaleController locale re-renders the app', (

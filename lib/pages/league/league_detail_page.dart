@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app_dependencies.dart';
+import '../../components/app_scaffold.dart';
+import '../../components/error_view.dart';
+import '../../components/loading_view.dart';
+import '../../controllers/base_controller.dart';
+import '../../controllers/league_detail_controller.dart';
+import '../../design/tokens.dart';
+import '../../domain/app_error.dart';
+import '../../models/league.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../router/routes.dart';
+import 'league_header.dart';
+import 'league_tabs.dart';
+
+/// Number of tabs: Teams, Schedule, Standings, in [LeagueTab] order.
+const int _tabCount = 3;
+
+/// League page (S21, `/leagues/:leagueId`, SCR-LEAGUE shell).
+///
+/// The selected tab lives in the URL (`?tab=`): the route passes [tab], and a tap or swipe navigates
+/// with `context.go`, which replaces the location, so the back button does not walk through tabs.
+/// The controller is created from [Dependencies] and reloaded when the route's league id changes.
+class LeagueDetailPage extends StatefulWidget {
+  const LeagueDetailPage({
+    super.key,
+    required this.leagueId,
+    required this.tab,
+  });
+
+  final String leagueId;
+  final LeagueTab tab;
+
+  @override
+  State<LeagueDetailPage> createState() => _LeagueDetailPageState();
+}
+
+class _LeagueDetailPageState extends State<LeagueDetailPage>
+    with SingleTickerProviderStateMixin {
+  bool _initialised = false;
+  late LeagueDetailController _controller;
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(
+      length: _tabCount,
+      vsync: this,
+      initialIndex: widget.tab.index,
+    )..addListener(_onTabChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialised) return;
+    _initialised = true;
+    _controller = _createController();
+  }
+
+  @override
+  void didUpdateWidget(LeagueDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.leagueId != oldWidget.leagueId) {
+      // Another league on the same route: never show the previous one under the new id.
+      _controller.dispose();
+      _controller = _createController();
+    }
+    // URL changed (back or forward, or a link): move the tab bar to match. A tap already did.
+    if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
+  }
+
+  LeagueDetailController _createController() =>
+      LeagueDetailController(Dependencies.of(context).leagues, widget.leagueId)
+        ..load();
+
+  /// A finished tap or swipe on a tab writes the tab to the URL. A changed URL is handled in
+  /// [didUpdateWidget], so the two never loop: the index already matches the route then.
+  void _onTabChanged() {
+    if (_tabs.indexIsChanging) return;
+    final tab = LeagueTab.values[_tabs.index];
+    if (tab == widget.tab) return;
+    context.go(Routes.leagueTabPath(widget.leagueId, tab));
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final league = _controller.league;
+        return AppScaffold(
+          title: league?.name ?? l10n.leagueTitle,
+          body: _body(context, league),
+        );
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, League? league) {
+    final error = _controller.error;
+    if (_controller.state == ViewState.error && error != null) {
+      if (error is NotFound) return const _LeagueNotFoundView();
+      return ErrorView(error: error, onRetry: _controller.load);
+    }
+    if (league == null) return const LoadingView();
+    final l10n = AppLocalizations.of(context);
+    final lifecycle = Dependencies.of(context).flags.lifecycle;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LeagueHeader(league: league, showLifecycle: lifecycle),
+        TabBar(
+          controller: _tabs,
+          tabs: [
+            Tab(text: l10n.leagueTabTeams),
+            Tab(text: l10n.leagueTabSchedule),
+            Tab(text: l10n.leagueTabStandings),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              LeagueTeamsTab(controller: _controller),
+              LeagueScheduleTab(controller: _controller),
+              LeagueStandingsTab(controller: _controller),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Not-found state. Same text for an unknown id and for another user's league (no existence hint).
+class _LeagueNotFoundView extends StatelessWidget {
+  const _LeagueNotFoundView();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: AppLayout.feedbackIconSize,
+              color: scheme.error,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.leagueNotFound,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              onPressed: () => context.go(Routes.dashboard),
+              child: Text(l10n.leagueBackToDashboard),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

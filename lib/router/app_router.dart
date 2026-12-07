@@ -12,6 +12,7 @@ import '../pages/auth/update_password_page.dart';
 import '../pages/dashboard/dashboard_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/landing_page.dart';
+import '../pages/league/league_detail_page.dart';
 import '../pages/not_found_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/placeholder_page.dart';
@@ -27,7 +28,7 @@ typedef RedirectFn = FutureOr<String?> Function(
 /// Builds the app router with the full legacy route table.
 ///
 /// Routes without a screen yet show a [PlaceholderPage]; feature specs replace the
-/// builder of their own route. [refresh] re-runs [redirect] when it notifies
+/// builder of their own route (the league page is S21). [refresh] re-runs [redirect] when it notifies
 /// (the auth session in S11). Unknown paths show [NotFoundPage].
 ///
 /// [redirect] is the auth guard (`authRedirect`, S11), wired in `lib/app.dart`.
@@ -99,11 +100,11 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: Routes.league,
-        builder: (context, state) => PlaceholderPage(
-          routeName: Routes.league,
-          note: LeagueTab.fromQuery(
+        builder: (context, state) => LeagueDetailPage(
+          leagueId: state.pathParameters['leagueId']!,
+          tab: LeagueTab.fromQuery(
             state.uri.queryParameters[Routes.leagueTabQuery],
-          ).name,
+          ),
         ),
       ),
       _placeholder(Routes.match),

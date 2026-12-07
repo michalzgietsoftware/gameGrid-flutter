@@ -136,5 +136,14 @@
   "createLeagueSubmit": "Utwórz ligę",
   "createLeagueSuccess": "Liga utworzona",
   "validationStartDatePast": "Data startu nie może być w przeszłości",
-  "validationMaxLength100": "{field} nie może przekraczać 100 znaków"
+  "validationMaxLength100": "{field} nie może przekraczać 100 znaków",
+  "leagueTitle": "Liga",
+  "leagueTabTeams": "Drużyny",
+  "leagueTabSchedule": "Terminarz",
+  "leagueTabStandings": "Tabela",
+  "leagueNotFound": "Nie znaleziono ligi.",
+  "leagueBackToDashboard": "Wróć do panelu",
+  "leagueCreated": "Utworzono: {date}",
+  "leagueStartDate": "Data startu: {date}",
+  "leagueFinished": "Zakończono: {date}"
 }
