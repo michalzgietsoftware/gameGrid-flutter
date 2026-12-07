@@ -40,6 +40,10 @@ flutter run --dart-define-from-file=config/env.local.json
 
 The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME` from repository variables (see `agent_docs/ci-cd.md`).
 
+### Android emulator / phone (`adb reverse`)
+
+`SUPABASE_URL` is `http://127.0.0.1:54321`, which inside an Android emulator or on a phone points at the device, not at the host. `run_local.sh` fixes this itself: for every device that `adb devices` lists as `device` it runs `adb -s <serial> reverse tcp:<API port> tcp:<API port>` (port taken from `API_URL`, default 54321). Needs: Android platform-tools (`adb` on `PATH`, or under `$ANDROID_HOME`, `$ANDROID_SDK_ROOT` or `$HOME/Android/Sdk`), a USB-debugging phone or a running emulator, and the local stack running. The reverse lasts until the device or the adb server restarts; run `mise run run-local` again to re-create it. Without adb, a `-d` naming an emulator or android device prints a warning; a failed `adb reverse` is a warning too and never stops the run. Manual fallback: `adb reverse tcp:54321 tcp:54321`.
+
 ## Launcher icons and favicon
 
 Regenerate the app icons, favicon and PWA icons from `assets/images/volleyref_logo.png` with `dart run flutter_launcher_icons` (config in `pubspec.yaml`, S77). Commit the generated files; do not edit them by hand.

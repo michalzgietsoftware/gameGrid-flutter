@@ -4,6 +4,8 @@
 # Usage: scripts/run_local.sh [flutter run args...]   e.g. scripts/run_local.sh -d chrome
 #   LOCAL_WEB_PORT (default 3000) is the port used for SITE_URL and for `--web-port` on web targets.
 #   SITE_URL is http://127.0.0.1:<port>: supabase/config.toml allow-lists that origin (not localhost).
+# Android (emulator or USB phone): runs `adb reverse tcp:<API port> tcp:<API port>` for each connected device
+#   so that the 127.0.0.1 API URL works from the device (adb optional; see adb_reverse_android).
 # The temp env file holds the local anon key: it is created with mktemp, chmod 600 and removed on exit.
 set -eu
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
@@ -42,6 +44,64 @@ trap 'exit 143' TERM
   printf 'ENV_NAME=local\n'
 } > "$env_file"
 
+# Android devices reach the host through `adb reverse`: 127.0.0.1 inside the emulator or phone is not the host.
+# Prints the adb path (PATH first, then the SDK platform-tools folders); returns 1 when none is found.
+find_adb() {
+  if command -v adb >/dev/null 2>&1; then
+    command -v adb
+    return 0
+  fi
+  for sdk in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "${HOME:-}/Android/Sdk"; do
+    if [ -n "$sdk" ] && [ -x "$sdk/platform-tools/adb" ]; then
+      printf '%s\n' "$sdk/platform-tools/adb"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Prints the value of -d / -dX / --device-id X / --device-id=X from the arguments (empty when absent).
+device_arg() {
+  local prev="" arg
+  for arg in "$@"; do
+    if [ "$prev" = "-d" ] || [ "$prev" = "--device-id" ]; then
+      printf '%s\n' "$arg"
+      return 0
+    fi
+    case "$arg" in
+      --device-id=*) printf '%s\n' "${arg#--device-id=}"; return 0 ;;
+      -d?*) printf '%s\n' "${arg#-d}"; return 0 ;;
+    esac
+    prev=$arg
+  done
+}
+
+# Runs `adb reverse` for the API port on every connected Android device (state "device").
+# Never aborts the script: problems are warnings on stderr.
+adb_reverse_android() {
+  local api_port adb serials target
+  api_port=$(printf '%s\n' "$api_url" | sed -n 's#^[a-zA-Z]*://[^/:]*:\([0-9][0-9]*\).*#\1#p')
+  api_port=${api_port:-54321}
+  target=$(device_arg "$@")
+  if ! adb=$(find_adb); then
+    case "$target" in
+      *emulator*|*android*)
+        echo "warning: adb not found, so the app cannot reach the local Supabase from the Android device. Install Android platform-tools, or run: adb reverse tcp:$api_port tcp:$api_port" >&2 ;;
+    esac
+    return 0
+  fi
+  serials=$("$adb" devices 2>/dev/null | awk '$2 == "device" {print $1}') || serials=""
+  printf '%s\n' "$serials" | while IFS= read -r serial; do
+    [ -n "$serial" ] || continue
+    if "$adb" -s "$serial" reverse "tcp:$api_port" "tcp:$api_port" >/dev/null 2>&1; then
+      echo "adb reverse tcp:$api_port -> $serial (local Supabase reachable from the device)"
+    else
+      echo "warning: adb reverse failed for $serial; the app may not reach the local Supabase on that device. Run: adb -s $serial reverse tcp:$api_port tcp:$api_port" >&2
+    fi
+  done
+  return 0
+}
+
 # Web targets need a fixed port so that SITE_URL matches the browser origin.
 extra=()
 web=false
@@ -58,5 +118,7 @@ if [ "$web" = true ]; then
   [ "$has_host" = true ] || extra+=("--web-hostname=127.0.0.1")
   [ "$has_port" = true ] || extra+=("--web-port=$port")
 fi
+
+adb_reverse_android "$@"
 
 ENV_FILE="$env_file" scripts/run_dev.sh "$@" ${extra[@]+"${extra[@]}"}
