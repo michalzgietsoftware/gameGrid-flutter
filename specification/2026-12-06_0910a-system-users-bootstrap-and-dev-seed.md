@@ -1,6 +1,6 @@
 # S72 System users bootstrap and dev-only seed
 
-**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S72
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S72
 
 **Depends on:** -
 
@@ -51,10 +51,10 @@ Decision (2026-12-06): system/archive users stay in migrations (required in prod
 
 ## Acceptance criteria
 
-- [ ] `supabase db reset` from zero creates the system and archive users exactly once (re-running the guarded block changes nothing).
-- [ ] The block runs on a project where `auth.users` has extra Supabase columns without error (inserts only `id`, `email`, `banned_until`).
-- [ ] `supabase/seed.sql` contains the only test credentials in the repo; CI `db reset` loads it; no seed file is referenced by deploy workflows.
-- [ ] Account deletion still works (pgTAP in `supabase/tests/system_users.test.sql`).
+- [x] `supabase db reset` from zero creates the system and archive users exactly once (re-running the guarded block changes nothing).
+- [x] The block runs on a project where `auth.users` has extra Supabase columns without error (inserts only `id`, `email`, `banned_until`).
+- [x] `supabase/seed.sql` contains the only test credentials in the repo; CI `db reset` loads it; no seed file is referenced by deploy workflows.
+- [x] Account deletion still works (pgTAP in `supabase/tests/system_users.test.sql`).
 
 ## Tests to write
 
@@ -66,9 +66,9 @@ Decision (2026-12-06): system/archive users stay in migrations (required in prod
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

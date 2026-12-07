@@ -58,7 +58,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S73 | App branding and default team logo from the VolleyRef asset | `2026-12-06_0900a-app-branding-and-default-team-logo.md` | Draft | deps: S01; NEW: reuses VolleyRef logo |
 | S02 | Localisation EN + PL, locale controller, ARB sync test | `2026-12-06_0905-l10n-en-pl-and-locale-controller.md` | Draft | deps: S01 |
 | S03 | Supabase client bootstrap and environment config | `2026-12-06_0910-supabase-bootstrap-and-app-config.md` | Done | deps: - |
-| S72 | System users bootstrap and dev-only seed | `2026-12-06_0910a-system-users-bootstrap-and-dev-seed.md` | Draft | deps: -; NEW: backend, squash open question |
+| S72 | System users bootstrap and dev-only seed | `2026-12-06_0910a-system-users-bootstrap-and-dev-seed.md` | Done | deps: -; NEW: backend, squash open question |
 | S04 | Result<T> and AppError types | `2026-12-06_0915-result-and-app-error-types.md` | Done | deps: - |
 | S05 | Service/fake pattern, dependency injection and widget-test harness | `2026-12-06_0920-service-fake-pattern-and-test-harness.md` | Draft | deps: S03, S04 |
 | S06 | go_router skeleton and route table | `2026-12-06_0925-router-skeleton-and-route-table.md` | Draft | deps: S01 |

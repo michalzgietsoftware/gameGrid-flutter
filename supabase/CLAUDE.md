@@ -11,9 +11,16 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
                  20260101000100_functions_triggers_views.sql  standings view, audit/signup/lifecycle triggers, RPCs, execute grants
                  20260101000200_rls.sql                       RLS enabled on every table + final policies
                  20260101000300_cron.sql                      pg_cron daily PLANNED -> STARTED
+                 20260101000400_system_users_guard.sql        guarded, idempotent system/archive users (banned, no password)
+seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams, matches); runs only on `supabase db reset` locally
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users
 ```
+
+Seed and guard notes:
+- `seed.sql` is wired through `config.toml` `[db.seed]`. Its header says it never runs on hosted projects; `supabase db push` does not execute it and no deploy workflow references it. It holds the only test credentials in the repo (`devpassword123`, local only).
+- Seed leagues are private (`is_public = false`). The pgTAP suite counts public rows globally, so a public seed league would break it.
+- The system/archive users are created only by the guard migration (`id`, `email`, `banned_until = 'infinity'`, no password), never by seed data. Do not add test data to migrations.
 
 (`.gitignore` inside `supabase/`, if present, is managed by the Supabase CLI.)
 
