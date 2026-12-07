@@ -12,6 +12,7 @@ import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_auth_service.dart';
+import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_router.dart';
@@ -191,6 +192,7 @@ void main() {
       buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
       auth: gated,
       session: session,
+      leagues: FakeLeagueService(),
     );
     auth = gated;
     await pump(tester);

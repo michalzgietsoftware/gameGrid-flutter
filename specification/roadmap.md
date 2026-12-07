@@ -144,7 +144,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S18 | League model and LeagueService | `2026-12-06_1025-league-model-and-service.md` | Done | deps: S05, S10 |
-| S19 | Dashboard: league list grouped by status | `2026-12-06_1030-dashboard-league-list-by-status.md` | Draft | deps: S18, S07, S08, S11 |
+| S19 | Dashboard: league list grouped by status | `2026-12-06_1030-dashboard-league-list-by-status.md` | Done | deps: S18, S07, S08, S11 |
 | S20 | Create league form | `2026-12-06_1035-create-league-form.md` | Draft | deps: S19 |
 | S21 | League detail shell and tabs | `2026-12-06_1040-league-detail-shell-and-tabs.md` | Draft | deps: S18, S07, S19 |
 | S22 | League lifecycle rules (pure Dart) | `2026-12-06_1045-league-lifecycle-rules-domain.md` | Done | deps: S18, S08 |

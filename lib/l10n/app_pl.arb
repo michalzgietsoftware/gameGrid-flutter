@@ -113,5 +113,17 @@
   "topBarSignUp": "Rejestracja",
   "userMenuAccount": "Moje konto",
   "userMenuLogout": "Wyloguj",
-  "userMenuLoggingOut": "Wylogowywanie..."
+  "userMenuLoggingOut": "Wylogowywanie...",
+  "dashboardTitle": "Panel",
+  "dashboardCreateLeague": "Utwórz nową ligę",
+  "dashboardPlanned": "Planowane ligi ({count})",
+  "dashboardActive": "Trwające ligi ({count})",
+  "dashboardFinished": "Zakończone ligi ({count})",
+  "dashboardStarts": "Start: {date}",
+  "dashboardEmptyTitle": "Brak lig",
+  "dashboardEmptyBody": "Utwórz pierwszą ligę siatkówki. Dodasz drużyny, wygenerujesz terminarz i będziesz śledzić tabelę.",
+  "dashboardEmptyCta": "Utwórz pierwszą ligę",
+  "statusPlanned": "PLANOWANA",
+  "statusStarted": "TRWA",
+  "statusFinished": "ZAKOŃCZONA"
 }

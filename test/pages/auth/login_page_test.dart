@@ -17,6 +17,7 @@ import 'package:game_grid/services/app_config.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_auth_service.dart';
+import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_app.dart';
@@ -55,6 +56,7 @@ AppDependencies _deps(_LoginAuth auth) => AppDependencies(
   buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
   auth: auth,
   session: SessionController(auth),
+  leagues: FakeLeagueService(),
 );
 
 /// Mounts the whole app on [location] with a signed-out session (the redirect target of the test).

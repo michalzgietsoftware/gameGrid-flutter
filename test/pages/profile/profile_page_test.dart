@@ -20,6 +20,7 @@ import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_auth_service.dart';
+import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_app.dart';
@@ -47,6 +48,7 @@ AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
   buildInfo: const BuildInfo(version: 'v0.2.0', envName: 'local'),
   auth: auth,
   session: SessionController(auth),
+  leagues: FakeLeagueService(),
 );
 
 void main() {

@@ -72,9 +72,25 @@ void main() {
   });
 
   group('EmptyView', () {
-    testWidgets('shows title and body, no action without callback', (
+    testWidgets('shows title and body, no action without a label', (
       tester,
     ) async {
+      await pumpApp(
+        tester,
+        const EmptyView(
+          icon: Icons.inbox,
+          title: 'No teams',
+          body: 'Add the first team to start.',
+        ),
+        deps: _deps,
+      );
+
+      expect(find.text('No teams'), findsOneWidget);
+      expect(find.text('Add the first team to start.'), findsOneWidget);
+      expect(find.text('Add team'), findsNothing);
+    });
+
+    testWidgets('action without callback is shown disabled', (tester) async {
       await pumpApp(
         tester,
         const EmptyView(
@@ -86,9 +102,9 @@ void main() {
         deps: _deps,
       );
 
-      expect(find.text('No teams'), findsOneWidget);
-      expect(find.text('Add the first team to start.'), findsOneWidget);
-      expect(find.text('Add team'), findsNothing);
+      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(button.onPressed, isNull);
+      expect(find.text('Add team'), findsOneWidget);
     });
 
     testWidgets('action button calls onAction', (tester) async {

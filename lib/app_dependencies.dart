@@ -4,6 +4,7 @@ import 'controllers/session_controller.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
+import 'services/league_service.dart';
 import 'services/preferences_service.dart';
 
 /// Every service the UI may reach, built once in `main.dart` and passed down.
@@ -17,6 +18,7 @@ class AppDependencies {
     required this.buildInfo,
     required this.auth,
     required this.session,
+    required this.leagues,
   });
 
   final PreferencesService preferences;
@@ -26,6 +28,9 @@ class AppDependencies {
 
   /// Who is signed in; started once by `bootstrapApp` when Supabase is configured.
   final SessionController session;
+
+  /// League data for the signed-in owner (see `LeagueService`, S18).
+  final LeagueService leagues;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

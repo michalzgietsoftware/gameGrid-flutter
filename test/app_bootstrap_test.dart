@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/services/app_config.dart';
+import 'package:game_grid/services/supabase/supabase_league_service.dart';
 import 'package:game_grid/services/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -85,6 +86,28 @@ void main() {
     expect(boot.dependencies.buildInfo.version, 'v0.1.2-dev.1');
     expect(boot.dependencies.buildInfo.envName, 'integration');
   });
+
+  test('the league service is the Supabase one (S19 wiring)', () async {
+    final boot = await bootstrapApp(
+      config: _config(),
+      preferences: FakePreferencesService(),
+      initializeSupabase: _InitRecorder().call,
+    );
+
+    expect(boot.dependencies.leagues, isA<SupabaseLeagueService>());
+  });
+
+  test(
+    'without config the league service is still built and makes no call',
+    () async {
+      final boot = await bootstrapApp(
+        config: _invalid,
+        preferences: FakePreferencesService(),
+      );
+
+      expect(boot.dependencies.leagues, isA<SupabaseLeagueService>());
+    },
+  );
 
   test('the dependencies carry the same preferences instance', () async {
     final prefs = FakePreferencesService();

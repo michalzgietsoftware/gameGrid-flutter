@@ -116,6 +116,28 @@ void main() {
       },
     );
 
+    test(
+      'showLoading false keeps the state until the result arrives',
+      () async {
+        final controller = _TestController();
+        await controller.run(() async => okVoid());
+        final seen = <ViewState>[];
+        controller.addListener(() => seen.add(controller.state));
+        final gate = Completer<Result<void>>();
+
+        final future = controller.run(() => gate.future, showLoading: false);
+        expect(controller.state, ViewState.ready);
+        expect(seen, isEmpty);
+
+        gate.complete(err<void>(const Network()));
+        await future;
+
+        expect(controller.state, ViewState.error);
+        expect(controller.error, isA<Network>());
+        expect(seen, [ViewState.error]);
+      },
+    );
+
     test('notifyListeners after dispose is a no-op', () {
       final controller = _TestController()..dispose();
 

@@ -27,9 +27,15 @@ mixin LoadableController on ChangeNotifier {
   AppError? get error => _error;
 
   /// Runs [action] and sets the state from its result, unless a newer [run] started meanwhile.
-  Future<void> run(Future<Result<void>> Function() action) async {
+  ///
+  /// With [showLoading] false (a background refresh of data already on screen) the state stays as it
+  /// was until the result arrives, so the screen does not flash its loading state.
+  Future<void> run(
+    Future<Result<void>> Function() action, {
+    bool showLoading = true,
+  }) async {
     final id = ++_runId;
-    _update(ViewState.loading, null);
+    if (showLoading) _update(ViewState.loading, null);
     final result = await action();
     if (id != _runId) return;
     switch (result) {

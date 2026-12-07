@@ -547,6 +547,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logging out...'**
   String get userMenuLoggingOut;
+
+  /// Dashboard page title (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboardTitle;
+
+  /// Dashboard header button that opens the create league form. Disabled until the form exists (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create New League'**
+  String get dashboardCreateLeague;
+
+  /// Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Leagues ({count})'**
+  String dashboardPlanned(int count);
+
+  /// Dashboard section title for started leagues (lifecycle flag on). Shown only when the section is not empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Leagues ({count})'**
+  String dashboardActive(int count);
+
+  /// Dashboard section title for finished leagues (lifecycle flag on). Shown only when the section is not empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished Leagues ({count})'**
+  String dashboardFinished(int count);
+
+  /// League card line with the scheduled start date (lifecycle flag on).
+  ///
+  /// In en, this message translates to:
+  /// **'Starts: {date}'**
+  String dashboardStarts(String date);
+
+  /// Dashboard empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No leagues yet'**
+  String get dashboardEmptyTitle;
+
+  /// Dashboard empty state body text.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first volleyball league. You will be able to add teams, generate schedules and track standings.'**
+  String get dashboardEmptyBody;
+
+  /// Dashboard empty state button. Disabled until the create league form exists (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create Your First League'**
+  String get dashboardEmptyCta;
+
+  /// League status badge: planned league.
+  ///
+  /// In en, this message translates to:
+  /// **'PLANNED'**
+  String get statusPlanned;
+
+  /// League status badge: started league.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTED'**
+  String get statusStarted;
+
+  /// League status badge: finished league.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHED'**
+  String get statusFinished;
 }
 
 class _AppLocalizationsDelegate

@@ -19,14 +19,15 @@ class EmptyView extends StatelessWidget {
   final String title;
   final String body;
 
-  /// Shown only when both [actionLabel] and [onAction] are non-null.
+  /// Shown whenever [actionLabel] is non-null. A null [onAction] shows it disabled (S19: the create
+  /// league button waits for S20).
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final showAction = actionLabel != null && onAction != null;
+    final showAction = actionLabel != null;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),

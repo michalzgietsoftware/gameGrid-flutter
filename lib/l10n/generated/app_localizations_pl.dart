@@ -251,4 +251,49 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get userMenuLoggingOut => 'Wylogowywanie...';
+
+  @override
+  String get dashboardTitle => 'Panel';
+
+  @override
+  String get dashboardCreateLeague => 'Utwórz nową ligę';
+
+  @override
+  String dashboardPlanned(int count) {
+    return 'Planowane ligi ($count)';
+  }
+
+  @override
+  String dashboardActive(int count) {
+    return 'Trwające ligi ($count)';
+  }
+
+  @override
+  String dashboardFinished(int count) {
+    return 'Zakończone ligi ($count)';
+  }
+
+  @override
+  String dashboardStarts(String date) {
+    return 'Start: $date';
+  }
+
+  @override
+  String get dashboardEmptyTitle => 'Brak lig';
+
+  @override
+  String get dashboardEmptyBody =>
+      'Utwórz pierwszą ligę siatkówki. Dodasz drużyny, wygenerujesz terminarz i będziesz śledzić tabelę.';
+
+  @override
+  String get dashboardEmptyCta => 'Utwórz pierwszą ligę';
+
+  @override
+  String get statusPlanned => 'PLANOWANA';
+
+  @override
+  String get statusStarted => 'TRWA';
+
+  @override
+  String get statusFinished => 'ZAKOŃCZONA';
 }

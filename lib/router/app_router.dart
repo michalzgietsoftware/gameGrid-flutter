@@ -9,6 +9,7 @@ import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/auth/reset_password_page.dart';
 import '../pages/auth/update_password_page.dart';
+import '../pages/dashboard/dashboard_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/landing_page.dart';
 import '../pages/not_found_page.dart';
@@ -92,7 +93,10 @@ GoRouter createRouter({
         builder: (context, state) =>
             ProfilePage(localeController: localeController),
       ),
-      _placeholder(Routes.dashboard),
+      GoRoute(
+        path: Routes.dashboard,
+        builder: (context, state) => const DashboardPage(),
+      ),
       GoRoute(
         path: Routes.league,
         builder: (context, state) => PlaceholderPage(

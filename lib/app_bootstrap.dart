@@ -7,6 +7,7 @@ import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
+import 'services/supabase/supabase_league_service.dart';
 import 'services/supabase_provider.dart';
 
 /// Everything `main()` hands to the widget tree, built by [bootstrapApp].
@@ -57,11 +58,14 @@ Future<AppBootstrap> bootstrapApp({
   final localeController = LocaleController(preferences);
   await localeController.load();
   // Without Supabase the provider is never read: the auth service then reports no session.
-  final auth = SupabaseAuthService(
-    provider: supabase ?? SupabaseProvider(),
-    siteUrl: config.siteUrl,
-  );
+  final provider = supabase ?? SupabaseProvider();
+  final auth = SupabaseAuthService(provider: provider, siteUrl: config.siteUrl);
   final session = SessionController(auth);
+  // The league service reads the owner through the auth service and the client on every call.
+  final leagues = SupabaseLeagueService(
+    provider: provider,
+    currentUserId: () => auth.currentUser?.id,
+  );
   if (supabase != null) session.start();
   return AppBootstrap(
     config: config,
@@ -71,6 +75,7 @@ Future<AppBootstrap> bootstrapApp({
       buildInfo: BuildInfo(version: config.appVersion, envName: config.envName),
       auth: auth,
       session: session,
+      leagues: leagues,
     ),
     localeController: localeController,
     supabase: supabase,

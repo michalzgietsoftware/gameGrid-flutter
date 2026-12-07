@@ -6,6 +6,7 @@ import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
+import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/auth/register_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
@@ -95,10 +96,7 @@ void main() {
     deps.session.start();
     await _mount(tester, deps, '/login');
 
-    expect(
-      tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).routeName,
-      '/dashboard',
-    );
+    expect(find.byType(DashboardPage), findsOneWidget);
     expect(_location(tester), '/dashboard');
   });
 

@@ -13,6 +13,7 @@ import 'package:game_grid/models/app_user.dart';
 import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_auth_service.dart';
+import '../fakes/fake_league_service.dart';
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/fake_supabase_helpers.dart';
 import '../helpers/pump_router.dart';
@@ -41,6 +42,7 @@ AppDependencies _signedIn(FakeAuthService auth) {
     buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
     auth: auth,
     session: session,
+    leagues: FakeLeagueService(),
   );
 }
 

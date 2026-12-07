@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
 import 'package:game_grid/pages/auth/auth_callback_page.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
@@ -49,7 +50,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/dashboard': Routes.dashboard,
       '/leagues/abc-123': Routes.league,
       '/matches/9f1c2d3e': Routes.match,
       '/policies/volleyref': Routes.policyVolleyref,
@@ -68,11 +68,25 @@ void main() {
       });
     }
 
+    test('leaguePath encodes the id for the league route', () {
+      expect(Routes.leaguePath('abc-123'), '/leagues/abc-123');
+      expect(Routes.leaguePath('a b/c'), '/leagues/a%20b%2Fc');
+    });
+
     testWidgets('login path shows the login page', (tester) async {
       await pumpRouter(tester, Routes.login);
 
       expect(find.byType(LoginPage), findsOneWidget);
       expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('dashboard path shows the dashboard page (S19)', (
+      tester,
+    ) async {
+      await pumpRouter(tester, Routes.dashboard);
+
+      expect(find.byType(DashboardPage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
     });
 
     testWidgets('profile path shows the profile page', (tester) async {

@@ -5,7 +5,8 @@
 ## File map
 
 ```
-base_controller.dart - LoadableController mixin: ViewState {idle, loading, ready, error}, AppError? error, run(action) maps Err to error, no notify after dispose
+base_controller.dart - LoadableController mixin: ViewState {idle, loading, ready, error}, AppError? error, run(action, {showLoading = true}) maps Err to error (showLoading false keeps the state until the result: background refresh), no notify after dispose
+dashboard_controller.dart - DashboardController (S19): groups (GroupedLeagues from LeagueService.listMine), total, hasLoaded; load() shows loading, refresh() runs without the loading state and keeps the groups on screen; error keeps the AppError, retry is load()
 locale_controller.dart - LocaleController: language override (null = system), persisted under `pref_locale` via PreferencesService
 register_controller.dart - RegisterController (S13): validates email, password (min 8) and confirmation (domain validators, no service call when invalid), submit({email, password, confirm}), one submit in flight and none after success; typed field errors (AuthFieldError), banner RegisterBanner {emailAlreadyRegistered, network, unknown}; succeeded + submittedEmail (verification needed or signed in both succeed)
 reset_password_controller.dart - ResetPasswordController (S14): validates the email (domain validator, no service call when invalid), submit(email), double-submit guard, sent after success (same for known and unknown emails), banner ResetBanner {network, unknown}

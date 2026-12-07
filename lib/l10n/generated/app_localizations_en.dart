@@ -252,4 +252,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userMenuLoggingOut => 'Logging out...';
+
+  @override
+  String get dashboardTitle => 'Dashboard';
+
+  @override
+  String get dashboardCreateLeague => 'Create New League';
+
+  @override
+  String dashboardPlanned(int count) {
+    return 'Planned Leagues ($count)';
+  }
+
+  @override
+  String dashboardActive(int count) {
+    return 'Active Leagues ($count)';
+  }
+
+  @override
+  String dashboardFinished(int count) {
+    return 'Finished Leagues ($count)';
+  }
+
+  @override
+  String dashboardStarts(String date) {
+    return 'Starts: $date';
+  }
+
+  @override
+  String get dashboardEmptyTitle => 'No leagues yet';
+
+  @override
+  String get dashboardEmptyBody =>
+      'Create your first volleyball league. You will be able to add teams, generate schedules and track standings.';
+
+  @override
+  String get dashboardEmptyCta => 'Create Your First League';
+
+  @override
+  String get statusPlanned => 'PLANNED';
+
+  @override
+  String get statusStarted => 'STARTED';
+
+  @override
+  String get statusFinished => 'FINISHED';
 }

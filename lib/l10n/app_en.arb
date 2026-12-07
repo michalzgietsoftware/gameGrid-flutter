@@ -298,5 +298,77 @@
   "@topBarSignUp": {"description": "Top bar button (signed out): go to the sign-up page. Hidden when registration is off."},
   "@userMenuAccount": {"description": "Accessible label of the user menu in the top bar (the visible label is the user's email)."},
   "@userMenuLogout": {"description": "User menu item: sign out."},
-  "@userMenuLoggingOut": {"description": "User menu label while the sign-out runs; the menu is disabled meanwhile."}
+  "@userMenuLoggingOut": {"description": "User menu label while the sign-out runs; the menu is disabled meanwhile."},
+  "dashboardTitle": "Dashboard",
+  "@dashboardTitle": {
+    "description": "Dashboard page title (app bar)."
+  },
+  "dashboardCreateLeague": "Create New League",
+  "@dashboardCreateLeague": {
+    "description": "Dashboard header button that opens the create league form. Disabled until the form exists (S20)."
+  },
+  "dashboardPlanned": "Planned Leagues ({count})",
+  "@dashboardPlanned": {
+    "description": "Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "dashboardActive": "Active Leagues ({count})",
+  "@dashboardActive": {
+    "description": "Dashboard section title for started leagues (lifecycle flag on). Shown only when the section is not empty.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "dashboardFinished": "Finished Leagues ({count})",
+  "@dashboardFinished": {
+    "description": "Dashboard section title for finished leagues (lifecycle flag on). Shown only when the section is not empty.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardStarts": "Starts: {date}",
+  "@dashboardStarts": {
+    "description": "League card line with the scheduled start date (lifecycle flag on).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 7, 2026"
+      }
+    }
+  },
+  "dashboardEmptyTitle": "No leagues yet",
+  "@dashboardEmptyTitle": {
+    "description": "Dashboard empty state title."
+  },
+  "dashboardEmptyBody": "Create your first volleyball league. You will be able to add teams, generate schedules and track standings.",
+  "@dashboardEmptyBody": {
+    "description": "Dashboard empty state body text."
+  },
+  "dashboardEmptyCta": "Create Your First League",
+  "@dashboardEmptyCta": {
+    "description": "Dashboard empty state button. Disabled until the create league form exists (S20)."
+  },
+  "statusPlanned": "PLANNED",
+  "@statusPlanned": {
+    "description": "League status badge: planned league."
+  },
+  "statusStarted": "STARTED",
+  "@statusStarted": {
+    "description": "League status badge: started league."
+  },
+  "statusFinished": "FINISHED",
+  "@statusFinished": {
+    "description": "League status badge: finished league."
+  }
 }

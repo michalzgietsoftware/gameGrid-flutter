@@ -23,6 +23,10 @@ abstract class Routes {
   /// Route pattern with the `:leagueId` path parameter.
   static const String league = '/leagues/:leagueId';
 
+  /// The league page location for [leagueId] (fills [league]).
+  static String leaguePath(String leagueId) =>
+      '/leagues/${Uri.encodeComponent(leagueId)}';
+
   /// Route pattern with the `:matchId` path parameter.
   static const String match = '/matches/:matchId';
 
