@@ -36,17 +36,11 @@ class SupabaseAuthService implements AuthService {
   /// The site URL without trailing slashes, so the paths below join with exactly one `/`.
   String get _baseUrl => siteUrl.replaceFirst(RegExp(r'/+$'), '');
 
-  /// Target of the callback URL for [type] (`recovery`, or null for sign-up confirmations).
-  String _callbackUrl({String? type}) {
-    final base = isWeb ? '$_baseUrl/auth/callback' : mobileCallbackUrl;
-    return type == null ? base : '$base?type=$type';
-  }
-
-  /// Target of the reset email. The callback hands the recovery session to the update password page.
-  String get _redirectTo => _callbackUrl(type: 'recovery');
-
-  /// Target of the sign-up confirmation email (S13).
-  String get _signUpRedirectTo => _callbackUrl();
+  /// Target of the callback URL, used by both the sign-up confirmation (S13) and the reset email.
+  /// No query: Supabase matches the allow-list exactly, so `?type=recovery` would be rejected. The
+  /// recovery signal comes from the session (`SessionController.recoveryPending`).
+  String get _callbackUrl =>
+      isWeb ? '$_baseUrl/auth/callback' : mobileCallbackUrl;
 
   @override
   AppUser? get currentUser {
@@ -102,7 +96,7 @@ class SupabaseAuthService implements AuthService {
       final response = await _auth.signUp(
         email: email,
         password: password,
-        emailRedirectTo: _signUpRedirectTo,
+        emailRedirectTo: _callbackUrl,
       );
       // With email confirmation on, Supabase answers an existing email with a fake success whose
       // user has an EMPTY identities list (no error). Unverified against the live project (S10).
@@ -146,7 +140,7 @@ class SupabaseAuthService implements AuthService {
   @override
   Future<Result<void>> requestPasswordReset(String email) async {
     try {
-      await _auth.resetPasswordForEmail(email, redirectTo: _redirectTo);
+      await _auth.resetPasswordForEmail(email, redirectTo: _callbackUrl);
       return const Ok<void>(null);
     } on AuthRetryableFetchException catch (e, st) {
       return _fail(e, st);

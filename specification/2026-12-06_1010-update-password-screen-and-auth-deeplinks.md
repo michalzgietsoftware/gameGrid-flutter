@@ -105,3 +105,4 @@ Implementation deviations (S15, same change as the code; Status left as Draft):
     - `/update-password` does not need `recoveryPending`: the guard leaves it public, and a signed-out submit gets `Validation` (from `AuthSessionMissingException`) and shows the expired-link text.
     - **Still to check (S53).** Whether Supabase accepts `?type=recovery` against the exact entries of `additional_redirect_urls`. The mobile routing above, the intent filter and the URL type on a device. The 10 s timeout and the spinner-to-login path were tested with fake time only.
 13. **Not done.** `specification/roadmap.md` was not edited, and the Status line stays Draft (as the task asked). Nothing was committed.
+- Note (2026-12-07): the reset redirect no longer carries `?type=recovery` (web `<siteUrl>/auth/callback`, mobile `io.gamegrid.app://auth-callback`); the recovery signal is `recoveryPending`. Items 8 and 10 above describe the earlier state.

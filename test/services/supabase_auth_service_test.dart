@@ -19,7 +19,7 @@ class _MockSession extends Mock implements Session {}
 class _MockUserResponse extends Mock implements UserResponse {}
 
 const _siteUrl = 'https://gamegrid.test';
-const _resetRedirect = '$_siteUrl/auth/callback?type=recovery';
+const _resetRedirect = '$_siteUrl/auth/callback';
 const _email = 'player@example.com';
 
 AppError _errorOf<T>(Result<T> result) => switch (result) {
@@ -313,7 +313,7 @@ void main() {
 
   group('requestPasswordReset', () {
     test(
-      'returns Ok and passes the callback URL (type=recovery) as redirectTo',
+      'returns Ok and passes the callback URL (no query) as redirectTo',
       () async {
         when(
           () => auth.resetPasswordForEmail(_email, redirectTo: _resetRedirect),

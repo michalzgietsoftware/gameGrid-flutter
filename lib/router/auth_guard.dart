@@ -16,7 +16,7 @@ final _controlOrSpace = RegExp(r'[\x00-\x20\x7F\s]');
 /// - Unknown status: every other path goes to `/splash`, carrying the requested path.
 /// - `/splash` with a known status resolves to the carried path (or `/`) with the same rules.
 /// - Signed in on `/`, `/login` or `/register` goes to `/dashboard`; with [recoveryPending] to
-///   `/update-password`. The recovery link lands on `/auth/callback?type=recovery`, which hands over
+///   `/update-password`. The recovery link lands on `/auth/callback` (no query), which hands over
 ///   to `/update-password` itself; this rule is the fallback when the link opens on another path.
 /// - Signed out on a protected path (`/dashboard`, `/leagues/*`, `/profile`) goes to
 ///   `/login?redirect=<requested path and query>`.

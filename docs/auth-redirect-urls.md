@@ -9,7 +9,7 @@ The app builds the targets in `lib/services/supabase/supabase_auth_service.dart`
 | Flow | Web (`kIsWeb`) | Mobile |
 |---|---|---|
 | Sign-up confirmation | `<SITE_URL>/auth/callback` | `io.gamegrid.app://auth-callback` |
-| Password reset | `<SITE_URL>/auth/callback?type=recovery` | `io.gamegrid.app://auth-callback?type=recovery` |
+| Password reset | `<SITE_URL>/auth/callback` | `io.gamegrid.app://auth-callback` |
 
 `<SITE_URL>` is the `SITE_URL` define of the environment (see `agent_docs/environment-setup.md`).
 
@@ -29,8 +29,9 @@ entries and the older `https://127.0.0.1:3000`. Keep `site_url = "http://127.0.0
 
 ## Open checks (S53)
 
-- Confirm that the allow-list matches the redirect URLs with their `?type=recovery` query. The
-  config comments say exact URLs, so the list has the URLs without query.
+- The allow-list matches exact URLs. Every redirect the app sends has no query (the recovery
+  signal comes from the session), so the list entries above are the full set. A `?type=recovery`
+  suffix is rejected by Supabase and falls back to the Site URL (seen locally, 2026-12-07).
 - Send one sign-up and one reset email to a real inbox per environment and check where the link
   lands (`/auth/callback` on web, the app on Android and iOS).
 - The mobile scheme is verified only on a device or emulator. The intent filter

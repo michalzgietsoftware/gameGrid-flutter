@@ -10,7 +10,7 @@ supabase_provider.dart - SupabaseProvider: owns the one SupabaseClient (only cla
 preferences_service.dart - PreferencesService interface (getString/setString/remove) and SharedPreferencesService, the only code importing shared_preferences
 error_mapper.dart - mapError(Object, StackTrace) -> AppError: maps PostgrestException, AuthException, network and timeout errors; anything else -> Unknown
 auth_service.dart - AuthService interface (S10): currentUser, events (AuthEvent stream), signIn, signUp, signOut, requestPasswordReset, setNewPassword, changePassword; all return Result
-supabase/         - the only folder for Supabase implementations of the interfaces above (one README.md, then supabase_<area>_service.dart per area, e.g. supabase_auth_service.dart); every method returns Future<Result<T>>. supabase_auth_service.dart picks the email redirect target by `isWeb` (default kIsWeb): web `<siteUrl>/auth/callback`, mobile `io.gamegrid.app://auth-callback` (S15); reset adds `?type=recovery`
+supabase/         - the only folder for Supabase implementations of the interfaces above (one README.md, then supabase_<area>_service.dart per area, e.g. supabase_auth_service.dart); every method returns Future<Result<T>>. supabase_auth_service.dart picks the email redirect target by `isWeb` (default kIsWeb): web `<siteUrl>/auth/callback`, mobile `io.gamegrid.app://auth-callback` (S15); reset uses the same target (no query, S15 Backtrack item 8 as amended)
 ```
 
 Planned: one abstract interface per area here, e.g. league_repository.dart (interface), with its Supabase implementation in supabase/ as supabase_league_repository.dart.

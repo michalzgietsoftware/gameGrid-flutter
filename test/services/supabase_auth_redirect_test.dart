@@ -62,8 +62,8 @@ void main() {
       ).called(1);
     });
 
-    test('reset links to <siteUrl>/auth/callback?type=recovery', () async {
-      stubReset('https://gamegrid.test/auth/callback?type=recovery');
+    test('reset links to <siteUrl>/auth/callback without a query', () async {
+      stubReset('https://gamegrid.test/auth/callback');
 
       final result = await serviceFor(isWeb: true).requestPasswordReset(_email);
 
@@ -71,7 +71,7 @@ void main() {
       verify(
         () => auth.resetPasswordForEmail(
           _email,
-          redirectTo: 'https://gamegrid.test/auth/callback?type=recovery',
+          redirectTo: 'https://gamegrid.test/auth/callback',
         ),
       ).called(1);
     });
@@ -92,16 +92,13 @@ void main() {
       ).called(1);
     });
 
-    test('reset uses the deep link with type=recovery', () async {
-      stubReset('$_mobileCallback?type=recovery');
+    test('reset uses the deep link without a query', () async {
+      stubReset(_mobileCallback);
 
       await serviceFor(isWeb: false).requestPasswordReset(_email);
 
       verify(
-        () => auth.resetPasswordForEmail(
-          _email,
-          redirectTo: '$_mobileCallback?type=recovery',
-        ),
+        () => auth.resetPasswordForEmail(_email, redirectTo: _mobileCallback),
       ).called(1);
     });
 
