@@ -28,3 +28,7 @@ flutter run --dart-define-from-file=config/env.local.json
 ## Scripts
 
 `scripts/run_dev.sh` reads `.env` and passes all four defines (see `.env.example`; it fails on `TODO`). The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME` from repository variables (see `agent_docs/ci-cd.md`).
+
+## Launcher icons and favicon
+
+Regenerate the app icons, favicon and PWA icons from `assets/images/volleyref_logo.png` with `dart run flutter_launcher_icons` (config in `pubspec.yaml`, S77). Commit the generated files; do not edit them by hand.

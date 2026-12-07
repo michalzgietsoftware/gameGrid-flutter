@@ -1,6 +1,6 @@
 # Decision records
 
-One short file per owner decision. Specs cite these records; a spec states the decision in its own Design notes. All decisions below date from 2026-12-06 unless noted.
+One short file per owner decision. Specs cite these records; a spec states the decision in its own Design notes. All decisions below date from 2026-12-06 unless the record says otherwise.
 
 | # | Decision | Specs |
 |---|---|---|
@@ -16,3 +16,5 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0010 | [Referee app identity: complete switch to Supabase Auth](0010-referee-app-identity-complete-switch.md) | S66, S75, S76, Backlog thread |
 | 0011 | [Release labels](0011-release-labels-migration-series.md) | roadmap, README |
 | 0012 | [Hosting on Netlify; external values as TODO in .env](0012-hosting-netlify-and-env-secrets.md) | CI, S09, S53, S68 |
+| 0013 | [No Claude code-review workflows in CI (2026-12-07)](0013-no-claude-code-review-workflows.md) | S09 |
+| 0014 | [VolleyRef logo as launcher icon and favicon (2026-12-07)](0014-logo-as-launcher-icon-and-favicon.md) | S77 |

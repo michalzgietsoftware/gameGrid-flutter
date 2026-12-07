@@ -55,7 +55,7 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Open questions
 
-- Do we keep the Claude code-review workflows from the old repo? Not specced; owner choice.
+- Do we keep the Claude code-review workflows from the old repo? Decided 2026-12-07 (owner): not kept, see [decision 0013](../docs/decisions/0013-no-claude-code-review-workflows.md).
 
 ## Done when
 
@@ -75,4 +75,3 @@ None new (reuse existing keys; no hardcoded strings).
 - Status check names changed from `CI / checks` to `CI / analyze`, `CI / test`, `CI / build-web`. Branch protection must be updated by the owner (HITL in `hitl-todo.md`).
 - Flutter pin: `FLUTTER_VERSION: '3.47.9'` in the `env:` block of `ci.yml` with `channel: stable`. The repo has no `.fvmrc`, and `pubspec.yaml` only pins the Dart SDK constraint (`^3.13.7`), so neither file could be used as the source. The version equals the locally installed `flutter --version` and is a published stable release.
 - `build-web` duplicates work: `build-web.yml` already builds the web on pull requests (with repository secrets/variables) to produce the Netlify preview. The `ci.yml` `build-web` job is kept as a secret-free gate with placeholder defines, because the spec requires it and it must not depend on secrets. The duplicate PR build is accepted; `build-web.yml` was not changed.
-- Open question (keep the Claude code-review workflows): no such workflows exist in `.github/workflows/`, so nothing was changed. Left to the owner in `hitl-todo.md`.

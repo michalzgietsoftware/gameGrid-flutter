@@ -17,6 +17,10 @@ flowchart LR
     S08["S08 Feature flags (compile-time) and environment name"]
     S09["S09 CI: analyze, test, ARB check, web build"]
   end
+  subgraph v0_1_1["v0.1.1 Foundation follow-ups"]
+    S77["S77 Launcher icon and web favicon from the VolleyRef logo"]
+    S78["S78 Foundation follow-ups: wiring, test gaps, avatar semantics"]
+  end
   subgraph v0_2_0["v0.2.0 Auth & Profile"]
     S10["S10 AuthService and SessionController"]
     S11["S11 Route guard and auth redirects"]
@@ -103,8 +107,11 @@ flowchart LR
   S01 --> S06
   S01 --> S07
   S01 --> S73
+  S73 --> S77
+  S73 --> S78
   S02 --> S07
   S02 --> S09
+  S02 --> S78
   S03 --> S05
   S03 --> S08
   S03 --> S10
@@ -114,6 +121,7 @@ flowchart LR
   S04 --> S34
   S05 --> S10
   S05 --> S18
+  S05 --> S78
   S06 --> S11
   S06 --> S43
   S06 --> S46
@@ -251,7 +259,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 |---|---|
 | 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0) |
 | 1 | S02 (v0.1.0), S05 (v0.1.0), S06 (v0.1.0), S08 (v0.1.0), S30 (v0.4.0), S34 (v0.5.0), S73 (v0.1.0) |
-| 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0) |
+| 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1) |
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0) |
 | 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0) |
 | 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0) |

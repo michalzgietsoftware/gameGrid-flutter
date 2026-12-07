@@ -14,6 +14,7 @@ Current version: **v0.0.0** (scaffold: app shell, l10n pipeline, Supabase config
 
 ```
 v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client, branding and CI.  (11 specs)
+v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app wiring and the test gaps closed.  (2 specs)
 v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
 v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete.  (6 specs)
 v0.4.0  <- Teams and schedule at parity.  (8 specs)
@@ -25,7 +26,7 @@ v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; cont
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-74 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+76 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -72,6 +73,22 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [ ] App starts on web and one mobile target, shows placeholder routes for the whole legacy route table, EN/PL switchable.
 - [ ] ARB sync test, `Result`/`AppError`, fake pattern and `pumpApp` helper exist and are documented in `agent_docs/`.
 - [ ] Flags decision applied (S08: lifecycle and detail pages ON everywhere); branding assets in place (S73); system users bootstrap and dev seed in place (S72).
+
+---
+
+## v0.1.1 Foundation follow-ups
+
+**Theme:** Closes the v0.1.0 gaps: the VolleyRef logo becomes the launcher icon and web favicon, and the app that starts is the app that is tested.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S77 | Launcher icon and web favicon from the VolleyRef logo | `2026-12-07_0900-launcher-icon-and-favicon.md` | Done | deps: S73; NEW: v0.1.1, owner decision 2026-12-07 |
+| S78 | Foundation follow-ups: wiring, test gaps and avatar semantics | `2026-12-07_0910-foundation-follow-ups.md` | Approved | deps: S02, S05, S73; NEW: v0.1.1, owner decision 2026-12-07 |
+
+**Exit criteria:**
+
+- [x] Installed app and browser tab show the VolleyRef mark, not the Flutter logo (S77).
+- [ ] `main.dart` builds the real dependencies and locale; locale binding and config-error routing are tested (S78).
 
 ---
 

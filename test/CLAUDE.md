@@ -28,6 +28,7 @@ l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical
 fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
 router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery)
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
+branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha
 ```
 
 Planned folders: fakes (more shared fake services, once two tests need the same fake; a fake service implements its interface and records calls through CallRecorder).
