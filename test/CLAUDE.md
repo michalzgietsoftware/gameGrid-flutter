@@ -10,11 +10,13 @@ app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate(); appVersion default `unknown`, validate() unaffected by it
+domain/validators/auth_validators_test.dart - AuthValidators.email (accepted and rejected formats, required), loginPassword (required, no minimum length)
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
 services/supabase_auth_service_test.dart - SupabaseAuthService on mocktail GoTrueClient: generic signIn Validation, Network for fetch failures, signUp outcomes and redirect URL, reset Ok for unknown emails, changePassword order and oldPassword Validation, setNewPassword without sign-out, auth event mapping incl. initialSession
+pages/auth/login_page_test.dart - LoginPage (S12): EN and PL labels, ?error= as plain text, required and format messages, rejected login banner, disabled button with spinner while signing in, Enter submits, autofill hints; full app: external and protocol-relative redirects land on /dashboard, in-app redirect lands on its path
 components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses; version footer below the body, no overflow at 320 dp
 components/version_footer_test.dart - VersionFooter: label, selectable, EN and PL semantics label, `unknown` without APP_VERSION, wraps at 320 dp
 domain/build_info_test.dart - BuildInfo: exact tag, ahead of tag, dev-suffixed tag, dirty, bare sha, unknown, empty
@@ -32,6 +34,7 @@ design/palette_usage_test.dart - no Color(0x...) literal and no ColorScheme.from
 design/tokens_test.dart - WCAG AA contrast for the success snackbar token and error colours in light and dark
 controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via FakePreferencesService
 controllers/session_controller_test.dart - SessionController: unknown -> signedIn -> signedOut, stored user at start, recovery flag, tokenRefreshed, notify only on change, signOut delegates, dispose cancels
+controllers/login_controller_test.dart - LoginController (S12): valid, invalid email, empty password, short password accepted, trimmed email, Validation -> invalid credentials, Network, generic, submit guard (double submit, dispose), ?error= clipping and clearing
 controllers/base_controller_test.dart - LoadableController: idle, loading -> ready, loading -> error, clears error, dispose safety
 helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of returns the injected deps
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description

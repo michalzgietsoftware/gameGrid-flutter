@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../controllers/locale_controller.dart';
+import '../pages/auth/login_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
@@ -58,7 +59,13 @@ GoRouter createRouter({
         path: Routes.landing,
         builder: (context, state) => const HomePage(supabaseConfigured: true),
       ),
-      _placeholder(Routes.login),
+      GoRoute(
+        path: Routes.login,
+        builder: (context, state) => LoginPage(
+          redirect: state.uri.queryParameters[Routes.redirectQuery],
+          error: state.uri.queryParameters[Routes.errorQuery],
+        ),
+      ),
       _placeholder(Routes.register),
       _placeholder(Routes.resetPassword),
       _placeholder(Routes.updatePassword),

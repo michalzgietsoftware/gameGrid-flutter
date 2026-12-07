@@ -5,14 +5,14 @@
 ## File map
 
 ```
-routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery, splash; query names tab, redirect); enum LeagueTab (?tab=teams|schedule|standings)
+routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery, splash; query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
 app_router.dart - createRouter({refresh, redirect, enableDevGallery, localeController}): GoRouter with the full route table, /splash (SplashPage), NotFoundPage as errorBuilder; /dev/gallery registered only when enableDevGallery is true; RedirectFn typedef
 auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPending}) (the S11 redirect rules: unknown -> /splash, protected -> /login?redirect=, signed-in auth pages -> /dashboard) and safeRedirectPath(raw) (open-redirect check for the redirect value, shared with S12)
 ```
 
 ## Who calls whom
 
-`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (currently `PlaceholderPage`, `HomePage`, `SplashPage`). The guard reads only the session and the flags, never Supabase.
+`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (currently `PlaceholderPage`, `HomePage`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query). The guard reads only the session and the flags, never Supabase.
 
 ## Invariants
 

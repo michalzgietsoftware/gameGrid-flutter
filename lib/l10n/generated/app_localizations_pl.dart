@@ -13,6 +13,30 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appTitle => 'GameGrid';
 
   @override
+  String get loginTitle => 'Zaloguj się';
+
+  @override
+  String get loginEmail => 'E-mail';
+
+  @override
+  String get loginPassword => 'Hasło';
+
+  @override
+  String get loginSubmit => 'Zaloguj';
+
+  @override
+  String get loginInvalidCredentials => 'Nieprawidłowy e-mail lub hasło';
+
+  @override
+  String get loginForgotPassword => 'Nie pamiętasz hasła?';
+
+  @override
+  String get loginNoAccount => 'Nie masz konta? Zarejestruj się';
+
+  @override
+  String get validationEmailInvalid => 'Nieprawidłowy format e-mail';
+
+  @override
   String get placeholderWelcome => 'Panel ligi dla amatorskiej siatkówki';
 
   @override

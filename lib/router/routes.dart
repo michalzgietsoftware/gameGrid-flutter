@@ -28,6 +28,9 @@ abstract class Routes {
 
   /// Query parameter that carries the requested in-app path through login and splash (S11, S12).
   static const String redirectQuery = 'redirect';
+
+  /// Query parameter that carries a failure text to the login page (`?error=`, S12).
+  static const String errorQuery = 'error';
 }
 
 /// Tabs of the league page, selected with `?tab=teams|schedule|standings`.

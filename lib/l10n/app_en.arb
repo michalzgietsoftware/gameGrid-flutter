@@ -4,6 +4,38 @@
   "@appTitle": {
     "description": "Application name shown in the title bar and app switcher."
   },
+  "loginTitle": "Sign in",
+  "@loginTitle": {
+    "description": "Title of the login page (app bar)."
+  },
+  "loginEmail": "Email",
+  "@loginEmail": {
+    "description": "Label of the email field on the login page; also the field name in the required-field message."
+  },
+  "loginPassword": "Password",
+  "@loginPassword": {
+    "description": "Label of the password field on the login page; also the field name in the required-field message."
+  },
+  "loginSubmit": "Sign in",
+  "@loginSubmit": {
+    "description": "Submit button of the login form."
+  },
+  "loginInvalidCredentials": "Invalid email or password",
+  "@loginInvalidCredentials": {
+    "description": "Banner after a rejected sign-in. Generic on purpose: it does not say which field was wrong."
+  },
+  "loginForgotPassword": "Forgot password?",
+  "@loginForgotPassword": {
+    "description": "Link from the login page to the reset password request screen."
+  },
+  "loginNoAccount": "No account? Sign up",
+  "@loginNoAccount": {
+    "description": "Link from the login page to the register screen."
+  },
+  "validationEmailInvalid": "Invalid email format",
+  "@validationEmailInvalid": {
+    "description": "Field error when the email does not match the email format (auth forms)."
+  },
   "placeholderWelcome": "League admin for amateur volleyball",
   "@placeholderWelcome": {
     "description": "Subtitle on the placeholder home page."

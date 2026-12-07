@@ -13,6 +13,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'GameGrid';
 
   @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginEmail => 'Email';
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginSubmit => 'Sign in';
+
+  @override
+  String get loginInvalidCredentials => 'Invalid email or password';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get loginNoAccount => 'No account? Sign up';
+
+  @override
+  String get validationEmailInvalid => 'Invalid email format';
+
+  @override
   String get placeholderWelcome => 'League admin for amateur volleyball';
 
   @override

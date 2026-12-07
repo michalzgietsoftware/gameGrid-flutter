@@ -104,6 +104,54 @@ abstract class AppLocalizations {
   /// **'GameGrid'**
   String get appTitle;
 
+  /// Title of the login page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginTitle;
+
+  /// Label of the email field on the login page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmail;
+
+  /// Label of the password field on the login page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPassword;
+
+  /// Submit button of the login form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginSubmit;
+
+  /// Banner after a rejected sign-in. Generic on purpose: it does not say which field was wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password'**
+  String get loginInvalidCredentials;
+
+  /// Link from the login page to the reset password request screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get loginForgotPassword;
+
+  /// Link from the login page to the register screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No account? Sign up'**
+  String get loginNoAccount;
+
+  /// Field error when the email does not match the email format (auth forms).
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email format'**
+  String get validationEmailInvalid;
+
   /// Subtitle on the placeholder home page.
   ///
   /// In en, this message translates to:

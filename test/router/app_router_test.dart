@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
+import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/home_page.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
@@ -43,7 +44,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/login': Routes.login,
       '/register': Routes.register,
       '/reset-password': Routes.resetPassword,
       '/update-password': Routes.updatePassword,
@@ -66,6 +66,13 @@ void main() {
         expect(find.byType(NotFoundPage), findsNothing);
       });
     }
+
+    testWidgets('login path shows the login page', (tester) async {
+      await pumpRouter(tester, Routes.login);
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
 
     testWidgets('landing path shows the home page', (tester) async {
       await pumpRouter(tester, Routes.landing);

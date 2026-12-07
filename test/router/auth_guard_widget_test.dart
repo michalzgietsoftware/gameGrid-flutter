@@ -4,6 +4,7 @@ import 'package:game_grid/app.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
+import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
 import 'package:game_grid/pages/splash_page.dart';
 import 'package:game_grid/services/app_config.dart';
@@ -78,10 +79,7 @@ void main() {
     await _mount(tester, deps, '/dashboard');
 
     expect(find.byType(SplashPage), findsNothing);
-    expect(
-      tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).routeName,
-      '/login',
-    );
+    expect(find.byType(LoginPage), findsOneWidget);
     expect(_location(tester), '/login?redirect=%2Fdashboard');
   });
 
@@ -110,10 +108,7 @@ void main() {
     await _settle(tester);
 
     expect(find.byType(SplashPage), findsNothing);
-    expect(
-      tester.widget<PlaceholderPage>(find.byType(PlaceholderPage)).routeName,
-      '/login',
-    );
+    expect(find.byType(LoginPage), findsOneWidget);
     expect(_location(tester), '/login?redirect=%2Fdashboard');
   });
 
