@@ -17,8 +17,12 @@ class GameGridApp extends StatelessWidget {
     required this.config,
     this.supabase,
     this.localeController,
+    this.enableDevGallery = false,
   }) : _locale = localeController ?? ValueNotifier<Locale?>(null),
-       _router = createRouter();
+       _router = createRouter(
+         enableDevGallery: enableDevGallery,
+         localeController: localeController,
+       );
 
   final AppConfig config;
 
@@ -27,6 +31,9 @@ class GameGridApp extends StatelessWidget {
 
   /// Null means the system locale is always used.
   final LocaleController? localeController;
+
+  /// Registers `/dev/gallery`; only true for the `local` environment (see `isDevGalleryEnabled`).
+  final bool enableDevGallery;
 
   /// Listened to for locale changes; a no-op notifier when [localeController] is null.
   final Listenable _locale;

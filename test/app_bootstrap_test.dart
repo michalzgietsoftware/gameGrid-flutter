@@ -96,6 +96,30 @@ void main() {
     _expectFlags(boot.dependencies.flags, on: false);
   });
 
+  group('dev gallery wiring (S79)', () {
+    for (final env in ['local', 'integration', 'prod', 'staging']) {
+      test('gallery is enabled only for local, here ENV_NAME=$env', () async {
+        final boot = await bootstrapApp(
+          config: _config(envName: env),
+          preferences: FakePreferencesService(),
+          initializeSupabase: _InitRecorder().call,
+        );
+
+        expect(boot.enableDevGallery, env == 'local');
+        expect(isDevGalleryEnabled(_config(envName: env)), env == 'local');
+      });
+    }
+
+    test('gallery is off when ENV_NAME is missing', () async {
+      final boot = await bootstrapApp(
+        config: _invalid,
+        preferences: FakePreferencesService(),
+      );
+
+      expect(boot.enableDevGallery, isFalse);
+    });
+  });
+
   test('valid config initialises Supabase once and exposes it', () async {
     final recorder = _InitRecorder();
 

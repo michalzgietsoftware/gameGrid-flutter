@@ -1,5 +1,6 @@
 import 'app_dependencies.dart';
 import 'controllers/locale_controller.dart';
+import 'domain/app_env.dart';
 import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/preferences_service.dart';
@@ -12,6 +13,7 @@ class AppBootstrap {
     required this.dependencies,
     required this.localeController,
     required this.supabase,
+    required this.enableDevGallery,
   });
 
   final AppConfig config;
@@ -24,7 +26,13 @@ class AppBootstrap {
 
   /// Null while the configuration is invalid (Supabase is then not initialised).
   final SupabaseProvider? supabase;
+
+  /// Whether `/dev/gallery` is registered (see [isDevGalleryEnabled]).
+  final bool enableDevGallery;
 }
+
+/// The dev gallery exists only in the `local` environment (S79).
+bool isDevGalleryEnabled(AppConfig config) => config.env == AppEnv.local;
 
 /// Initialises Supabase from a validated config. Tests pass a fake.
 typedef SupabaseInitializer = Future<SupabaseProvider> Function(
@@ -53,5 +61,6 @@ Future<AppBootstrap> bootstrapApp({
     ),
     localeController: localeController,
     supabase: supabase,
+    enableDevGallery: isDevGalleryEnabled(config),
   );
 }

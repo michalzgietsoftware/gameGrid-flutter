@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../controllers/locale_controller.dart';
+import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
 import '../pages/placeholder_page.dart';
@@ -19,12 +21,30 @@ typedef RedirectFn = FutureOr<String?> Function(
 /// Every route currently shows a [PlaceholderPage]; feature specs replace the
 /// builder of their own route. [refresh] re-runs [redirect] when it notifies
 /// (the auth session in S11). Unknown paths show [NotFoundPage].
-GoRouter createRouter({Listenable? refresh, RedirectFn? redirect}) {
+///
+/// [enableDevGallery] registers `/dev/gallery` (S79). It is false in every
+/// environment except `local`, where the route does not exist at all (404).
+GoRouter createRouter({
+  Listenable? refresh,
+  RedirectFn? redirect,
+  bool enableDevGallery = false,
+  LocaleController? localeController,
+}) {
+  assert(
+    !enableDevGallery || localeController != null,
+    'The dev gallery needs the LocaleController for its language toggle',
+  );
   return GoRouter(
     refreshListenable: refresh,
     redirect: redirect,
     errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
+      if (enableDevGallery)
+        GoRoute(
+          path: Routes.devGallery,
+          builder: (context, state) =>
+              DevGalleryPage(localeController: localeController!),
+        ),
       // Only reachable when the configuration is valid: the app shows
       // ConfigErrorPage for every route otherwise (see GameGridApp).
       GoRoute(

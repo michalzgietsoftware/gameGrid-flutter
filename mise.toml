@@ -27,6 +27,10 @@ run = "supabase status"
 description = "Run the app with values from .env (extra args go to flutter run)"
 run = "scripts/run_dev.sh"
 
+[tasks.run-local]
+description = "Run the app against the local Supabase stack (needs db-start); extra args go to flutter run"
+run = "scripts/run_local.sh"
+
 [tasks.analyze]
 run = "flutter analyze"
 

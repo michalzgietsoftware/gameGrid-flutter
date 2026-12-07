@@ -84,13 +84,13 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 |---|---|---|---|---|
 | S77 | Launcher icon and web favicon from the VolleyRef logo | `2026-12-07_0900-launcher-icon-and-favicon.md` | Done | deps: S73; NEW: v0.1.1, owner decision 2026-12-07 |
 | S78 | Foundation follow-ups: wiring, test gaps and avatar semantics | `2026-12-07_0910-foundation-follow-ups.md` | Done | deps: S02, S05, S73; NEW: v0.1.1, owner decision 2026-12-07 |
-| S79 | Dev component gallery and `mise run run-local` | `2026-12-07_0920-dev-gallery-and-local-run-task.md` | Approved | deps: S07, S06, S73, S78; NEW: v0.1.1, owner request 2026-12-07 |
+| S79 | Dev component gallery and `mise run run-local` | `2026-12-07_0920-dev-gallery-and-local-run-task.md` | Done | deps: S07, S06, S73, S78; NEW: v0.1.1, owner request 2026-12-07 |
 
 **Exit criteria:**
 
 - [x] Installed app and browser tab show the VolleyRef mark, not the Flutter logo (S77).
 - [x] `main.dart` builds the real dependencies and locale; locale binding and config-error routing are tested (S78).
-- [ ] `/dev/gallery` (local env only) and `mise run run-local` work against the local Supabase stack (S79).
+- [x] `/dev/gallery` (local env only) and `mise run run-local` work against the local Supabase stack (S79).
 
 ---
 

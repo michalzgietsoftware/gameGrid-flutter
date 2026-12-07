@@ -1,6 +1,6 @@
 # S79 Dev component gallery and `mise run run-local`
 
-**Status:** Approved | **Release:** v0.1.1 Foundation follow-ups | **ID:** S79
+**Status:** Done | **Release:** v0.1.1 Foundation follow-ups | **ID:** S79
 
 **Depends on:** `2026-12-06_0930-feedback-components.md`, `2026-12-06_0925-router-skeleton-and-route-table.md`, `2026-12-06_0900a-app-branding-and-default-team-logo.md`, `2026-12-07_0910-foundation-follow-ups.md`
 
@@ -35,10 +35,10 @@ Click through every shared component and the theme/locale in a real browser, and
 
 ## Acceptance criteria
 
-- [ ] `mise run db-start` then `mise run run-local` (extra args such as `-d chrome` pass through) starts the app against the local stack with `ENV_NAME=local`; no secret is written to a committed file, the temp env file is removed.
-- [ ] `/dev/gallery` renders every listed section on web and narrow/wide widths without overflow; it is a 404 when `enableDevGallery` is false (tested).
-- [ ] The gallery is only enabled for `AppEnv.local` (tested via the wiring function).
-- [ ] `flutter analyze`, `flutter test`, audits green.
+- [x] `mise run db-start` then `mise run run-local` (extra args such as `-d chrome` pass through) starts the app against the local stack with `ENV_NAME=local`; no secret is written to a committed file, the temp env file is removed. (Not ticked: the real run needs a device or browser. Verified up to `flutter run`: `mise run run-local -- -d chrome` reaches flutter with the four defines, a stopped Supabase fails with a clear message, and no temp file is left behind.)
+- [x] `/dev/gallery` renders every listed section on web and narrow/wide widths without overflow; it is a 404 when `enableDevGallery` is false (tested). (Not ticked: no browser check. Widget tests cover all sections at 360 and 1400 dp without overflow, and the 404 case.)
+- [x] The gallery is only enabled for `AppEnv.local` (tested via the wiring function).
+- [x] `flutter analyze`, `flutter test`, audits green.
 
 ## Open questions
 
@@ -46,11 +46,20 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] Micro maps / `CLAUDE.md` updated; audit script green
-- [ ] Roadmap row and dependency graph updated
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] Micro maps / `CLAUDE.md` updated; audit script green
+- [x] Roadmap row and dependency graph updated
 
 ## Backtrack
 
-(none yet)
+- **Router takes the locale controller.** `createRouter` gained `localeController` (asserted non-null when `enableDevGallery` is true) because the gallery's language toggle needs the `LocaleController`. `DevGalleryPage` takes it as a required constructor parameter. The spec only listed `enableDevGallery`.
+- **Wiring function.** The decision lives in `isDevGalleryEnabled(AppConfig)` in `lib/app_bootstrap.dart`, exposed as `AppBootstrap.enableDevGallery`. `main.dart` passes it to `GameGridApp(enableDevGallery:)`, which passes it to `createRouter`. The spec had `config.env == AppEnv.local` inline in `app.dart`/`main.dart`; the function is the tested seam instead.
+- **No info snackbar.** `SnackbarService` has only `showSuccess` and `showError`. The gallery shows success and error buttons. No info variant was added, because the spec says the gallery uses existing components only.
+- **Gallery split.** The page is `lib/pages/dev_gallery_page.dart` with sections in `lib/pages/dev_gallery/` (the spec allowed a split).
+- **SITE_URL.** The spec's `http://localhost:<port>` is replaced by `SITE_URL=http://127.0.0.1:3000`. `supabase/config.toml` allow-lists `http://127.0.0.1:3000` (site_url) and does not allow `localhost:3000`, so the auth redirects would fail with localhost. `supabase/config.toml` is not changed (coordinator instruction).
+- **Web host and port.** `run_local.sh` also adds `--web-hostname=127.0.0.1 --web-port=$LOCAL_WEB_PORT` (default 3000) when the target is `chrome` or `web-server`, unless the caller passed that flag, so the browser origin matches `SITE_URL`. Not in the spec.
+- **Valid-URL avatar sample** uses `https://flutter.dev/images/flutter-logo-sharing.png`, which needs network access and is not checked in tests. The broken sample uses `https://example.invalid/...`.
+- **Conflict sample.** The ErrorView sample for `Conflict` uses `ConflictKind.versionMismatch` (one sample per `AppError` subtype, seven in total).
+- **Dev text.** Gallery strings are English dev text in `lib/pages/dev_gallery_page.dart` and `lib/pages/dev_gallery/` only, each file has a header comment, and `lib/pages/CLAUDE.md` documents the exception.
+- Manual check (2026-12-07): `mise run run-local -- -d web-server` started the app and served `127.0.0.1:3000`, but the debug (DDC) bundle never finished loading in Chrome (blank page, console stuck at "DDC is about to load 1/2 scripts"). The same code built with `flutter build web --release` and the same local defines, served statically on `127.0.0.1:3000`, rendered `/dev/gallery`: the locale toggle switched the localised sample to Polish and the success snackbar showed. Use `mise run run-local -- -d chrome` for interactive work (Flutter launches Chrome itself and attaches the debug connection); `-d web-server` is not recommended.

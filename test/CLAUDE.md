@@ -6,8 +6,9 @@
 
 ```
 app_smoke_test.dart   - boots GameGridApp: valid config shows the placeholder, invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
-app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config
+app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config, dev gallery enabled only for local
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
+pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, no overflow at 360 and 1400 dp
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate()
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
@@ -28,7 +29,7 @@ helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of r
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
 fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
 fakes/fake_preferences_service.dart - FakePreferencesService: in-memory PreferencesService with an inspectable values map
-router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery)
+router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery), /dev/gallery 404 by default and present with enableDevGallery
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha
 ```

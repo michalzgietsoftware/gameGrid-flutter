@@ -27,7 +27,13 @@ flutter run --dart-define-from-file=config/env.local.json
 
 ## Scripts
 
-`scripts/run_dev.sh` reads `.env` and passes all four defines (see `.env.example`; it fails on `TODO`). The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME` from repository variables (see `agent_docs/ci-cd.md`).
+`scripts/run_dev.sh` reads `.env` and passes all four defines (see `.env.example`; it fails on `TODO`). Its `ENV_FILE` variable selects another env file.
+
+### Local backend: `mise run db-start`, then `mise run run-local`
+
+`scripts/run_local.sh` (task `run-local`) reads `supabase status -o env` and writes a temp env file (`mktemp`, `chmod 600`, removed on exit) with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL=http://127.0.0.1:3000` and `ENV_NAME=local`, then runs `run_dev.sh` with it. No key is typed or committed. It fails with a clear message when Supabase is not running. Extra arguments go to `flutter run`, for example `mise run run-local -- -d chrome`; on web targets it adds `--web-hostname=127.0.0.1 --web-port=3000` (port overridable with `LOCAL_WEB_PORT`) so the origin matches `SITE_URL` and the origin allow-listed in `supabase/config.toml`. `/dev/gallery` (component gallery) exists only in this environment (S79).
+
+The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME` from repository variables (see `agent_docs/ci-cd.md`).
 
 ## Launcher icons and favicon
 

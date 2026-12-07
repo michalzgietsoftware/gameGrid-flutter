@@ -9,6 +9,8 @@ home_page.dart   - placeholder landing page (shows whether Supabase is configure
 config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names
 placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern
 not_found_page.dart - 404 for unknown paths, with a link to the landing page
+dev_gallery_page.dart - DEV ONLY (S79): /dev/gallery, registered only when ENV_NAME=local; shows the shared components, theme and the EN/PL/system toggle. English dev strings are allowed in this file and in dev_gallery/ (header comment in each file); every other user-facing string uses l10n
+dev_gallery/ - sections of the gallery: gallery_section.dart (titled block), feedback_section.dart (snackbars, LoadingView, ErrorView per AppError kind, EmptyView, confirm dialog), locale_section.dart (LocaleController toggle), theme_section.dart (colour, status and type samples), avatar_section.dart (TeamAvatar, AppLogo)
 ```
 
 Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match, pages/auth), each with its own `CLAUDE.md` once it has more than ~5 files.
@@ -23,6 +25,7 @@ Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, 
 - Every screen handles loading, empty and error states.
 - Public pages (match page via QR) must work without a signed-in user.
 - Layout works on phone and web widths.
+- The dev gallery is the only exception to the l10n rule (English dev text, see its header comment). It must stay unreachable outside `ENV_NAME=local`.
 
 ## Where new behaviour goes
 

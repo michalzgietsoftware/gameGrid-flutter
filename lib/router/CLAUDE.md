@@ -5,8 +5,8 @@
 ## File map
 
 ```
-routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl); enum LeagueTab (?tab=teams|schedule|standings)
-app_router.dart - createRouter({refresh, redirect}): GoRouter with the full route table, NotFoundPage as errorBuilder; RedirectFn typedef
+routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery); enum LeagueTab (?tab=teams|schedule|standings)
+app_router.dart - createRouter({refresh, redirect, enableDevGallery, localeController}): GoRouter with the full route table, NotFoundPage as errorBuilder; /dev/gallery registered only when enableDevGallery is true; RedirectFn typedef
 ```
 
 ## Who calls whom
@@ -19,6 +19,7 @@ app_router.dart - createRouter({refresh, redirect}): GoRouter with the full rout
 - Every route in the legacy table exists; `/api-test` and `/api/**` are not ported.
 - Adding a screen: replace the `PlaceholderPage` builder of its route in `app_router.dart`; do not add a second route for the same path.
 - Redirects are UX only; RLS enforces access.
+- `/dev/gallery` exists only when `enableDevGallery` is true (ENV_NAME=local, decided in `isDevGalleryEnabled` in `lib/app_bootstrap.dart`); otherwise it is a 404.
 - Invalid configuration is handled in `lib/app.dart` (the router builder), so it covers every route.
 
 ## Where new behaviour goes

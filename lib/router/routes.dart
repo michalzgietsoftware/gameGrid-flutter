@@ -11,6 +11,9 @@ abstract class Routes {
   static const String policyVolleyref = '/policies/volleyref';
   static const String policyVolleyrefPl = '/policies/volleyref/pl';
 
+  /// Dev-only component gallery. Registered only when `enableDevGallery` is true (local env).
+  static const String devGallery = '/dev/gallery';
+
   /// Route pattern with the `:leagueId` path parameter.
   static const String league = '/leagues/:leagueId';
 

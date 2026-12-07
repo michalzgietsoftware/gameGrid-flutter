@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/pages/dev_gallery_page.dart';
 import 'package:game_grid/pages/home_page.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
+
+import '../fakes/fake_preferences_service.dart';
 
 Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
   final router = createRouter();
@@ -79,6 +83,52 @@ void main() {
 
       await pumpRouter(tester, '/leagues/abc?tab=bogus');
       expect(placeholderOf(tester).note, 'teams');
+    });
+  });
+
+  group('dev gallery (S79)', () {
+    Future<void> pumpWith(
+      WidgetTester tester,
+      String location, {
+      required bool enableDevGallery,
+    }) async {
+      final router = createRouter(
+        enableDevGallery: enableDevGallery,
+        localeController: LocaleController(FakePreferencesService()),
+      );
+      await tester.pumpWidget(
+        MaterialApp.router(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      router.go(location);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('is absent by default: /dev/gallery is a 404', (tester) async {
+      await pumpWith(tester, Routes.devGallery, enableDevGallery: false);
+
+      expect(find.byType(NotFoundPage), findsOneWidget);
+      expect(find.byType(DevGalleryPage), findsNothing);
+    });
+
+    testWidgets('is present when enableDevGallery is true', (tester) async {
+      await pumpWith(tester, Routes.devGallery, enableDevGallery: true);
+
+      expect(find.byType(DevGalleryPage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    test('enabling it without a LocaleController fails fast', () {
+      expect(() => createRouter(enableDevGallery: true), throwsAssertionError);
     });
   });
 
