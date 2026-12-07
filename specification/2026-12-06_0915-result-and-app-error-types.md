@@ -51,8 +51,8 @@ None new (reuse existing keys; no hardcoded strings).
 ## Acceptance criteria
 
 - [x] `AppError` subtypes: `Unauthenticated`, `Forbidden`, `NotFound`, `Conflict(ConflictKind kind)`, `Validation(Map<String,String> fieldErrors, String? message)`, `Network`, `Unknown(Object cause)`.
-- [x] `ConflictKind` enum covers: `duplicateTeamName`, `leagueStateForbidsTeamChange`, `leagueStateForbidsDelete`, `leagueStateForbidsArchive`, `notEnoughTeams`, `tooManyTeams`, `scheduleAlreadyStarted`, `versionMismatch`, `invalidStatusTransition`.
-- [x] Mapper: Postgres `23505` -> `Conflict`; `42501` and RLS rejections -> `Forbidden`; `PGRST116` (no rows) -> `NotFound`; `P0001` (raise exception from triggers such as `validate_set_scores`) -> `Validation(message)`; `AuthException` 400/422 -> `Validation`, 401 -> `Unauthenticated`, 403 -> `Forbidden`; `SocketException`/`ClientException`/`TimeoutException` -> `Network`; anything else -> `Unknown`.
+- [x] `ConflictKind` enum covers: `duplicateTeamName`, `leagueStateForbidsTeamChange`, `leagueStateForbidsDelete`, `leagueStateForbidsArchive`, `notEnoughTeams`, `tooManyTeams`, `scheduleAlreadyStarted`, `versionMismatch`, `invalidStatusTransition`, `businessRuleViolation`.
+- [x] Mapper: Postgres `23505` -> `Conflict`; `42501` and RLS rejections -> `Forbidden`; `PGRST116` (no rows) -> `NotFound`; `P0001` (raise exception from triggers such as `validate_set_scores`) -> `Conflict(businessRuleViolation)`; `AuthException` 400/422 -> `Validation`, 401 -> `Unauthenticated`, 403 -> `Forbidden`; `SocketException`/`ClientException`/`TimeoutException` -> `Network`; anything else -> `Unknown`.
 - [x] `Result` has no dependency on Flutter or Supabase (pure Dart in `lib/domain/`).
 
 ## Tests to write
@@ -62,7 +62,12 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Open questions
 
-- Old API returned HTTP 500 for trigger exceptions (set score violations). Mapping `P0001` to `Validation` is a deliberate improvement; confirm.
+- Old API returned HTTP 500 for trigger exceptions (set score violations). Resolved by owner decision: `P0001` maps to `Conflict(ConflictKind.businessRuleViolation)`, not `Validation`, consistent with `23505` mapping to a typed `Conflict`. The raw server message is never exposed; pages show localized text only.
+
+## Design notes
+
+- `P0001` (PL/pgSQL `raise exception` from triggers and functions) is a rule violation against current data, not a field-level input error, so it is a `Conflict`. `Validation` stays for auth 400/422 and future client-side field checks.
+- `ConflictKind.businessRuleViolation` is the catch-all for these; the server message is dropped so UI copy is always localized.
 
 ## Done when
 

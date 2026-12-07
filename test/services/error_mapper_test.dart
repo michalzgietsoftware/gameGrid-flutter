@@ -36,10 +36,10 @@ void main() {
     'PostgREST PGRST116 no rows': (_pg('PGRST116'), isA<NotFound>()),
     'postgres P0001 trigger exception': (
       _pg('P0001', 'total sets must be between 3 and 5'),
-      isA<Validation>().having(
-        (e) => e.message,
-        'message',
-        'total sets must be between 3 and 5',
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
       ),
     ),
     'unrecognised postgres code': (_pg('XX000'), isA<Unknown>()),

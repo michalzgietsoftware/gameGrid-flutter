@@ -28,9 +28,10 @@ AppError _fromPostgrest(PostgrestException e) {
     // PostgREST: a single-row request matched no rows.
     case 'PGRST116':
       return const NotFound();
-    // raise exception from a trigger or function (for example validate_set_scores).
+    // raise exception from a trigger or function (for example validate_set_scores). The server message is
+    // deliberately dropped: pages show localized text for the ConflictKind only.
     case 'P0001':
-      return Validation(const {}, e.message);
+      return const Conflict(ConflictKind.businessRuleViolation);
   }
   if (e.message.contains('row-level security')) return const Forbidden();
   return Unknown(e);

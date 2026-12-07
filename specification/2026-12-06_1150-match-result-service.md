@@ -59,7 +59,7 @@ Record: `docs/decisions/0002-results-overwrite-policy.md`.
 
 - [ ] Input validation: `isValidFinalScore`, and when sets are present `validateMatch` plus `homeWins == homeScore && awayWins == awayScore`; failures -> `Validation` (never reaches the DB).
 - [ ] Payload: `home_score`, `away_score`, `status: 'FINISHED'`, and `set_scores` only when provided (same as old: omitting keeps the previous value).
-- [ ] Zero rows updated -> `NotFound`; DB trigger exception -> `Validation(message)` via the error mapper.
+- [ ] Zero rows updated -> `NotFound`; DB trigger exception -> `Conflict(businessRuleViolation)` via the error mapper.
 - [ ] Policy flag `allowOverwrite` (default `kAllowResultOverwrite = true` = old behaviour, decision 2026-12-06) decides whether an already FINISHED match may be updated; when `false` returns `Conflict(resultAlreadySubmitted)`.
 - [ ] Every overwrite of a FINISHED match is recorded by the audit trigger of S70 (who, when, old and new scores); the service test documents that the client does not write the log itself.
 

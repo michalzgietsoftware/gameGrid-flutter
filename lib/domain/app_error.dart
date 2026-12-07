@@ -76,4 +76,7 @@ enum ConflictKind {
 
   /// The requested status change is not a valid transition.
   invalidStatusTransition,
+
+  /// A rule enforced by a database trigger or function was violated; details are in the server message, which is never shown to users.
+  businessRuleViolation,
 }

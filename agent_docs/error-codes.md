@@ -9,7 +9,7 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 | `23505` | `unique_violation`: a unique or primary key already exists | `Conflict(duplicateTeamName)` | Only primary keys today, the schema has NO unique constraint on team name (see TODO below) |
 | `42501` | `insufficient_privilege`: RLS or grant rejected the statement | `Forbidden` | RLS policies, revoked grants |
 | `PGRST116` | PostgREST: a single-row request (`.single()`) matched 0 or many rows | `NotFound` | `select ... .single()` on a missing id |
-| `P0001` | `raise_exception`: PL/pgSQL `raise exception` with no custom SQLSTATE; the message is the text from the function | `Validation(message)` | `validate_set_scores` (set score rules), `created_by`/`updated_by` audit triggers, other `raise exception` in migrations |
+| `P0001` | `raise_exception`: PL/pgSQL `raise exception` with no custom SQLSTATE; the message is the text from the function | `Conflict(businessRuleViolation)` (server message dropped, never shown) | `validate_set_scores` (set score rules), `created_by`/`updated_by` audit triggers, other `raise exception` in migrations |
 | message contains `row-level security` | RLS `with check` failure reported without a code | `Forbidden` | RLS policies |
 | anything else | unexpected | `Unknown(cause)` | - |
 
@@ -30,4 +30,4 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 
 ## TODO
 
-- `ConflictKind` has nine values but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.
+- `ConflictKind` has ten values (incl. `businessRuleViolation` for `P0001`) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.
