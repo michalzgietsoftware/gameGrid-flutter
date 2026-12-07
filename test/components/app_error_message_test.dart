@@ -32,7 +32,7 @@ final _en = AppLocalizationsEn();
 final _pl = AppLocalizationsPl();
 
 void main() {
-  // Lifecycle conflicts (S22) have their own text; every other kind shows the generic one.
+  // Lifecycle (S22) and schedule (S31) conflicts have their own text; every other kind shows the generic one.
   final lifecycleCases =
       <
         ConflictKind,
@@ -52,6 +52,18 @@ void main() {
         ConflictKind.leagueStateForbidsTeamChange: (
           (l) => l.conflictTeamsFrozen,
           (l) => l.conflictTeamsFrozen,
+        ),
+        ConflictKind.notEnoughTeams: (
+          (l) => l.conflictNotEnoughTeams,
+          (l) => l.conflictNotEnoughTeams,
+        ),
+        ConflictKind.tooManyTeams: (
+          (l) => l.conflictTooManyTeams,
+          (l) => l.conflictTooManyTeams,
+        ),
+        ConflictKind.scheduleAlreadyStarted: (
+          (l) => l.conflictScheduleStarted,
+          (l) => l.conflictScheduleStarted,
         ),
       };
 

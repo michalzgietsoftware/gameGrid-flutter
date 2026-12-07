@@ -117,6 +117,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conflictTeamsFrozen => 'Teams are frozen. League has started.';
 
   @override
+  String get conflictNotEnoughTeams => 'At least 4 teams are required.';
+
+  @override
+  String get conflictTooManyTeams => 'At most 30 teams are supported.';
+
+  @override
+  String get conflictScheduleStarted =>
+      'Cannot regenerate schedule: league has finished matches.';
+
+  @override
   String get errorValidation =>
       'Some of the data is invalid. Check the form and try again.';
 

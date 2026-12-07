@@ -116,6 +116,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Drużyny są zablokowane. Liga już wystartowała.';
 
   @override
+  String get conflictNotEnoughTeams => 'Wymagane są co najmniej 4 drużyny.';
+
+  @override
+  String get conflictTooManyTeams =>
+      'Obsługiwanych jest maksymalnie 30 drużyn.';
+
+  @override
+  String get conflictScheduleStarted =>
+      'Nie można ponownie wygenerować terminarza: są rozegrane mecze.';
+
+  @override
   String get errorValidation =>
       'Część danych jest nieprawidłowa. Sprawdź formularz i spróbuj ponownie.';
 

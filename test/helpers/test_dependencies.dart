@@ -7,16 +7,18 @@ import 'package:game_grid/services/preferences_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
 
 /// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
-/// [FakeLeagueService] and [FakeTeamService] (pass [leagues] or [teams] to inspect or preload them).
+/// [FakeLeagueService], [FakeTeamService] and [FakeScheduleService] (pass them to inspect or preload).
 AppDependencies fakeDependencies({
   required PreferencesService preferences,
   required FeatureFlags flags,
   required BuildInfo buildInfo,
   FakeLeagueService? leagues,
   FakeTeamService? teams,
+  FakeScheduleService? schedule,
 }) {
   final auth = FakeAuthService();
   return AppDependencies(
@@ -27,6 +29,7 @@ AppDependencies fakeDependencies({
     session: SessionController(auth),
     leagues: leagues ?? FakeLeagueService(),
     teams: teams ?? FakeTeamService(),
+    schedule: schedule ?? FakeScheduleService(),
   );
 }
 
@@ -36,10 +39,12 @@ AppDependencies testAppDependencies({
   String envName = 'local',
   FakeLeagueService? leagues,
   FakeTeamService? teams,
+  FakeScheduleService? schedule,
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
   flags: const FeatureFlags.allOn(),
   buildInfo: BuildInfo(version: version, envName: envName),
   leagues: leagues,
   teams: teams,
+  schedule: schedule,
 );

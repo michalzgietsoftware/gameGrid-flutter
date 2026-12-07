@@ -296,6 +296,24 @@ abstract class AppLocalizations {
   /// **'Teams are frozen. League has started.'**
   String get conflictTeamsFrozen;
 
+  /// Conflict shown when generating a schedule with fewer than 4 teams.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 4 teams are required.'**
+  String get conflictNotEnoughTeams;
+
+  /// Conflict shown when generating a schedule with more than 30 teams.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 30 teams are supported.'**
+  String get conflictTooManyTeams;
+
+  /// Conflict shown when regenerating a schedule of a league that has finished matches.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot regenerate schedule: league has finished matches.'**
+  String get conflictScheduleStarted;
+
   /// Generic error when the server rejected the input.
   ///
   /// In en, this message translates to:

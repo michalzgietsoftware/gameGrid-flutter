@@ -138,6 +138,18 @@
   "@conflictTeamsFrozen": {
     "description": "Conflict shown when adding, editing or deleting teams in a league that is no longer PLANNED."
   },
+  "conflictNotEnoughTeams": "At least 4 teams are required.",
+  "@conflictNotEnoughTeams": {
+    "description": "Conflict shown when generating a schedule with fewer than 4 teams."
+  },
+  "conflictTooManyTeams": "At most 30 teams are supported.",
+  "@conflictTooManyTeams": {
+    "description": "Conflict shown when generating a schedule with more than 30 teams."
+  },
+  "conflictScheduleStarted": "Cannot regenerate schedule: league has finished matches.",
+  "@conflictScheduleStarted": {
+    "description": "Conflict shown when regenerating a schedule of a league that has finished matches."
+  },
   "errorValidation": "Some of the data is invalid. Check the form and try again.",
   "@errorValidation": {
     "description": "Generic error when the server rejected the input."

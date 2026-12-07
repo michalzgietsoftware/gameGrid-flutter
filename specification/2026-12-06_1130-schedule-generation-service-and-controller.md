@@ -1,6 +1,6 @@
 # S31 Schedule generation service and controller
 
-**Status:** Draft | **Release:** v0.4.0 Teams & Schedule | **ID:** S31
+**Status:** Done | **Release:** v0.4.0 Teams & Schedule | **ID:** S31
 
 **Depends on:** `2026-12-06_1125-schedule-generator-domain.md`, `2026-12-06_1100-team-model-and-service.md`, `2026-12-06_1025-league-model-and-service.md`
 
@@ -61,11 +61,11 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Acceptance criteria
 
-- [ ] Teams < 4 -> `Conflict(notEnoughTeams)`; > 30 -> `Conflict(tooManyTeams)`; any FINISHED match -> `Conflict(scheduleAlreadyStarted)`.
-- [ ] Payload rows `{league_id, home_team_id, away_team_id, scheduled_at}` (ISO UTC); RPC result `(success, matches_created, error_message)` mapped: `success=false` -> `Unknown(error_message)`.
-- [ ] Returns the number of matches created (`n*(n-1)`).
-- [ ] RPC runs atomically (delete SCHEDULED then insert) - never emulate with two client calls.
-- [ ] A non-owner call is rejected by the database (RLS); asserted by pgTAP `supabase/tests/schedule_generation.test.sql`, the client only maps the error (`Forbidden`/`NotFound`) in `supabase_schedule_service_test.dart`.
+- [x] Teams < 4 -> `Conflict(notEnoughTeams)`; > 30 -> `Conflict(tooManyTeams)`; any FINISHED match -> `Conflict(scheduleAlreadyStarted)`.
+- [x] Payload rows `{league_id, home_team_id, away_team_id, scheduled_at}` (ISO UTC); RPC result `(success, matches_created, error_message)` mapped: `success=false` -> `Unknown(error_message)`.
+- [x] Returns the number of matches created (`n*(n-1)`).
+- [x] RPC runs atomically (delete SCHEDULED then insert) - never emulate with two client calls.
+- [x] A non-owner call is rejected by the database (RLS); asserted by pgTAP `supabase/tests/schedule_generation.test.sql`, the client only maps the error (`Forbidden`/`NotFound`) in `supabase_schedule_service_test.dart`.
 
 ## Tests to write
 
@@ -79,9 +79,21 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+1. **`app_error_message.dart` maps the three kinds to the new keys.** The spec did not list it. Without the mapping, `conflictNotEnoughTeams`, `conflictTooManyTeams` and `conflictScheduleStarted` would be unused and the kinds would show the generic `errorConflict` text. The switch arms were added and `test/components/app_error_message_test.dart` now covers the three kinds in EN and PL.
+2. **Non-owner write is Forbidden, not Unknown.** The spec says `success = false` maps to `Unknown(error_message)`. The SQL function catches the RLS rejection of a non-owner write and returns `success = false` with the RLS message, so the message is the only signal. The client maps a message containing `row-level security` to `Forbidden` (as `error_mapper.dart` does for PostgREST errors); every other `success = false` is `Unknown(error_message)`.
+3. **Injectable clock.** `SupabaseScheduleService` takes an optional `now` (default `DateTime.now`), so the dates are deterministic in tests. Not in the spec's contract.
+4. **Double-call guard value.** `ScheduleController.generate` returns `Conflict(businessRuleViolation)` for a call while one is in flight, the same pattern as `TeamsController.remove` (S28). The spec did not name the value.
+5. **Wiring.** `schedule` is a required field of `AppDependencies`, built in `app_bootstrap.dart`; `fakeDependencies` and `testAppDependencies` take `schedule`. Five test files that build `AppDependencies` directly (`profile_page_test`, `login_page_test`, `user_menu_test`, `app_top_bar_test`, `update_password_page_test`) got a `schedule: FakeScheduleService()` line.
+6. **Team ids are read ordered by id on the server** (`order('id')`), as the legacy API does. The pairing order is therefore the id order from the database.
+7. **Missing league is NotFound before the team count.** The league start date is read first (one `limit(1)` list), so a league that is missing or not visible to the caller gives NotFound without any other request. The spec only listed the order of the checks, so this is a choice made here.
+8. **pgTAP file already existed.** `supabase/tests/schedule_generation.test.sql` was not written in this spec. No SQL change was made.
+
