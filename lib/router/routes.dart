@@ -11,6 +11,9 @@ abstract class Routes {
   static const String policyVolleyref = '/policies/volleyref';
   static const String policyVolleyrefPl = '/policies/volleyref/pl';
 
+  /// Shown while the session status is unknown (S11). Never a real destination.
+  static const String splash = '/splash';
+
   /// Dev-only component gallery. Registered only when `enableDevGallery` is true (local env).
   static const String devGallery = '/dev/gallery';
 
@@ -22,6 +25,9 @@ abstract class Routes {
 
   /// Query parameter that selects a tab on the league page.
   static const String leagueTabQuery = 'tab';
+
+  /// Query parameter that carries the requested in-app path through login and splash (S11, S12).
+  static const String redirectQuery = 'redirect';
 }
 
 /// Tabs of the league page, selected with `?tab=teams|schedule|standings`.

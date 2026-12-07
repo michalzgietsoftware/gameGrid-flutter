@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
+import 'package:game_grid/models/app_user.dart';
+import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/config_error_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
 import 'package:game_grid/services/app_config.dart';
 
+import 'fakes/fake_auth_service.dart';
 import 'fakes/fake_preferences_service.dart';
 import 'helpers/test_dependencies.dart';
 
@@ -28,11 +31,38 @@ const _welcomeEn = 'League admin for amateur volleyball';
 const _welcomePl = 'Panel ligi dla amatorskiej siatkówki';
 
 /// The app mounted the way `main.dart` mounts it: [Dependencies] above [GameGridApp].
-Widget _app(AppConfig config, {LocaleController? localeController}) =>
-    Dependencies(
-      dependencies: testAppDependencies(),
-      child: GameGridApp(config: config, localeController: localeController),
-    );
+///
+/// A valid config starts the session as `bootstrapApp` does: signed in when [signedIn], otherwise
+/// signed out. An invalid config never starts it (Supabase is not initialised).
+Widget _app(
+  AppConfig config, {
+  LocaleController? localeController,
+  bool signedIn = false,
+}) {
+  final deps = testAppDependencies();
+  if (config.validate().isEmpty) {
+    final auth = deps.auth as FakeAuthService;
+    if (signedIn) {
+      auth.currentUser = const AppUser(
+        id: 'user-1',
+        email: 'player@example.com',
+      );
+      deps.session.start();
+    } else {
+      deps.session.start();
+      auth.emit(AuthEvent.signedOut);
+    }
+  }
+  return Dependencies(
+    dependencies: deps,
+    child: GameGridApp(
+      config: config,
+      localeController: localeController,
+      session: deps.session,
+      flags: deps.flags,
+    ),
+  );
+}
 
 /// Starts the app on [route] (go_router reads the initial location from the platform).
 void _startAt(WidgetTester tester, String route) {
@@ -75,7 +105,7 @@ void main() {
     tester,
   ) async {
     _startAt(tester, '/leagues/abc?tab=schedule');
-    await tester.pumpWidget(_app(_validConfig));
+    await tester.pumpWidget(_app(_validConfig, signedIn: true));
     await tester.pumpAndSettle();
 
     expect(find.byType(ConfigErrorPage), findsNothing);

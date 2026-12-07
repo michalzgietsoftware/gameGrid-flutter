@@ -23,6 +23,8 @@ Future<void> main() async {
         supabase: boot.supabase,
         localeController: boot.localeController,
         enableDevGallery: boot.enableDevGallery,
+        session: boot.dependencies.session,
+        flags: boot.dependencies.flags,
       ),
     ),
   );

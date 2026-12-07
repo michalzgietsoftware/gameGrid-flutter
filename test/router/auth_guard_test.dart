@@ -1,0 +1,135 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/controllers/session_controller.dart';
+import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/router/auth_guard.dart';
+
+const _allOn = FeatureFlags.allOn();
+const _registerOff = FeatureFlags(
+  registerAccount: false,
+  deleteLeague: true,
+  lifecycle: true,
+  detailPages: true,
+);
+
+/// Expected value for a signed-out visit to a protected path (the redirect is URL-encoded).
+const _loginDashboard = '/login?redirect=%2Fdashboard';
+const _splashDashboard = '/splash?redirect=%2Fdashboard';
+
+void main() {
+  // (status, path, flags, recoveryPending) -> expected redirect (null: no redirect).
+  final cases = <(SessionStatus, String, FeatureFlags, bool, String?)>[
+    // Unknown: splash for everything except the always-open paths.
+    (SessionStatus.unknown, '/', _allOn, false, '/splash?redirect=%2F'),
+    (
+      SessionStatus.unknown,
+      '/login',
+      _allOn,
+      false,
+      '/splash?redirect=%2Flogin',
+    ),
+    (SessionStatus.unknown, '/dashboard', _allOn, false, _splashDashboard),
+    (
+      SessionStatus.unknown,
+      '/leagues/abc?tab=teams',
+      _allOn,
+      false,
+      '/splash?redirect=%2Fleagues%2Fabc%3Ftab%3Dteams',
+    ),
+    (
+      SessionStatus.unknown,
+      '/profile',
+      _allOn,
+      true,
+      '/splash?redirect=%2Fprofile',
+    ),
+    (SessionStatus.unknown, '/splash', _allOn, false, null),
+    (SessionStatus.unknown, '/matches/abc', _allOn, false, null),
+    (SessionStatus.unknown, '/policies/volleyref', _allOn, false, null),
+    (SessionStatus.unknown, '/dev/gallery', _allOn, false, null),
+
+    // Signed out.
+    (SessionStatus.signedOut, '/', _allOn, false, null),
+    (SessionStatus.signedOut, '/login', _allOn, false, null),
+    (SessionStatus.signedOut, '/register', _allOn, false, null),
+    (SessionStatus.signedOut, '/reset-password', _allOn, false, null),
+    (SessionStatus.signedOut, '/update-password', _allOn, false, null),
+    (SessionStatus.signedOut, '/matches/9f1c', _allOn, false, null),
+    (SessionStatus.signedOut, '/policies/volleyref/pl', _allOn, false, null),
+    (SessionStatus.signedOut, '/dev/gallery', _allOn, false, null),
+    (SessionStatus.signedOut, '/dashboard', _allOn, false, _loginDashboard),
+    (
+      SessionStatus.signedOut,
+      '/leagues/abc?tab=teams',
+      _allOn,
+      false,
+      '/login?redirect=%2Fleagues%2Fabc%3Ftab%3Dteams',
+    ),
+    (
+      SessionStatus.signedOut,
+      '/profile',
+      _allOn,
+      false,
+      '/login?redirect=%2Fprofile',
+    ),
+    (SessionStatus.signedOut, '/register', _registerOff, false, '/'),
+    (SessionStatus.signedOut, '/reset-password', _registerOff, false, null),
+    (SessionStatus.signedOut, '/splash', _allOn, false, '/'),
+    (
+      SessionStatus.signedOut,
+      '/splash?redirect=%2Fdashboard',
+      _allOn,
+      false,
+      _loginDashboard,
+    ),
+    (SessionStatus.signedOut, '/unknown-path', _allOn, false, null),
+
+    // Signed in.
+    (SessionStatus.signedIn, '/', _allOn, false, '/dashboard'),
+    (SessionStatus.signedIn, '/login', _allOn, false, '/dashboard'),
+    (SessionStatus.signedIn, '/register', _allOn, false, '/dashboard'),
+    (SessionStatus.signedIn, '/register', _registerOff, false, '/dashboard'),
+    (SessionStatus.signedIn, '/reset-password', _allOn, false, null),
+    (SessionStatus.signedIn, '/update-password', _allOn, false, null),
+    (SessionStatus.signedIn, '/matches/9f1c', _allOn, false, null),
+    (SessionStatus.signedIn, '/policies/volleyref', _allOn, false, null),
+    (SessionStatus.signedIn, '/dev/gallery', _allOn, false, null),
+    (SessionStatus.signedIn, '/dashboard', _allOn, false, null),
+    (SessionStatus.signedIn, '/leagues/abc', _allOn, false, null),
+    (SessionStatus.signedIn, '/profile', _allOn, false, null),
+    (SessionStatus.signedIn, '/splash', _allOn, false, '/dashboard'),
+    (
+      SessionStatus.signedIn,
+      '/splash?redirect=%2Fleagues%2Fabc%3Ftab%3Dteams',
+      _allOn,
+      false,
+      '/leagues/abc?tab=teams',
+    ),
+    (
+      SessionStatus.signedIn,
+      '/splash?redirect=%2F%2Fevil.com',
+      _allOn,
+      false,
+      '/dashboard',
+    ),
+
+    // Recovery: the recovery link lands on `/`, so the auth pages go to update-password.
+    (SessionStatus.signedIn, '/update-password', _allOn, true, null),
+    (SessionStatus.signedIn, '/', _allOn, true, '/update-password'),
+    (SessionStatus.signedIn, '/login', _allOn, true, '/update-password'),
+    (SessionStatus.signedIn, '/dashboard', _allOn, true, null),
+    (SessionStatus.signedIn, '/splash', _allOn, true, '/update-password'),
+  ];
+
+  for (final (status, path, flags, recovery, expected) in cases) {
+    test('$status $path (registerAccount: ${flags.registerAccount}, '
+        'recovery: $recovery) -> ${expected ?? 'no redirect'}', () {
+      final result = authRedirect(
+        status,
+        Uri.parse(path),
+        flags,
+        recoveryPending: recovery,
+      );
+      expect(result, expected);
+    });
+  }
+}

@@ -8,6 +8,7 @@ import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
 import '../pages/placeholder_page.dart';
+import '../pages/splash_page.dart';
 import 'routes.dart';
 
 /// Same shape as go_router's redirect callback. The auth guard (S11) supplies one.
@@ -21,6 +22,8 @@ typedef RedirectFn = FutureOr<String?> Function(
 /// Every route currently shows a [PlaceholderPage]; feature specs replace the
 /// builder of their own route. [refresh] re-runs [redirect] when it notifies
 /// (the auth session in S11). Unknown paths show [NotFoundPage].
+///
+/// [redirect] is the auth guard (`authRedirect`, S11), wired in `lib/app.dart`.
 ///
 /// [enableDevGallery] registers `/dev/gallery` (S79). It is false in every
 /// environment except `local`, where the route does not exist at all (404).
@@ -39,6 +42,10 @@ GoRouter createRouter({
     redirect: redirect,
     errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
       if (enableDevGallery)
         GoRoute(
           path: Routes.devGallery,

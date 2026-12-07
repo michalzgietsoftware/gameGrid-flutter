@@ -39,6 +39,9 @@ fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and 
 fakes/fake_preferences_service.dart - FakePreferencesService: in-memory PreferencesService with an inspectable values map
 fakes/fake_auth_service.dart - FakeAuthService (S10): emit() auth events, settable currentUser and canned Results per method, calls via CallRecorder
 router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery), /dev/gallery 404 by default and present with enableDevGallery
+router/auth_guard_test.dart - authRedirect table: status x path x flags x recoveryPending (unknown -> splash, public pages while unknown, protected -> login with redirect, signed-in auth pages, register flag, recovery)
+router/safe_redirect_test.dart - safeRedirectPath: accepted in-app paths; rejected protocol-relative, absolute, backslash, scheme, encoded `//`, control and whitespace, over 512, /login, malformed escapes
+router/auth_guard_widget_test.dart - whole app with a fake session: unknown shows SplashPage, signed-out /dashboard lands on /login?redirect=, signed-in /login ends on /dashboard, a session change re-evaluates the location
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
 helpers/test_dependencies.dart - fakeDependencies(...): AppDependencies with fakes (FakeAuthService + SessionController); testAppDependencies(): the same with all flags on and a BuildInfo, for whole-tree tests
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha

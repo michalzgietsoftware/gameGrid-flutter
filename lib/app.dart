@@ -3,10 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'controllers/locale_controller.dart';
+import 'controllers/session_controller.dart';
 import 'design/app_theme.dart';
+import 'domain/feature_flags.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'pages/config_error_page.dart';
 import 'router/app_router.dart';
+import 'router/auth_guard.dart';
 import 'services/app_config.dart';
 import 'services/supabase_provider.dart';
 
@@ -18,8 +21,17 @@ class GameGridApp extends StatelessWidget {
     this.supabase,
     this.localeController,
     this.enableDevGallery = false,
+    required this.session,
+    required this.flags,
   }) : _locale = localeController ?? ValueNotifier<Locale?>(null),
        _router = createRouter(
+         refresh: session,
+         redirect: (context, state) => authRedirect(
+           session.status,
+           state.uri,
+           flags,
+           recoveryPending: session.recoveryPending,
+         ),
          enableDevGallery: enableDevGallery,
          localeController: localeController,
        );
@@ -34,6 +46,12 @@ class GameGridApp extends StatelessWidget {
 
   /// Registers `/dev/gallery`; only true for the `local` environment (see `isDevGalleryEnabled`).
   final bool enableDevGallery;
+
+  /// Drives the auth redirect (S11); the router re-evaluates it on every session change.
+  final SessionController session;
+
+  /// Feature flags read by the auth guard (`/register` needs `registerAccount`).
+  final FeatureFlags flags;
 
   /// Listened to for locale changes; a no-op notifier when [localeController] is null.
   final Listenable _locale;
