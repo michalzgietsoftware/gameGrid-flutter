@@ -228,5 +228,49 @@
   "authCallbackFailed": "This link is invalid or has expired. Try signing in, or request a new link.",
   "@authCallbackFailed": {
     "description": "Shown on the login page when a verification or recovery link could not be used and the provider gave no error text."
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Title of the profile page (app bar)."
+  },
+  "profileAccountInfo": "Account information",
+  "@profileAccountInfo": {
+    "description": "Heading of the account section on the profile page; also its navigation label."
+  },
+  "profileUserId": "User ID",
+  "@profileUserId": {
+    "description": "Label of the user id line in the account section. The id itself is selectable text."
+  },
+  "profileChangePassword": "Change password",
+  "@profileChangePassword": {
+    "description": "Heading of the change password section on the profile page; also its navigation label."
+  },
+  "profileCurrentPassword": "Current password",
+  "@profileCurrentPassword": {
+    "description": "Label of the current password field on the profile page; also the field name in the required-field message."
+  },
+  "profilePasswordChangedLogout": "After changing your password, you will be logged out.",
+  "@profilePasswordChangedLogout": {
+    "description": "Note under the change password heading: the change signs the user out."
+  },
+  "profilePasswordChanged": "Password changed successfully!",
+  "@profilePasswordChanged": {
+    "description": "Success snackbar after the password was changed. The user is signed out and shown the login page."
+  },
+  "profileCurrentPasswordWrong": "Current password is incorrect",
+  "@profileCurrentPasswordWrong": {
+    "description": "Error on the current password field when the old password does not match. The field is cleared."
+  },
+  "languageSystem": "System",
+  "@languageSystem": {
+    "description": "Language choice: follow the system language."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language choice: English. Shown in English in both ARB files (language names are written in their own language)."
+  },
+  "languagePolish": "Polski",
+  "@languagePolish": {
+    "description": "Language choice: Polish. Shown as Polski in both ARB files (language names are written in their own language)."
   }
 }

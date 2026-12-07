@@ -12,6 +12,7 @@ import '../pages/auth/update_password_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
+import '../pages/profile/profile_page.dart';
 import '../pages/placeholder_page.dart';
 import '../pages/splash_page.dart';
 import 'routes.dart';
@@ -86,7 +87,11 @@ GoRouter createRouter({
         path: Routes.authCallback,
         builder: (context, state) => AuthCallbackPage(uri: state.uri),
       ),
-      _placeholder(Routes.profile),
+      GoRoute(
+        path: Routes.profile,
+        builder: (context, state) =>
+            ProfilePage(localeController: localeController),
+      ),
       _placeholder(Routes.dashboard),
       GoRoute(
         path: Routes.league,

@@ -183,4 +183,38 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get authCallbackFailed =>
       'Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link.';
+
+  @override
+  String get profileTitle => 'Profil';
+
+  @override
+  String get profileAccountInfo => 'Informacje o koncie';
+
+  @override
+  String get profileUserId => 'ID użytkownika';
+
+  @override
+  String get profileChangePassword => 'Zmień hasło';
+
+  @override
+  String get profileCurrentPassword => 'Obecne hasło';
+
+  @override
+  String get profilePasswordChangedLogout =>
+      'Po zmianie hasła zostaniesz wylogowany.';
+
+  @override
+  String get profilePasswordChanged => 'Hasło zostało zmienione!';
+
+  @override
+  String get profileCurrentPasswordWrong => 'Obecne hasło jest nieprawidłowe';
+
+  @override
+  String get languageSystem => 'Systemowy';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languagePolish => 'Polski';
 }

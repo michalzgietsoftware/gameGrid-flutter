@@ -421,6 +421,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This link is invalid or has expired. Try signing in, or request a new link.'**
   String get authCallbackFailed;
+
+  /// Title of the profile page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// Heading of the account section on the profile page; also its navigation label.
+  ///
+  /// In en, this message translates to:
+  /// **'Account information'**
+  String get profileAccountInfo;
+
+  /// Label of the user id line in the account section. The id itself is selectable text.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID'**
+  String get profileUserId;
+
+  /// Heading of the change password section on the profile page; also its navigation label.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get profileChangePassword;
+
+  /// Label of the current password field on the profile page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get profileCurrentPassword;
+
+  /// Note under the change password heading: the change signs the user out.
+  ///
+  /// In en, this message translates to:
+  /// **'After changing your password, you will be logged out.'**
+  String get profilePasswordChangedLogout;
+
+  /// Success snackbar after the password was changed. The user is signed out and shown the login page.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully!'**
+  String get profilePasswordChanged;
+
+  /// Error on the current password field when the old password does not match. The field is cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect'**
+  String get profileCurrentPasswordWrong;
+
+  /// Language choice: follow the system language.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// Language choice: English. Shown in English in both ARB files (language names are written in their own language).
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Language choice: Polish. Shown as Polski in both ARB files (language names are written in their own language).
+  ///
+  /// In en, this message translates to:
+  /// **'Polski'**
+  String get languagePolish;
 }
 
 class _AppLocalizationsDelegate

@@ -13,8 +13,14 @@ class SnackbarService {
   static const Duration displayDuration = Duration(seconds: 4);
 
   void showSuccess(BuildContext context, String message) {
+    showSuccessOn(ScaffoldMessenger.of(context), message);
+  }
+
+  /// Success message on an already captured [messenger]. The messenger lives under MaterialApp,
+  /// so the message stays visible when the page that showed it is replaced (S16 sign-out).
+  void showSuccessOn(ScaffoldMessengerState messenger, String message) {
     _show(
-      context,
+      messenger,
       message,
       background: AppColors.success,
       foreground: AppColors.onSuccess,
@@ -24,7 +30,7 @@ class SnackbarService {
   void showError(BuildContext context, String message) {
     final scheme = Theme.of(context).colorScheme;
     _show(
-      context,
+      ScaffoldMessenger.of(context),
       message,
       background: scheme.error,
       foreground: scheme.onError,
@@ -32,12 +38,11 @@ class SnackbarService {
   }
 
   void _show(
-    BuildContext context,
+    ScaffoldMessengerState messenger,
     String message, {
     required Color background,
     required Color foreground,
   }) {
-    final messenger = ScaffoldMessenger.of(context);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(

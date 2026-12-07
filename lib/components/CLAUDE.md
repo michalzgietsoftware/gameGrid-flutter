@@ -12,7 +12,7 @@ app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError
 error_view.dart  - ErrorView(error, onRetry?): localised message + Retry button
 loading_view.dart - LoadingView(skeleton?, rowCount?): centred spinner or skeleton rows, labelled commonLoading
 empty_view.dart  - EmptyView(icon, title, body, actionLabel?, onAction?): empty state
-snackbar_service.dart - SnackbarService(showSuccess / showError(context, message)): 4 s floating snackbar via ScaffoldMessenger.of
+snackbar_service.dart - SnackbarService(showSuccess / showError(context, message), showSuccessOn(messenger, message)): 4 s floating snackbar via ScaffoldMessenger; showSuccessOn takes a captured messenger for messages shown across a redirect (S16)
 confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm awaited, buttons disabled while pending, Err keeps the dialog open
 app_logo.dart - AppLogo({size}): brand image (assets/images/volleyref_logo.png, brandLogoAsset), localised appLogoSemantics label
 team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)

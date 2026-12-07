@@ -12,6 +12,7 @@ import 'package:game_grid/pages/auth/reset_password_page.dart';
 import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/home_page.dart';
 import 'package:game_grid/pages/not_found_page.dart';
+import 'package:game_grid/pages/profile/profile_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
@@ -48,7 +49,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/profile': Routes.profile,
       '/dashboard': Routes.dashboard,
       '/leagues/abc-123': Routes.league,
       '/matches/9f1c2d3e': Routes.match,
@@ -72,6 +72,14 @@ void main() {
       await pumpRouter(tester, Routes.login);
 
       expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsNothing);
+    });
+
+    testWidgets('profile path shows the profile page', (tester) async {
+      await pumpRouter(tester, Routes.profile);
+
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
       expect(find.byType(NotFoundPage), findsNothing);
     });
 

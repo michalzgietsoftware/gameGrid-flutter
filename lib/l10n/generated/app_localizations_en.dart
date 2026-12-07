@@ -185,4 +185,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authCallbackFailed =>
       'This link is invalid or has expired. Try signing in, or request a new link.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileAccountInfo => 'Account information';
+
+  @override
+  String get profileUserId => 'User ID';
+
+  @override
+  String get profileChangePassword => 'Change password';
+
+  @override
+  String get profileCurrentPassword => 'Current password';
+
+  @override
+  String get profilePasswordChangedLogout =>
+      'After changing your password, you will be logged out.';
+
+  @override
+  String get profilePasswordChanged => 'Password changed successfully!';
+
+  @override
+  String get profileCurrentPasswordWrong => 'Current password is incorrect';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languagePolish => 'Polski';
 }

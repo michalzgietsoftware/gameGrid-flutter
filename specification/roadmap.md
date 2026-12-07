@@ -126,7 +126,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S13 | Register screen | `2026-12-06_1000-register-screen.md` | Done | deps: S12 |
 | S14 | Reset password request screen | `2026-12-06_1005-reset-password-request-screen.md` | Done | deps: S12 |
 | S15 | Update password screen and auth callback / deep links | `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md` | Done | deps: S10, S11, S14 |
-| S16 | Profile screen and change password | `2026-12-06_1015-profile-screen-and-change-password.md` | Draft | deps: S10, S12 |
+| S16 | Profile screen and change password | `2026-12-06_1015-profile-screen-and-change-password.md` | Done | deps: S10, S12 |
 | S17 | Landing page, top bar and user menu | `2026-12-06_1020-landing-and-top-bar-user-menu.md` | Draft | deps: S11, S16 |
 
 **Exit criteria:**

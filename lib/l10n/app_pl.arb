@@ -92,5 +92,16 @@
   "updatePasswordSubmit": "Zmień hasło",
   "updatePasswordDone": "Hasło zostało zmienione",
   "updatePasswordExpired": "Link wygasł lub jest nieprawidłowy. Poproś o nowy link do resetu hasła.",
-  "authCallbackFailed": "Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link."
+  "authCallbackFailed": "Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link.",
+  "profileTitle": "Profil",
+  "profileAccountInfo": "Informacje o koncie",
+  "profileUserId": "ID użytkownika",
+  "profileChangePassword": "Zmień hasło",
+  "profileCurrentPassword": "Obecne hasło",
+  "profilePasswordChangedLogout": "Po zmianie hasła zostaniesz wylogowany.",
+  "profilePasswordChanged": "Hasło zostało zmienione!",
+  "profileCurrentPasswordWrong": "Obecne hasło jest nieprawidłowe",
+  "languageSystem": "Systemowy",
+  "languageEnglish": "English",
+  "languagePolish": "Polski"
 }

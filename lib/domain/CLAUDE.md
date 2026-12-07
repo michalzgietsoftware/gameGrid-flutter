@@ -9,7 +9,7 @@ result.dart    - sealed Result<T>: Ok<T> / Err<T>; when, map, valueOrNull
 app_error.dart - sealed AppError: Unauthenticated, Forbidden, NotFound, Conflict(ConflictKind), Validation, Network, Unknown; enum ConflictKind
 app_env.dart  - enum AppEnv { local, integration, prod } (parsed from ENV_NAME by services/app_config.dart)
 feature_flags.dart - FeatureFlags: four compile-time flags; FeatureFlags.forEnv(AppEnv?) (null = unknown env = all off)
-validators/auth_validators.dart - AuthFieldError {emailRequired, emailInvalid, passwordRequired, passwordTooShort, confirmRequired, passwordsMismatch} and AuthValidators: email (zod email() rule), loginPassword (required, no min length, decision 0005), password (register: required, then min 8), confirmPassword(password, confirm) (required, then equal); typed errors, pages map them to l10n
+validators/auth_validators.dart - AuthFieldError {emailRequired, emailInvalid, passwordRequired, currentPasswordRequired, passwordTooShort, confirmRequired, passwordsMismatch} and AuthValidators: email (zod email() rule), loginPassword (required, no min length, decision 0005), currentPassword (required, S16), password (register: required, then min 8), confirmPassword(password, confirm) (required, then equal); typed errors, pages map them to l10n
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```
 

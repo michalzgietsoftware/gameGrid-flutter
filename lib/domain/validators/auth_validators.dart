@@ -5,6 +5,7 @@ enum AuthFieldError {
   emailRequired,
   emailInvalid,
   passwordRequired,
+  currentPasswordRequired,
   passwordTooShort,
   confirmRequired,
   passwordsMismatch,
@@ -33,6 +34,10 @@ abstract final class AuthValidators {
   /// (decision 0005). Register, reset and change password add their own rules in S13-S16.
   static AuthFieldError? loginPassword(String value) =>
       value.isEmpty ? AuthFieldError.passwordRequired : null;
+
+  /// Current password on the change password form (S16): required, no minimum length.
+  static AuthFieldError? currentPassword(String value) =>
+      value.isEmpty ? AuthFieldError.currentPasswordRequired : null;
 
   /// New password (register): required, then at least [passwordMinLength] characters.
   static AuthFieldError? password(String value) {

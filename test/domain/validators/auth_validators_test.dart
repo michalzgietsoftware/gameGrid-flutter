@@ -51,6 +51,16 @@ void main() {
     });
   });
 
+  group('AuthValidators.currentPassword (change password)', () {
+    test('empty is required, any non-empty value is accepted', () {
+      expect(
+        AuthValidators.currentPassword(''),
+        AuthFieldError.currentPasswordRequired,
+      );
+      expect(AuthValidators.currentPassword('x'), isNull);
+    });
+  });
+
   group('AuthValidators.password (register)', () {
     test('empty password is required, before the length rule', () {
       expect(AuthValidators.password(''), AuthFieldError.passwordRequired);
