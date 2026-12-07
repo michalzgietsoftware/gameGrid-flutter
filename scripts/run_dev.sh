@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the app with SUPABASE_URL / SUPABASE_ANON_KEY taken from .env (see .env.example).
 # Usage: scripts/run_dev.sh [flutter run args...]   e.g. scripts/run_dev.sh -d chrome
-# Only the two Supabase values are passed to the app (never tokens or keystore values).
+# Only the four app defines (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME) are passed to the app (never tokens or keystore values).
 set -eu
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)"
 
@@ -18,9 +18,11 @@ get() {
 
 url=$(get SUPABASE_URL || true)
 key=$(get SUPABASE_ANON_KEY || true)
+site=$(get SITE_URL || true)
+env_name=$(get ENV_NAME || true)
 
 fail=0
-for pair in "SUPABASE_URL:$url" "SUPABASE_ANON_KEY:$key"; do
+for pair in "SUPABASE_URL:$url" "SUPABASE_ANON_KEY:$key" "SITE_URL:$site" "ENV_NAME:$env_name"; do
   name=${pair%%:*}; value=${pair#*:}
   if [ -z "$value" ] || [ "$value" = "TODO" ]; then
     echo "error: $name is '${value:-empty}' in $ENV_FILE. Set a real value (local: run 'supabase start' and copy it from the output; production: ask the owner)." >&2
@@ -29,4 +31,9 @@ for pair in "SUPABASE_URL:$url" "SUPABASE_ANON_KEY:$key"; do
 done
 [ "$fail" -eq 0 ] || exit 1
 
-exec flutter run --dart-define=SUPABASE_URL="$url" --dart-define=SUPABASE_ANON_KEY="$key" "$@"
+exec flutter run \
+  --dart-define=SUPABASE_URL="$url" \
+  --dart-define=SUPABASE_ANON_KEY="$key" \
+  --dart-define=SITE_URL="$site" \
+  --dart-define=ENV_NAME="$env_name" \
+  "$@"

@@ -51,6 +51,9 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+# Per-environment --dart-define-from-file values (only the example is committed)
+config/env.*.json
+!config/env.example.json
 *.jks
 *.keystore
 key.properties

@@ -45,7 +45,7 @@ jobs:
 
       - name: Build
         run: |
-          DEFINES="--dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}"
+          DEFINES="--dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} --dart-define=SITE_URL=${{ vars.SITE_URL }} --dart-define=ENV_NAME=${{ vars.ENV_NAME }}"
           flutter build appbundle --release $DEFINES
           flutter build apk --release $DEFINES
 

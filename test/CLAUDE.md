@@ -5,14 +5,16 @@
 ## File map
 
 ```
-app_smoke_test.dart   - boots GameGridApp and checks the placeholder page
-services/app_config_test.dart - AppConfig: empty and TODO values mean not configured
+app_smoke_test.dart   - boots GameGridApp (valid config shows the placeholder; invalid config shows ConfigErrorPage)
+pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
+services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate()
+services/supabase_provider_test.dart - SupabaseProvider returns the injected client
 components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp)
 components/breakpoints_test.dart - isWide threshold at 840 dp
 design/app_theme_test.dart - light and dark themes build and differ in brightness
 ```
 
-Planned folders (create with the first test): controllers, domain, pages, fakes (shared fake services).
+Planned folders (create with the first test): controllers, domain, fakes (shared fake services).
 
 ## Who calls whom
 

@@ -6,6 +6,7 @@
 
 ```
 home_page.dart   - placeholder landing page (shows whether Supabase is configured)
+config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names
 ```
 
 Planned: one sub-folder per feature (pages/leagues, pages/teams, pages/matches, pages/public_match, pages/auth), each with its own `CLAUDE.md` once it has more than ~5 files.

@@ -15,7 +15,7 @@ All workflows are in `.github/workflows/`. Third-party actions are pinned to maj
 
 ## Secrets and variables
 
-Local values live in `.env` (gitignored; template `.env.example`, every external value is `TODO`). `scripts/run_dev.sh` reads `.env` and passes only `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the app with `--dart-define`; it fails with a clear message when a value is `TODO`. `AppConfig.isSupabaseConfigured` is false for empty or `TODO` values.
+Local values live in `.env` (gitignored; template `.env.example`, every external value is `TODO`). `scripts/run_dev.sh` reads `.env` and passes only `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` and `ENV_NAME` to the app with `--dart-define`; it fails with a clear message when a value is `TODO`. `AppConfig.isSupabaseConfigured` is false for empty or `TODO` values.
 
 Repository secrets (Settings -> Secrets and variables -> Actions):
 
@@ -23,6 +23,8 @@ Repository secrets (Settings -> Secrets and variables -> Actions):
 |---|---|---|
 | `SUPABASE_URL` | build-web, build-android | public project URL baked into the build |
 | `SUPABASE_ANON_KEY` | build-web, build-android | anon / publishable key (public by design) |
+| `vars.SITE_URL` | build-web, build-android | repository **variable** (not secret): public site URL for auth redirects; empty builds show ConfigErrorPage |
+| `vars.ENV_NAME` | build-web, build-android | repository **variable**: `local`, `integration` or `prod`; empty builds show ConfigErrorPage |
 | `NETLIFY_AUTH_TOKEN` | build-web | Netlify personal access token |
 | `NETLIFY_SITE_ID` | build-web | site id (Site settings -> Site information) |
 | `ANDROID_KEYSTORE_BASE64` | build-android | `base64 -w0 upload.jks`; signing skipped when absent |
@@ -43,6 +45,7 @@ Netlify site environment variables (for the edge function of S68, TODO): `SUPABA
 Nothing below is set yet. Tick each item when the value is provided (and replace the `TODO` in your local `.env` where the value is also needed locally).
 
 - [ ] `SUPABASE_URL` and `SUPABASE_ANON_KEY`: create/choose the Supabase project; local values come from `supabase start`. Add as repository secrets.
+- [ ] `SITE_URL` and `ENV_NAME`: add as repository variables (Settings -> Secrets and variables -> Actions -> Variables). Without them the built app shows ConfigErrorPage.
 - [ ] `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`: add to Environment `production`.
 - [ ] `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`: create the Netlify site (no Git connection needed, deploys come from Actions), add as repository secrets.
 - [ ] `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: create the upload keystore (only before the first Play release).

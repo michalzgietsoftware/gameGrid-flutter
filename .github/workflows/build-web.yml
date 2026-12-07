@@ -27,12 +27,15 @@ jobs:
       - run: flutter pub get
 
       # SUPABASE_URL / SUPABASE_ANON_KEY are TODO until the owner provides them; empty values build an
-      # unconfigured app (AppConfig.isSupabaseConfigured is false), so CI stays green without secrets.
+      # app that shows ConfigErrorPage (AppConfig.validate() is not empty), so CI stays green without secrets.
+      # SITE_URL and ENV_NAME are repository variables (agent_docs/ci-cd.md).
       - name: Build web
         run: |
           flutter build web --release \
             --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
-            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}"
+            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
+            --dart-define=SITE_URL="${{ vars.SITE_URL }}" \
+            --dart-define=ENV_NAME="${{ vars.ENV_NAME }}"
 
       - uses: actions/upload-artifact@v4
         with:

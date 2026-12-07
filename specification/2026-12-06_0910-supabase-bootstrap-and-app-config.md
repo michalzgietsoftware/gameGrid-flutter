@@ -1,6 +1,6 @@
 # S03 Supabase client bootstrap and environment config
 
-**Status:** Draft | **Release:** v0.1.0 Foundation | **ID:** S03
+**Status:** Done | **Release:** v0.1.0 Foundation | **ID:** S03
 
 **Depends on:** none
 

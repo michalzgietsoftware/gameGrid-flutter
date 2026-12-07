@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'services/app_config.dart';
+import 'services/supabase_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = AppConfig.fromEnvironment();
-  if (config.isSupabaseConfigured) {
-    await Supabase.initialize(
-      url: config.supabaseUrl,
-      publishableKey: config.supabaseAnonKey,
-    );
-  }
-  runApp(GameGridApp(config: config));
+  // Invalid or missing defines skip Supabase; the app then shows ConfigErrorPage.
+  final supabase = config.validate().isEmpty
+      ? await SupabaseProvider.initialize(config)
+      : null;
+  runApp(GameGridApp(config: config, supabase: supabase));
 }

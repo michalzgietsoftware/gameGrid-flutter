@@ -18,6 +18,7 @@ This is a Flutter (mobile + web) rewrite of the frontend only. The Supabase back
 ```bash
 flutter pub get
 scripts/run_dev.sh [-d chrome]                # flutter run with SUPABASE_URL/SUPABASE_ANON_KEY from .env (fails if TODO)
+flutter run --dart-define-from-file=config/env.local.json   # all four defines (copy config/env.example.json)
 flutter test                                  # all tests (add --coverage for lcov)
 flutter analyze                               # lint
 dart format .                                 # format (CI: --set-exit-if-changed)
@@ -50,6 +51,7 @@ docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
 scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, run_dev.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
+config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): SPA redirect, headers, edge function stubs
 docs/decisions/  # one short record per owner decision (index: README.md)
 ```
@@ -83,6 +85,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/auth-and-email.md` - Supabase Auth, custom SMTP, SPF/DKIM/DMARC, invitations
 - `agent_docs/ci-cd.md` - workflows, Netlify hosting, TODO secrets checklist, branch protection
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
+- `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME), config/ files
 - `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes
