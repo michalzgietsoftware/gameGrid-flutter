@@ -4,11 +4,16 @@
 
 ## File map
 
-Currently empty. Planned: standings.dart, schedule_generator.dart, set_score_validator.dart (the TypeScript originals live in the legacy project under `docs/legacy/`).
+```
+result.dart    - sealed Result<T>: Ok<T> / Err<T>; when, map, valueOrNull
+app_error.dart - sealed AppError: Unauthenticated, Forbidden, NotFound, Conflict(ConflictKind), Validation, Network, Unknown; enum ConflictKind
+```
+
+Planned: standings.dart, schedule_generator.dart, set_score_validator.dart (the TypeScript originals live in the legacy project under `docs/legacy/`).
 
 ## Who calls whom
 
-Controllers -> domain. Domain imports only `dart:*` and `lib/models/`. Nothing in domain imports `package:flutter` or `package:supabase_flutter`.
+Controllers -> domain. Domain imports only `dart:*` and `lib/models/`. `Result` and `AppError` are the shared vocabulary; services and controllers import them from here. Nothing in domain imports `package:flutter` or `package:supabase_flutter`.
 
 ## Invariants
 

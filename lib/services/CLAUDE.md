@@ -7,13 +7,14 @@
 ```
 app_config.dart   - AppConfig: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME read from --dart-define; validate() lists missing/invalid defines
 supabase_provider.dart - SupabaseProvider: owns the one SupabaseClient (only class reading Supabase.instance); test seam via constructor
+error_mapper.dart - mapError(Object, StackTrace) -> AppError: maps PostgrestException, AuthException, network and timeout errors; anything else -> Unknown
 ```
 
 Planned: one abstract interface plus one Supabase implementation per area, e.g. league_repository.dart (interface) and supabase_league_repository.dart; auth_service.dart.
 
 ## Who calls whom
 
-Controllers -> services (through abstract interfaces). Services -> `supabase_flutter` and `lib/models/`. Services never import controllers, pages or `lib/domain/`.
+Controllers -> services (through abstract interfaces). Services -> `supabase_flutter` and `lib/models/`. Services may import `lib/domain/` only for `Result` and `AppError`; they never import controllers, pages or the rule files of `lib/domain/`.
 
 ## Invariants
 
@@ -21,6 +22,8 @@ Controllers -> services (through abstract interfaces). Services -> `supabase_flu
 - Each service has an abstract interface so controllers are unit-tested with hand-written fakes or `mocktail` mocks.
 - Never use the service-role key in the client. The anon key plus RLS is the security boundary.
 - Row-to-model mapping lives next to the model (`fromJson`) or in the service, not in the page.
+- Service methods return `Result<T>`; a thrown Supabase or network error becomes `Err(mapError(e, st))`. Controllers never see a raw exception.
+- `error_mapper.dart` must not import `dart:io` (breaks Flutter web). Socket and http client errors are matched by their `toString()` prefix.
 
 ## Where new behaviour goes
 

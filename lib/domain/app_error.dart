@@ -1,0 +1,79 @@
+/// Typed failure vocabulary shared by services, controllers and pages.
+///
+/// Services translate Supabase errors into these (see `lib/services/error_mapper.dart`).
+/// Pages switch on the sealed hierarchy and show localized text; they never show raw server messages.
+sealed class AppError {
+  const AppError();
+}
+
+/// No valid session, or the auth server rejected the credentials.
+final class Unauthenticated extends AppError {
+  const Unauthenticated();
+}
+
+/// The session is valid but the action is not allowed (RLS rejection or insufficient privileges).
+final class Forbidden extends AppError {
+  const Forbidden();
+}
+
+/// The row does not exist or is not visible to the caller.
+final class NotFound extends AppError {
+  const NotFound();
+}
+
+/// The request clashes with the current state or data; [kind] says which rule was hit.
+final class Conflict extends AppError {
+  const Conflict(this.kind);
+
+  final ConflictKind kind;
+}
+
+/// The input was rejected. [fieldErrors] maps a field name to a message; [message] is a general message, or null.
+final class Validation extends AppError {
+  const Validation(this.fieldErrors, this.message);
+
+  final Map<String, String> fieldErrors;
+  final String? message;
+}
+
+/// The request never got a usable response (no connection, timeout).
+final class Network extends AppError {
+  const Network();
+}
+
+/// Anything the mapper does not recognise. [cause] is kept for logging and debugging only.
+final class Unknown extends AppError {
+  const Unknown(this.cause);
+
+  final Object cause;
+}
+
+/// Business-rule conflicts the app distinguishes. Mirrors the legacy `errors.ts` classes.
+enum ConflictKind {
+  /// A team with the same name already exists in the league.
+  duplicateTeamName,
+
+  /// The league state (for example STARTED) does not allow changing teams.
+  leagueStateForbidsTeamChange,
+
+  /// The league state does not allow deleting it.
+  leagueStateForbidsDelete,
+
+  /// The league state does not allow archiving it.
+  leagueStateForbidsArchive,
+
+  /// Too few teams to generate a schedule (minimum 4).
+  notEnoughTeams,
+
+  /// Too many teams to generate a schedule (maximum 30).
+  tooManyTeams,
+
+  /// The schedule cannot be regenerated because matches have already started or finished.
+  scheduleAlreadyStarted,
+
+  /// The row changed since the client read it.
+  versionMismatch,
+
+  /// The requested status change is not a valid transition.
+  invalidStatusTransition,
+}
