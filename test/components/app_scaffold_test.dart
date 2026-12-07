@@ -24,6 +24,7 @@ Future<void> _pumpAt(
   Brightness brightness = Brightness.light,
   bool showTopBar = true,
   String? title = 'Title',
+  String? backPath,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -53,6 +54,7 @@ Future<void> _pumpAt(
         home: AppScaffold(
           title: title,
           showTopBar: showTopBar,
+          backPath: backPath,
           flat: flat,
           body: const SizedBox.expand(key: _bodyKey),
         ),
@@ -168,5 +170,36 @@ void main() {
 
     expect(find.byType(AppBar), findsNothing);
     expect(find.byKey(_bodyKey), findsOneWidget);
+  });
+
+  testWidgets('back button in the plain app bar when backPath is set', (
+    tester,
+  ) async {
+    await _pumpAt(
+      tester,
+      const Size(800, 800),
+      showTopBar: false,
+      backPath: '/x',
+    );
+
+    expect(find.byType(AppTopBar), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  });
+
+  testWidgets('no back button in the plain app bar without backPath', (
+    tester,
+  ) async {
+    await _pumpAt(tester, const Size(800, 800), showTopBar: false);
+
+    expect(find.byTooltip('Back'), findsNothing);
+  });
+
+  testWidgets('back button with the top bar and a 320 dp width', (
+    tester,
+  ) async {
+    await _pumpAt(tester, const Size(320, 640), backPath: '/x');
+
+    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Back'), findsOneWidget);
   });
 }

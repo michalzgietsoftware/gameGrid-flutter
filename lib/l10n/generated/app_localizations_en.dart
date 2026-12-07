@@ -239,6 +239,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landingGetStarted => 'Get Started';
 
   @override
+  String get topBarBack => 'Back';
+
+  @override
   String get topBarSignIn => 'Sign In';
 
   @override

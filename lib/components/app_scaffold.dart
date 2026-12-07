@@ -22,6 +22,7 @@ class AppScaffold extends StatelessWidget {
     this.floatingActionButton,
     this.flat = false,
     this.showTopBar = true,
+    this.backPath,
   });
 
   /// Already localised by the caller. Null means no title text in the app bar.
@@ -35,6 +36,9 @@ class AppScaffold extends StatelessWidget {
 
   /// False for pages without the top bar: landing, policies, error and dev pages.
   final bool showTopBar;
+
+  /// Location of the back button in the app bar (S17 backtrack). Null means no back button.
+  final String? backPath;
 
   @override
   Widget build(BuildContext context) {
@@ -75,8 +79,15 @@ class AppScaffold extends StatelessWidget {
   }
 
   PreferredSizeWidget? _appBar() {
-    if (showTopBar) return AppTopBar(title: title, actions: actions);
-    if (title == null && actions.isEmpty) return null;
-    return AppBar(title: title == null ? null : Text(title!), actions: actions);
+    final back = backPath;
+    if (showTopBar) {
+      return AppTopBar(title: title, actions: actions, backPath: back);
+    }
+    if (title == null && actions.isEmpty && back == null) return null;
+    return AppBar(
+      leading: back == null ? null : TopBarBackButton(path: back),
+      title: title == null ? null : Text(title!),
+      actions: actions,
+    );
   }
 }

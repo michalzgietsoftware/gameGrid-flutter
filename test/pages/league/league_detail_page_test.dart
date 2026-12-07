@@ -347,6 +347,38 @@ void main() {
     });
   });
 
+  group('back navigation', () {
+    testWidgets('loaded page has a back button to the dashboard', (
+      tester,
+    ) async {
+      final router = await _pump(tester, location: '/leagues/l1');
+
+      expect(find.byTooltip('Back'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(currentLocation(router), Routes.dashboard);
+      expect(find.byType(DashboardPage), findsOneWidget);
+    });
+
+    testWidgets('not-found page keeps the back button', (tester) async {
+      await _pump(
+        tester,
+        location: '/leagues/abc',
+        leagues: FakeLeagueService(leagues: [_league()])
+          ..getMineError = const NotFound(),
+      );
+
+      expect(find.byTooltip('Back'), findsOneWidget);
+    });
+
+    testWidgets('dashboard has no back button', (tester) async {
+      await _pump(tester, location: Routes.dashboard);
+
+      expect(find.byTooltip('Back'), findsNothing);
+    });
+  });
+
   group('layout', () {
     for (final width in [320.0, 1000.0]) {
       testWidgets('no overflow at ${width.toInt()} dp in Polish', (

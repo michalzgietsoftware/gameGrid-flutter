@@ -518,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Get Started'**
   String get landingGetStarted;
 
+  /// Top bar back button (leading, shown when a page sets a back path): go to the page's parent location. Tooltip and accessible label.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get topBarBack;
+
   /// Top bar button (signed out) and landing button: go to the sign-in page.
   ///
   /// In en, this message translates to:

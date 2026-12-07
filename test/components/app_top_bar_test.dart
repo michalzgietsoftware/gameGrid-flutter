@@ -58,6 +58,7 @@ Future<GoRouter> _pumpBar(
   AppDependencies deps, {
   String? title,
   List<Widget> actions = const [],
+  String? backPath,
   Locale locale = const Locale('en'),
 }) {
   return pumpTestRouter(
@@ -68,8 +69,12 @@ Future<GoRouter> _pumpBar(
     routes: [
       GoRoute(
         path: '/page',
-        builder: (context, state) =>
-            AppScaffold(title: title, actions: actions, body: const SizedBox()),
+        builder: (context, state) => AppScaffold(
+          title: title,
+          actions: actions,
+          backPath: backPath,
+          body: const SizedBox(),
+        ),
       ),
       labelledRoute('/', 'landing page'),
       labelledRoute('/login', 'login page'),
@@ -207,6 +212,73 @@ void main() {
     });
   });
 
+  group('back button', () {
+    testWidgets('absent without backPath', (tester) async {
+      await _pumpBar(tester, _deps(), title: 'Dashboard');
+
+      expect(find.byIcon(Icons.arrow_back), findsNothing);
+      expect(find.byTooltip('Back'), findsNothing);
+    });
+
+    testWidgets('shown with backPath and goes to that path on tap', (
+      tester,
+    ) async {
+      final router = await _pumpBar(
+        tester,
+        _deps(),
+        title: 'Dashboard',
+        backPath: '/login',
+      );
+
+      expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
+      expect(currentLocation(router), '/login');
+    });
+
+    testWidgets('keeps the 48 dp minimum tap target', (tester) async {
+      await _pumpBar(tester, _deps(), backPath: '/login');
+
+      final size = tester.getSize(
+        find.ancestor(
+          of: find.byIcon(Icons.arrow_back),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('works without a title', (tester) async {
+      await _pumpBar(tester, _deps(), backPath: '/login');
+
+      expect(find.byTooltip('Back'), findsOneWidget);
+      expect(find.byKey(const Key('topBarSeparator')), findsNothing);
+    });
+  });
+
+  group('title separator', () {
+    testWidgets('shown between the app name and the title', (tester) async {
+      await _pumpBar(tester, _deps(), title: 'Dashboard');
+
+      expect(find.byKey(const Key('topBarSeparator')), findsOneWidget);
+      expect(
+        tester.getCenter(find.byKey(const Key('topBarSeparator'))).dx,
+        allOf(
+          greaterThan(tester.getCenter(find.text('GameGrid')).dx),
+          lessThan(tester.getCenter(find.text('Dashboard')).dx),
+        ),
+      );
+    });
+
+    testWidgets('absent without a title', (tester) async {
+      await _pumpBar(tester, _deps());
+
+      expect(find.byKey(const Key('topBarSeparator')), findsNothing);
+    });
+  });
+
   group('where the top bar is absent', () {
     testWidgets('landing and policy pages have none, other pages have one', (
       tester,
@@ -263,6 +335,25 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('back button, long title and both buttons fit ($locale)', (
+        tester,
+      ) async {
+        setSize(tester, const Size(320, 640));
+        await _pumpBar(
+          tester,
+          _deps(),
+          title: 'Bardzo długa nazwa ligi siatkówki amatorskiej',
+          backPath: '/login',
+          locale: Locale(locale),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byTooltip(locale == 'pl' ? 'Wstecz' : 'Back'),
+          findsOneWidget,
+        );
       });
     }
   });

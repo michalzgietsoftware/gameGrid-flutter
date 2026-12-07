@@ -17,17 +17,47 @@ final ButtonStyle _topBarButton = TextButton.styleFrom(
   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
 );
 
+/// Height of the thin separator between the app name and the page title.
+const double _separatorHeight = 20;
+
+/// Back button in the leading slot. Pages open with `context.go`, so the AppBar has no route to
+/// pop: the button goes to [path] instead. Shown only when a page sets `backPath`.
+class TopBarBackButton extends StatelessWidget {
+  const TopBarBackButton({super.key, required this.path});
+
+  /// The in-app location the button opens.
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: const Icon(Icons.arrow_back),
+      tooltip: AppLocalizations.of(context).topBarBack,
+      onPressed: () => context.go(path),
+    );
+  }
+}
+
 /// The top bar of every page built with `AppScaffold` (S17, SCR-TOPBAR). An AppBar replacement.
 ///
-/// Left: the logo and app name (link to `/`), then the page [title] when there is one. Right:
-/// [actions], then the user menu when signed in, otherwise the Sign In button and, when
-/// `flags.registerAccount` is on, the Sign Up button. Rebuilds on every session change.
+/// Left: [backPath] as a back button when set, then the logo and app name (link to `/`), then the
+/// page [title] when there is one, separated from the app name. Right: [actions], then the user
+/// menu when signed in, otherwise the Sign In button and, when `flags.registerAccount` is on, the
+/// Sign Up button. Rebuilds on every session change.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const AppTopBar({super.key, this.title, this.actions = const []});
+  const AppTopBar({
+    super.key,
+    this.title,
+    this.actions = const [],
+    this.backPath,
+  });
 
   /// Already localised by the caller.
   final String? title;
   final List<Widget> actions;
+
+  /// Location of the back button. Null means no back button.
+  final String? backPath;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -43,7 +73,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             ? session.user
             : null;
         final l10n = AppLocalizations.of(context);
+        final back = backPath;
         return AppBar(
+          leading: back == null ? null : TopBarBackButton(path: back),
           title: _Brand(title: title),
           actions: [
             ...actions,
@@ -69,9 +101,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Logo and app name (link to `/`), then the page title. Everything is inside flexible regions or
-/// a [FittedBox], so the brand shrinks (logo last, then the texts with an ellipsis) instead of
-/// overflowing when the actions take most of a 320 dp bar.
+/// Logo and app name (link to `/`), then a separator and the page title. Everything is inside
+/// flexible regions or a [FittedBox], so the brand shrinks (logo last, then the texts with an
+/// ellipsis) instead of overflowing when the actions take most of a 320 dp bar.
 class _Brand extends StatelessWidget {
   const _Brand({this.title});
 
@@ -98,7 +130,12 @@ class _Brand extends StatelessWidget {
                 ),
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    // The gap before the separator sits inside the flexible region: a fixed
+                    // gap would not fit beside the actions at 320 dp.
+                    padding: EdgeInsets.only(
+                      left: AppSpacing.sm,
+                      right: title == null ? 0 : AppSpacing.sm,
+                    ),
                     child: Text(
                       l10n.appTitle,
                       style: style,
@@ -111,7 +148,17 @@ class _Brand extends StatelessWidget {
             ),
           ),
         ),
-        if (title != null)
+        if (title != null) ...[
+          // A 1 dp line with no fixed margins: the gap on its right is part of the title's flexible
+          // region (see above), so 320 dp with a long email and a title still fits.
+          ExcludeSemantics(
+            child: Container(
+              key: const Key('topBarSeparator'),
+              width: 1,
+              height: _separatorHeight,
+              color: theme.dividerColor,
+            ),
+          ),
           Flexible(
             child: Padding(
               padding: const EdgeInsets.only(left: AppSpacing.sm),
@@ -123,6 +170,7 @@ class _Brand extends StatelessWidget {
               ),
             ),
           ),
+        ],
       ],
     );
   }

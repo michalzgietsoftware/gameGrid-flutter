@@ -102,6 +102,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
         final league = _controller.league;
         return AppScaffold(
           title: league?.name ?? l10n.leagueTitle,
+          backPath: Routes.dashboard,
           body: _body(context, league),
         );
       },
