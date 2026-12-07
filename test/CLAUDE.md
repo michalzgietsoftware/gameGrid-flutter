@@ -16,6 +16,7 @@ domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
+services/supabase_league_service_test.dart - SupabaseLeagueService against a real PostgREST client on helpers/stub_http_server.dart (no mocks): listMine columns, owner and archived filters, order, grouping; getMine single row and PGRST116 NotFound; create payload with the three user columns; archive and delete scoped by id and owner, zero rows NotFound; no user -> Unauthenticated without a request; PostgREST codes mapped
 services/supabase_auth_service_test.dart - SupabaseAuthService on mocktail GoTrueClient (isWeb: true): generic signIn Validation, Network for fetch failures, signUp outcomes, callback redirect URL (S13), duplicate email (user_already_exists code, message, empty identities), signUp Validation for other 422s, reset redirect `/auth/callback` (no query, S14, trailing slashes stripped), reset Ok for unknown emails, changePassword order and oldPassword Validation, setNewPassword without sign-out
 services/supabase_auth_events_test.dart - SupabaseAuthService.events mapping (split out for the LOC gate): auth event mapping incl. initialSession, userUpdated and mfa events ignored
 services/supabase_auth_redirect_test.dart - SupabaseAuthService redirect targets per platform (S15): web sign-up and reset use `<siteUrl>/auth/callback`, mobile uses `io.gamegrid.app://auth-callback` (no query on either), the isWeb default is false on the VM
@@ -52,10 +53,12 @@ controllers/change_password_controller_test.dart - ChangePasswordController (S16
 controllers/login_controller_test.dart - LoginController (S12): valid, invalid email, empty password, short password accepted, trimmed email, Validation -> invalid credentials, Network, generic, submit guard (double submit, dispose), ?error= clipping and clearing
 controllers/base_controller_test.dart - LoadableController: idle, loading -> ready, loading -> error, clears error, dispose safety
 helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of returns the injected deps
+models/league_test.dart - League and LeagueStatus json round trip, unknown status throws FormatException, copyWith and equality; LeagueSummary; GroupedLeagues grouping
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
 fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
 fakes/fake_preferences_service.dart - FakePreferencesService: in-memory PreferencesService with an inspectable values map
 fakes/fake_auth_service.dart - FakeAuthService (S10): emit() auth events, settable currentUser and canned Results per method, calls via CallRecorder
+fakes/fake_league_service.dart - FakeLeagueService (S18): in-memory leagues with the owner and archive rules (listMine hides archived, other users' rows NotFound), per-method canned AppError, calls via CallRecorder
 router/app_router_test.dart - route table: placeholder paths resolve to their placeholder (reset-password, update-password, register, the callback and profile have real pages), login/register/reset/update-password pages shown, /auth/callback shows the callback page, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery), /dev/gallery 404 by default and present with enableDevGallery
 router/auth_guard_test.dart - authRedirect table: status x path x flags x recoveryPending (unknown -> splash, public pages while unknown, /auth/callback never redirected, protected -> login with redirect, signed-in auth pages, register flag, recovery)
 router/safe_redirect_test.dart - safeRedirectPath: accepted in-app paths; rejected protocol-relative, absolute, backslash, scheme, encoded `//`, control and whitespace, over 512, /login, malformed escapes
@@ -64,6 +67,7 @@ helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + M
 helpers/bundled_fonts.dart - loadBundledRoboto(): loads the bundled Roboto for width checks (flutter_test would use Ahem, roughly twice as wide); call from setUpAll
 helpers/test_dependencies.dart - fakeDependencies(...): AppDependencies with fakes (FakeAuthService + SessionController); testAppDependencies(): the same with all flags on and a BuildInfo, for whole-tree tests
 helpers/pump_router.dart - pumpTestRouter(tester, deps, location, routes): a GoRouter with the test routes inside Dependencies, l10n and AppTheme; currentLocation(router); labelledRoute(path, label) as a navigation target
+helpers/stub_http_server.dart - StubHttpServer (S18): loopback HttpServer that records each request (method, path, query, Prefer, JSON body) and answers with a settable StubReply, for tests that drive a real HTTP client
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha
 ```
 
@@ -76,7 +80,7 @@ Controller tests use fake services from the fakes folder (or `mocktail`). Domain
 ## Invariants
 
 - New logic ships with tests in the same PR; bug fixes start with a failing test.
-- Tests are deterministic (inject clocks/random); no network.
+- Tests are deterministic (inject clocks/random); no external network (a loopback `127.0.0.1` stub server is allowed, see `test/helpers/stub_http_server.dart`).
 - `flutter test --coverage` must pass in CI.
 
 ## Where new behaviour goes

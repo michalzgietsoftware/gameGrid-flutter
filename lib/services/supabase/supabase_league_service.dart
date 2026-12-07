@@ -1,0 +1,122 @@
+import '../../domain/app_error.dart';
+import '../../domain/result.dart';
+import '../../models/league.dart';
+import '../../models/league_summary.dart';
+import '../error_mapper.dart';
+import '../league_service.dart';
+import '../supabase_provider.dart';
+
+/// [LeagueService] on top of PostgREST (`from('leagues')`).
+///
+/// The owner id comes from [currentUserId]; with no user every method returns Unauthenticated without
+/// a query. The client is read on every call, so building the service does not touch `Supabase.instance`.
+class SupabaseLeagueService implements LeagueService {
+  SupabaseLeagueService({required this.provider, required this.currentUserId});
+
+  final SupabaseProvider provider;
+
+  /// The signed-in user's id, or null when there is no session (typically `AuthService.currentUser`).
+  final String? Function() currentUserId;
+
+  static const String _table = 'leagues';
+
+  /// Columns of the list projection; must match the fields of [LeagueSummary.fromJson].
+  static const String _summaryColumns =
+      'id,name,season_name,created_at,status,start_date,is_public';
+
+  @override
+  Future<Result<GroupedLeagues>> listMine() async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final rows = await provider.client
+          .from(_table)
+          .select(_summaryColumns)
+          .eq('user_id', me)
+          .filter('archived_at', 'is', null)
+          .order('created_at', ascending: false);
+      final leagues = rows.map(LeagueSummary.fromJson);
+      return Ok(GroupedLeagues.fromList(leagues));
+    } catch (e, st) {
+      return Err(mapError(e, st));
+    }
+  }
+
+  @override
+  Future<Result<League>> getMine(String leagueId) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      // single() answers PGRST116 when no row matches; mapError turns that into NotFound.
+      final row = await provider.client
+          .from(_table)
+          .select()
+          .eq('id', leagueId)
+          .eq('user_id', me)
+          .single();
+      return Ok(League.fromJson(row));
+    } catch (e, st) {
+      return Err(mapError(e, st));
+    }
+  }
+
+  @override
+  Future<Result<League>> create(CreateLeagueInput input) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      // created_by and updated_by are also set by the audit trigger for authenticated callers (see
+      // S18 Backtrack); they are sent anyway so the row is complete without relying on the trigger.
+      final row = await provider.client
+          .from(_table)
+          .insert({
+            'name': input.name,
+            'season_name': input.seasonName,
+            'start_date': input.startDate.toUtc().toIso8601String(),
+            'is_public': input.isPublic,
+            'user_id': me,
+            'created_by': me,
+            'updated_by': me,
+          })
+          .select()
+          .single();
+      return Ok(League.fromJson(row));
+    } catch (e, st) {
+      return Err(mapError(e, st));
+    }
+  }
+
+  @override
+  Future<Result<void>> archive(String leagueId) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final rows = await provider.client
+          .from(_table)
+          .update({'archived_at': DateTime.now().toUtc().toIso8601String()})
+          .eq('id', leagueId)
+          .eq('user_id', me)
+          .select('id');
+      return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
+    } catch (e, st) {
+      return Err(mapError(e, st));
+    }
+  }
+
+  @override
+  Future<Result<void>> delete(String leagueId) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final rows = await provider.client
+          .from(_table)
+          .delete()
+          .eq('id', leagueId)
+          .eq('user_id', me)
+          .select('id');
+      return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
+    } catch (e, st) {
+      return Err(mapError(e, st));
+    }
+  }
+}
