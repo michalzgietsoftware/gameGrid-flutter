@@ -103,5 +103,12 @@
   "profileCurrentPasswordWrong": "Obecne hasło jest nieprawidłowe",
   "languageSystem": "Systemowy",
   "languageEnglish": "English",
-  "languagePolish": "Polski"
+  "languagePolish": "Polski",
+  "landingTagline": "Najprostszy sposób na prowadzenie ligi siatkówki.",
+  "landingGetStarted": "Zacznij",
+  "topBarSignIn": "Zaloguj",
+  "topBarSignUp": "Rejestracja",
+  "userMenuAccount": "Moje konto",
+  "userMenuLogout": "Wyloguj",
+  "userMenuLoggingOut": "Wylogowywanie..."
 }

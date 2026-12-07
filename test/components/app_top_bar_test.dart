@@ -1,0 +1,267 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/components/app_logo.dart';
+import 'package:game_grid/components/app_scaffold.dart';
+import 'package:game_grid/components/app_top_bar.dart';
+import 'package:game_grid/components/user_menu.dart';
+import 'package:game_grid/controllers/session_controller.dart';
+import 'package:game_grid/design/app_theme.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/l10n/generated/app_localizations.dart';
+import 'package:game_grid/models/app_user.dart';
+import 'package:game_grid/models/auth_models.dart';
+import 'package:game_grid/router/app_router.dart';
+import 'package:go_router/go_router.dart';
+
+import '../fakes/fake_auth_service.dart';
+import '../fakes/fake_preferences_service.dart';
+import '../helpers/bundled_fonts.dart';
+import '../helpers/pump_router.dart';
+
+const _email = 'player@example.com';
+const _longEmail =
+    'a.very.long.player.address.for.layout.checks@example-league.org';
+
+/// Dependencies with [registerAccount] set. [signedIn] puts a user on the fake auth service.
+/// Without a user the status is unknown, which the top bar shows like signed out.
+AppDependencies _deps({
+  bool signedIn = false,
+  bool registerAccount = true,
+  String email = _email,
+}) {
+  final auth = FakeAuthService();
+  if (signedIn) auth.currentUser = AppUser(id: 'user-1', email: email);
+  final session = SessionController(auth);
+  session.start();
+  return AppDependencies(
+    preferences: FakePreferencesService(),
+    flags: FeatureFlags(
+      registerAccount: registerAccount,
+      deleteLeague: true,
+      lifecycle: true,
+      detailPages: true,
+    ),
+    buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
+    auth: auth,
+    session: session,
+  );
+}
+
+/// A scaffold page with the top bar at `/page`, plus stub routes for the destinations.
+Future<GoRouter> _pumpBar(
+  WidgetTester tester,
+  AppDependencies deps, {
+  String? title,
+  List<Widget> actions = const [],
+  Locale locale = const Locale('en'),
+}) {
+  return pumpTestRouter(
+    tester,
+    deps: deps,
+    location: '/page',
+    locale: locale,
+    routes: [
+      GoRoute(
+        path: '/page',
+        builder: (context, state) =>
+            AppScaffold(title: title, actions: actions, body: const SizedBox()),
+      ),
+      labelledRoute('/', 'landing page'),
+      labelledRoute('/login', 'login page'),
+      labelledRoute('/register', 'register page'),
+    ],
+  );
+}
+
+/// The whole app router (every real route, no auth redirect) at [location].
+Future<void> _pumpAppRouter(WidgetTester tester, String location) async {
+  final router = createRouter();
+  await tester.pumpWidget(
+    Dependencies(
+      dependencies: _deps(signedIn: true),
+      child: MaterialApp.router(
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  router.go(location);
+  await tester.pumpAndSettle();
+}
+
+void setSize(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+}
+
+void main() {
+  setUpAll(loadBundledRoboto);
+
+  group('signed out', () {
+    testWidgets('shows the logo, app name, Sign In and Sign Up', (
+      tester,
+    ) async {
+      await _pumpBar(tester, _deps());
+
+      expect(find.byType(AppLogo), findsOneWidget);
+      expect(find.text('GameGrid'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Sign Up'), findsOneWidget);
+      expect(find.byType(UserMenu), findsNothing);
+    });
+
+    testWidgets('Sign In goes to /login and Sign Up to /register', (
+      tester,
+    ) async {
+      final router = await _pumpBar(tester, _deps());
+
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+      expect(currentLocation(router), '/register');
+
+      router.go('/page');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(currentLocation(router), '/login');
+    });
+
+    testWidgets('Sign Up is hidden when registration is off', (tester) async {
+      await _pumpBar(tester, _deps(registerAccount: false));
+
+      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Sign Up'), findsNothing);
+    });
+
+    testWidgets('the logo and app name link to the landing page', (
+      tester,
+    ) async {
+      final router = await _pumpBar(tester, _deps());
+
+      await tester.tap(find.text('GameGrid'));
+      await tester.pumpAndSettle();
+
+      expect(currentLocation(router), '/');
+    });
+  });
+
+  group('signed in', () {
+    testWidgets('shows the user menu and no Sign In or Sign Up', (
+      tester,
+    ) async {
+      await _pumpBar(tester, _deps(signedIn: true));
+
+      expect(find.byType(UserMenu), findsOneWidget);
+      expect(find.text(_email), findsOneWidget);
+      expect(find.text('Sign In'), findsNothing);
+      expect(find.text('Sign Up'), findsNothing);
+    });
+
+    testWidgets('a session change swaps the menu for the buttons', (
+      tester,
+    ) async {
+      final deps = _deps(signedIn: true);
+      await _pumpBar(tester, deps);
+      expect(find.byType(UserMenu), findsOneWidget);
+
+      (deps.auth as FakeAuthService).emit(AuthEvent.signedOut);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(UserMenu), findsNothing);
+      expect(find.text('Sign In'), findsOneWidget);
+    });
+
+    testWidgets('page actions sit before the user menu', (tester) async {
+      await _pumpBar(
+        tester,
+        _deps(signedIn: true),
+        title: 'Account information',
+        actions: [
+          IconButton(
+            key: const Key('extra-action'),
+            icon: const Icon(Icons.search),
+            onPressed: () {},
+          ),
+        ],
+      );
+
+      expect(find.text('Account information'), findsOneWidget);
+      expect(
+        tester.getCenter(find.byKey(const Key('extra-action'))).dx,
+        lessThan(tester.getCenter(find.byType(UserMenu)).dx),
+      );
+    });
+  });
+
+  group('where the top bar is absent', () {
+    testWidgets('landing and policy pages have none, other pages have one', (
+      tester,
+    ) async {
+      for (final entry in {
+        '/': false,
+        '/policies/volleyref': false,
+        '/policies/volleyref/pl': false,
+        '/dashboard': true,
+      }.entries) {
+        await _pumpAppRouter(tester, entry.key);
+
+        expect(
+          find.byType(AppTopBar),
+          entry.value ? findsOneWidget : findsNothing,
+          reason: entry.key,
+        );
+      }
+    });
+  });
+
+  group('narrow widths (320 dp, bundled Roboto)', () {
+    for (final locale in ['en', 'pl']) {
+      testWidgets('signed in with a long email fits and is cut ($locale)', (
+        tester,
+      ) async {
+        setSize(tester, const Size(320, 640));
+        await _pumpBar(
+          tester,
+          _deps(signedIn: true, email: _longEmail),
+          title: 'Account information',
+          locale: Locale(locale),
+        );
+
+        expect(tester.takeException(), isNull);
+        final label = tester.widget<Text>(
+          find.descendant(
+            of: find.byType(UserMenu),
+            matching: find.text(_longEmail),
+          ),
+        );
+        expect(label.overflow, TextOverflow.ellipsis);
+      });
+
+      testWidgets('signed out with both buttons and a title fits ($locale)', (
+        tester,
+      ) async {
+        setSize(tester, const Size(320, 640));
+        await _pumpBar(
+          tester,
+          _deps(),
+          title: 'Account information',
+          locale: Locale(locale),
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+}

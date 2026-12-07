@@ -10,6 +10,7 @@ import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
+import 'package:game_grid/pages/profile/account_section.dart';
 import 'package:game_grid/pages/profile/profile_page.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/auth_guard.dart';
@@ -129,7 +130,13 @@ void main() {
   testWidgets('shows the email and the selectable user id', (tester) async {
     await pumpPage(tester);
 
-    expect(find.text('player@example.com'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AccountSection),
+        matching: find.text('player@example.com'),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.descendant(
         of: find.byType(SelectableText),
@@ -156,7 +163,13 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.text('player@example.com'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AccountSection),
+        matching: find.text('player@example.com'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('wide rail switches the visible section', (tester) async {

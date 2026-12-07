@@ -10,7 +10,7 @@ import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/auth/register_page.dart';
 import 'package:game_grid/pages/auth/reset_password_page.dart';
 import 'package:game_grid/pages/auth/update_password_page.dart';
-import 'package:game_grid/pages/home_page.dart';
+import 'package:game_grid/pages/landing_page.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/profile/profile_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
@@ -138,10 +138,10 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('landing path shows the home page', (tester) async {
+    testWidgets('landing path shows the landing page', (tester) async {
       await pumpRouter(tester, Routes.landing);
 
-      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(LandingPage), findsOneWidget);
       expect(find.byType(NotFoundPage), findsNothing);
     });
 
@@ -224,7 +224,7 @@ void main() {
       await tester.tap(find.byType(TextButton));
       await tester.pumpAndSettle();
 
-      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(LandingPage), findsOneWidget);
     });
   });
 

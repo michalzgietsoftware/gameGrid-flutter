@@ -139,7 +139,8 @@ void main() {
     );
 
     expect(find.text('Zaloguj się'), findsOneWidget);
-    expect(find.text('Zaloguj'), findsOneWidget);
+    // The submit button and the top bar's Sign In button (S17).
+    expect(find.text('Zaloguj'), findsNWidgets(2));
     expect(find.text('E-mail'), findsOneWidget);
     expect(find.text('Hasło'), findsOneWidget);
     expect(find.text('Nie pamiętasz hasła?'), findsOneWidget);

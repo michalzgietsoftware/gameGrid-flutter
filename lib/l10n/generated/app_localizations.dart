@@ -487,6 +487,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Polski'**
   String get languagePolish;
+
+  /// Landing page: one line under the app title.
+  ///
+  /// In en, this message translates to:
+  /// **'The easiest way to manage your volleyball league.'**
+  String get landingTagline;
+
+  /// Landing page button: go to the sign-up page. Hidden when registration is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get landingGetStarted;
+
+  /// Top bar button (signed out) and landing button: go to the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get topBarSignIn;
+
+  /// Top bar button (signed out): go to the sign-up page. Hidden when registration is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get topBarSignUp;
+
+  /// Accessible label of the user menu in the top bar (the visible label is the user's email).
+  ///
+  /// In en, this message translates to:
+  /// **'My Account'**
+  String get userMenuAccount;
+
+  /// User menu item: sign out.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get userMenuLogout;
+
+  /// User menu label while the sign-out runs; the menu is disabled meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out...'**
+  String get userMenuLoggingOut;
 }
 
 class _AppLocalizationsDelegate

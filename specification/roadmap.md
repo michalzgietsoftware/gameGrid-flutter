@@ -127,13 +127,13 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S14 | Reset password request screen | `2026-12-06_1005-reset-password-request-screen.md` | Done | deps: S12 |
 | S15 | Update password screen and auth callback / deep links | `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md` | Done | deps: S10, S11, S14 |
 | S16 | Profile screen and change password | `2026-12-06_1015-profile-screen-and-change-password.md` | Done | deps: S10, S12 |
-| S17 | Landing page, top bar and user menu | `2026-12-06_1020-landing-and-top-bar-user-menu.md` | Draft | deps: S11, S16 |
+| S17 | Landing page, top bar and user menu | `2026-12-06_1020-landing-and-top-bar-user-menu.md` | Done | deps: S11, S16 |
 
 **Exit criteria:**
 
 - [ ] A legacy account signs in; register -> verify email -> sign in works; reset and change password work end to end on web and mobile deep links.
-- [ ] Route guard behaves per table in S11; signed-out users cannot open `/dashboard`.
-- [ ] Auth redirect URLs documented (`docs/auth-redirect-urls.md`).
+- [x] Route guard behaves per table in S11; signed-out users cannot open `/dashboard`.
+- [x] Auth redirect URLs documented (`docs/auth-redirect-urls.md`).
 
 ---
 

@@ -12,13 +12,14 @@ auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPend
 
 ## Who calls whom
 
-`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (currently `PlaceholderPage`, `HomePage`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query; `RegisterPage` on `/register`, `ResetPasswordPage` on `/reset-password`, `ProfilePage` on `/profile` with the LocaleController from createRouter). The guard reads only the session and the flags, never Supabase.
+`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (currently `PlaceholderPage`, `LandingPage` on `/`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query; `RegisterPage` on `/register`, `ResetPasswordPage` on `/reset-password`, `ProfilePage` on `/profile` with the LocaleController from createRouter). The guard reads only the session and the flags, never Supabase.
 
 ## Invariants
 
 - Paths keep the legacy shapes (`/matches/:matchId`, `/policies/volleyref/pl`): old shared links and QR codes must keep working. Do not rename a path.
 - Every route in the legacy table exists; `/api-test` and `/api/**` are not ported.
 - Adding a screen: replace the `PlaceholderPage` builder of its route in `app_router.dart`; do not add a second route for the same path.
+- The policy routes (`/policies/*`) are PlaceholderPages with `showTopBar: false` (S17); every other page shows the top bar.
 - Redirects are UX only; RLS enforces access.
 - Protected: `/dashboard`, `/profile`, `/leagues/*`. Public: `/`, `/login`, `/register`, `/reset-password`, `/update-password`, `/auth/callback`, `/matches/*`, `/policies/*`. `/matches/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` never wait for the session (no redirect at all). The callback waits for the session itself (S15).
 - Unknown session status redirects every other path to `/splash?redirect=<requested path>`; the splash resolves with the same rules once the status is known.

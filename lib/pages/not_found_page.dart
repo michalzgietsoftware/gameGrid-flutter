@@ -15,6 +15,7 @@ class NotFoundPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.notFoundTitle,
+      showTopBar: false,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -10,7 +10,7 @@ import '../pages/auth/register_page.dart';
 import '../pages/auth/reset_password_page.dart';
 import '../pages/auth/update_password_page.dart';
 import '../pages/dev_gallery_page.dart';
-import '../pages/home_page.dart';
+import '../pages/landing_page.dart';
 import '../pages/not_found_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/placeholder_page.dart';
@@ -62,7 +62,7 @@ GoRouter createRouter({
       // ConfigErrorPage for every route otherwise (see GameGridApp).
       GoRoute(
         path: Routes.landing,
-        builder: (context, state) => const HomePage(supabaseConfigured: true),
+        builder: (context, state) => const LandingPage(),
       ),
       GoRoute(
         path: Routes.login,
@@ -103,13 +103,15 @@ GoRouter createRouter({
         ),
       ),
       _placeholder(Routes.match),
-      _placeholder(Routes.policyVolleyref),
-      _placeholder(Routes.policyVolleyrefPl),
+      // Policy pages have no top bar (S17).
+      _placeholder(Routes.policyVolleyref, showTopBar: false),
+      _placeholder(Routes.policyVolleyrefPl, showTopBar: false),
     ],
   );
 }
 
-GoRoute _placeholder(String path) => GoRoute(
+GoRoute _placeholder(String path, {bool showTopBar = true}) => GoRoute(
   path: path,
-  builder: (context, state) => PlaceholderPage(routeName: path),
+  builder: (context, state) =>
+      PlaceholderPage(routeName: path, showTopBar: showTopBar),
 );

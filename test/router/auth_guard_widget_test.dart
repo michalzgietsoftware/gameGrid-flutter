@@ -9,7 +9,8 @@ import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/auth/register_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
-import 'package:game_grid/pages/home_page.dart';
+import 'package:game_grid/components/user_menu.dart';
+import 'package:game_grid/pages/landing_page.dart';
 import 'package:game_grid/pages/splash_page.dart';
 import 'package:game_grid/services/app_config.dart';
 import 'package:go_router/go_router.dart';
@@ -169,7 +170,7 @@ void main() {
       await _mount(tester, deps, '/register');
 
       expect(find.byType(RegisterPage), findsNothing);
-      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(LandingPage), findsOneWidget);
       expect(_location(tester), '/');
     });
 
@@ -184,5 +185,29 @@ void main() {
       expect(find.byType(RegisterPage), findsOneWidget);
       expect(_location(tester), '/register');
     });
+  });
+
+  group('logout from a protected page (S17)', () {
+    for (final location in ['/profile', '/dashboard']) {
+      testWidgets('$location: Logout ends on / and never on /login', (
+        tester,
+      ) async {
+        final deps = testAppDependencies();
+        _auth(deps).currentUser = _user;
+        deps.session.start();
+        await _mount(tester, deps, location);
+        expect(find.byType(UserMenu), findsOneWidget);
+
+        await tester.tap(find.byType(UserMenu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Logout'));
+        await tester.pumpAndSettle();
+
+        expect(_auth(deps).recorder.countOf('signOut'), 1);
+        expect(_location(tester), '/');
+        expect(find.byType(LandingPage), findsOneWidget);
+        expect(find.byType(LoginPage), findsNothing);
+      });
+    }
   });
 }

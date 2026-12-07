@@ -27,8 +27,8 @@ const _invalidConfig = AppConfig(
   envName: '',
 );
 
-const _welcomeEn = 'League admin for amateur volleyball';
-const _welcomePl = 'Panel ligi dla amatorskiej siatkówki';
+const _taglineEn = 'The easiest way to manage your volleyball league.';
+const _taglinePl = 'Najprostszy sposób na prowadzenie ligi siatkówki.';
 
 /// The app mounted the way `main.dart` mounts it: [Dependencies] above [GameGridApp].
 ///
@@ -73,12 +73,12 @@ void _startAt(WidgetTester tester, String route) {
 }
 
 void main() {
-  testWidgets('boots and shows the placeholder page', (tester) async {
+  testWidgets('boots and shows the landing page', (tester) async {
     await tester.pumpWidget(_app(_validConfig));
     await tester.pumpAndSettle();
 
     expect(find.text('GameGrid'), findsOneWidget);
-    expect(find.text(_welcomeEn), findsOneWidget);
+    expect(find.text(_taglineEn), findsOneWidget);
   });
 
   testWidgets('invalid config shows ConfigErrorPage instead of crashing', (
@@ -119,17 +119,17 @@ void main() {
     final locale = LocaleController(FakePreferencesService());
     await tester.pumpWidget(_app(_validConfig, localeController: locale));
     await tester.pumpAndSettle();
-    expect(find.text(_welcomeEn), findsOneWidget);
+    expect(find.text(_taglineEn), findsOneWidget);
 
     await tester.runAsync(() => locale.setLocale(const Locale('pl')));
     await tester.pumpAndSettle();
-    expect(find.text(_welcomePl), findsOneWidget);
-    expect(find.text(_welcomeEn), findsNothing);
+    expect(find.text(_taglinePl), findsOneWidget);
+    expect(find.text(_taglineEn), findsNothing);
 
     await tester.runAsync(() => locale.setLocale(const Locale('en')));
     await tester.pumpAndSettle();
-    expect(find.text(_welcomeEn), findsOneWidget);
-    expect(find.text(_welcomePl), findsNothing);
+    expect(find.text(_taglineEn), findsOneWidget);
+    expect(find.text(_taglinePl), findsNothing);
   });
 
   testWidgets('a stored locale is applied at start', (tester) async {
@@ -140,6 +140,6 @@ void main() {
     await tester.pumpWidget(_app(_validConfig, localeController: locale));
     await tester.pumpAndSettle();
 
-    expect(find.text(_welcomePl), findsOneWidget);
+    expect(find.text(_taglinePl), findsOneWidget);
   });
 }

@@ -37,6 +37,7 @@ class _DevGalleryPageState extends State<DevGalleryPage> {
       valueListenable: _backdropFlat,
       builder: (context, flat, _) => AppScaffold(
         title: 'Dev gallery',
+        showTopBar: false,
         flat: flat,
         body: SingleChildScrollView(
           padding: const EdgeInsets.only(top: AppSpacing.md),

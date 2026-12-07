@@ -2,24 +2,30 @@ import 'package:flutter/material.dart';
 
 import '../design/backdrop.dart';
 import '../design/tokens.dart';
+import 'app_top_bar.dart';
 import 'version_footer.dart';
 
 /// Page chrome shared by every screen: app bar, painted backdrop (or the flat
 /// page colour with [flat]), safe area, centred content capped at
 /// [AppLayout.maxContentWidth] and a [AppSpacing.gutter] side gutter, and the
 /// [VersionFooter] line under the body (S81).
+///
+/// The app bar is the [AppTopBar] (S17) unless [showTopBar] is false: then the
+/// plain AppBar with [title] is used, and no app bar at all when there is no
+/// title either (landing).
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     super.key,
-    required this.title,
+    this.title,
     required this.body,
     this.actions = const [],
     this.floatingActionButton,
     this.flat = false,
+    this.showTopBar = true,
   });
 
-  /// Already localised by the caller.
-  final String title;
+  /// Already localised by the caller. Null means no title text in the app bar.
+  final String? title;
   final Widget body;
   final List<Widget> actions;
   final Widget? floatingActionButton;
@@ -27,12 +33,15 @@ class AppScaffold extends StatelessWidget {
   /// True for the plain page colour instead of the painted backdrop.
   final bool flat;
 
+  /// False for pages without the top bar: landing, policies, error and dev pages.
+  final bool showTopBar;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       // The painted backdrop must show through the body; flat uses the theme page colour.
       backgroundColor: flat ? null : Colors.transparent,
-      appBar: AppBar(title: Text(title), actions: actions),
+      appBar: _appBar(),
       floatingActionButton: floatingActionButton,
       body: AppBackdrop(
         flat: flat,
@@ -63,5 +72,11 @@ class AppScaffold extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  PreferredSizeWidget? _appBar() {
+    if (showTopBar) return AppTopBar(title: title, actions: actions);
+    if (title == null && actions.isEmpty) return null;
+    return AppBar(title: title == null ? null : Text(title!), actions: actions);
   }
 }

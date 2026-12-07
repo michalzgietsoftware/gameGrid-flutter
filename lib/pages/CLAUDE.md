@@ -5,9 +5,9 @@
 ## File map
 
 ```
-home_page.dart   - placeholder landing page (shows whether Supabase is configured)
-config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names
-placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern
+landing_page.dart - LandingPage (S17, `/`): logo, app title, tagline, Get Started (to /register, hidden when flags.registerAccount is off) and Sign In (to /login); AppScaffold(showTopBar: false)
+config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names; no top bar
+placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern; showTopBar false for the policy pages (S17)
 auth/login_page.dart - LoginPage (S12): email + password form, `?redirect=` (safeRedirectPath, else /dashboard) and `?error=` (plain text in the banner); state in LoginController, created in State from Dependencies.of(context).auth
 auth/register_page.dart - RegisterPage (S13): email, password, confirm form; success state replaces the form with the "check your inbox" text (email shown) and a "Go to sign in" button; no automatic sign-in; state in RegisterController
 auth/reset_password_page.dart - ResetPasswordPage (S14): email form, EN/PL, Enter submits; success replaces the form with the fixed `resetSent` text and a back-to-sign-in button; state in ResetPasswordController
@@ -19,7 +19,7 @@ profile/change_password_form.dart - ChangePasswordForm (S16): current, new, conf
 profile/language_section.dart - LanguageSection (S16): SegmentedButton system / English / Polski on LocaleController (the dev gallery toggle is English dev text and is not reused)
 auth/auth_error_banner.dart - AuthErrorBanner: failure banner above an auth form, live region; shared by the auth pages
 splash_page.dart - shown by the auth guard while the session status is unknown (S11): a centred spinner (LoadingView, labelled commonLoading)
-not_found_page.dart - 404 for unknown paths, with a link to the landing page
+not_found_page.dart - 404 for unknown paths, with a link to the landing page; no top bar (showTopBar false)
 dev_gallery_page.dart - DEV ONLY (S79): /dev/gallery, registered only when ENV_NAME=local; StatefulWidget that owns the gallery-local Flat/Painted backdrop ValueNotifier (S80); shows the shared components, theme and the EN/PL/system toggle. English dev strings are allowed in this file and in dev_gallery/ (header comment in each file); every other user-facing string uses l10n
 dev_gallery/ - sections of the gallery: gallery_section.dart (titled block), feedback_section.dart (snackbars, LoadingView, ErrorView per AppError kind, EmptyView, confirm dialog), locale_section.dart (LocaleController toggle), theme_section.dart (palette swatches, status colours, type samples, Flat/Painted backdrop toggle), avatar_section.dart (TeamAvatar, AppLogo)
 ```

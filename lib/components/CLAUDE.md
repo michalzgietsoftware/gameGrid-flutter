@@ -5,7 +5,9 @@
 ## File map
 
 ```
-app_scaffold.dart - AppScaffold: app bar, AppBackdrop (painted by default, `flat: true` for the plain page colour; transparent scaffold when painted), SafeArea, content capped at 1100 dp, 16 dp gutter, VersionFooter under the body on every page
+app_scaffold.dart - AppScaffold: app bar (AppTopBar, S17; `showTopBar: false` gives the plain AppBar with the title, or none without a title), AppBackdrop (painted by default, `flat: true` for the plain page colour; transparent scaffold when painted), SafeArea, content capped at 1100 dp, 16 dp gutter, VersionFooter under the body on every page
+app_top_bar.dart - AppTopBar (S17): PreferredSizeWidget AppBar replacement; logo + app name (link to /) and the page title on the left; actions, then UserMenu when signed in or Sign In / Sign Up (hidden when registerAccount is off) when not; rebuilds on SessionController; compact text buttons
+user_menu.dart - UserMenu(email) (S17): PopupMenuButton labelled with the email (semantics: userMenuAccount); disabled email header, Profile (/profile) and Logout; Logout calls SessionController.signOut, shows Logging out... and disables the button meanwhile, then goes to /; a failed sign-out shows the error text
 version_footer.dart - VersionFooter: one selectable line `<version> · <env>` (Dependencies.of(context).buildInfo, AppColors.textSecondary), one semantics label (versionFooterSemantics)
 breakpoints.dart  - isWide(context): true at >= 840 dp
 app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError -> l10n text (never server text)

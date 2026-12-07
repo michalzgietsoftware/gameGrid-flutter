@@ -219,4 +219,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languagePolish => 'Polski';
+
+  @override
+  String get landingTagline =>
+      'The easiest way to manage your volleyball league.';
+
+  @override
+  String get landingGetStarted => 'Get Started';
+
+  @override
+  String get topBarSignIn => 'Sign In';
+
+  @override
+  String get topBarSignUp => 'Sign Up';
+
+  @override
+  String get userMenuAccount => 'My Account';
+
+  @override
+  String get userMenuLogout => 'Logout';
+
+  @override
+  String get userMenuLoggingOut => 'Logging out...';
 }

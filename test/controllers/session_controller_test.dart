@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/session_controller.dart';
+import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 
 import '../fakes/fake_auth_service.dart';
+import '../fakes/fake_supabase_helpers.dart';
 
 const _user = AppUser(id: 'user-1', email: 'player@example.com');
 
@@ -135,6 +138,33 @@ void main() {
     await session.signOut();
 
     expect(auth.recorder.countOf('signOut'), 1);
+  });
+
+  test(
+    'a successful signOut applies signedOut at once, before any event',
+    () async {
+      auth.currentUser = _user;
+      session.start();
+      expect(session.status, SessionStatus.signedIn);
+
+      final result = await session.signOut();
+
+      expect(result, isA<Ok<void>>());
+      expect(session.status, SessionStatus.signedOut);
+      expect(session.user, isNull);
+    },
+  );
+
+  test('a failed signOut keeps the session and returns the error', () async {
+    auth.currentUser = _user;
+    session.start();
+    auth.signOutResult = err<void>(const Network());
+
+    final result = await session.signOut();
+
+    expect(result, isA<Err<void>>());
+    expect(session.status, SessionStatus.signedIn);
+    expect(session.user, _user);
   });
 
   test('clearRecoveryPending after dispose does not notify or throw', () async {

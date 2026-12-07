@@ -272,5 +272,19 @@
   "languagePolish": "Polski",
   "@languagePolish": {
     "description": "Language choice: Polish. Shown as Polski in both ARB files (language names are written in their own language)."
-  }
+  },
+  "landingTagline": "The easiest way to manage your volleyball league.",
+  "landingGetStarted": "Get Started",
+  "topBarSignIn": "Sign In",
+  "topBarSignUp": "Sign Up",
+  "userMenuAccount": "My Account",
+  "userMenuLogout": "Logout",
+  "userMenuLoggingOut": "Logging out...",
+  "@landingTagline": {"description": "Landing page: one line under the app title."},
+  "@landingGetStarted": {"description": "Landing page button: go to the sign-up page. Hidden when registration is off."},
+  "@topBarSignIn": {"description": "Top bar button (signed out) and landing button: go to the sign-in page."},
+  "@topBarSignUp": {"description": "Top bar button (signed out): go to the sign-up page. Hidden when registration is off."},
+  "@userMenuAccount": {"description": "Accessible label of the user menu in the top bar (the visible label is the user's email)."},
+  "@userMenuLogout": {"description": "User menu item: sign out."},
+  "@userMenuLoggingOut": {"description": "User menu label while the sign-out runs; the menu is disabled meanwhile."}
 }

@@ -5,9 +5,10 @@
 ## File map
 
 ```
-app_smoke_test.dart   - boots GameGridApp: valid config shows the placeholder, invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
+app_smoke_test.dart   - boots GameGridApp: valid config shows the landing page (tagline), invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
 app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config, dev gallery enabled only for local, BuildInfo from APP_VERSION and ENV_NAME
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
+pages/landing_page_test.dart - LandingPage (S17): EN and PL texts, no top bar, Get Started to /register and Sign In to /login, Get Started hidden when registration is off, no overflow at 320 dp
 pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate(); appVersion default `unknown`, validate() unaffected by it
 domain/validators/auth_validators_test.dart - AuthValidators.email (accepted and rejected formats, required), loginPassword (required, no minimum length), currentPassword (required), password (required, min 8), confirmPassword (required, equality)
@@ -24,7 +25,9 @@ pages/auth/auth_callback_page_test.dart - AuthCallbackPage (S15) in a router wit
 pages/auth/update_password_page_test.dart - UpdatePasswordPage (S15): EN and PL labels, autofill hints, short, mismatch and required messages, expired link replaces the form and links to /reset-password, network banner, spinner while saving (gated fake), success then /dashboard after 3 s, Enter submits
 pages/auth/register_page_test.dart - RegisterPage (S13): EN and PL labels, autofill hints, required, too-short and mismatch messages, success state shows the email and "Go to sign in", duplicate-email banner, network banner, Enter submits
 pages/auth/login_page_test.dart - LoginPage (S12): EN and PL labels, ?error= as plain text, required and format messages, rejected login banner, disabled button with spinner while signing in, Enter submits, autofill hints; full app: external and protocol-relative redirects land on /dashboard, in-app redirect lands on its path
-components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses; version footer below the body, no overflow at 320 dp
+components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses; version footer below the body, no overflow at 320 dp (bundled Roboto); top bar by default, showTopBar false gives the plain AppBar or none
+components/app_top_bar_test.dart - AppTopBar (S17): signed out Sign In and Sign Up (Sign Up hidden when registration is off), navigation, signed in shows UserMenu, session change swaps menu and buttons, actions before the menu, no top bar on / and /policies/* (full router), 320 dp with a long email and both buttons (EN and PL, bundled Roboto)
+components/user_menu_test.dart - UserMenu (S17): email label and disabled header, Profile goes to /profile, Logout disables the menu with Logging out..., ends on /; failed sign-out shows the error and re-enables the menu (gated fake sign-out)
 components/version_footer_test.dart - VersionFooter: label, selectable, EN and PL semantics label, `unknown` without APP_VERSION, wraps at 320 dp
 domain/build_info_test.dart - BuildInfo: exact tag, ahead of tag, dev-suffixed tag, dirty, bare sha, unknown, empty
 scripts/version_sh_test.dart - scripts/version.sh in a temp git repo: unknown without commits, tag, ahead, dirty, bare sha (skipped without git)
@@ -40,7 +43,7 @@ design/palette_test.dart - every shared palette token vs the referee values at c
 design/palette_usage_test.dart - no Color(0x...) literal and no ColorScheme.fromSeed outside lib/design/palette.dart (exceptions: none)
 design/tokens_test.dart - WCAG AA contrast for the success snackbar token and error colours in light and dark
 controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via FakePreferencesService
-controllers/session_controller_test.dart - SessionController: unknown -> signedIn -> signedOut, stored user at start, recovery flag, tokenRefreshed, notify only on change, signOut delegates, dispose cancels
+controllers/session_controller_test.dart - SessionController: unknown -> signedIn -> signedOut, stored user at start, recovery flag, tokenRefreshed, notify only on change, signOut delegates, successful signOut applies signedOut at once, failed signOut keeps the session, dispose cancels
 controllers/reset_password_controller_test.dart - ResetPasswordController (S14): invalid and empty email (no call), trimmed email, success sent, network and unknown banners, banner cleared on retry, double submit in flight, submit after success, completion after dispose
 controllers/register_controller_test.dart - RegisterController (S13): validation matrix (order, one submit with all errors, trimmed email), verification-needed and signed-in success, duplicate email, network, generic failure, submit guard (in flight, after success, dispose)
 controllers/update_password_controller_test.dart - UpdatePasswordController (S15): validation matrix, success sets the password and clears recoveryPending, Validation and Unauthenticated give linkExpired, network and unknown banners, double submit in flight, submit after success, completion after dispose
@@ -56,8 +59,9 @@ fakes/fake_auth_service.dart - FakeAuthService (S10): emit() auth events, settab
 router/app_router_test.dart - route table: placeholder paths resolve to their placeholder (reset-password, update-password, register, the callback and profile have real pages), login/register/reset/update-password pages shown, /auth/callback shows the callback page, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery), /dev/gallery 404 by default and present with enableDevGallery
 router/auth_guard_test.dart - authRedirect table: status x path x flags x recoveryPending (unknown -> splash, public pages while unknown, /auth/callback never redirected, protected -> login with redirect, signed-in auth pages, register flag, recovery)
 router/safe_redirect_test.dart - safeRedirectPath: accepted in-app paths; rejected protocol-relative, absolute, backslash, scheme, encoded `//`, control and whitespace, over 512, /login, malformed escapes
-router/auth_guard_widget_test.dart - whole app with a fake session: register flag off sends /register to /, on shows RegisterPage; unknown shows SplashPage, signed-out /dashboard lands on /login?redirect=, signed-in /login ends on /dashboard, a session change re-evaluates the location
+router/auth_guard_widget_test.dart - whole app with a fake session (logout from /profile and /dashboard ends on / through the real guard, S17): register flag off sends /register to /, on shows RegisterPage; unknown shows SplashPage, signed-out /dashboard lands on /login?redirect=, signed-in /login ends on /dashboard, a session change re-evaluates the location
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
+helpers/bundled_fonts.dart - loadBundledRoboto(): loads the bundled Roboto for width checks (flutter_test would use Ahem, roughly twice as wide); call from setUpAll
 helpers/test_dependencies.dart - fakeDependencies(...): AppDependencies with fakes (FakeAuthService + SessionController); testAppDependencies(): the same with all flags on and a BuildInfo, for whole-tree tests
 helpers/pump_router.dart - pumpTestRouter(tester, deps, location, routes): a GoRouter with the test routes inside Dependencies, l10n and AppTheme; currentLocation(router); labelledRoute(path, label) as a navigation target
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha

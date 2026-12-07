@@ -217,4 +217,26 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get languagePolish => 'Polski';
+
+  @override
+  String get landingTagline =>
+      'Najprostszy sposób na prowadzenie ligi siatkówki.';
+
+  @override
+  String get landingGetStarted => 'Zacznij';
+
+  @override
+  String get topBarSignIn => 'Zaloguj';
+
+  @override
+  String get topBarSignUp => 'Rejestracja';
+
+  @override
+  String get userMenuAccount => 'Moje konto';
+
+  @override
+  String get userMenuLogout => 'Wyloguj';
+
+  @override
+  String get userMenuLoggingOut => 'Wylogowywanie...';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/result.dart';
 import '../models/app_user.dart';
 import '../models/auth_models.dart';
 import '../services/auth_service.dart';
@@ -45,9 +46,12 @@ class SessionController extends ChangeNotifier {
     );
   }
 
-  /// Signs out. The state change arrives through the `signedOut` event.
-  Future<void> signOut() async {
-    await _auth.signOut();
+  /// Signs out. On success the signed-out state is applied at once (S17), so a navigation right
+  /// after the call does not see a stale session; the `signedOut` event then changes nothing.
+  Future<Result<void>> signOut() async {
+    final result = await _auth.signOut();
+    if (result is Ok<void>) _set(SessionStatus.signedOut, null, false);
+    return result;
   }
 
   /// Clears the recovery flag once the password has been set (used by the update-password screen).
