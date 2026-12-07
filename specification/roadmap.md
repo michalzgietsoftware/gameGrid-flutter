@@ -110,7 +110,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [x] `scripts/version.sh` prints the tag of the built commit (`v0.1.2` on the tagged commit), `-N-g<sha>`, `-dirty` and `unknown` cases tested in a temp repo (S81).
 - [x] `VersionFooter` on every `AppScaffold` page, both themes and languages, no overflow at 320 dp (S81).
 - [x] `run_dev.sh` / `run_local.sh` and the CI builds pass `APP_VERSION` and fetch tags; `release.yml` ignores `-dev` tags (S81).
-- [ ] Tag `v0.1.2` on the completing commit and the footer shows it in a release web build (Chrome check, owner).
+- [x] Tag `v0.1.2` on the completing commit and the footer shows it in a release web build (Chrome check, owner).
 
 ---
 
