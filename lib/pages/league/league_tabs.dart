@@ -3,19 +3,9 @@ import 'package:flutter/material.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// Tab bodies of the league page that are still placeholders: Schedule and Standings (their specs
-/// fill them). Each takes the page's [LeagueDetailController] by constructor, so the real content
-/// can read the league without a GlobalKey. The Teams tab lives in `teams_tab.dart` (S26).
-class LeagueScheduleTab extends StatelessWidget {
-  const LeagueScheduleTab({super.key, required this.controller});
-
-  final LeagueDetailController controller;
-
-  @override
-  Widget build(BuildContext context) =>
-      _LeagueTabPlaceholder(AppLocalizations.of(context).leagueTabSchedule);
-}
-
+/// Tab body of the league page that is still a placeholder: Standings (its spec fills it). It takes
+/// the page's [LeagueDetailController] by constructor, so the real content can read the league without
+/// a GlobalKey. The Teams tab lives in `teams_tab.dart` (S26), the Schedule tab in `schedule_tab.dart`.
 class LeagueStandingsTab extends StatelessWidget {
   const LeagueStandingsTab({super.key, required this.controller});
 

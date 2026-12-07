@@ -490,4 +490,27 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get scheduleInfoBody =>
       'Każda drużyna gra z każdą inną dwa razy (dom i wyjazd). Drużyny rotują w kole, aby równomiernie rozkładać mecze u siebie i na wyjeździe.';
+
+  @override
+  String get scheduleEmpty =>
+      'Terminarz będzie dostępny po wygenerowaniu kalendarza meczów.';
+
+  @override
+  String get scheduleDateFrom => 'Data od';
+
+  @override
+  String get scheduleDateTo => 'Data do';
+
+  @override
+  String get scheduleNoMatchesInRange =>
+      'Brak meczów w wybranym zakresie dat. Zmień filtry.';
+
+  @override
+  String get matchPlanned => 'Zaplanowany';
+
+  @override
+  String get matchFinished => 'Zakończony';
+
+  @override
+  String get matchVs => 'vs';
 }

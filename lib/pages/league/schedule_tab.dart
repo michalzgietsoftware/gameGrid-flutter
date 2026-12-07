@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../components/error_view.dart';
+import '../../components/loading_view.dart';
+import '../../controllers/base_controller.dart';
+import '../../controllers/schedule_list_controller.dart';
+import '../../design/tokens.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../models/match.dart';
+import 'match_row.dart';
+
+/// Schedule tab of the league page (S33): date-range filters, the match rows and the legend.
+///
+/// [controller] is created and loaded by the page. The loading, error (with retry) and empty states
+/// come from the controller; a filter that hides every match shows its own message. The filters are
+/// date fields that open the platform date picker, so they work with the keyboard too. The range
+/// bounds keep "from" at or before "to".
+class ScheduleTab extends StatelessWidget {
+  const ScheduleTab({super.key, required this.controller});
+
+  final ScheduleListController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final error = controller.error;
+        if (controller.state == ViewState.error && error != null) {
+          return ErrorView(error: error, onRetry: controller.load);
+        }
+        if (controller.state == ViewState.idle ||
+            controller.state == ViewState.loading) {
+          return const LoadingView();
+        }
+        final range = controller.fullRange;
+        if (range == null) return const _EmptySchedule();
+        return _Content(controller: controller, fullRange: range);
+      },
+    );
+  }
+}
+
+class _EmptySchedule extends StatelessWidget {
+  const _EmptySchedule();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Text(
+        AppLocalizations.of(context).scheduleEmpty,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
+    ),
+  );
+}
+
+class _Content extends StatelessWidget {
+  const _Content({required this.controller, required this.fullRange});
+
+  final ScheduleListController controller;
+  final DateTimeRange fullRange;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final filter = controller.filter ?? fullRange;
+    final visible = controller.visible;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: _DateField(
+                label: l10n.scheduleDateFrom,
+                value: filter.start,
+                onTap: () => _pick(
+                  context,
+                  initial: filter.start,
+                  first: fullRange.start,
+                  last: filter.end,
+                  onPicked: (day) => controller.setFilter(
+                    DateTimeRange(start: day, end: filter.end),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _DateField(
+                label: l10n.scheduleDateTo,
+                value: filter.end,
+                onTap: () => _pick(
+                  context,
+                  initial: filter.end,
+                  first: filter.start,
+                  last: fullRange.end,
+                  onPicked: (day) => controller.setFilter(
+                    DateTimeRange(start: filter.start, end: day),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const _Legend(),
+        const SizedBox(height: AppSpacing.sm),
+        Expanded(
+          child: visible.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Text(
+                      l10n.scheduleNoMatchesInRange,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                  ),
+                )
+              : _MatchList(matches: visible),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pick(
+    BuildContext context, {
+    required DateTime initial,
+    required DateTime first,
+    required DateTime last,
+    required ValueChanged<DateTime> onPicked,
+  }) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
+    );
+    if (picked != null) onPicked(picked);
+  }
+}
+
+class _MatchList extends StatelessWidget {
+  const _MatchList({required this.matches});
+
+  final List<Match> matches;
+
+  @override
+  Widget build(BuildContext context) => ListView.separated(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    itemCount: matches.length,
+    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+    itemBuilder: (context, index) => MatchRow(match: matches[index]),
+  );
+}
+
+/// Read-only date field: the label and the picked day, opened by a tap or the keyboard.
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final DateTime value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: onTap,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          isDense: true,
+          suffixIcon: const Icon(Icons.calendar_today, size: 18),
+        ),
+        child: Text(DateFormat.yMMMd(locale).format(value)),
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) => const Wrap(
+    spacing: AppSpacing.sm,
+    runSpacing: AppSpacing.xs,
+    children: [
+      MatchStatusPill(MatchStatus.scheduled),
+      MatchStatusPill(MatchStatus.finished),
+    ],
+  );
+}

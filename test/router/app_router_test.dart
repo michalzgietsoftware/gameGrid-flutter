@@ -15,6 +15,7 @@ import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/landing_page.dart';
 import 'package:game_grid/pages/league/league_detail_page.dart';
 import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/profile/profile_page.dart';
@@ -214,7 +215,7 @@ void main() {
       Finder onStage<T extends Widget>() => find.byType(T, skipOffstage: true);
 
       await pumpLeague('/leagues/abc?tab=schedule');
-      expect(onStage<LeagueScheduleTab>(), findsOneWidget);
+      expect(onStage<ScheduleTab>(), findsOneWidget);
 
       await pumpLeague('/leagues/abc?tab=standings');
       expect(onStage<LeagueStandingsTab>(), findsOneWidget);

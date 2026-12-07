@@ -171,7 +171,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S30 | Schedule generator (pure Dart port) | `2026-12-06_1125-schedule-generator-domain.md` | Done | deps: S04 |
 | S31 | Schedule generation service and controller | `2026-12-06_1130-schedule-generation-service-and-controller.md` | Done | deps: S30, S25, S18 |
 | S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Done | deps: S31, S26, S22 |
-| S33 | Match model, MatchService (read) and Schedule tab list | `2026-12-06_1140-match-model-and-schedule-list.md` | Draft | deps: S25, S21, S07 |
+| S33 | Match model, MatchService (read) and Schedule tab list | `2026-12-06_1140-match-model-and-schedule-list.md` | Done | deps: S25, S21, S07 |
 
 **Exit criteria:**
 

@@ -1,0 +1,307 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart' show DateTimeRange;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/controllers/base_controller.dart';
+import 'package:game_grid/controllers/schedule_list_controller.dart';
+import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/match.dart';
+import 'package:game_grid/services/match_service.dart';
+
+import '../fakes/fake_match_service.dart';
+
+/// A match at a local wall-clock time, stored as UTC like the service returns it. Building it with
+/// the local constructor keeps the tests independent of the machine's timezone.
+Match _match(String id, DateTime local, {MatchStatus? status}) => Match(
+  id: id,
+  scheduledAt: local.toUtc(),
+  status: status ?? MatchStatus.scheduled,
+  homeTeam: const MatchTeam(id: 't1', name: 'Red Hawks'),
+  awayTeam: const MatchTeam(id: 't2', name: 'Blue Foxes'),
+);
+
+DateTime _day(int day) => DateTime(2026, 12, day);
+
+DateTimeRange _range(DateTime start, DateTime end) =>
+    DateTimeRange(start: start, end: end);
+
+/// Matches on 6, 7 and 8 December, with a late and an early one on the 8th.
+List<Match> _schedule() => [
+  _match('a', DateTime(2026, 12, 6, 18)),
+  _match('b', DateTime(2026, 12, 7, 9)),
+  _match('c', DateTime(2026, 12, 7, 20)),
+  _match('d', DateTime(2026, 12, 8, 0, 30)),
+  _match('e', DateTime(2026, 12, 8, 23, 59)),
+];
+
+Future<ScheduleListController> _loaded(List<Match> matches) async {
+  final controller = ScheduleListController(
+    FakeMatchService(matches: matches),
+    'league-1',
+  );
+  await controller.load();
+  return controller;
+}
+
+List<String> _ids(List<Match> matches) => [for (final m in matches) m.id];
+
+/// Holds each listByLeague call until the test completes it, so the order of answers can be chosen.
+class _HeldMatchService implements MatchService {
+  final List<Completer<Result<List<Match>>>> calls = [];
+
+  @override
+  Future<Result<List<Match>>> listByLeague(
+    String leagueId, {
+    MatchStatus? status,
+  }) {
+    final call = Completer<Result<List<Match>>>();
+    calls.add(call);
+    return call.future;
+  }
+}
+
+void main() {
+  group('overlapping loads', () {
+    test(
+      'an older load answering last does not replace the newer data',
+      () async {
+        final service = _HeldMatchService();
+        final controller = ScheduleListController(service, 'league-1');
+
+        final older = controller.load();
+        final newer = controller.load();
+        service.calls[1].complete(
+          Ok([_match('new', DateTime(2026, 12, 9, 10))]),
+        );
+        await newer;
+        service.calls[0].complete(
+          Ok([_match('old', DateTime(2026, 12, 6, 10))]),
+        );
+        await older;
+
+        expect(_ids(controller.all), ['new']);
+        expect(controller.fullRange, _range(_day(9), _day(10)));
+        expect(controller.state, ViewState.ready);
+      },
+    );
+
+    test(
+      'an older load answering first is superseded by the newer one',
+      () async {
+        final service = _HeldMatchService();
+        final controller = ScheduleListController(service, 'league-1');
+
+        final older = controller.load();
+        final newer = controller.load();
+        service.calls[0].complete(
+          Ok([_match('old', DateTime(2026, 12, 6, 10))]),
+        );
+        await older;
+        service.calls[1].complete(
+          Ok([_match('new', DateTime(2026, 12, 9, 10))]),
+        );
+        await newer;
+
+        expect(_ids(controller.all), ['new']);
+      },
+    );
+  });
+
+  group('load', () {
+    test('fetches the league matches and becomes ready', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+
+      await controller.load();
+
+      expect(controller.state, ViewState.ready);
+      expect(controller.all, hasLength(5));
+      expect(service.recorder.calls.single.args, ['league-1', null]);
+    });
+
+    test(
+      'a failed load is the error state and the retry loads again',
+      () async {
+        final service = FakeMatchService(matches: _schedule())
+          ..listError = const Network();
+        final controller = ScheduleListController(service, 'league-1');
+
+        await controller.load();
+
+        expect(controller.state, ViewState.error);
+        expect(controller.error, isA<Network>());
+        expect(controller.all, isEmpty);
+
+        service.listError = null;
+        await controller.load();
+
+        expect(controller.state, ViewState.ready);
+        expect(controller.all, hasLength(5));
+      },
+    );
+
+    test('no matches: no ranges and nothing visible', () async {
+      final controller = await _loaded([]);
+
+      expect(controller.state, ViewState.ready);
+      expect(controller.fullRange, isNull);
+      expect(controller.filter, isNull);
+      expect(controller.visible, isEmpty);
+    });
+  });
+
+  group('default range', () {
+    test('runs from the first match day to the day after the last', () async {
+      final controller = await _loaded(_schedule());
+
+      expect(controller.fullRange, _range(_day(6), _day(9)));
+      expect(controller.filter, controller.fullRange);
+    });
+
+    test('sorts by day, so the input order does not matter', () async {
+      final controller = await _loaded(_schedule().reversed.toList());
+
+      expect(controller.fullRange, _range(_day(6), _day(9)));
+    });
+
+    test('a single match on one day spans that day and the next', () async {
+      final controller = await _loaded([
+        _match('x', DateTime(2026, 12, 7, 10)),
+      ]);
+
+      expect(controller.fullRange, _range(_day(7), _day(8)));
+    });
+
+    test('the default filter shows every match', () async {
+      final controller = await _loaded(_schedule());
+
+      expect(_ids(controller.visible), ['a', 'b', 'c', 'd', 'e']);
+    });
+  });
+
+  group('filtering', () {
+    test(
+      'setFilter keeps the matches of the chosen days, both ends included',
+      () async {
+        final controller = await _loaded(_schedule());
+
+        controller.setFilter(_range(_day(7), _day(7)));
+
+        expect(_ids(controller.visible), ['b', 'c']);
+      },
+    );
+
+    test(
+      'the range is by day, so the time of the chosen dates is ignored',
+      () async {
+        final controller = await _loaded(_schedule());
+
+        controller.setFilter(
+          _range(DateTime(2026, 12, 7, 9), DateTime(2026, 12, 7, 18)),
+        );
+
+        expect(controller.filter, _range(_day(7), _day(7)));
+        expect(_ids(controller.visible), ['b', 'c']);
+      },
+    );
+
+    test('a range on days without matches shows nothing', () async {
+      final controller = await _loaded([
+        _match('a', DateTime(2026, 12, 6, 18)),
+        _match('b', DateTime(2026, 12, 9, 18)),
+      ]);
+
+      controller.setFilter(_range(_day(7), _day(8)));
+
+      expect(controller.visible, isEmpty);
+      expect(controller.all, hasLength(2));
+    });
+
+    test('setFilter notifies the listeners', () async {
+      final controller = await _loaded(_schedule());
+      var notified = 0;
+      controller.addListener(() => notified++);
+
+      controller.setFilter(_range(_day(6), _day(6)));
+
+      expect(notified, 1);
+    });
+
+    test('a reload resets the filter to the new full range', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+      await controller.load();
+      controller.setFilter(_range(_day(7), _day(7)));
+
+      service.matches.add(_match('f', DateTime(2026, 12, 12, 10)));
+      await controller.load();
+
+      expect(controller.filter, _range(_day(6), _day(13)));
+      expect(controller.visible, hasLength(6));
+    });
+  });
+
+  group('boundaries', () {
+    test(
+      'a match at 23:59 on the last day is visible with the default range',
+      () async {
+        final controller = await _loaded(_schedule());
+
+        expect(controller.visible.map((m) => m.id), contains('e'));
+      },
+    );
+
+    test(
+      'a match at 23:59 on the chosen end day is inside the range',
+      () async {
+        final controller = await _loaded(_schedule());
+
+        controller.setFilter(_range(_day(6), _day(8)));
+
+        expect(controller.visible.map((m) => m.id), contains('e'));
+      },
+    );
+
+    test(
+      'a match just after midnight belongs to the next day, not the chosen one',
+      () async {
+        final controller = await _loaded(_schedule());
+
+        controller.setFilter(_range(_day(7), _day(7)));
+
+        expect(controller.visible.map((m) => m.id), isNot(contains('d')));
+      },
+    );
+
+    test('the local day decides, not the UTC day', () async {
+      // 00:30 local on 8 December: on a UTC+1 or UTC+2 machine this is still 7 December in UTC.
+      // The filter for 7 December must not show it.
+      final controller = await _loaded([
+        _match('early', DateTime(2026, 12, 8, 0, 30)),
+      ]);
+
+      controller.setFilter(_range(_day(7), _day(7)));
+      expect(controller.visible, isEmpty);
+
+      controller.setFilter(_range(_day(8), _day(8)));
+      expect(_ids(controller.visible), ['early']);
+    });
+
+    test(
+      'a match at 23:30 local on the 7th is on the 7th, whatever its UTC day',
+      () async {
+        // 23:30 local on 7 December is 8 December in UTC on machines west of UTC+0.
+        final controller = await _loaded([
+          _match('late', DateTime(2026, 12, 7, 23, 30)),
+        ]);
+
+        controller.setFilter(_range(_day(7), _day(7)));
+        expect(_ids(controller.visible), ['late']);
+
+        controller.setFilter(_range(_day(8), _day(8)));
+        expect(controller.visible, isEmpty);
+      },
+    );
+  });
+}

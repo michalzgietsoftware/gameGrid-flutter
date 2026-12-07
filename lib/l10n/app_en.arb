@@ -638,5 +638,33 @@
   "scheduleInfoBody": "Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.",
   "@scheduleInfoBody": {
     "description": "Body of the help dialog about the circle method used for the schedule (S32)."
+  },
+  "scheduleEmpty": "Schedule will be available after generating the match calendar.",
+  "@scheduleEmpty": {
+    "description": "Schedule tab empty state: no matches exist yet (S33)."
+  },
+  "scheduleDateFrom": "Date from",
+  "@scheduleDateFrom": {
+    "description": "Schedule tab filter: first day of the date range."
+  },
+  "scheduleDateTo": "Date to",
+  "@scheduleDateTo": {
+    "description": "Schedule tab filter: last day of the date range."
+  },
+  "scheduleNoMatchesInRange": "No matches in the selected date range. Change the filters to display the schedule.",
+  "@scheduleNoMatchesInRange": {
+    "description": "Schedule tab: the date filter hides every match."
+  },
+  "matchPlanned": "Planned",
+  "@matchPlanned": {
+    "description": "Match status pill and legend: match not played yet."
+  },
+  "matchFinished": "Finished",
+  "@matchFinished": {
+    "description": "Match status pill and legend: result entered."
+  },
+  "matchVs": "vs",
+  "@matchVs": {
+    "description": "Match row: separator between the teams when the match has no result yet."
   }
 }

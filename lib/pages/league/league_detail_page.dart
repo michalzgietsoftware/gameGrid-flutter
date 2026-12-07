@@ -8,6 +8,7 @@ import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../controllers/schedule_controller.dart';
+import '../../controllers/schedule_list_controller.dart';
 import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
@@ -18,6 +19,7 @@ import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
 import 'league_tabs.dart';
+import 'schedule_tab.dart';
 import 'team_dialog.dart';
 import 'teams_tab.dart';
 
@@ -49,6 +51,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late LeagueDetailController _controller;
   late TeamsController _teams;
   late ScheduleController _schedule;
+  late ScheduleListController _scheduleList;
   late final TabController _tabs;
 
   @override
@@ -69,6 +72,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _controller = _createController();
     _teams = _createTeams();
     _schedule = ScheduleController(Dependencies.of(context).schedule);
+    _scheduleList = _createScheduleList();
   }
 
   @override
@@ -79,9 +83,11 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       _controller.dispose();
       _teams.dispose();
       _schedule.dispose();
+      _scheduleList.dispose();
       _controller = _createController();
       _teams = _createTeams();
       _schedule = ScheduleController(Dependencies.of(context).schedule);
+      _scheduleList = _createScheduleList();
     }
     // URL changed (back or forward, or a link): move the tab bar to match. A tap already did.
     if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
@@ -94,6 +100,10 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   TeamsController _createTeams() =>
       TeamsController(Dependencies.of(context).teams, widget.leagueId)..load();
 
+  ScheduleListController _createScheduleList() =>
+      ScheduleListController(Dependencies.of(context).matches, widget.leagueId)
+        ..load();
+
   /// A finished tap or swipe on a tab writes the tab to the URL. A changed URL is handled in
   /// [didUpdateWidget], so the two never loop: the index already matches the route then.
   void _onTabChanged() {
@@ -103,10 +113,11 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     context.go(Routes.leagueTabPath(widget.leagueId, tab));
   }
 
-  /// After a schedule was generated (S32): show the Schedule tab and refresh the league, whose status
-  /// may have changed.
+  /// After a schedule was generated (S32): show the Schedule tab, reload its matches and refresh the
+  /// league, whose status may have changed.
   void _onScheduleCreated() {
     context.go(Routes.leagueTabPath(widget.leagueId, LeagueTab.schedule));
+    _scheduleList.load();
     _controller.reload();
   }
 
@@ -115,6 +126,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _tabs.dispose();
     _teams.dispose();
     _schedule.dispose();
+    _scheduleList.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -174,7 +186,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
                 onDelete: (team) =>
                     showDeleteTeamDialog(context, teams: _teams, team: team),
               ),
-              LeagueScheduleTab(controller: _controller),
+              ScheduleTab(controller: _scheduleList),
               LeagueStandingsTab(controller: _controller),
             ],
           ),

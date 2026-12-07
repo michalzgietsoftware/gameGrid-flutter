@@ -949,6 +949,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.'**
   String get scheduleInfoBody;
+
+  /// Schedule tab empty state: no matches exist yet (S33).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule will be available after generating the match calendar.'**
+  String get scheduleEmpty;
+
+  /// Schedule tab filter: first day of the date range.
+  ///
+  /// In en, this message translates to:
+  /// **'Date from'**
+  String get scheduleDateFrom;
+
+  /// Schedule tab filter: last day of the date range.
+  ///
+  /// In en, this message translates to:
+  /// **'Date to'**
+  String get scheduleDateTo;
+
+  /// Schedule tab: the date filter hides every match.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches in the selected date range. Change the filters to display the schedule.'**
+  String get scheduleNoMatchesInRange;
+
+  /// Match status pill and legend: match not played yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get matchPlanned;
+
+  /// Match status pill and legend: result entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get matchFinished;
+
+  /// Match row: separator between the teams when the match has no result yet.
+  ///
+  /// In en, this message translates to:
+  /// **'vs'**
+  String get matchVs;
 }
 
 class _AppLocalizationsDelegate

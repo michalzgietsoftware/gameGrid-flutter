@@ -22,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import '../../fakes/fake_auth_service.dart';
 import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_team_service.dart';
+import '../../fakes/fake_match_service.dart';
 import '../../fakes/fake_schedule_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
@@ -53,6 +54,7 @@ AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
   leagues: FakeLeagueService(),
   teams: FakeTeamService(),
   schedule: FakeScheduleService(),
+  matches: FakeMatchService(),
 );
 
 void main() {

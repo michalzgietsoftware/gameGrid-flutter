@@ -1,0 +1,37 @@
+import 'dart:async';
+
+import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/match.dart';
+import 'package:game_grid/services/match_service.dart';
+
+import 'fake_supabase_helpers.dart';
+
+/// In-memory [MatchService]. Returns [matches] (filtered by status, ordered by kick-off time), or
+/// [listError] when it is set. [gate], when set, holds the call until it completes, so a test can
+/// observe the loading state. Every call is recorded in [recorder] as `listByLeague`.
+class FakeMatchService implements MatchService {
+  FakeMatchService({List<Match>? matches}) : matches = matches ?? <Match>[];
+
+  final CallRecorder recorder = CallRecorder();
+
+  /// Every match; a match carries no league id, so the fake answers for any league.
+  final List<Match> matches;
+
+  AppError? listError;
+  Completer<void>? gate;
+
+  @override
+  Future<Result<List<Match>>> listByLeague(
+    String leagueId, {
+    MatchStatus? status,
+  }) async {
+    recorder.record('listByLeague', [leagueId, status]);
+    if (gate != null) await gate!.future;
+    if (listError != null) return Err(listError!);
+    final rows =
+        matches.where((m) => status == null || m.status == status).toList()
+          ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+    return Ok(rows);
+  }
+}

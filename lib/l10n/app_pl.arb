@@ -180,5 +180,12 @@
   "scheduleMinTeams": "Wymagane są co najmniej 4 drużyny (obecnie: {count}/4).",
   "scheduleGenerated": "Terminarz wygenerowany! ({count} meczów)",
   "scheduleInfoTitle": "Metoda kołowa",
-  "scheduleInfoBody": "Każda drużyna gra z każdą inną dwa razy (dom i wyjazd). Drużyny rotują w kole, aby równomiernie rozkładać mecze u siebie i na wyjeździe."
+  "scheduleInfoBody": "Każda drużyna gra z każdą inną dwa razy (dom i wyjazd). Drużyny rotują w kole, aby równomiernie rozkładać mecze u siebie i na wyjeździe.",
+  "scheduleEmpty": "Terminarz będzie dostępny po wygenerowaniu kalendarza meczów.",
+  "scheduleDateFrom": "Data od",
+  "scheduleDateTo": "Data do",
+  "scheduleNoMatchesInRange": "Brak meczów w wybranym zakresie dat. Zmień filtry.",
+  "matchPlanned": "Zaplanowany",
+  "matchFinished": "Zakończony",
+  "matchVs": "vs"
 }

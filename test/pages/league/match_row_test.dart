@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/set_scores.dart';
+import 'package:game_grid/pages/league/match_row.dart';
+
+import '../../helpers/bundled_fonts.dart';
+import '../../helpers/pump_app.dart';
+import '../../helpers/test_dependencies.dart';
+
+/// A match at a local wall-clock time (Monday 7 December 2026, 10:30 local), so the expected text does
+/// not depend on the machine's timezone.
+Match _match({
+  MatchStatus status = MatchStatus.scheduled,
+  int? homeScore,
+  int? awayScore,
+  SetScores? setScores,
+  String home = 'Red Hawks',
+  String away = 'Blue Foxes',
+  String? homeLogo,
+}) => Match(
+  id: 'm-1',
+  scheduledAt: DateTime(2026, 12, 7, 10, 30).toUtc(),
+  status: status,
+  homeTeam: MatchTeam(id: 't-1', name: home, logoUrl: homeLogo),
+  awayTeam: MatchTeam(
+    id: 't-2',
+    name: away,
+    logoUrl: 'https://cdn.example/fox.png',
+  ),
+  homeScore: homeScore,
+  awayScore: awayScore,
+  setScores: setScores,
+);
+
+const _threeSets = SetScores(
+  sets: [
+    SetScore(home: 25, away: 20),
+    SetScore(home: 18, away: 25),
+    SetScore(home: 25, away: 18),
+  ],
+);
+
+Future<void> _pumpRow(
+  WidgetTester tester,
+  Match match, {
+  Locale locale = const Locale('en'),
+}) => pumpApp(
+  tester,
+  Scaffold(
+    body: ListView(children: [MatchRow(match: match)]),
+  ),
+  deps: testAppDependencies(),
+  locale: locale,
+);
+
+void main() {
+  setUpAll(loadBundledRoboto);
+
+  group('scheduled match', () {
+    testWidgets('shows vs, both teams and the Planned pill', (tester) async {
+      await _pumpRow(tester, _match());
+
+      expect(find.text('vs'), findsOneWidget);
+      expect(find.text('Red Hawks'), findsOneWidget);
+      expect(find.text('Blue Foxes'), findsOneWidget);
+      expect(find.text('Planned'), findsOneWidget);
+      expect(find.text('Finished'), findsNothing);
+    });
+
+    testWidgets('a scheduled match with a stray score still shows vs', (
+      tester,
+    ) async {
+      await _pumpRow(tester, _match(homeScore: 1, awayScore: 0));
+
+      expect(find.text('vs'), findsOneWidget);
+      expect(find.text('1:0'), findsNothing);
+    });
+
+    testWidgets('shows the date and the time in English', (tester) async {
+      await _pumpRow(tester, _match());
+
+      expect(find.text('Mon, Dec 7, 2026, 10:30'), findsOneWidget);
+    });
+
+    testWidgets(
+      'shows the date and the time in Polish, from the active locale',
+      (tester) async {
+        await _pumpRow(tester, _match(), locale: const Locale('pl'));
+
+        expect(find.text('pon., 7 gru 2026, 10:30'), findsOneWidget);
+        expect(find.text('Zaplanowany'), findsOneWidget);
+        expect(find.text('vs'), findsOneWidget);
+      },
+    );
+  });
+
+  group('finished match', () {
+    testWidgets('shows H:A, the set list and the Finished pill', (
+      tester,
+    ) async {
+      await _pumpRow(
+        tester,
+        _match(
+          status: MatchStatus.finished,
+          homeScore: 2,
+          awayScore: 1,
+          setScores: _threeSets,
+        ),
+      );
+
+      expect(find.text('2:1'), findsOneWidget);
+      expect(find.text('25:20, 18:25, 25:18'), findsOneWidget);
+      expect(find.text('Finished'), findsOneWidget);
+      expect(find.text('vs'), findsNothing);
+    });
+
+    testWidgets('without set scores there is no set list', (tester) async {
+      await _pumpRow(
+        tester,
+        _match(status: MatchStatus.finished, homeScore: 2, awayScore: 0),
+      );
+
+      expect(find.text('2:0'), findsOneWidget);
+      expect(find.textContaining(':0,'), findsNothing);
+      expect(find.text('Finished'), findsOneWidget);
+    });
+  });
+
+  testWidgets('team logos are shown next to the names', (tester) async {
+    await _pumpRow(tester, _match(homeLogo: 'https://cdn.example/hawk.png'));
+
+    expect(find.byType(Image), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Team logo'), findsNWidgets(2));
+  });
+
+  group('narrow screens (320 dp)', () {
+    const long = 'Gdańskie Wiewiórki Volleyball Club Academy Junior Team';
+
+    for (final locale in [const Locale('en'), const Locale('pl')]) {
+      testWidgets('long team names and sets fit in ${locale.languageCode}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await _pumpRow(
+          tester,
+          _match(
+            status: MatchStatus.finished,
+            homeScore: 3,
+            awayScore: 2,
+            setScores: const SetScores(
+              sets: [
+                SetScore(home: 25, away: 20),
+                SetScore(home: 18, away: 25),
+                SetScore(home: 25, away: 18),
+                SetScore(home: 20, away: 25),
+                SetScore(home: 15, away: 11),
+              ],
+            ),
+            home: long,
+            away: long,
+          ),
+          locale: locale,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text(long), findsNWidgets(2));
+      });
+    }
+  });
+}

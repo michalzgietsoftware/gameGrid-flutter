@@ -13,6 +13,7 @@ import 'package:game_grid/models/league.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/league/league_header.dart';
 import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
@@ -97,7 +98,7 @@ Finder _tab(String label) => find.widgetWithText(Tab, label);
 
 /// The tab body widgets that are on stage (the TabBarView keeps the others off stage).
 Finder get _onStageTab => find.byWidgetPredicate(
-  (w) => w is TeamsTab || w is LeagueScheduleTab || w is LeagueStandingsTab,
+  (w) => w is TeamsTab || w is ScheduleTab || w is LeagueStandingsTab,
   skipOffstage: true,
 );
 
@@ -196,7 +197,7 @@ void main() {
 
       expect(currentLocation(router), '/leagues/l1?tab=schedule');
       expect(_onStageTab, findsOneWidget);
-      expect(find.byType(LeagueScheduleTab), findsOneWidget);
+      expect(find.byType(ScheduleTab), findsOneWidget);
 
       await tester.tap(_tab('Standings'));
       await tester.pumpAndSettle();
@@ -220,7 +221,7 @@ void main() {
       router.go('/leagues/l1?tab=schedule');
       await tester.pumpAndSettle();
 
-      expect(find.byType(LeagueScheduleTab), findsOneWidget);
+      expect(find.byType(ScheduleTab), findsOneWidget);
       expect(currentLocation(router), '/leagues/l1?tab=schedule');
     });
 
@@ -309,7 +310,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(currentLocation(router), '/leagues/l1?tab=schedule');
-      expect(find.byType(LeagueScheduleTab), findsOneWidget);
+      expect(find.byType(ScheduleTab), findsOneWidget);
       expect(router.canPop(), isFalse);
     });
 

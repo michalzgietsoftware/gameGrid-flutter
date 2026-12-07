@@ -5,6 +5,7 @@ import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
 import 'services/league_service.dart';
+import 'services/match_service.dart';
 import 'services/preferences_service.dart';
 import 'services/schedule_service.dart';
 import 'services/team_service.dart';
@@ -23,6 +24,7 @@ class AppDependencies {
     required this.leagues,
     required this.teams,
     required this.schedule,
+    required this.matches,
   });
 
   final PreferencesService preferences;
@@ -41,6 +43,9 @@ class AppDependencies {
 
   /// Schedule generation for a league (see `ScheduleService`, S31).
   final ScheduleService schedule;
+
+  /// Match data for a league (see `MatchService`, S33).
+  final MatchService matches;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

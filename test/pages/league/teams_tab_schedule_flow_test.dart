@@ -10,12 +10,13 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/models/team.dart';
-import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/schedule_generate_section.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_match_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_schedule_service.dart';
 import '../../fakes/fake_team_service.dart';
@@ -44,6 +45,7 @@ Future<GoRouter> _pump(
   WidgetTester tester, {
   required FakeLeagueService leagues,
   required FakeScheduleService schedule,
+  FakeMatchService? matches,
 }) async {
   final deps = fakeDependencies(
     preferences: FakePreferencesService(),
@@ -52,6 +54,7 @@ Future<GoRouter> _pump(
     leagues: leagues,
     teams: FakeTeamService(teams: _fourTeams()),
     schedule: schedule,
+    matches: matches,
   );
   final router = createRouter();
   await tester.pumpWidget(
@@ -89,8 +92,15 @@ void main() {
     (tester) async {
       final leagues = FakeLeagueService(leagues: [_league()]);
       final schedule = FakeScheduleService()..matchesCreated = 12;
-      final router = await _pump(tester, leagues: leagues, schedule: schedule);
+      final matches = FakeMatchService();
+      final router = await _pump(
+        tester,
+        leagues: leagues,
+        schedule: schedule,
+        matches: matches,
+      );
       final loadsBefore = leagues.recorder.countOf('getMine');
+      final matchLoadsBefore = matches.recorder.countOf('listByLeague');
       expect(_selectedTab(tester), 0);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
@@ -103,8 +113,9 @@ void main() {
         '/leagues/l1?tab=schedule',
       );
       expect(_selectedTab(tester), 1);
-      expect(find.byType(LeagueScheduleTab), findsOneWidget);
+      expect(find.byType(ScheduleTab), findsOneWidget);
       expect(leagues.recorder.countOf('getMine'), loadsBefore + 1);
+      expect(matches.recorder.countOf('listByLeague'), matchLoadsBefore + 1);
     },
   );
 

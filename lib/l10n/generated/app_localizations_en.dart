@@ -489,4 +489,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scheduleInfoBody =>
       'Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.';
+
+  @override
+  String get scheduleEmpty =>
+      'Schedule will be available after generating the match calendar.';
+
+  @override
+  String get scheduleDateFrom => 'Date from';
+
+  @override
+  String get scheduleDateTo => 'Date to';
+
+  @override
+  String get scheduleNoMatchesInRange =>
+      'No matches in the selected date range. Change the filters to display the schedule.';
+
+  @override
+  String get matchPlanned => 'Planned';
+
+  @override
+  String get matchFinished => 'Finished';
+
+  @override
+  String get matchVs => 'vs';
 }

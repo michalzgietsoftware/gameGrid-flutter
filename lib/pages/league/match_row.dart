@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../components/team_avatar.dart';
+import '../../design/component_tokens.dart';
+import '../../design/tokens.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../models/match.dart';
+
+/// One match on the Schedule tab (S33): local date and time, home team, score or "vs" (with the set
+/// list for a finished match), away team and the status pill. Row tap is wired by S36.
+///
+/// Date and time use the active locale. The layout holds at 320 dp: the header wraps, and the team
+/// names wrap inside their half of the row.
+class MatchRow extends StatelessWidget {
+  const MatchRow({super.key, required this.match});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final when = match.scheduledAt.toLocal();
+    final finished = match.status == MatchStatus.finished;
+    final hasResult =
+        finished && match.homeScore != null && match.awayScore != null;
+    final sets = match.setScores?.sets ?? const [];
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '${DateFormat.yMMMEd(locale).format(when)}, '
+                  '${DateFormat.Hm(locale).format(when)}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                MatchStatusPill(match.status),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: _TeamSide(team: match.homeTeam, alignEnd: false),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  child: Text(
+                    hasResult
+                        ? '${match.homeScore}:${match.awayScore}'
+                        : l10n.matchVs,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _TeamSide(team: match.awayTeam, alignEnd: true),
+                ),
+              ],
+            ),
+            if (hasResult && sets.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                sets.map((set) => '${set.home}:${set.away}').join(', '),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Team logo and name on one side of the score. The away side mirrors the home side.
+class _TeamSide extends StatelessWidget {
+  const _TeamSide({required this.team, required this.alignEnd});
+
+  final MatchTeam team;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = Flexible(
+      child: Text(
+        team.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        textAlign: alignEnd ? TextAlign.end : TextAlign.start,
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(fontWeight: FontWeight.w600),
+      ),
+    );
+    final avatar = TeamAvatar(logoUrl: team.logoUrl, size: AppLayout.logoSize);
+    return Row(
+      mainAxisAlignment: alignEnd
+          ? MainAxisAlignment.end
+          : MainAxisAlignment.start,
+      children: alignEnd
+          ? [name, const SizedBox(width: AppSpacing.xs), avatar]
+          : [avatar, const SizedBox(width: AppSpacing.xs), name],
+    );
+  }
+}
+
+/// Status pill of a match: a coloured dot and the label, so the status reads without colour. Also
+/// used by the legend on the Schedule tab.
+class MatchStatusPill extends StatelessWidget {
+  const MatchStatusPill(this.status, {super.key});
+
+  final MatchStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (label, color) = switch (status) {
+      MatchStatus.scheduled => (l10n.matchPlanned, AppColors.planned),
+      MatchStatus.finished => (l10n.matchFinished, AppColors.finished),
+    };
+    final theme = Theme.of(context);
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceVariant(context),
+          border: Border.all(color: AppColors.border(context)),
+          borderRadius: BorderRadius.circular(AppComponentTokens.chipRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: const SizedBox(width: 8, height: 8),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.textPrimary(context),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
