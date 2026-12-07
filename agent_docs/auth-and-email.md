@@ -4,7 +4,7 @@
 
 - Email + password (and later OAuth) through `supabase_flutter`; session persisted by the SDK.
 - A signup trigger creates the `profiles` row (migration `create_profile_on_signup_trigger`).
-- Local config: `supabase/config.toml` (`[auth]`, `[auth.email]`). Local emails land in Inbucket (Mailpit) at the port from `config.toml`.
+- Local config: `supabase/config.toml` (`[auth]`, `[auth.email]`). Local emails land in Mailpit (the container is still named `supabase_inbucket_*`), UI at http://127.0.0.1:54324. `enable_confirmations = true` locally (as in production): a new account gets a verification mail and cannot sign in before clicking it. With `false` Supabase signs the user in at once and sends no mail. After changing `config.toml` restart the stack (`mise run db-stop && mise run db-start`).
 - Redirect URLs (site URL, additional redirect URLs) must list the web host and the mobile deep-link scheme; set them in the dashboard for production.
   The list per environment, and the mobile deep link `io.gamegrid.app://auth-callback`, are in `docs/auth-redirect-urls.md` (S15).
 
