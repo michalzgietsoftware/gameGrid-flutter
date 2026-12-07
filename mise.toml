@@ -1,0 +1,45 @@
+# Dev tasks for gameGrid-flutter. Run `mise tasks` to list them.
+# Flutter SDK and Docker are expected on PATH (not managed here); the Supabase CLI is installed per machine.
+[env]
+_.file = { path = ".env", redact = true }
+
+[tasks.db-start]
+description = "Start local Supabase (Docker) and apply migrations"
+run = "supabase start"
+
+[tasks.db-stop]
+description = "Stop local Supabase"
+run = "supabase stop"
+
+[tasks.db-reset]
+description = "Recreate the local database from migrations (and seed.sql if present)"
+run = "supabase db reset"
+
+[tasks.db-test]
+description = "Run pgTAP tests in supabase/tests"
+run = "supabase test db"
+
+[tasks.db-status]
+description = "Show local Supabase URLs and keys"
+run = "supabase status"
+
+[tasks.run]
+description = "Run the app with values from .env (extra args go to flutter run)"
+run = "scripts/run_dev.sh"
+
+[tasks.analyze]
+run = "flutter analyze"
+
+[tasks.test]
+run = "flutter test"
+
+[tasks.format]
+run = "dart format ."
+
+[tasks.audit]
+description = "Repo hygiene checks (CLAUDE.md maps, file sizes, specs)"
+run = ["scripts/audit_claude_md.sh", "scripts/loc_check.sh", "scripts/check_specs.sh"]
+
+[tasks.check]
+description = "Everything CI runs, locally"
+depends = ["format", "analyze", "test", "audit", "db-test"]
