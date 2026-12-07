@@ -15,6 +15,14 @@ run = "supabase stop"
 description = "Recreate the local database from migrations (and seed.sql if present)"
 run = "supabase db reset"
 
+[tasks.db-demo]
+description = "Load DEV ONLY demo data (supabase/demo_data.sql, idempotent) into the running local stack; needs db-start"
+run = "scripts/demo_data.sh"
+
+[tasks.db-reset-demo]
+description = "Recreate the local database from migrations, then load the demo data (DEV ONLY)"
+run = ["supabase db reset", "scripts/demo_data.sh"]
+
 [tasks.db-test]
 description = "Run pgTAP tests in supabase/tests"
 run = "supabase test db"

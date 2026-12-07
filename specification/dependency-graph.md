@@ -43,6 +43,7 @@ flowchart LR
     S21["S21 League detail shell and tabs"]
     S22["S22 League lifecycle rules (pure Dart)"]
     S23["S23 Archive and delete league actions"]
+    S82["S82 Demo data mise task for UI review"]
   end
   subgraph v0_4_0["v0.4.0 Teams & Schedule"]
     S25["S25 Team model and TeamService"]
@@ -180,6 +181,9 @@ flowchart LR
   S19 --> S20
   S19 --> S21
   S19 --> S23
+  S19 --> S82
+  S79 --> S82
+  S72 --> S82
   S21 --> S26
   S21 --> S33
   S21 --> S40
@@ -277,7 +281,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1) |
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2) |
 | 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0), S80 (v0.1.1) |
-| 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0) |
+| 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0) |
 | 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0) |

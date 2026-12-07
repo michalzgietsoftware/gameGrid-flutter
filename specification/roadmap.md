@@ -17,7 +17,7 @@ v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/t
 v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app wiring, the test gaps closed, a dev component gallery with a local run task and the referee app look (palette, bundled Roboto, component format).  (4 specs)
 v0.1.2  <- Version footer: every page shows the app version from the git tag of the built commit and the environment under test.  (1 spec)
 v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
-v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete.  (6 specs)
+v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete, plus a demo-data task for UI review.  (7 specs)
 v0.4.0  <- Teams and schedule at parity.  (8 specs)
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (7 specs)
@@ -27,7 +27,7 @@ v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; cont
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-79 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+80 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -149,6 +149,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S21 | League detail shell and tabs | `2026-12-06_1040-league-detail-shell-and-tabs.md` | Done | deps: S18, S07, S19 |
 | S22 | League lifecycle rules (pure Dart) | `2026-12-06_1045-league-lifecycle-rules-domain.md` | Done | deps: S18, S08 |
 | S23 | Archive and delete league actions | `2026-12-06_1050-archive-and-delete-league.md` | Done | deps: S19, S22, S07 |
+| S82 | Demo data mise task for UI review | `2026-12-07_1200-demo-data-mise-task.md` | Done | deps: S79, S72, S19; NEW: v0.3.0, owner request 2026-12-07 |
 
 **Exit criteria:**
 

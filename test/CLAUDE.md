@@ -43,6 +43,7 @@ components/user_menu_test.dart - UserMenu (S17): email label and disabled header
 components/version_footer_test.dart - VersionFooter: label, selectable, EN and PL semantics label, `unknown` without APP_VERSION, wraps at 320 dp
 domain/build_info_test.dart - BuildInfo: exact tag, ahead of tag, dev-suffixed tag, dirty, bare sha, unknown, empty
 scripts/version_sh_test.dart - scripts/version.sh in a temp git repo: unknown without commits, tag, ahead, dirty, bare sha (skipped without git)
+scripts/demo_data_test.dart - S82 demo data: supabase/demo_data.sql fixed ids, idempotency markers, no hosted URLs or keys, not in config.toml or the migrations; scripts/demo_data.sh executable, and with stubbed docker/supabase on PATH: clear failures (docker or supabase missing, stack down, psql failure), SQL piped to docker exec psql, accounts printed without keys
 components/breakpoints_test.dart - isWide threshold at 840 dp
 components/error_view_test.dart - ErrorView: one message per AppError subtype, Conflict generic message, Retry callback
 components/app_error_message_test.dart - appErrorMessage per ConflictKind: the three lifecycle kinds in EN and PL, other kinds fall back to the generic conflict text (EN and PL)

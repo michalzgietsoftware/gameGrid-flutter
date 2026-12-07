@@ -42,6 +42,14 @@ flutter run --dart-define-from-file=config/env.local.json
 
 The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME` from repository variables (see `agent_docs/ci-cd.md`).
 
+### Demo data for UI review (S82, DEV ONLY)
+
+`mise run db-demo` runs `scripts/demo_data.sh`, which applies `supabase/demo_data.sql` inside the local DB container (`docker exec -i supabase_db_gamegrid psql ... ON_ERROR_STOP=1`; the container name comes from `project_id` in `supabase/config.toml`). It needs the local stack up (`mise run db-start`) and fails with a clear message when Docker, the supabase CLI or the stack is missing. `mise run db-reset-demo` runs `supabase db reset` first, then the same script. The SQL is idempotent (demo leagues are deleted by fixed id, then re-inserted) and ends with a verification block that rolls back the whole run if the lifecycle triggers give another status.
+
+Local test accounts (password `devpassword123` for all, never used on hosted projects): `demo-owner@example.com` (12 leagues in every status, long names, public leagues, two archived leagues that the app must not list), `demo-empty@example.com` (no leagues, empty state) and `dev-owner@example.com` (the three seed leagues). The script prints them and never prints keys or tokens.
+
+Caveat: public demo leagues break the pgTAP row counts. Run `mise run db-reset` before `mise run db-test` (a `db-reset-demo` or `db-demo` run leaves the demo rows in place). The file is not in `config.toml [db.seed]`, so `db reset` never loads it on its own.
+
 ### Android emulator / phone (`adb reverse`)
 
 `SUPABASE_URL` is `http://127.0.0.1:54321`, which inside an Android emulator or on a phone points at the device, not at the host. `run_local.sh` fixes this itself: for every device that `adb devices` lists as `device` it runs `adb -s <serial> reverse tcp:<API port> tcp:<API port>` (port taken from `API_URL`, default 54321). Needs: Android platform-tools (`adb` on `PATH`, or under `$ANDROID_HOME`, `$ANDROID_SDK_ROOT` or `$HOME/Android/Sdk`), a USB-debugging phone or a running emulator, and the local stack running. The reverse lasts until the device or the adb server restarts; run `mise run run-local` again to re-create it. Without adb, a `-d` naming an emulator or android device prints a warning; a failed `adb reverse` is a warning too and never stops the run. Manual fallback: `adb reverse tcp:54321 tcp:54321`.

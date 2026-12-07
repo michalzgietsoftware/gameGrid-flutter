@@ -26,6 +26,9 @@ flutter gen-l10n                              # regenerate lib/l10n/generated (c
 supabase start                                # local backend (Docker)
 mise run db-start && mise run run-local -- -d chrome   # local backend, then the app against it (ENV_NAME=local, no keys copied)
 scripts/run_local.sh [-d chrome]              # same as run-local without mise (needs supabase start)
+mise run db-demo                              # DEV ONLY: demo users and leagues (supabase/demo_data.sql) into the running local stack
+mise run db-reset-demo                        # DEV ONLY: supabase db reset, then db-demo
+scripts/demo_data.sh                          # what db-demo runs (docker exec psql; needs the local stack up)
 supabase db reset                             # re-apply all migrations from zero
 supabase test db                              # pgTAP tests in supabase/tests/
 supabase db push                              # production only, via the supabase-deploy workflow
@@ -53,7 +56,7 @@ test/            # mirrors lib/
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, run_dev.sh, run_local.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, run_dev.sh, run_local.sh, demo_data.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): SPA redirect, headers, edge function stubs
