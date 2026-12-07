@@ -5,7 +5,7 @@
 ## File map
 
 ```
-routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, authCallback, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery, splash; `leaguePath(id)` builds `/leagues/<id>` with the id encoded; `leagueTabPath(id, tab)` adds `?tab=`; query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
+routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, authCallback, profile, dashboard, league, match, policyVolleyref, policyVolleyrefPl, devGallery, splash; `leaguePath(id)` builds `/leagues/<id>` with the id encoded; `leagueTabPath(id, tab)` adds `?tab=`; `backPathFor(location)` is the one table of back targets (`/leagues/<id>` -> dashboard, else null; AppScaffold's back overlay is shown only for a non-null result); query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
 app_router.dart - createRouter({refresh, redirect, enableDevGallery, localeController}): GoRouter with the full route table, /dashboard (DashboardPage, S19), /leagues/:leagueId (LeagueDetailPage, S21, tab from `?tab=`), /splash (SplashPage), /update-password (UpdatePasswordPage), /auth/callback (AuthCallbackPage, S15), NotFoundPage as errorBuilder; /dev/gallery registered only when enableDevGallery is true; RedirectFn typedef
 auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPending}) (the S11 redirect rules: unknown -> /splash, protected -> /login?redirect=, signed-in auth pages -> /dashboard) and safeRedirectPath(raw) (open-redirect check for the redirect value, shared with S12)
 ```

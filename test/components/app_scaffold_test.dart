@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/components/app_scaffold.dart';
 import 'package:game_grid/components/app_top_bar.dart';
+import 'package:game_grid/components/back_overlay_button.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/design/backdrop.dart';
 import 'package:game_grid/design/tokens.dart';
@@ -172,9 +173,22 @@ void main() {
     expect(find.byKey(_bodyKey), findsOneWidget);
   });
 
-  testWidgets('back button in the plain app bar when backPath is set', (
+  testWidgets('no app bar without a title or actions, even with backPath', (
     tester,
   ) async {
+    await _pumpAt(
+      tester,
+      const Size(800, 800),
+      showTopBar: false,
+      title: null,
+      backPath: '/x',
+    );
+
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+  });
+
+  testWidgets('plain app bar has no leading back button', (tester) async {
     await _pumpAt(
       tester,
       const Size(800, 800),
@@ -182,24 +196,102 @@ void main() {
       backPath: '/x',
     );
 
-    expect(find.byType(AppTopBar), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byIcon(Icons.arrow_back),
+      ),
+      findsNothing,
+    );
     expect(find.byTooltip('Back'), findsOneWidget);
   });
 
-  testWidgets('no back button in the plain app bar without backPath', (
-    tester,
-  ) async {
-    await _pumpAt(tester, const Size(800, 800), showTopBar: false);
+  group('back button overlay', () {
+    testWidgets('absent without backPath, with either app bar', (tester) async {
+      await _pumpAt(tester, const Size(800, 800));
+      expect(find.byType(BackOverlayButton), findsNothing);
 
-    expect(find.byTooltip('Back'), findsNothing);
-  });
+      await _pumpAt(tester, const Size(800, 800), showTopBar: false);
+      expect(find.byType(BackOverlayButton), findsNothing);
+    });
 
-  testWidgets('back button with the top bar and a 320 dp width', (
-    tester,
-  ) async {
-    await _pumpAt(tester, const Size(320, 640), backPath: '/x');
+    for (final showTopBar in [true, false]) {
+      testWidgets(
+        'shown in the side margin at the top with ${showTopBar ? 'top bar' : 'plain app bar'}',
+        (tester) async {
+          await _pumpAt(
+            tester,
+            const Size(800, 800),
+            showTopBar: showTopBar,
+            backPath: '/x',
+          );
 
-    expect(tester.takeException(), isNull);
-    expect(find.byTooltip('Back'), findsOneWidget);
+          // 800 dp: the column is the full width, so the body is clearance-shifted.
+          final button = tester.getRect(find.byType(BackOverlayButton));
+          final body = tester.getRect(find.byKey(_bodyKey));
+          expect(button.left, backButtonInset);
+          expect(button.top, body.top - backButtonClearance + backButtonInset);
+          expect(button.width, backButtonExtent);
+          expect(find.byTooltip('Back'), findsOneWidget);
+        },
+      );
+    }
+
+    // The body keeps its size and horizontal position; only a narrow viewport moves it down, past
+    // the button. Wide viewports (body left edge past the button) get zero clearance.
+    final clearanceAt = {
+      const Size(320, 640): backButtonClearance,
+      const Size(600, 800): backButtonClearance,
+      const Size(800, 800): backButtonClearance,
+      const Size(1400, 900): 0.0,
+      const Size(1900, 1000): 0.0,
+    };
+    testWidgets(
+      'body keeps its layout without the button where clearance is zero',
+      (tester) async {
+        for (final entry in clearanceAt.entries) {
+          final size = entry.key;
+          await _pumpAt(tester, size);
+          final without = tester.getRect(find.byKey(_bodyKey));
+          final footerWithout = tester.getRect(find.text('v0.1.2 · local'));
+
+          await _pumpAt(tester, size, backPath: '/x');
+          final withBack = tester.getRect(find.byKey(_bodyKey));
+          final footerWith = tester.getRect(find.text('v0.1.2 · local'));
+          final button = tester.getRect(find.byType(BackOverlayButton));
+
+          final shift = entry.value;
+          expect(withBack.left, without.left, reason: '$size');
+          expect(withBack.width, without.width, reason: '$size');
+          expect(withBack.top, without.top + shift, reason: '$size');
+          expect(footerWith, footerWithout, reason: '$size');
+          if (shift == 0) {
+            expect(withBack, without, reason: '$size');
+          } else {
+            // Content starts below the button, so nothing intersects it.
+            expect(
+              withBack.top,
+              greaterThanOrEqualTo(button.bottom),
+              reason: '$size',
+            );
+            expect(button.overlaps(withBack), isFalse, reason: '$size');
+          }
+        }
+      },
+    );
+
+    testWidgets('does not overflow at 320 dp with a long title', (
+      tester,
+    ) async {
+      await _pumpAt(
+        tester,
+        const Size(320, 640),
+        title: 'Bardzo długa nazwa ligi siatkówki amatorskiej',
+        backPath: '/x',
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('Back'), findsOneWidget);
+    });
   });
 }

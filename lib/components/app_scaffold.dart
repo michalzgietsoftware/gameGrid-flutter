@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../design/backdrop.dart';
 import '../design/tokens.dart';
 import 'app_top_bar.dart';
+import 'back_overlay_button.dart';
 import 'version_footer.dart';
 
 /// Page chrome shared by every screen: app bar, painted backdrop (or the flat
@@ -37,7 +40,8 @@ class AppScaffold extends StatelessWidget {
   /// False for pages without the top bar: landing, policies, error and dev pages.
   final bool showTopBar;
 
-  /// Location of the back button in the app bar (S17 backtrack). Null means no back button.
+  /// Location of the back button overlaid on the content (S17 backtrack 15). Null means no back
+  /// button. Set only by pages that have a parent route (see `Routes.backPathFor`).
   final String? backPath;
 
   @override
@@ -52,24 +56,7 @@ class AppScaffold extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppLayout.maxContentWidth,
-                    ),
-                    // Expands the body to the full available height and width.
-                    child: SizedBox.expand(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.gutter,
-                        ),
-                        child: body,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              Expanded(child: _content()),
               const VersionFooter(),
             ],
           ),
@@ -78,16 +65,64 @@ class AppScaffold extends StatelessWidget {
     );
   }
 
-  PreferredSizeWidget? _appBar() {
+  /// The centred body column, plus the back button over the viewport's top-left corner.
+  ///
+  /// The button sits in the side margin, left of the column, so it does not change the body's
+  /// layout while the column leaves room for it (body left edge at or past
+  /// [backButtonRight]). On a narrow viewport the body's left edge is inside the button's column,
+  /// so the body gets a [backButtonClearance] top inset: content then starts below the button.
+  Widget _content() {
     final back = backPath;
-    if (showTopBar) {
-      return AppTopBar(title: title, actions: actions, backPath: back);
-    }
-    if (title == null && actions.isEmpty && back == null) return null;
-    return AppBar(
-      leading: back == null ? null : TopBarBackButton(path: back),
-      title: title == null ? null : Text(title!),
-      actions: actions,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final clearance = back == null
+            ? 0.0
+            : _backClearance(constraints.maxWidth);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppLayout.maxContentWidth,
+                ),
+                // Expands the body to the full available height and width.
+                child: SizedBox.expand(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.gutter,
+                      clearance,
+                      AppSpacing.gutter,
+                      0,
+                    ),
+                    child: body,
+                  ),
+                ),
+              ),
+            ),
+            if (back != null)
+              Positioned(
+                top: backButtonInset,
+                left: backButtonInset,
+                child: BackOverlayButton(path: back),
+              ),
+          ],
+        );
+      },
     );
+  }
+
+  /// Top inset of the body for a viewport of [width] dp: [backButtonClearance] when the body's
+  /// left edge (the centred column plus the gutter) is inside the button's column, else zero.
+  static double _backClearance(double width) {
+    final column = math.min(width, AppLayout.maxContentWidth);
+    final bodyLeft = (width - column) / 2 + AppSpacing.gutter;
+    return bodyLeft < backButtonRight ? backButtonClearance : 0;
+  }
+
+  PreferredSizeWidget? _appBar() {
+    if (showTopBar) return AppTopBar(title: title, actions: actions);
+    if (title == null && actions.isEmpty) return null;
+    return AppBar(title: title == null ? null : Text(title!), actions: actions);
   }
 }

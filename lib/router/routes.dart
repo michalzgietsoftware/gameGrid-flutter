@@ -36,6 +36,18 @@ abstract class Routes {
   /// Route pattern with the `:matchId` path parameter.
   static const String match = '/matches/:matchId';
 
+  /// The parent location of [location], or null when the route has none (the back button of the
+  /// content overlay is shown only for a non-null result). League pages return [dashboard]; the
+  /// query and the fragment are ignored.
+  static String? backPathFor(String location) {
+    final segments = Uri.parse(location).pathSegments
+        .where((segment) => segment.isNotEmpty)
+        .toList();
+    // `/leagues/<id>`: the league page and its tabs (the tab is a query, so it is ignored here).
+    if (segments.length == 2 && segments[0] == 'leagues') return dashboard;
+    return null;
+  }
+
   /// Query parameter that selects a tab on the league page.
   static const String leagueTabQuery = 'tab';
 

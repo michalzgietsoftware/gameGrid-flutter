@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/components/back_overlay_button.dart';
+import 'package:game_grid/components/error_view.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/domain/build_info.dart';
@@ -9,6 +11,7 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
+import 'package:game_grid/pages/league/league_header.dart';
 import 'package:game_grid/pages/league/league_tabs.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
@@ -354,6 +357,13 @@ void main() {
       final router = await _pump(tester, location: '/leagues/l1');
 
       expect(find.byTooltip('Back'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.arrow_back),
+        ),
+        findsNothing,
+      );
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
@@ -377,6 +387,68 @@ void main() {
 
       expect(find.byTooltip('Back'), findsNothing);
     });
+  });
+
+  group('back button clearance', () {
+    // Narrow widths move the content below the button; 1400 dp keeps the side margin free.
+    for (final width in [320.0, 600.0, 800.0, 1400.0]) {
+      testWidgets('nothing intersects the back button at ${width.toInt()} dp', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await _pump(tester, location: '/leagues/l1');
+        final button = tester.getRect(find.byType(BackOverlayButton));
+        expect(
+          button.overlaps(
+            tester.getRect(
+              find.descendant(
+                of: find.byType(LeagueHeader),
+                matching: find.text('Summer Cup'),
+              ),
+            ),
+          ),
+          isFalse,
+          reason: 'league name',
+        );
+        expect(
+          button.overlaps(tester.getRect(find.byType(TabBar))),
+          isFalse,
+          reason: 'tab bar',
+        );
+
+        await _pump(
+          tester,
+          location: '/leagues/abc',
+          leagues: FakeLeagueService(leagues: [_league()])
+            ..getMineError = const NotFound(),
+        );
+        expect(
+          tester
+              .getRect(find.byType(BackOverlayButton))
+              .overlaps(tester.getRect(find.text('League not found.'))),
+          isFalse,
+          reason: 'not found',
+        );
+
+        await _pump(
+          tester,
+          location: '/leagues/l1',
+          leagues: FakeLeagueService(leagues: [_league()])
+            ..getMineError = const Network(),
+        );
+        expect(
+          tester
+              .getRect(find.byType(BackOverlayButton))
+              .overlaps(tester.getRect(find.byType(ErrorView))),
+          isFalse,
+          reason: 'error',
+        );
+      });
+    }
   });
 
   group('layout', () {

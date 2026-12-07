@@ -20,44 +20,18 @@ final ButtonStyle _topBarButton = TextButton.styleFrom(
 /// Height of the thin separator between the app name and the page title.
 const double _separatorHeight = 20;
 
-/// Back button in the leading slot. Pages open with `context.go`, so the AppBar has no route to
-/// pop: the button goes to [path] instead. Shown only when a page sets `backPath`.
-class TopBarBackButton extends StatelessWidget {
-  const TopBarBackButton({super.key, required this.path});
-
-  /// The in-app location the button opens.
-  final String path;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      tooltip: AppLocalizations.of(context).topBarBack,
-      onPressed: () => context.go(path),
-    );
-  }
-}
-
 /// The top bar of every page built with `AppScaffold` (S17, SCR-TOPBAR). An AppBar replacement.
 ///
-/// Left: [backPath] as a back button when set, then the logo and app name (link to `/`), then the
-/// page [title] when there is one, separated from the app name. Right: [actions], then the user
-/// menu when signed in, otherwise the Sign In button and, when `flags.registerAccount` is on, the
-/// Sign Up button. Rebuilds on every session change.
+/// Left: the logo and app name (link to `/`), then the page [title] when there is one, separated
+/// from the app name. The back button is not here: `AppScaffold` overlays it on the content.
+/// Right: [actions], then the user menu when signed in, otherwise the Sign In button and, when
+/// `flags.registerAccount` is on, the Sign Up button. Rebuilds on every session change.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const AppTopBar({
-    super.key,
-    this.title,
-    this.actions = const [],
-    this.backPath,
-  });
+  const AppTopBar({super.key, this.title, this.actions = const []});
 
   /// Already localised by the caller.
   final String? title;
   final List<Widget> actions;
-
-  /// Location of the back button. Null means no back button.
-  final String? backPath;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -73,9 +47,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             ? session.user
             : null;
         final l10n = AppLocalizations.of(context);
-        final back = backPath;
         return AppBar(
-          leading: back == null ? null : TopBarBackButton(path: back),
           title: _Brand(title: title),
           actions: [
             ...actions,

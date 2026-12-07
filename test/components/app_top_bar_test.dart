@@ -212,12 +212,27 @@ void main() {
     });
   });
 
-  group('back button', () {
+  group('back button overlay (not in the top bar)', () {
     testWidgets('absent without backPath', (tester) async {
       await _pumpBar(tester, _deps(), title: 'Dashboard');
 
       expect(find.byIcon(Icons.arrow_back), findsNothing);
       expect(find.byTooltip('Back'), findsNothing);
+    });
+
+    testWidgets('the top bar has no leading back button, even with backPath', (
+      tester,
+    ) async {
+      await _pumpBar(tester, _deps(), title: 'Dashboard', backPath: '/login');
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.arrow_back),
+        ),
+        findsNothing,
+      );
+      expect(find.byTooltip('Back'), findsOneWidget);
     });
 
     testWidgets('shown with backPath and goes to that path on tap', (

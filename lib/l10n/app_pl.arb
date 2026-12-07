@@ -109,7 +109,7 @@
   "languagePolish": "Polski",
   "landingTagline": "Najprostszy sposób na prowadzenie ligi siatkówki.",
   "landingGetStarted": "Zacznij",
-  "topBarBack": "Wstecz",
+  "backButtonTooltip": "Wstecz",
   "topBarSignIn": "Zaloguj",
   "topBarSignUp": "Rejestracja",
   "userMenuAccount": "Moje konto",

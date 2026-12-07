@@ -102,7 +102,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
         final league = _controller.league;
         return AppScaffold(
           title: league?.name ?? l10n.leagueTitle,
-          backPath: Routes.dashboard,
+          // The parent route comes from the route table, the one source for back targets.
+          backPath: Routes.backPathFor(Routes.leaguePath(widget.leagueId)),
           body: _body(context, league),
         );
       },

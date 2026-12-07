@@ -239,7 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landingGetStarted => 'Get Started';
 
   @override
-  String get topBarBack => 'Back';
+  String get backButtonTooltip => 'Back';
 
   @override
   String get topBarSignIn => 'Sign In';

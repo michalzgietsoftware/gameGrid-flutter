@@ -238,7 +238,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get landingGetStarted => 'Zacznij';
 
   @override
-  String get topBarBack => 'Wstecz';
+  String get backButtonTooltip => 'Wstecz';
 
   @override
   String get topBarSignIn => 'Zaloguj';
