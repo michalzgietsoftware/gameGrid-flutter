@@ -1,0 +1,35 @@
+import 'package:flutter/widgets.dart';
+
+import 'services/preferences_service.dart';
+
+/// Every service the UI may reach, built once in `main.dart` and passed down.
+///
+/// Holds abstract service interfaces only, so tests substitute fakes. Feature specs add their
+/// service interfaces here. There is no service locator: nothing reads this from a global.
+class AppDependencies {
+  const AppDependencies({required this.preferences});
+
+  final PreferencesService preferences;
+}
+
+/// Exposes [AppDependencies] to the widget tree. Read it with [Dependencies.of].
+class Dependencies extends InheritedWidget {
+  const Dependencies({
+    super.key,
+    required this.dependencies,
+    required super.child,
+  });
+
+  final AppDependencies dependencies;
+
+  /// The [AppDependencies] of the nearest [Dependencies] ancestor. Throws if there is none.
+  static AppDependencies of(BuildContext context) {
+    final result = context.dependOnInheritedWidgetOfExactType<Dependencies>();
+    assert(result != null, 'No Dependencies ancestor found in the widget tree');
+    return result!.dependencies;
+  }
+
+  @override
+  bool updateShouldNotify(Dependencies oldWidget) =>
+      dependencies != oldWidget.dependencies;
+}

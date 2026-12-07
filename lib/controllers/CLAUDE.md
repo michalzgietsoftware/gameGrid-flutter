@@ -5,6 +5,7 @@
 ## File map
 
 ```
+base_controller.dart - LoadableController mixin: ViewState {idle, loading, ready, error}, AppError? error, run(action) maps Err to error, no notify after dispose
 locale_controller.dart - LocaleController: language override (null = system), persisted under `pref_locale` via PreferencesService
 ```
 

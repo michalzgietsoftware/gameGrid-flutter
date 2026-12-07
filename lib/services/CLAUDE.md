@@ -9,13 +9,14 @@ app_config.dart   - AppConfig: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NA
 supabase_provider.dart - SupabaseProvider: owns the one SupabaseClient (only class reading Supabase.instance); test seam via constructor
 preferences_service.dart - PreferencesService interface (getString/setString/remove) and SharedPreferencesService, the only code importing shared_preferences
 error_mapper.dart - mapError(Object, StackTrace) -> AppError: maps PostgrestException, AuthException, network and timeout errors; anything else -> Unknown
+supabase/         - the only folder for Supabase implementations of the interfaces above (one README.md, then supabase_<area>_service.dart per area); every method returns Future<Result<T>>
 ```
 
-Planned: one abstract interface plus one Supabase implementation per area, e.g. league_repository.dart (interface) and supabase_league_repository.dart; auth_service.dart.
+Planned: one abstract interface per area here, e.g. league_repository.dart (interface), with its Supabase implementation in supabase/ as supabase_league_repository.dart; auth_service.dart.
 
 ## Who calls whom
 
-Controllers -> services (through abstract interfaces). Services -> `supabase_flutter` and `lib/models/`. Services may import `lib/domain/` only for `Result` and `AppError`; they never import controllers, pages or the rule files of `lib/domain/`.
+Controllers -> services (through abstract interfaces). Services (`supabase/`, `supabase_provider.dart`, `error_mapper.dart`) -> `supabase_flutter`, and `lib/models/`. Nothing outside `lib/services/` imports `supabase_flutter`. Services may import `lib/domain/` only for `Result` and `AppError`; they never import controllers, pages or the rule files of `lib/domain/`.
 
 ## Invariants
 

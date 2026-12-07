@@ -15,10 +15,14 @@ components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (
 components/breakpoints_test.dart - isWide threshold at 840 dp
 design/app_theme_test.dart - light and dark themes build and differ in brightness
 controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via an in-memory FakePreferencesService (defined in the test file)
+controllers/base_controller_test.dart - LoadableController: idle, loading -> ready, loading -> error, clears error, dispose safety
+helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of returns the injected deps
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
+fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
+helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
 ```
 
-Planned folders: fakes (shared fake services, once two tests need the same fake).
+Planned folders: fakes (more shared fake services, once two tests need the same fake; a fake service implements its interface and records calls through CallRecorder).
 
 ## Who calls whom
 

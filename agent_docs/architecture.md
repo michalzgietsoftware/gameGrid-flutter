@@ -16,6 +16,26 @@ pages (views) -> controllers (ChangeNotifier) -> services (Supabase) / domain (p
 
 Constructor injection only. `main.dart` builds the concrete services, creates controllers, passes them down (via `GameGridApp` and route builders). Tests construct controllers with fakes. No service locator, no `GlobalKey` access to controllers.
 
+## Service and fake pattern
+
+- An abstract interface in `lib/services/` (e.g. league_repository.dart). The Supabase implementation in `lib/services/supabase/` (e.g. supabase_league_repository.dart) is the code importing `supabase_flutter` for that area; nothing outside `lib/services/` imports it.
+- Every service method returns `Future<Result<T>>` (`lib/domain/result.dart`); a thrown error becomes `Err(mapError(e, st))` (see `error-codes.md`).
+- `lib/app_dependencies.dart`: `AppDependencies` holds the service interfaces; `Dependencies.of(context)` reads them from an `InheritedWidget`. Wiring lands with the first feature spec: `main.dart` will build the concrete services and provide them through `Dependencies`; until then nothing reads it in the app. No GlobalKey, no service locator.
+- Fakes: hand-written classes in `test/fakes/` implementing the interface and recording calls through `CallRecorder`. Helpers `ok`, `okVoid`, `err` build results. Mocks (`mocktail`) are allowed for a single test.
+- Widget tests use `pumpApp(tester, child, deps: ..., locale: ...)` from `test/helpers/pump_app.dart`.
+
+## Controller lifecycle
+
+- A controller is a `ChangeNotifier` that mixes in `LoadableController` (`lib/controllers/base_controller.dart`). Its action calls go through `run(() => service.x())`, which sets `ViewState.loading`, maps `Err` to `error` and notifies.
+- The page `State` creates the controller in `initState` (with the dependencies from `Dependencies.of(context)`), calls `dispose()` in `dispose()`, and listens with `ListenableBuilder`. Nothing else owns the controller.
+- A notification after `dispose` is dropped, so late service results are safe.
+
+## Review checklist
+
+- No `import 'package:supabase_flutter/...'` outside `lib/services/` (per-area implementations live in `lib/services/supabase/`; `lib/main.dart` only if it ever needs it).
+- Services return `Result`; controllers never see raw exceptions.
+- Every new controller has a test with fakes; every new service method has an error-mapping test.
+
 ## State
 
 `ChangeNotifier` for a feature's state, `ValueNotifier` for single values. Views use `ListenableBuilder` / `ValueListenableBuilder`. Each controller exposes explicit loading, error and data state.
