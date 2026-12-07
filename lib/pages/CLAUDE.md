@@ -9,6 +9,8 @@ home_page.dart   - placeholder landing page (shows whether Supabase is configure
 config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names
 placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern
 auth/login_page.dart - LoginPage (S12): email + password form, `?redirect=` (safeRedirectPath, else /dashboard) and `?error=` (plain text in the banner); state in LoginController, created in State from Dependencies.of(context).auth
+auth/register_page.dart - RegisterPage (S13): email, password, confirm form; success state replaces the form with the "check your inbox" text (email shown) and a "Go to sign in" button; no automatic sign-in; state in RegisterController
+auth/auth_error_banner.dart - AuthErrorBanner: failure banner above an auth form, live region; shared by login and register
 splash_page.dart - shown by the auth guard while the session status is unknown (S11): a centred spinner (LoadingView, labelled commonLoading)
 not_found_page.dart - 404 for unknown paths, with a link to the landing page
 dev_gallery_page.dart - DEV ONLY (S79): /dev/gallery, registered only when ENV_NAME=local; StatefulWidget that owns the gallery-local Flat/Painted backdrop ValueNotifier (S80); shows the shared components, theme and the EN/PL/system toggle. English dev strings are allowed in this file and in dev_gallery/ (header comment in each file); every other user-facing string uses l10n

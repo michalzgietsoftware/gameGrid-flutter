@@ -22,6 +22,17 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 | 403 | `Forbidden` |
 | other / missing | `Unknown(cause)` |
 
+### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
+
+Mapped in the service, not in `error_mapper.dart`, because only sign-up has this meaning.
+
+| Signal | `AppError` |
+|---|---|
+| `AuthException.code == 'user_already_exists'`, or the message contains `already registered` (case-insensitive) | `Conflict(emailAlreadyRegistered)` |
+| Success response whose `user.identities` is an EMPTY list (not null): obfuscated success when email confirmation is on | `Conflict(emailAlreadyRegistered)` |
+
+The last row is unverified against the live project (S10 open question, see the S13 Backtrack).
+
 ## Transport
 
 | Exception | `AppError` |
@@ -30,4 +41,4 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 
 ## TODO
 
-- `ConflictKind` has ten values (incl. `businessRuleViolation` for `P0001`) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.
+- `ConflictKind` has eleven values (incl. `businessRuleViolation` for `P0001`) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.

@@ -10,12 +10,13 @@ app_bootstrap_test.dart - bootstrapApp: stored locale restored, flags follow ENV
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
 services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_NAME, validate(); appVersion default `unknown`, validate() unaffected by it
-domain/validators/auth_validators_test.dart - AuthValidators.email (accepted and rejected formats, required), loginPassword (required, no minimum length)
+domain/validators/auth_validators_test.dart - AuthValidators.email (accepted and rejected formats, required), loginPassword (required, no minimum length), password (required, min 8), confirmPassword (required, equality)
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
-services/supabase_auth_service_test.dart - SupabaseAuthService on mocktail GoTrueClient: generic signIn Validation, Network for fetch failures, signUp outcomes and redirect URL, reset Ok for unknown emails, changePassword order and oldPassword Validation, setNewPassword without sign-out, auth event mapping incl. initialSession
+services/supabase_auth_service_test.dart - SupabaseAuthService on mocktail GoTrueClient: generic signIn Validation, Network for fetch failures, signUp outcomes, callback redirect URL (S13), duplicate email (user_already_exists code, message, empty identities), signUp Validation for other 422s, reset Ok for unknown emails, changePassword order and oldPassword Validation, setNewPassword without sign-out, auth event mapping incl. initialSession
+pages/auth/register_page_test.dart - RegisterPage (S13): EN and PL labels, autofill hints, required, too-short and mismatch messages, success state shows the email and "Go to sign in", duplicate-email banner, network banner, Enter submits
 pages/auth/login_page_test.dart - LoginPage (S12): EN and PL labels, ?error= as plain text, required and format messages, rejected login banner, disabled button with spinner while signing in, Enter submits, autofill hints; full app: external and protocol-relative redirects land on /dashboard, in-app redirect lands on its path
 components/app_scaffold_test.dart - AppScaffold gutter and 1100 dp content cap (360 and 1400 dp); painted backdrop by default, flat option, both brightnesses; version footer below the body, no overflow at 320 dp
 components/version_footer_test.dart - VersionFooter: label, selectable, EN and PL semantics label, `unknown` without APP_VERSION, wraps at 320 dp
@@ -34,6 +35,7 @@ design/palette_usage_test.dart - no Color(0x...) literal and no ColorScheme.from
 design/tokens_test.dart - WCAG AA contrast for the success snackbar token and error colours in light and dark
 controllers/locale_controller_test.dart - LocaleController: default null, set/persist/restore via FakePreferencesService
 controllers/session_controller_test.dart - SessionController: unknown -> signedIn -> signedOut, stored user at start, recovery flag, tokenRefreshed, notify only on change, signOut delegates, dispose cancels
+controllers/register_controller_test.dart - RegisterController (S13): validation matrix (order, one submit with all errors, trimmed email), verification-needed and signed-in success, duplicate email, network, generic failure, submit guard (in flight, after success, dispose)
 controllers/login_controller_test.dart - LoginController (S12): valid, invalid email, empty password, short password accepted, trimmed email, Validation -> invalid credentials, Network, generic, submit guard (double submit, dispose), ?error= clipping and clearing
 controllers/base_controller_test.dart - LoadableController: idle, loading -> ready, loading -> error, clears error, dispose safety
 helpers/pump_app_test.dart - pumpApp smoke: EN and PL locales, Dependencies.of returns the injected deps
@@ -44,7 +46,7 @@ fakes/fake_auth_service.dart - FakeAuthService (S10): emit() auth events, settab
 router/app_router_test.dart - route table: every path resolves to its placeholder, unknown path shows NotFoundPage, ?tab= parsed (LeagueTab.fromQuery), /dev/gallery 404 by default and present with enableDevGallery
 router/auth_guard_test.dart - authRedirect table: status x path x flags x recoveryPending (unknown -> splash, public pages while unknown, protected -> login with redirect, signed-in auth pages, register flag, recovery)
 router/safe_redirect_test.dart - safeRedirectPath: accepted in-app paths; rejected protocol-relative, absolute, backslash, scheme, encoded `//`, control and whitespace, over 512, /login, malformed escapes
-router/auth_guard_widget_test.dart - whole app with a fake session: unknown shows SplashPage, signed-out /dashboard lands on /login?redirect=, signed-in /login ends on /dashboard, a session change re-evaluates the location
+router/auth_guard_widget_test.dart - whole app with a fake session: register flag off sends /register to /, on shows RegisterPage; unknown shows SplashPage, signed-out /dashboard lands on /login?redirect=, signed-in /login ends on /dashboard, a session change re-evaluates the location
 helpers/pump_app.dart - pumpApp(tester, child, {deps, locale}): Dependencies + MaterialApp with l10n delegates and AppTheme; default locale EN
 helpers/test_dependencies.dart - fakeDependencies(...): AppDependencies with fakes (FakeAuthService + SessionController); testAppDependencies(): the same with all flags on and a BuildInfo, for whole-tree tests
 branding/launcher_icons_test.dart - generated icons: PNG IHDR sizes of favicon, web and PWA icons (16/192/512, maskable) and iOS 1024 without alpha

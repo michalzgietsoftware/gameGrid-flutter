@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../controllers/locale_controller.dart';
 import '../pages/auth/login_page.dart';
+import '../pages/auth/register_page.dart';
 import '../pages/dev_gallery_page.dart';
 import '../pages/home_page.dart';
 import '../pages/not_found_page.dart';
@@ -66,7 +67,10 @@ GoRouter createRouter({
           error: state.uri.queryParameters[Routes.errorQuery],
         ),
       ),
-      _placeholder(Routes.register),
+      GoRoute(
+        path: Routes.register,
+        builder: (context, state) => const RegisterPage(),
+      ),
       _placeholder(Routes.resetPassword),
       _placeholder(Routes.updatePassword),
       _placeholder(Routes.profile),

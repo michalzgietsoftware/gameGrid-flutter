@@ -7,6 +7,7 @@
 ```
 base_controller.dart - LoadableController mixin: ViewState {idle, loading, ready, error}, AppError? error, run(action) maps Err to error, no notify after dispose
 locale_controller.dart - LocaleController: language override (null = system), persisted under `pref_locale` via PreferencesService
+register_controller.dart - RegisterController (S13): validates email, password (min 8) and confirmation (domain validators, no service call when invalid), submit({email, password, confirm}), one submit in flight and none after success; typed field errors (AuthFieldError), banner RegisterBanner {emailAlreadyRegistered, network, unknown}; succeeded + submittedEmail (verification needed or signed in both succeed)
 login_controller.dart - LoginController (S12): validates email and password (domain validators, no service call when invalid), submit(email, password) -> bool, one submit in flight, banner LoginBanner {invalidCredentials, network, unknown}, `?error=` text clipped to 200 chars
 session_controller.dart - SessionController (S10): SessionStatus {unknown, signedIn, signedOut}, user, recoveryPending; start() once, listens to AuthService.events; signOut(); clearRecoveryPending()
 ```

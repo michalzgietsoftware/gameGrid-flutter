@@ -12,6 +12,7 @@ import '../../domain/validators/auth_validators.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/auth_guard.dart';
 import '../../router/routes.dart';
+import 'auth_error_banner.dart';
 
 /// Widest the login form gets on wide screens.
 const double _formMaxWidth = 420;
@@ -137,7 +138,7 @@ class _LoginPageState extends State<LoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (bannerText != null) ...[
-              _ErrorBanner(text: bannerText),
+              AuthErrorBanner(text: bannerText),
               const SizedBox(height: AppSpacing.md),
             ],
             TextFormField(
@@ -219,27 +220,4 @@ class _LoginPageState extends State<LoginPage> {
         ),
         _ => null,
       };
-}
-
-/// Failure banner above the form. Live region, so screen readers announce it.
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: scheme.errorContainer,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Text(text, style: TextStyle(color: scheme.onErrorContainer)),
-      ),
-    );
-  }
 }

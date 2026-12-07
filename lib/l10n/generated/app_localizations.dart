@@ -313,6 +313,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Build {version}, environment {env}'**
   String versionFooterSemantics(String version, String env);
+
+  /// Title of the register page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get registerTitle;
+
+  /// Label of the confirm password field on the register page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get registerConfirmPassword;
+
+  /// Submit button of the register form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get registerSubmit;
+
+  /// Success state after sign-up: asks the user to confirm the email. {email} is the address the account was created for.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification email to {email}. Click the link to activate your account.'**
+  String registerCheckInbox(String email);
+
+  /// Button in the register success state, and link back to the login page.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to sign in'**
+  String get registerGoToSignIn;
+
+  /// Banner when sign-up is rejected because the email already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'A user with this email address already exists'**
+  String get registerEmailExists;
+
+  /// Field error when a new password is shorter than 8 characters (register and other auth forms that set a password).
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get validationPasswordMin;
+
+  /// Field error when the confirmation differs from the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get validationPasswordsMismatch;
 }
 
 class _AppLocalizationsDelegate

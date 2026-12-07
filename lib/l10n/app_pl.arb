@@ -35,5 +35,40 @@
   "commonCannotUndo": "Tej operacji nie można cofnąć.",
   "appLogoSemantics": "Logo GameGrid",
   "teamAvatarSemantics": "Logo drużyny",
-  "versionFooterSemantics": "Wersja {version}, środowisko {env}"
+  "versionFooterSemantics": "Wersja {version}, środowisko {env}",
+  "registerTitle": "Utwórz konto",
+  "@registerTitle": {
+    "description": "Title of the register page (app bar)."
+  },
+  "registerConfirmPassword": "Powtórz hasło",
+  "@registerConfirmPassword": {
+    "description": "Label of the confirm password field on the register page; also the field name in the required-field message."
+  },
+  "registerSubmit": "Zarejestruj",
+  "@registerSubmit": {
+    "description": "Submit button of the register form."
+  },
+  "registerCheckInbox": "Wysłaliśmy wiadomość weryfikacyjną na {email}. Kliknij link, aby aktywować konto.",
+  "@registerCheckInbox": {
+    "description": "Success state after sign-up: asks the user to confirm the email. {email} is the address the account was created for.",
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "registerGoToSignIn": "Przejdź do logowania",
+  "@registerGoToSignIn": {
+    "description": "Button in the register success state, and link back to the login page."
+  },
+  "registerEmailExists": "Użytkownik z tym adresem e-mail już istnieje",
+  "@registerEmailExists": {
+    "description": "Banner when sign-up is rejected because the email already has an account."
+  },
+  "validationPasswordMin": "Hasło musi mieć co najmniej 8 znaków",
+  "@validationPasswordMin": {
+    "description": "Field error when a new password is shorter than 8 characters (register and other auth forms that set a password)."
+  },
+  "validationPasswordsMismatch": "Hasła nie są takie same",
+  "@validationPasswordsMismatch": {
+    "description": "Field error when the confirmation differs from the password."
+  }
 }

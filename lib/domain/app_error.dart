@@ -74,6 +74,9 @@ enum ConflictKind {
   /// The row changed since the client read it.
   versionMismatch,
 
+  /// Sign-up with an email that already has an account (S13). Reported by the auth service only.
+  emailAlreadyRegistered,
+
   /// The requested status change is not a valid transition.
   invalidStatusTransition,
 

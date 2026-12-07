@@ -153,5 +153,40 @@
       "version": {"type": "String"},
       "env": {"type": "String"}
     }
+  },
+  "registerTitle": "Create account",
+  "@registerTitle": {
+    "description": "Title of the register page (app bar)."
+  },
+  "registerConfirmPassword": "Confirm password",
+  "@registerConfirmPassword": {
+    "description": "Label of the confirm password field on the register page; also the field name in the required-field message."
+  },
+  "registerSubmit": "Sign up",
+  "@registerSubmit": {
+    "description": "Submit button of the register form."
+  },
+  "registerCheckInbox": "We sent a verification email to {email}. Click the link to activate your account.",
+  "@registerCheckInbox": {
+    "description": "Success state after sign-up: asks the user to confirm the email. {email} is the address the account was created for.",
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "registerGoToSignIn": "Go to sign in",
+  "@registerGoToSignIn": {
+    "description": "Button in the register success state, and link back to the login page."
+  },
+  "registerEmailExists": "A user with this email address already exists",
+  "@registerEmailExists": {
+    "description": "Banner when sign-up is rejected because the email already has an account."
+  },
+  "validationPasswordMin": "Password must be at least 8 characters",
+  "@validationPasswordMin": {
+    "description": "Field error when a new password is shorter than 8 characters (register and other auth forms that set a password)."
+  },
+  "validationPasswordsMismatch": "Passwords do not match",
+  "@validationPasswordsMismatch": {
+    "description": "Field error when the confirmation differs from the password."
   }
 }

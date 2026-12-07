@@ -50,4 +50,50 @@ void main() {
       expect(AuthValidators.loginPassword('  '), isNull);
     });
   });
+
+  group('AuthValidators.password (register)', () {
+    test('empty password is required, before the length rule', () {
+      expect(AuthValidators.password(''), AuthFieldError.passwordRequired);
+    });
+
+    test('fewer than 8 characters is too short', () {
+      expect(AuthValidators.password('a'), AuthFieldError.passwordTooShort);
+      expect(
+        AuthValidators.password('1234567'),
+        AuthFieldError.passwordTooShort,
+      );
+    });
+
+    test('exactly 8 characters passes', () {
+      expect(AuthValidators.password('12345678'), isNull);
+    });
+
+    test('whitespace counts as characters', () {
+      expect(AuthValidators.password('        '), isNull);
+    });
+  });
+
+  group('AuthValidators.confirmPassword', () {
+    test('empty confirmation is required', () {
+      expect(
+        AuthValidators.confirmPassword('secret123', ''),
+        AuthFieldError.confirmRequired,
+      );
+    });
+
+    test('a different confirmation is a mismatch', () {
+      expect(
+        AuthValidators.confirmPassword('secret123', 'secret124'),
+        AuthFieldError.passwordsMismatch,
+      );
+    });
+
+    test('equal values pass, compared as typed', () {
+      expect(AuthValidators.confirmPassword('secret123', 'secret123'), isNull);
+      expect(
+        AuthValidators.confirmPassword('secret123', 'secret123 '),
+        AuthFieldError.passwordsMismatch,
+      );
+    });
+  });
 }

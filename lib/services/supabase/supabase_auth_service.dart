@@ -20,8 +20,14 @@ class SupabaseAuthService implements AuthService {
 
   GoTrueClient get _auth => provider.client.auth;
 
-  /// Target of the emails (confirmation, reset). The plain site URL until the callback route exists (S15).
-  String get _redirectTo => siteUrl;
+  /// The site URL without trailing slashes, so the paths below join with exactly one `/`.
+  String get _baseUrl => siteUrl.replaceFirst(RegExp(r'/+$'), '');
+
+  /// Target of the reset email. The plain site URL until the callback route exists (S15).
+  String get _redirectTo => _baseUrl;
+
+  /// Target of the sign-up confirmation email (S13). The callback route itself is built in S15.
+  String get _signUpRedirectTo => '$_baseUrl/auth/callback';
 
   @override
   AppUser? get currentUser {
@@ -77,17 +83,36 @@ class SupabaseAuthService implements AuthService {
       final response = await _auth.signUp(
         email: email,
         password: password,
-        emailRedirectTo: _redirectTo,
+        emailRedirectTo: _signUpRedirectTo,
       );
+      // With email confirmation on, Supabase answers an existing email with a fake success whose
+      // user has an EMPTY identities list (no error). Unverified against the live project (S10).
+      final identities = response.user?.identities;
+      if (identities != null && identities.isEmpty) {
+        return const Err(Conflict(ConflictKind.emailAlreadyRegistered));
+      }
       return Ok(
         response.session != null
             ? RegistrationOutcome.signedIn
             : RegistrationOutcome.needsEmailVerification,
       );
+    } on AuthRetryableFetchException catch (e, st) {
+      return _fail(e, st);
+    } on AuthException catch (e, st) {
+      if (_isAlreadyRegistered(e)) {
+        return const Err(Conflict(ConflictKind.emailAlreadyRegistered));
+      }
+      return _fail(e, st);
     } catch (e, st) {
       return _fail(e, st);
     }
   }
+
+  /// Supabase reports a taken email as `user_already_exists` (code) or with the message
+  /// "User already registered" (older servers). Matched case-insensitively.
+  static bool _isAlreadyRegistered(AuthException e) =>
+      e.code == 'user_already_exists' ||
+      e.message.toLowerCase().contains('already registered');
 
   @override
   Future<Result<void>> signOut() async {

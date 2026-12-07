@@ -123,4 +123,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String versionFooterSemantics(String version, String env) {
     return 'Wersja $version, środowisko $env';
   }
+
+  @override
+  String get registerTitle => 'Utwórz konto';
+
+  @override
+  String get registerConfirmPassword => 'Powtórz hasło';
+
+  @override
+  String get registerSubmit => 'Zarejestruj';
+
+  @override
+  String registerCheckInbox(String email) {
+    return 'Wysłaliśmy wiadomość weryfikacyjną na $email. Kliknij link, aby aktywować konto.';
+  }
+
+  @override
+  String get registerGoToSignIn => 'Przejdź do logowania';
+
+  @override
+  String get registerEmailExists =>
+      'Użytkownik z tym adresem e-mail już istnieje';
+
+  @override
+  String get validationPasswordMin => 'Hasło musi mieć co najmniej 8 znaków';
+
+  @override
+  String get validationPasswordsMismatch => 'Hasła nie są takie same';
 }

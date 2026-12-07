@@ -124,15 +124,27 @@ void main() {
   });
 
   group('signUp', () {
-    test('returns signedIn when a session comes back', () async {
+    const callbackUrl = '$_siteUrl/auth/callback';
+
+    _MockUser signUpUser({List<UserIdentity>? identities}) {
+      final user = mockUser();
+      when(() => user.identities).thenReturn(identities);
+      return user;
+    }
+
+    void stubSignUp(AuthResponse Function() respond) {
       when(
         () => auth.signUp(
           email: _email,
           password: 'pw',
-          emailRedirectTo: _siteUrl,
+          emailRedirectTo: callbackUrl,
         ),
-      ).thenAnswer(
-        (_) async => AuthResponse(session: _MockSession(), user: mockUser()),
+      ).thenAnswer((_) async => respond());
+    }
+
+    test('returns signedIn when a session comes back', () async {
+      stubSignUp(
+        () => AuthResponse(session: _MockSession(), user: signUpUser()),
       );
 
       final result = await service.signUp(_email, 'pw');
@@ -141,17 +153,159 @@ void main() {
     });
 
     test('returns needsEmailVerification without a session', () async {
-      when(
-        () => auth.signUp(
-          email: _email,
-          password: 'pw',
-          emailRedirectTo: _siteUrl,
-        ),
-      ).thenAnswer((_) async => AuthResponse(user: mockUser()));
+      stubSignUp(() => AuthResponse(user: signUpUser()));
 
       final result = await service.signUp(_email, 'pw');
 
       expect(result.valueOrNull, RegistrationOutcome.needsEmailVerification);
+    });
+
+    test(
+      'passes the callback URL (site URL + /auth/callback) as redirect',
+      () async {
+        stubSignUp(() => AuthResponse(user: signUpUser()));
+
+        await service.signUp(_email, 'pw');
+
+        verify(
+          () => auth.signUp(
+            email: _email,
+            password: 'pw',
+            emailRedirectTo: callbackUrl,
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
+      'user_already_exists code is Conflict(emailAlreadyRegistered)',
+      () async {
+        when(
+          () => auth.signUp(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+            emailRedirectTo: any(named: 'emailRedirectTo'),
+          ),
+        ).thenThrow(
+          AuthApiException(
+            'User already registered',
+            statusCode: '422',
+            code: 'user_already_exists',
+          ),
+        );
+
+        final error = _errorOf(await service.signUp(_email, 'pw'));
+
+        expect(error, isA<Conflict>());
+        expect((error as Conflict).kind, ConflictKind.emailAlreadyRegistered);
+      },
+    );
+
+    test(
+      'the message "already registered" alone is Conflict, any case',
+      () async {
+        when(
+          () => auth.signUp(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+            emailRedirectTo: any(named: 'emailRedirectTo'),
+          ),
+        ).thenThrow(
+          AuthApiException('Email ALREADY Registered', statusCode: '400'),
+        );
+
+        final error = _errorOf(await service.signUp(_email, 'pw'));
+
+        expect(error, const Conflict(ConflictKind.emailAlreadyRegistered));
+      },
+    );
+
+    test('an empty identities list (obfuscated success) is Conflict', () async {
+      stubSignUp(() => AuthResponse(user: signUpUser(identities: const [])));
+
+      final error = _errorOf(await service.signUp(_email, 'pw'));
+
+      expect(error, const Conflict(ConflictKind.emailAlreadyRegistered));
+    });
+
+    test('null identities is not treated as already registered', () async {
+      stubSignUp(() => AuthResponse(user: signUpUser()));
+
+      final result = await service.signUp(_email, 'pw');
+
+      expect(result.valueOrNull, RegistrationOutcome.needsEmailVerification);
+    });
+
+    test('other 422 errors stay Validation', () async {
+      when(
+        () => auth.signUp(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          emailRedirectTo: any(named: 'emailRedirectTo'),
+        ),
+      ).thenThrow(AuthApiException('Password is too weak', statusCode: '422'));
+
+      final error = _errorOf(await service.signUp(_email, 'pw'));
+
+      expect(error, isA<Validation>());
+    });
+
+    test('a fetch failure is Network, not a duplicate', () async {
+      when(
+        () => auth.signUp(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          emailRedirectTo: any(named: 'emailRedirectTo'),
+        ),
+      ).thenThrow(AuthRetryableFetchException(message: 'offline'));
+
+      final error = _errorOf(await service.signUp(_email, 'pw'));
+
+      expect(error, isA<Network>());
+    });
+  });
+
+  group('SITE_URL with a trailing slash', () {
+    late SupabaseAuthService slashed;
+
+    setUp(() {
+      final client = _MockClient();
+      when(() => client.auth).thenReturn(auth);
+      slashed = SupabaseAuthService(
+        provider: SupabaseProvider(client: client),
+        siteUrl: '$_siteUrl//',
+      );
+    });
+
+    test('sign-up uses a single slash before /auth/callback', () async {
+      when(
+        () => auth.signUp(
+          email: _email,
+          password: 'pw',
+          emailRedirectTo: '$_siteUrl/auth/callback',
+        ),
+      ).thenAnswer((_) async => AuthResponse(user: _MockUser()));
+
+      final result = await slashed.signUp(_email, 'pw');
+
+      expect(result.valueOrNull, RegistrationOutcome.needsEmailVerification);
+      verify(
+        () => auth.signUp(
+          email: _email,
+          password: 'pw',
+          emailRedirectTo: '$_siteUrl/auth/callback',
+        ),
+      ).called(1);
+    });
+
+    test('reset uses the site URL without trailing slashes', () async {
+      when(() => auth.resetPasswordForEmail(_email, redirectTo: _siteUrl))
+          .thenAnswer((_) async {});
+
+      await slashed.requestPasswordReset(_email);
+
+      verify(() => auth.resetPasswordForEmail(_email, redirectTo: _siteUrl))
+          .called(1);
     });
   });
 

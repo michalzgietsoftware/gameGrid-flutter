@@ -125,4 +125,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String versionFooterSemantics(String version, String env) {
     return 'Build $version, environment $env';
   }
+
+  @override
+  String get registerTitle => 'Create account';
+
+  @override
+  String get registerConfirmPassword => 'Confirm password';
+
+  @override
+  String get registerSubmit => 'Sign up';
+
+  @override
+  String registerCheckInbox(String email) {
+    return 'We sent a verification email to $email. Click the link to activate your account.';
+  }
+
+  @override
+  String get registerGoToSignIn => 'Go to sign in';
+
+  @override
+  String get registerEmailExists =>
+      'A user with this email address already exists';
+
+  @override
+  String get validationPasswordMin => 'Password must be at least 8 characters';
+
+  @override
+  String get validationPasswordsMismatch => 'Passwords do not match';
 }

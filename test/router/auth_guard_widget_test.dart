@@ -2,15 +2,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app.dart';
 import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
+import 'package:game_grid/pages/auth/register_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
+import 'package:game_grid/pages/home_page.dart';
 import 'package:game_grid/pages/splash_page.dart';
 import 'package:game_grid/services/app_config.dart';
 import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_auth_service.dart';
+import '../fakes/fake_preferences_service.dart';
 import '../helpers/test_dependencies.dart';
 
 const _config = AppConfig(
@@ -142,5 +147,42 @@ void main() {
     await _settle(tester);
 
     expect(_location(tester), '/dashboard');
+  });
+
+  group('register flag (auth.registerAccount)', () {
+    AppDependencies depsWithRegister({required bool registerAccount}) =>
+        fakeDependencies(
+          preferences: FakePreferencesService(),
+          flags: FeatureFlags(
+            registerAccount: registerAccount,
+            deleteLeague: true,
+            lifecycle: true,
+            detailPages: true,
+          ),
+          buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
+        );
+
+    testWidgets('flag off: signed-out /register goes to /', (tester) async {
+      final deps = depsWithRegister(registerAccount: false);
+      deps.session.start();
+      _auth(deps).emit(AuthEvent.signedOut);
+      await _mount(tester, deps, '/register');
+
+      expect(find.byType(RegisterPage), findsNothing);
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(_location(tester), '/');
+    });
+
+    testWidgets('flag on: signed-out /register shows the register page', (
+      tester,
+    ) async {
+      final deps = depsWithRegister(registerAccount: true);
+      deps.session.start();
+      _auth(deps).emit(AuthEvent.signedOut);
+      await _mount(tester, deps, '/register');
+
+      expect(find.byType(RegisterPage), findsOneWidget);
+      expect(_location(tester), '/register');
+    });
   });
 }
