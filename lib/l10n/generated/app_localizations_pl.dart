@@ -59,4 +59,33 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get notFoundGoHome => 'Przejdź na stronę główną';
+
+  @override
+  String get errorUnauthenticated => 'Sesja wygasła. Zaloguj się ponownie.';
+
+  @override
+  String get errorForbidden => 'Brak dostępu.';
+
+  @override
+  String get errorNotFound => 'Nie znaleziono.';
+
+  @override
+  String get errorNetwork => 'Błąd połączenia. Sprawdź internet.';
+
+  @override
+  String get errorUnknown => 'Coś poszło nie tak. Spróbuj ponownie.';
+
+  @override
+  String get errorConflict =>
+      'Ta zmiana koliduje z aktualnymi danymi. Odśwież i spróbuj ponownie.';
+
+  @override
+  String get errorValidation =>
+      'Część danych jest nieprawidłowa. Sprawdź formularz i spróbuj ponownie.';
+
+  @override
+  String get commonConfirm => 'Potwierdź';
+
+  @override
+  String get commonCannotUndo => 'Tej operacji nie można cofnąć.';
 }

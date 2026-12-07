@@ -69,5 +69,41 @@
   "notFoundGoHome": "Go to home page",
   "@notFoundGoHome": {
     "description": "Button on the 404 page that opens the landing page."
+  },
+  "errorUnauthenticated": "Your session has expired. Please sign in again.",
+  "@errorUnauthenticated": {
+    "description": "Error shown when there is no valid session or it has expired."
+  },
+  "errorForbidden": "You do not have access to this.",
+  "@errorForbidden": {
+    "description": "Error shown when the server refuses the action (RLS or privileges)."
+  },
+  "errorNotFound": "Not found.",
+  "@errorNotFound": {
+    "description": "Error shown when the requested item does not exist or is not visible."
+  },
+  "errorNetwork": "Connection error. Check your internet connection.",
+  "@errorNetwork": {
+    "description": "Error shown when the request never reached the server or timed out."
+  },
+  "errorUnknown": "Something went wrong. Please try again.",
+  "@errorUnknown": {
+    "description": "Generic fallback error for unexpected failures."
+  },
+  "errorConflict": "This change conflicts with the current data. Refresh and try again.",
+  "@errorConflict": {
+    "description": "Generic error for business-rule conflicts that have no specific message yet."
+  },
+  "errorValidation": "Some of the data is invalid. Check the form and try again.",
+  "@errorValidation": {
+    "description": "Generic error when the server rejected the input."
+  },
+  "commonConfirm": "Confirm",
+  "@commonConfirm": {
+    "description": "Default confirm button label on confirmation dialogs."
+  },
+  "commonCannotUndo": "This operation cannot be undone.",
+  "@commonCannotUndo": {
+    "description": "Warning line shown on destructive confirmation dialogs."
   }
 }

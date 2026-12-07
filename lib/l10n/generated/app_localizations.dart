@@ -193,6 +193,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to home page'**
   String get notFoundGoHome;
+
+  /// Error shown when there is no valid session or it has expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorUnauthenticated;
+
+  /// Error shown when the server refuses the action (RLS or privileges).
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this.'**
+  String get errorForbidden;
+
+  /// Error shown when the requested item does not exist or is not visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found.'**
+  String get errorNotFound;
+
+  /// Error shown when the request never reached the server or timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error. Check your internet connection.'**
+  String get errorNetwork;
+
+  /// Generic fallback error for unexpected failures.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorUnknown;
+
+  /// Generic error for business-rule conflicts that have no specific message yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This change conflicts with the current data. Refresh and try again.'**
+  String get errorConflict;
+
+  /// Generic error when the server rejected the input.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the data is invalid. Check the form and try again.'**
+  String get errorValidation;
+
+  /// Default confirm button label on confirmation dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
+  /// Warning line shown on destructive confirmation dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation cannot be undone.'**
+  String get commonCannotUndo;
 }
 
 class _AppLocalizationsDelegate

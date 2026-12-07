@@ -7,11 +7,17 @@
 ```
 app_scaffold.dart - AppScaffold: app bar, SafeArea, content capped at 1100 dp, 16 dp gutter
 breakpoints.dart  - isWide(context): true at >= 840 dp
+app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError -> l10n text (never server text)
+error_view.dart  - ErrorView(error, onRetry?): localised message + Retry button
+loading_view.dart - LoadingView(skeleton?, rowCount?): centred spinner or skeleton rows, labelled commonLoading
+empty_view.dart  - EmptyView(icon, title, body, actionLabel?, onAction?): empty state
+snackbar_service.dart - SnackbarService(showSuccess / showError(context, message)): 4 s floating snackbar via ScaffoldMessenger.of
+confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm awaited, buttons disabled while pending, Err keeps the dialog open
 ```
 
 ## Who calls whom
 
-Pages -> components. Components depend on Flutter and `AppLocalizations` only; they receive data and callbacks as parameters.
+Pages -> components. Components depend on Flutter, `AppLocalizations`, `lib/domain/` (AppError, Result) and `lib/design/` only; they receive data and callbacks as parameters.
 
 ## Invariants
 

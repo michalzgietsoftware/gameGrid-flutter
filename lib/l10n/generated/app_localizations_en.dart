@@ -59,4 +59,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFoundGoHome => 'Go to home page';
+
+  @override
+  String get errorUnauthenticated =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorForbidden => 'You do not have access to this.';
+
+  @override
+  String get errorNotFound => 'Not found.';
+
+  @override
+  String get errorNetwork =>
+      'Connection error. Check your internet connection.';
+
+  @override
+  String get errorUnknown => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorConflict =>
+      'This change conflicts with the current data. Refresh and try again.';
+
+  @override
+  String get errorValidation =>
+      'Some of the data is invalid. Check the form and try again.';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonCannotUndo => 'This operation cannot be undone.';
 }

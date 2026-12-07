@@ -15,5 +15,14 @@
   "routerPlaceholderBody": "Ten ekran nie jest jeszcze gotowy.",
   "notFoundTitle": "Nie znaleziono strony",
   "notFoundBody": "Strona, której szukasz, nie istnieje.",
-  "notFoundGoHome": "Przejdź na stronę główną"
+  "notFoundGoHome": "Przejdź na stronę główną",
+  "errorUnauthenticated": "Sesja wygasła. Zaloguj się ponownie.",
+  "errorForbidden": "Brak dostępu.",
+  "errorNotFound": "Nie znaleziono.",
+  "errorNetwork": "Błąd połączenia. Sprawdź internet.",
+  "errorUnknown": "Coś poszło nie tak. Spróbuj ponownie.",
+  "errorConflict": "Ta zmiana koliduje z aktualnymi danymi. Odśwież i spróbuj ponownie.",
+  "errorValidation": "Część danych jest nieprawidłowa. Sprawdź formularz i spróbuj ponownie.",
+  "commonConfirm": "Potwierdź",
+  "commonCannotUndo": "Tej operacji nie można cofnąć."
 }
