@@ -9,6 +9,7 @@ result.dart    - sealed Result<T>: Ok<T> / Err<T>; when, map, valueOrNull
 app_error.dart - sealed AppError: Unauthenticated, Forbidden, NotFound, Conflict(ConflictKind), Validation, Network, Unknown; enum ConflictKind
 app_env.dart  - enum AppEnv { local, integration, prod } (parsed from ENV_NAME by services/app_config.dart)
 feature_flags.dart - FeatureFlags: four compile-time flags; FeatureFlags.forEnv(AppEnv?) (null = unknown env = all off)
+league_rules.dart - LeagueRules(flags) (S22): pure, read-only lifecycle gating: canModifyTeams, canGenerateSchedule(league, teamCount), canDelete (PLANNED and deleteLeague), canArchive (STARTED/FINISHED and lifecycle); deleteBlocker / archiveBlocker / teamChangeBlocker return the ConflictKind for a state conflict or null (flags never produce a conflict)
 validators/auth_validators.dart - AuthFieldError {emailRequired, emailInvalid, passwordRequired, currentPasswordRequired, passwordTooShort, confirmRequired, passwordsMismatch} and AuthValidators: email (zod email() rule), loginPassword (required, no min length, decision 0005), currentPassword (required, S16), password (register: required, then min 8), confirmPassword(password, confirm) (required, then equal); typed errors, pages map them to l10n
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```
@@ -17,7 +18,7 @@ Planned: standings.dart, schedule_generator.dart, set_score_validator.dart (the 
 
 ## Who calls whom
 
-Controllers -> domain. Domain imports only `dart:*` and `lib/models/`. `Result` and `AppError` are the shared vocabulary; services and controllers import them from here. Nothing in domain imports `package:flutter` or `package:supabase_flutter`.
+Controllers -> domain. Domain imports only `dart:*`, `lib/models/` and sibling domain files. `Result` and `AppError` are the shared vocabulary; services and controllers import them from here. `league_rules.dart` depends on `lib/models/league.dart` and `feature_flags.dart`. Nothing in domain imports `package:flutter` or `package:supabase_flutter`.
 
 ## Invariants
 

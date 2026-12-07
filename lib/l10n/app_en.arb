@@ -126,6 +126,18 @@
   "@errorConflict": {
     "description": "Generic error for business-rule conflicts that have no specific message yet."
   },
+  "conflictArchivePlanned": "Cannot archive a PLANNED league. Use delete instead.",
+  "@conflictArchivePlanned": {
+    "description": "Conflict shown when archiving a league still in PLANNED status (delete it instead)."
+  },
+  "conflictDeleteStarted": "Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.",
+  "@conflictDeleteStarted": {
+    "description": "Conflict shown when deleting a league that has started or finished (archive it instead)."
+  },
+  "conflictTeamsFrozen": "Teams are frozen. League has started.",
+  "@conflictTeamsFrozen": {
+    "description": "Conflict shown when adding, editing or deleting teams in a league that is no longer PLANNED."
+  },
   "errorValidation": "Some of the data is invalid. Check the form and try again.",
   "@errorValidation": {
     "description": "Generic error when the server rejected the input."

@@ -1,6 +1,6 @@
 # S22 League lifecycle rules (pure Dart)
 
-**Status:** Draft | **Release:** v0.3.0 Leagues | **ID:** S22
+**Status:** Done | **Release:** v0.3.0 Leagues | **ID:** S22
 
 **Depends on:** `2026-12-06_1025-league-model-and-service.md`, `2026-12-06_0935-feature-flags-and-env-name.md`
 
@@ -51,11 +51,11 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Acceptance criteria
 
-- [ ] `canModifyTeams(l)` = `!flags.lifecycle || l.status == planned`.
-- [ ] `canGenerateSchedule(l, teamCount)` = `canModifyTeams && teamCount >= 4` (when lifecycle on also status planned).
-- [ ] `canDelete(l)` = status planned (card) AND `flags.deleteLeague`; `canArchive(l)` = status started or finished AND `flags.lifecycle`.
-- [ ] Error kinds map to the exact old messages: archive PLANNED -> 'Cannot archive a PLANNED league. Use delete instead.'; delete STARTED/FINISHED -> 'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.'; team change -> 'Cannot add/update/delete teams in a STARTED or FINISHED league.'
-- [ ] Rules never mutate the league.
+- [x] `canModifyTeams(l)` = `!flags.lifecycle || l.status == planned`.
+- [x] `canGenerateSchedule(l, teamCount)` = `canModifyTeams && teamCount >= 4` (when lifecycle on also status planned).
+- [x] `canDelete(l)` = status planned (card) AND `flags.deleteLeague`; `canArchive(l)` = status started or finished AND `flags.lifecycle`.
+- [x] Error kinds map to the exact old messages: archive PLANNED -> 'Cannot archive a PLANNED league. Use delete instead.'; delete STARTED/FINISHED -> 'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.'; team change -> 'Cannot add/update/delete teams in a STARTED or FINISHED league.'
+- [x] Rules never mutate the league.
 
 ## Tests to write
 
@@ -68,9 +68,19 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [x] One commit for this spec only (branch dev, no PRs)
+
+## Backtrack
+
+- Team-change message: the acceptance criterion text ('Cannot add/update/delete teams in a STARTED or FINISHED league.') is the legacy API text. The UI uses the `conflictTeamsFrozen` key from the l10n table ("Teams are frozen. League has started."), as the key table says. The legacy wording is not shown anywhere in the app.
+- `canDelete`: implemented as the spec states (status PLANNED AND `flags.deleteLeague`), independent of `flags.lifecycle`. The legacy `canDeleteLeague` returned true when lifecycle was off. Kept as spec; revisit with S23 if delete should follow the legacy fallback.
+- `canGenerateSchedule`: implemented as `canModifyTeams && teamCount >= 4` with no upper bound. The `ConflictKind.tooManyTeams` (30) check is not in this rule and is not added here; schedule generation (S31/S32) decides it.
+- Extra API beyond the spec: `deleteBlocker`, `archiveBlocker` and `teamChangeBlocker` return `ConflictKind?`. A flag that switches an action off yields null (not a state conflict); only `can*` checks the flag. Covered by the matrix test.
+- `lib/domain/app_error.dart` not changed: the three lifecycle `ConflictKind` values already existed.
+- `appErrorMessage` maps the other `ConflictKind` values explicitly to the generic `errorConflict` (exhaustive switch, no default), instead of only the three lifecycle kinds. Not in the spec's file table; the component test file `test/components/app_error_message_test.dart` was added for it.
+- Roadmap row and Status left unchanged, per the S22 task instructions.

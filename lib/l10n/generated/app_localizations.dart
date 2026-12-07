@@ -278,6 +278,24 @@ abstract class AppLocalizations {
   /// **'This change conflicts with the current data. Refresh and try again.'**
   String get errorConflict;
 
+  /// Conflict shown when archiving a league still in PLANNED status (delete it instead).
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot archive a PLANNED league. Use delete instead.'**
+  String get conflictArchivePlanned;
+
+  /// Conflict shown when deleting a league that has started or finished (archive it instead).
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.'**
+  String get conflictDeleteStarted;
+
+  /// Conflict shown when adding, editing or deleting teams in a league that is no longer PLANNED.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams are frozen. League has started.'**
+  String get conflictTeamsFrozen;
+
   /// Generic error when the server rejected the input.
   ///
   /// In en, this message translates to:

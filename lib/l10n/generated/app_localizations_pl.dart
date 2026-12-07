@@ -104,6 +104,18 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ta zmiana koliduje z aktualnymi danymi. Odśwież i spróbuj ponownie.';
 
   @override
+  String get conflictArchivePlanned =>
+      'Nie można zarchiwizować planowanej ligi. Użyj usuwania.';
+
+  @override
+  String get conflictDeleteStarted =>
+      'Nie można usunąć trwającej lub zakończonej ligi. Zarchiwizuj ją, aby zachować historię meczów.';
+
+  @override
+  String get conflictTeamsFrozen =>
+      'Drużyny są zablokowane. Liga już wystartowała.';
+
+  @override
   String get errorValidation =>
       'Część danych jest nieprawidłowa. Sprawdź formularz i spróbuj ponownie.';
 

@@ -14,6 +14,7 @@ services/app_config_test.dart - AppConfig: missing, TODO, bad URL, unknown ENV_N
 domain/validators/auth_validators_test.dart - AuthValidators.email (accepted and rejected formats, required), loginPassword (required, no minimum length), currentPassword (required), password (required, min 8), confirmPassword (required, equality)
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
+domain/league_rules_test.dart - LeagueRules (S22): status x lifecycle x deleteLeague matrix for canModifyTeams, canGenerateSchedule (3/4/30 teams), canDelete, canArchive and the three blockers; rules never mutate the league
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
 services/supabase_provider_test.dart - SupabaseProvider returns the injected client
 services/supabase_league_service_test.dart - SupabaseLeagueService against a real PostgREST client on helpers/stub_http_server.dart (no mocks): listMine columns, owner and archived filters, order, grouping; getMine single row and PGRST116 NotFound; create payload with the three user columns; archive and delete scoped by id and owner, zero rows NotFound; no user -> Unauthenticated without a request; PostgREST codes mapped
@@ -34,6 +35,7 @@ domain/build_info_test.dart - BuildInfo: exact tag, ahead of tag, dev-suffixed t
 scripts/version_sh_test.dart - scripts/version.sh in a temp git repo: unknown without commits, tag, ahead, dirty, bare sha (skipped without git)
 components/breakpoints_test.dart - isWide threshold at 840 dp
 components/error_view_test.dart - ErrorView: one message per AppError subtype, Conflict generic message, Retry callback
+components/app_error_message_test.dart - appErrorMessage per ConflictKind: the three lifecycle kinds in EN and PL, other kinds fall back to the generic conflict text (EN and PL)
 components/confirm_dialog_test.dart - showConfirmDialog: destructive line, buttons disabled while pending, closes on success, stays open on failure, cancel
 components/feedback_views_test.dart - LoadingView (spinner, skeleton), EmptyView (action), SnackbarService (4 s auto-dismiss, error colour)
 components/app_logo_test.dart - AppLogo: renders the registered asset, size, EN and PL semantics label

@@ -7,6 +7,8 @@ import '../l10n/generated/app_localizations.dart';
 ///
 /// Never returns server text: `Validation.message` and `Unknown.cause` are for logging only.
 /// The switch is exhaustive over the sealed hierarchy, so a new subtype fails to compile here.
+/// Conflicts get a per-kind text for the lifecycle rules (S22); the other kinds are listed
+/// explicitly with the generic text, so a new [ConflictKind] also fails to compile here.
 String appErrorMessage(BuildContext context, AppError error) {
   final l10n = AppLocalizations.of(context);
   return switch (error) {
@@ -15,7 +17,23 @@ String appErrorMessage(BuildContext context, AppError error) {
     NotFound() => l10n.errorNotFound,
     Network() => l10n.errorNetwork,
     Validation() => l10n.errorValidation,
-    Conflict() => l10n.errorConflict,
+    Conflict(:final kind) => _conflictMessage(l10n, kind),
     Unknown() => l10n.errorUnknown,
+  };
+}
+
+String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
+  return switch (kind) {
+    ConflictKind.leagueStateForbidsArchive => l10n.conflictArchivePlanned,
+    ConflictKind.leagueStateForbidsDelete => l10n.conflictDeleteStarted,
+    ConflictKind.leagueStateForbidsTeamChange => l10n.conflictTeamsFrozen,
+    ConflictKind.duplicateTeamName ||
+    ConflictKind.notEnoughTeams ||
+    ConflictKind.tooManyTeams ||
+    ConflictKind.scheduleAlreadyStarted ||
+    ConflictKind.versionMismatch ||
+    ConflictKind.emailAlreadyRegistered ||
+    ConflictKind.invalidStatusTransition ||
+    ConflictKind.businessRuleViolation => l10n.errorConflict,
   };
 }

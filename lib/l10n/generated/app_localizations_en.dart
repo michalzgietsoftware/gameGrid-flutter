@@ -106,6 +106,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This change conflicts with the current data. Refresh and try again.';
 
   @override
+  String get conflictArchivePlanned =>
+      'Cannot archive a PLANNED league. Use delete instead.';
+
+  @override
+  String get conflictDeleteStarted =>
+      'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.';
+
+  @override
+  String get conflictTeamsFrozen => 'Teams are frozen. League has started.';
+
+  @override
   String get errorValidation =>
       'Some of the data is invalid. Check the form and try again.';
 

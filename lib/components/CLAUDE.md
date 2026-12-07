@@ -10,7 +10,7 @@ app_top_bar.dart - AppTopBar (S17): PreferredSizeWidget AppBar replacement; logo
 user_menu.dart - UserMenu(email) (S17): PopupMenuButton labelled with the email (semantics: userMenuAccount); disabled email header, Profile (/profile) and Logout; Logout calls SessionController.signOut, shows Logging out... and disables the button meanwhile, then goes to /; a failed sign-out shows the error text
 version_footer.dart - VersionFooter: one selectable line `<version> · <env>` (Dependencies.of(context).buildInfo, AppColors.textSecondary), one semantics label (versionFooterSemantics)
 breakpoints.dart  - isWide(context): true at >= 840 dp
-app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError -> l10n text (never server text)
+app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError -> l10n text (never server text); Conflict is an exhaustive switch over ConflictKind: the three lifecycle kinds (S22) have their own text, the other kinds explicitly fall back to errorConflict
 error_view.dart  - ErrorView(error, onRetry?): localised message + Retry button
 loading_view.dart - LoadingView(skeleton?, rowCount?): centred spinner or skeleton rows, labelled commonLoading
 empty_view.dart  - EmptyView(icon, title, body, actionLabel?, onAction?): empty state
