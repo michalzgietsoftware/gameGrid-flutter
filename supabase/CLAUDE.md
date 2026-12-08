@@ -14,11 +14,16 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
                  20260101000400_system_users_guard.sql        guarded, idempotent system/archive users (banned, no password)
                  20261208120000_lifecycle_edge_cases.sql     S71: lifecycle trigger in one pass, finished_at > start_date, day boundary start_date <= current_date
                  20261208130000_match_result_log.sql         S70: match_result_log table, AFTER UPDATE trigger on matches, owner-only select
+                 20261208140000_referee_link_schema.sql      S86 A1a: match_referees, match_referee_invites, match_live, matches.started_at/started_by/stats_status, lock trigger guard_live_match, referee RLS
+                 20261208140100_referee_link_schema_fixes.sql S86 A1a fixes: guard on insert too (started_by clear allowed for FK set null), invite user FKs set null, unique token_hash
+                 20261208150000_referee_link_rpcs.sql        S86 A1b: seven referee RPCs (create_referee_invite, claim_match_referee, start_match, push_match_live, submit_match_result, set_match_stats_status, abort_live_match), claim attempts table, range helper referee_json_int_in_range
+                 20261208150100_referee_link_fixes.sql       S86 A1b fixes (iteration 2): handle_audit_fields keeps leagues.updated_by inside referee RPCs, guard_live_match locks only live matches (started and not FINISHED) and bypasses only for non-client current_user, claim re-checks under lock (helper referee_invite_claimable), push requires completed_sets = current_set - 1 and rev <= 1000000, index on attempted_at
+                 20261208150200_referee_link_fixes2.sql      S86 A1b fixes (iteration 3, final): guard_live_match refuses reopening a started FINISHED match (match_is_live), push_match_live also accepts completed_sets = current_set when one side has 3 sets (final state before submit)
 seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams, matches); runs only on `supabase db reset` locally
 demo_data.sql - DEV ONLY demo data for UI review (S82): 2 users, 12 leagues in all statuses, teams, matches; applied only by scripts/demo_data.sh (mise run db-demo), never by db reset
 snippets/      - created empty by the Supabase CLI, untracked
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs
 ```
 
 Seed and guard notes:
@@ -32,8 +37,13 @@ Seed and guard notes:
 
 ## Invariants
 
-- NEVER edit an applied migration (the four files above are the baseline). Add a new timestamped file `migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql`.
+- NEVER edit an applied migration (the four files above are the baseline; later ones are listed below). Add a new timestamped file `migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql`.
 - Every table has RLS enabled and explicit policies in the same migration that creates it.
+  Exception (S86): `match_referee_invites` and `match_referee_claim_attempts` have RLS on, NO policy and no client privilege (hash only and rate-limit state; RPC access only).
+- S86 RPCs (`20261208150000`): every RPC is `security definer`, `set search_path = public`, `revoke ... from public, anon`, `grant execute ... to authenticated`, checks `auth.uid()` first and re-checks ownership or assignment on the match row (`for update`). Writes to `matches` are wrapped in `set_config('app.referee_rpc', 'on' / 'off', true)` so the lock trigger accepts only these paths. Pgcrypto lives in schema `extensions`: call it qualified (`extensions.digest`, `extensions.gen_random_bytes`). No dynamic SQL.
+- `claim_match_referee` returns `{"error":"invalid_or_expired_claim"}` for every invalid token instead of raising, so the failed attempt it records survives (a raise would roll it back). Clients check the `error` key.
+- The live lock (`guard_live_match`) applies only while a match is live (started and not FINISHED). The owner may correct a FINISHED referee match (logged as `overwritten`, decision 0002), but cannot reopen it (FINISHED to another status is refused with `match_is_live`). `started_at`, `started_by` and `stats_status` are always protected. The bypass needs `app.referee_rpc = on` AND a non-client `current_user`: a client's own `set_config` does not lift the lock.
+- Inside a referee RPC `handle_audit_fields` keeps `leagues.updated_by` (the owner); a referee is never written there.
 - Every new or changed policy gets a pgTAP test in `tests/` (anon, authenticated non-member, member, each role).
 - `security definer` functions set `search_path` explicitly and are covered by tests.
 - CI proves the chain: `supabase db reset` from zero, `supabase db lint`, `supabase test db`.

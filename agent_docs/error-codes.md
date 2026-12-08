@@ -44,6 +44,42 @@ Mapped in the service, not in `error_mapper.dart`, because only sign-up has this
 
 The last row is unverified against the live project (S10 open question, see the S13 Backtrack).
 
+### Referee live guard (S86, migration `20261208140000_referee_link_schema.sql`)
+
+Raised by trigger `guard_live_match` on `matches` (client writes only; the referee RPCs set `app.referee_rpc = 'on'` transaction-locally and are exempt). Both use the default SQLSTATE `P0001`.
+
+| Signal | Meaning | `AppError` today |
+|---|---|---|
+| `P0001`, message `match_is_live` | owner writes `status`, `home_score`, `away_score` or `set_scores` of a LIVE match (`started_at` set and status not FINISHED), or moves a started FINISHED referee match to another status (reopen). A FINISHED referee match can still be corrected by the owner, keeping FINISHED (decision 0002) | `Conflict(businessRuleViolation)` (generic `P0001` row, the message is dropped) |
+| `P0001`, message `match_state_rpc_only` | client writes `started_at`, `started_by` or `stats_status`, at any time (also as an authenticated user calling `set_config('app.referee_rpc', 'on')`) | `Conflict(businessRuleViolation)` (same) |
+
+The mapper does not yet tell these apart (it drops the server message). When the referee app slice maps them, add a case in `lib/services/error_mapper.dart` and a test.
+
+### Referee RPCs (S86 A1b, migration `20261208150000_referee_link_rpcs.sql`)
+
+The mapper does not know these yet. Proposed mapping, for the slice that adds the referee services (the mapper drops the server message, so the service reads `PostgrestException.message` first). Every row is a `raise exception` (SQLSTATE `P0001`) unless the Signal column says otherwise.
+
+| Signal | Meaning | Proposed `AppError` |
+|---|---|---|
+| `42501`, message `not_authenticated` | RPC called without a user id (no session) | `Unauthenticated` (the mapper's `42501` row gives `Forbidden` today; the service checks the message first) |
+| `42501`, message `not_league_owner` | owner-only RPC (`create_referee_invite`, `abort_live_match`) called by someone else | `Forbidden` |
+| `42501`, message `not_match_referee` | referee RPC called by a user not assigned to the match | `Forbidden` |
+| `42501` with no message (anon, no `execute` privilege) | the RPC is not granted to anon | `Forbidden` |
+| JSON result `{"error":"invalid_or_expired_claim"}` (returned, NOT raised) | any invalid, expired, revoked, claimed or wrong token, or a match that does not exist | `Conflict(businessRuleViolation)` with a dedicated kind proposed: `claimInvalid`. The same value for every case, so tokens cannot be probed. The service checks the `error` key of the result |
+| `P0001`, message `claim_rate_limited` | 5 failed claims by one user on one match within 10 minutes | new `ConflictKind.claimRateLimited` (proposed) |
+| `P0001`, message `match_already_has_referee` | a valid token, but another user is the active referee | new `ConflictKind.matchAlreadyHasReferee` (proposed) |
+| `P0001`, message `match_already_started` | `create_referee_invite` or `start_match` on a live match | `Conflict(businessRuleViolation)` (proposed: `matchAlreadyStarted`) |
+| `P0001`, message `match_not_started` | `push_match_live`, `submit_match_result` or `abort_live_match` on a match that is not live | `Conflict(businessRuleViolation)` (proposed: `matchNotStarted`) |
+| `P0001`, message `match_finished` | any referee write, `start_match`, `create_referee_invite` or `abort_live_match` on a finished match | `Conflict(businessRuleViolation)` (proposed: `matchFinished`) |
+| `P0001`, message `invalid_live_payload` | `push_match_live` or `start_match` with an out-of-range, malformed or missing value, `completed_sets` whose length is neither `current_set - 1` nor (`current_set` when one side has 3 sets), or `p_rev` outside 0..1000000 (also a null `p_home_is_team_a`) | `Validation` (the app should never send it; treat as a bug report, `Unknown` is acceptable) |
+| `P0001`, message `invalid_result` | `submit_match_result` with a null score or a null `set_scores` | `Validation` (fields `homeScore`, `awayScore`, `setScores`) |
+| `P0001`, message `invalid_stats_status` | `set_match_stats_status` with a value other than `recording` or `available` | `Validation` |
+| `P0001`, message `stats_status_window_closed` | statistics flag outside the live window and the 24 hours after the finish | `Conflict(businessRuleViolation)` (proposed: `statsWindowClosed`) |
+| `P0001` from `validate_set_scores` | the final result breaks the set rules | `Conflict(businessRuleViolation)` (existing row) |
+| `P0001`, message `match_is_live` / `match_state_rpc_only` | owner direct writes while live (A1a guard) | see the referee live guard section above |
+
+Sample values in the proposed kinds are not yet in `lib/domain/app_error.dart`. Adding them is a change to that file and to `test/services/error_mapper_test.dart`, in the slice that maps the referee services.
+
 ## Transport
 
 | Exception | `AppError` |
