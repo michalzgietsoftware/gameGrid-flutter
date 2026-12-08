@@ -667,6 +667,29 @@
   "@matchVs": {
     "description": "Match row: separator between the teams when the match has no result yet."
   },
+  "matchTitle": "Match: {home} vs {away}",
+  "@matchTitle": {
+    "description": "Public match page title (app bar and browser tab).",
+    "placeholders": {"home": {"type": "String"}, "away": {"type": "String"}}
+  },
+  "matchStatusScheduled": "SCHEDULED",
+  "@matchStatusScheduled": {
+    "description": "Public match page: centre status of a match without a result."
+  },
+  "matchStatusFinished": "FINISHED",
+  "@matchStatusFinished": {
+    "description": "Public match page: centre status of a match with a result."
+  },
+  "matchLeagueLink": "{league} - {season}",
+  "@matchLeagueLink": {
+    "description": "Public match page: link to the league page, league name and season.",
+    "placeholders": {"league": {"type": "String"}, "season": {"type": "String"}}
+  },
+  "matchScoreLabel": "{home} to {away}",
+  "@matchScoreLabel": {
+    "description": "Public match page: screen reader label of a score (final score or one set), home then away.",
+    "placeholders": {"home": {"type": "String"}, "away": {"type": "String"}}
+  },
   "scheduleOptionsTitle": "Schedule options",
   "@scheduleOptionsTitle": {"description": "Title of the schedule options dialog opened by Generate schedule."},
   "scheduleStartDate": "Start date",

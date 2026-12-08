@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../app_dependencies.dart';
 import '../../components/team_avatar.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
+import '../../router/routes.dart';
 
 /// One match on the Schedule tab (S33): local date and time, home team, score or "vs" (with the set
 /// list for a finished match), away team and the status pill. [onTap] opens the result dialog (S36);
 /// null leaves the row without a tap target. A tappable row shows an edit or add icon and is a
 /// button for screen readers ("Add result" or "Edit result").
+///
+/// With `match.detailPages` on, an arrow button opens the public match page (S43).
 ///
 /// Date and time use the active locale. The layout holds at 320 dp: the header wraps, and the team
 /// names wrap inside their half of the row.
@@ -32,6 +37,7 @@ class MatchRow extends StatelessWidget {
     final hasResult =
         finished && match.homeScore != null && match.awayScore != null;
     final sets = match.setScores?.sets ?? const [];
+    final detailPages = Dependencies.of(context).flags.detailPages;
     final content = Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
@@ -54,6 +60,15 @@ class MatchRow extends StatelessWidget {
                     hasResult ? Icons.edit_outlined : Icons.add,
                     size: AppLayout.feedbackIconSize / 2,
                   ),
+                ),
+              if (detailPages)
+                IconButton(
+                  tooltip: l10n.matchTitle(
+                    match.homeTeam.name,
+                    match.awayTeam.name,
+                  ),
+                  icon: const Icon(Icons.arrow_forward),
+                  onPressed: () => context.push(Routes.matchPath(match.id)),
                 ),
             ],
           ),

@@ -514,6 +514,27 @@ class AppLocalizationsPl extends AppLocalizations {
   String get matchVs => 'vs';
 
   @override
+  String matchTitle(String home, String away) {
+    return 'Mecz: $home - $away';
+  }
+
+  @override
+  String get matchStatusScheduled => 'ZAPLANOWANY';
+
+  @override
+  String get matchStatusFinished => 'ZAKOŃCZONY';
+
+  @override
+  String matchLeagueLink(String league, String season) {
+    return '$league - $season';
+  }
+
+  @override
+  String matchScoreLabel(String home, String away) {
+    return '$home do $away';
+  }
+
+  @override
   String get scheduleOptionsTitle => 'Opcje terminarza';
 
   @override

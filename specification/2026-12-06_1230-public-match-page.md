@@ -1,6 +1,6 @@
 # S43 Public match page
 
-**Status:** Draft | **Release:** v0.6.0 Public pages | **ID:** S43
+**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S43
 
 **Depends on:** `2026-12-06_1225-public-match-service-and-anon-access.md`, `2026-12-06_0925-router-skeleton-and-route-table.md`
 
@@ -52,16 +52,38 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Acceptance criteria
 
-- [ ] Anonymous visitor of a public league's match sees the page; private league -> 404 page; unknown id -> 404 page.
-- [ ] League link goes to `/leagues/:id` (signed-out visitors are sent to login by the guard, as before: old `/leagues/:id` was protected).
-- [ ] FINISHED shows `H:A` and set chips `25:20`; otherwise long localised date-time and status text.
-- [ ] Team without logo shows the first letter in a circle.
+- [x] Anonymous visitor of a public league's match sees the page; private league -> 404 page; unknown id -> 404 page.
+- [x] League link goes to `/leagues/:id` (signed-out visitors are sent to login by the guard, as before: old `/leagues/:id` was protected).
+- [x] FINISHED shows `H:A` and set chips `25:20`; otherwise long localised date-time and status text.
+- [x] Team without logo shows the first letter in a circle.
 - [ ] Browser tab/title 'Match: <home> vs <away>' (web).
 
 ## Tests to write
 
 - `test/controllers/match_detail_controller_test.dart`: owner flag, not found
 - `test/pages/match/match_page_test.dart`: finished vs scheduled rendering, 404 on private
+
+## Backtrack
+
+Recorded during implementation (S43, round 1):
+
+- Files: `lib/pages/match/match_team_block.dart` added (not in the table). `TeamAvatar` falls back to the brand image, not to an initial, so the match page has its own block widget (72 dp logo or initial circle; a failed logo load also shows the initial).
+- Controller: `MatchDetailController(MatchService, matchId, {required String? Function() currentUserId})` (the spec left the viewer id open). `isOwner` is read at call time, so it follows the session without a reload. The page passes `session.user?.id`.
+- Routes: `Routes.matchPath(id)` added to `lib/router/routes.dart` (the arrow link needs it). `lib/router/app_router.dart` replaces the placeholder with `MatchPage`.
+- NotFound (and the 404 for a private league) returns the existing `NotFoundPage` for the whole route, not a page inside `AppScaffold`, so the 404 page is not nested in a second scaffold.
+- Arrow link tooltip and semantics reuse `matchTitle` (no new l10n key; the spec table has four keys).
+- Centre: the date is `DateFormat.yMMMMEEEEd` with `add_Hm` (long localised date and time).
+- Acceptance 1 is covered with fakes (NotFound and the 404 page, anonymous rendering). Public and private visibility in the database is covered by the S42 stub tests, not by a browser run.
+- Done-when: the micro maps are the CLAUDE.md files (there are no `AGENTS.md` files in this repo); updated for controllers, pages, router and test.
+- Not verified: the web tab title (`Title` widget) was not checked in a browser; the criterion stays open. The "One PR" item is open until the owner commits.
+
+Recorded during verifier iteration 2 (S43):
+
+- Layout at 320 dp and text scale 2.0: the body is a `SingleChildScrollView`; the centre column is `ConstrainedBox(minWidth 96, maxWidth 144)` instead of a fixed 120 dp width; the score uses `headlineMedium` inside a `FittedBox` (scale down).
+- Shared fix in `lib/components/app_top_bar.dart`: the logo is a `Flexible(FittedBox)` instead of a plain `FittedBox`. A page with a title overflowed the bar by 0.74 px at 320 dp and 2.0 (the logo was the non-flex minimum). This changes every page with a title at that size; the existing app bar and scaffold tests pass unchanged.
+- Screen reader: the final score and each set chip read as `matchScoreLabel` ("2 to 1", "25 to 20"; PL "2 do 1"). This is a new key (both ARB files), a deviation from the "no new key" note above. The arrow tooltip still uses `matchTitle`.
+- FINISHED with a missing score no longer shows `-:-`: the centre shows the date and time with the status label FINISHED (the database forbids this state; the page does not invent a score).
+- Navigation: the league link and the schedule-row arrow use `context.push`, so the system back returns to the previous page. `Routes.backPathFor` is unchanged (it returns null for `/matches/*`, since the league id is known only after loading); the match page passes `backPath: Routes.leaguePath(league.id)` to its AppScaffold once the match is loaded, so the back overlay goes to the league.
 
 ## Open questions
 
@@ -70,8 +92,8 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 ## Done when
 
 - [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

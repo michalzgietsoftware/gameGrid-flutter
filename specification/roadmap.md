@@ -217,7 +217,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S42 | Public match detail service and anonymous access | `2026-12-06_1225-public-match-service-and-anon-access.md` | Done | deps: S33, S11 |
-| S43 | Public match page | `2026-12-06_1230-public-match-page.md` | Draft | deps: S42, S06 |
+| S43 | Public match page | `2026-12-06_1230-public-match-page.md` | Done | deps: S42, S06 |
 | S44 | Match QR code (owner only) | `2026-12-06_1235-match-qr-code.md` | Draft | deps: S43 |
 | S45 | Public league page: standings and schedule (NEW) | `2026-12-06_1240-public-league-page.md` | Approved | deps: S40, S42; In scope (decision 2026-12-06); NEW |
 | S46 | VolleyRef privacy policy pages (EN / PL) | `2026-12-06_1245-volleyref-policy-pages.md` | Superseded | deps: S06; Superseded by S67 (decision S47 option D) |

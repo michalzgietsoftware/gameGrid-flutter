@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/models/set_scores.dart';
 import 'package:game_grid/pages/league/match_row.dart';
 
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
+import '../../fakes/fake_preferences_service.dart';
 import '../../helpers/test_dependencies.dart';
 
 /// A match at a local wall-clock time (Monday 7 December 2026, 10:30 local), so the expected text does
@@ -223,6 +226,38 @@ void main() {
 
       expect(find.bySemanticsLabel(RegExp('Add result')), findsNothing);
       expect(find.bySemanticsLabel(RegExp('Edit result')), findsNothing);
+    });
+  });
+
+  group('match page arrow (S43)', () {
+    testWidgets('shown when detailPages is on, labelled with the match', (
+      tester,
+    ) async {
+      await _pumpRow(tester, _match());
+
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      expect(find.byTooltip('Match: Red Hawks vs Blue Foxes'), findsOneWidget);
+    });
+
+    testWidgets('hidden when detailPages is off', (tester) async {
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: ListView(children: [MatchRow(match: _match())]),
+        ),
+        deps: fakeDependencies(
+          preferences: FakePreferencesService(),
+          flags: const FeatureFlags(
+            registerAccount: true,
+            deleteLeague: true,
+            lifecycle: true,
+            detailPages: false,
+          ),
+          buildInfo: const BuildInfo(version: 'v1', envName: 'local'),
+        ),
+      );
+
+      expect(find.byIcon(Icons.arrow_forward), findsNothing);
     });
   });
 }

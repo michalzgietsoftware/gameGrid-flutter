@@ -992,6 +992,36 @@ abstract class AppLocalizations {
   /// **'vs'**
   String get matchVs;
 
+  /// Public match page title (app bar and browser tab).
+  ///
+  /// In en, this message translates to:
+  /// **'Match: {home} vs {away}'**
+  String matchTitle(String home, String away);
+
+  /// Public match page: centre status of a match without a result.
+  ///
+  /// In en, this message translates to:
+  /// **'SCHEDULED'**
+  String get matchStatusScheduled;
+
+  /// Public match page: centre status of a match with a result.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHED'**
+  String get matchStatusFinished;
+
+  /// Public match page: link to the league page, league name and season.
+  ///
+  /// In en, this message translates to:
+  /// **'{league} - {season}'**
+  String matchLeagueLink(String league, String season);
+
+  /// Public match page: screen reader label of a score (final score or one set), home then away.
+  ///
+  /// In en, this message translates to:
+  /// **'{home} to {away}'**
+  String matchScoreLabel(String home, String away);
+
   /// Title of the schedule options dialog opened by Generate schedule.
   ///
   /// In en, this message translates to:

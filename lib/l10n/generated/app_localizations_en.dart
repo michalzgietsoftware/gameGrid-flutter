@@ -513,6 +513,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchVs => 'vs';
 
   @override
+  String matchTitle(String home, String away) {
+    return 'Match: $home vs $away';
+  }
+
+  @override
+  String get matchStatusScheduled => 'SCHEDULED';
+
+  @override
+  String get matchStatusFinished => 'FINISHED';
+
+  @override
+  String matchLeagueLink(String league, String season) {
+    return '$league - $season';
+  }
+
+  @override
+  String matchScoreLabel(String home, String away) {
+    return '$home to $away';
+  }
+
+  @override
   String get scheduleOptionsTitle => 'Schedule options';
 
   @override

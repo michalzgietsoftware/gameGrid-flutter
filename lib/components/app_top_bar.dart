@@ -96,9 +96,13 @@ class _Brand extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: ExcludeSemantics(child: AppLogo()),
+                // Flexible, not a plain child: at 320 dp and a large text scale the logo is the
+                // first thing that gives way; a non-flex logo overflowed the bar by a fraction.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ExcludeSemantics(child: AppLogo()),
+                  ),
                 ),
                 Flexible(
                   child: Padding(

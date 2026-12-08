@@ -14,6 +14,7 @@ import 'package:game_grid/pages/auth/reset_password_page.dart';
 import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/landing_page.dart';
 import 'package:game_grid/pages/league/league_detail_page.dart';
+import 'package:game_grid/pages/match/match_page.dart';
 import 'package:game_grid/pages/league/standings_tab.dart';
 import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
@@ -56,7 +57,6 @@ PlaceholderPage placeholderOf(WidgetTester tester) =>
 void main() {
   group('route table', () {
     final cases = <String, String>{
-      '/matches/9f1c2d3e': Routes.match,
       '/policies/volleyref': Routes.policyVolleyref,
       '/policies/volleyref/pl': Routes.policyVolleyrefPl,
     };
@@ -72,6 +72,21 @@ void main() {
         expect(find.byType(NotFoundPage), findsNothing);
       });
     }
+
+    testWidgets('/matches/:matchId shows MatchPage (unknown id: 404 page)', (
+      tester,
+    ) async {
+      await pumpRouter(tester, Routes.matchPath('9f1c2d3e'));
+
+      expect(find.byType(MatchPage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      expect(find.byType(NotFoundPage), findsOneWidget);
+    });
+
+    test('matchPath encodes the id for the match route', () {
+      expect(Routes.matchPath('abc-123'), '/matches/abc-123');
+      expect(Routes.matchPath('a b/c'), '/matches/a%20b%2Fc');
+    });
 
     test('leaguePath encodes the id for the league route', () {
       expect(Routes.leaguePath('abc-123'), '/leagues/abc-123');
