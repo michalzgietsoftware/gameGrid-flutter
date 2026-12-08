@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/result_input.dart';
+import 'package:game_grid/models/set_scores.dart';
 import 'package:game_grid/pages/league/add_result_dialog.dart';
+import 'package:game_grid/pages/league/add_result_simple.dart'
+    show ResultEntryMode;
 
 import '../../fakes/fake_match_service.dart';
 import '../../helpers/bundled_fonts.dart';
@@ -19,6 +23,24 @@ Match _match() => Match(
   awayTeam: const MatchTeam(id: 'b', name: 'Bravo'),
 );
 
+/// A finished match with three set scores (3:0 in sets) for the locked final-score mode.
+Match _matchWithSets() => Match(
+  id: 'm-1',
+  scheduledAt: DateTime(2026, 12, 7, 10, 30).toUtc(),
+  status: MatchStatus.finished,
+  homeScore: 3,
+  awayScore: 0,
+  setScores: const SetScores(
+    sets: [
+      SetScore(home: 25, away: 10),
+      SetScore(home: 25, away: 12),
+      SetScore(home: 25, away: 8),
+    ],
+  ),
+  homeTeam: const MatchTeam(id: 'a', name: 'Alpha'),
+  awayTeam: const MatchTeam(id: 'b', name: 'Bravo'),
+);
+
 /// Mounts a button that opens the dialog for [match]; the dialog is opened by a tap.
 Future<FakeMatchService> _pump(
   WidgetTester tester, {
@@ -26,13 +48,15 @@ Future<FakeMatchService> _pump(
   FakeMatchService? service,
   Size size = const Size(800, 1600),
   double textScale = 1,
+  Match? match,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  final matches = service ?? FakeMatchService(matches: [_match()]);
+  final shown = match ?? _match();
+  final matches = service ?? FakeMatchService(matches: [shown]);
   await pumpApp(
     tester,
     Scaffold(
@@ -43,7 +67,7 @@ Future<FakeMatchService> _pump(
               context,
               matches: matches,
               leagueId: 'league-1',
-              match: _match(),
+              match: shown,
             ),
             child: const Text('open'),
           ),
@@ -326,5 +350,134 @@ void main() {
 
     expect(find.text('At least 3 sets must be filled.'), findsOneWidget);
     expect(find.text('Scores must be different.'), findsNothing);
+  });
+
+  group('final score only (S37)', () {
+    /// Switches to the final-score segment.
+    Future<void> finalMode(WidgetTester tester) async {
+      await tester.tap(find.text('Final score only'));
+      await tester.pumpAndSettle();
+    }
+
+    Finder chip(String text) => find.widgetWithText(ChoiceChip, text);
+
+    testWidgets('the mode switch shows the six scores and hides the sets', (
+      tester,
+    ) async {
+      await _pump(tester);
+      expect(find.text('Set by set'), findsOneWidget);
+      expect(_field('set-1-home'), findsOneWidget);
+
+      await finalMode(tester);
+
+      expect(_field('set-1-home'), findsNothing);
+      for (final score in ['3:0', '3:1', '3:2', '2:3', '1:3', '0:3']) {
+        expect(chip(score), findsOneWidget);
+      }
+      expect(tester.getSize(chip('3:0')).height, greaterThanOrEqualTo(48));
+
+      await tester.tap(find.text('Set by set'));
+      await tester.pumpAndSettle();
+      expect(_field('set-1-home'), findsOneWidget);
+    });
+
+    testWidgets('each mode keeps its own state across the switch', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _set(tester, 1, 25, 10);
+      await finalMode(tester);
+      await tester.tap(chip('2:3'));
+      await tester.pump();
+
+      await tester.tap(find.text('Set by set'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(_field('set-1-home')).controller!.text,
+        '25',
+      );
+      expect(find.text('1 of 5 sets entered'), findsOneWidget);
+
+      await finalMode(tester);
+      expect(tester.widget<ChoiceChip>(chip('2:3')).selected, isTrue);
+    });
+
+    testWidgets('choose a score and save sends it without set scores', (
+      tester,
+    ) async {
+      final service = await _pump(tester);
+      await finalMode(tester);
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+            .onPressed,
+        isNull,
+      );
+
+      await tester.tap(chip('3:1'));
+      await tester.pump();
+      await _saveButtonTap(tester);
+
+      expect(find.text('Add match result'), findsNothing);
+      expect(find.text('Match result saved successfully!'), findsOneWidget);
+      final input = service.recorder.calls.single.args[2] as ResultInput;
+      expect(input.homeScore, 3);
+      expect(input.awayScore, 1);
+      expect(input.setScores, isNull);
+    });
+
+    testWidgets(
+      'a match with set scores opens in set mode with final disabled',
+      (tester) async {
+        await _pump(tester, match: _matchWithSets());
+
+        expect(_field('set-1-home'), findsOneWidget);
+        expect(
+          tester.widget<TextField>(_field('set-1-home')).controller!.text,
+          '25',
+        );
+        expect(
+          find.text('This match has set scores; edit them set by set.'),
+          findsOneWidget,
+        );
+        final segment = tester.widget<SegmentedButton<ResultEntryMode>>(
+          find.byType(SegmentedButton<ResultEntryMode>),
+        );
+        expect(segment.segments.last.enabled, isFalse);
+      },
+    );
+
+    testWidgets('Polish labels for the modes and the lock message', (
+      tester,
+    ) async {
+      await _pump(tester, locale: const Locale('pl'), match: _matchWithSets());
+
+      expect(find.text('Set po secie'), findsOneWidget);
+      expect(find.text('Tylko wynik końcowy'), findsOneWidget);
+      expect(
+        find.text('Ten mecz ma wyniki setów; edytuj je set po secie.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'at 320 dp and text scale 2 the score options and buttons are reachable',
+      (tester) async {
+        await _pump(tester, size: const Size(320, 640), textScale: 2);
+        await finalMode(tester);
+
+        final save = tester.getRect(find.widgetWithText(FilledButton, 'Save'));
+        final cancel = tester.getRect(
+          find.widgetWithText(TextButton, 'Cancel'),
+        );
+        expect(save.bottom, lessThanOrEqualTo(640));
+        expect(cancel.bottom, lessThanOrEqualTo(640));
+        expect(tester.takeException(), isNull);
+        await _reveal(tester, chip('0:3'));
+        await tester.tap(chip('0:3'));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

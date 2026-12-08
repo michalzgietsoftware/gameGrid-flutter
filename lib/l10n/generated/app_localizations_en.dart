@@ -686,4 +686,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultLockedHint => 'Clear a set to edit';
+
+  @override
+  String get resultModeSets => 'Set by set';
+
+  @override
+  String get resultModeFinal => 'Final score only';
+
+  @override
+  String get resultModeLocked =>
+      'This match has set scores; edit them set by set.';
+
+  @override
+  String get resultFinalScoreHint => 'Choose the final score.';
 }

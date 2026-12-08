@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../components/app_error_message.dart';
 import '../../components/breakpoints.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/set_entry_controller.dart';
+import '../../controllers/simple_result_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 import '../../services/match_service.dart';
+import 'add_result_simple.dart';
 import 'add_result_sets.dart';
 
 /// Widest the result dialog gets on wide screens.
@@ -42,8 +43,10 @@ Future<bool> showAddResultDialog(
 /// The result dialog: a [Dialog] on wide screens, [Dialog.fullscreen] on phones. The content
 /// scrolls; the Cancel and Save actions stay at the bottom.
 ///
-/// The dialog owns its [SetEntryController] and disposes it with its State. Only the state reacts
-/// to focus and text; the controller holds the rules (autofill on leave, validation, submit).
+/// The dialog owns its [SetEntryController] and [SimpleResultController] and disposes them with its
+/// State. A segmented control switches between set-by-set (S36) and final score only (S37); the
+/// mode decides which controller is shown and submitted. Only the state reacts to focus and text;
+/// the controllers hold the rules (autofill on leave, validation, submit).
 class AddResultDialog extends StatefulWidget {
   const AddResultDialog({
     super.key,
@@ -62,6 +65,8 @@ class AddResultDialog extends StatefulWidget {
 
 class _AddResultDialogState extends State<AddResultDialog> {
   late final SetEntryController _entry;
+  late final SimpleResultController _simple;
+  ResultEntryMode _mode = ResultEntryMode.sets;
   final List<TextEditingController> _homeText = [];
   final List<TextEditingController> _awayText = [];
 
@@ -78,6 +83,11 @@ class _AddResultDialogState extends State<AddResultDialog> {
   void initState() {
     super.initState();
     _entry = SetEntryController(widget.matches, widget.leagueId, widget.match);
+    _simple = SimpleResultController(
+      widget.matches,
+      widget.leagueId,
+      widget.match,
+    );
     for (final set in _entry.sets) {
       _homeText.add(TextEditingController(text: _textOf(set.home)));
       _awayText.add(TextEditingController(text: _textOf(set.away)));
@@ -90,6 +100,7 @@ class _AddResultDialogState extends State<AddResultDialog> {
     _closing = true;
     _entry.removeListener(_syncFields);
     _entry.dispose();
+    _simple.dispose();
     for (final text in [..._homeText, ..._awayText]) {
       text.dispose();
     }
@@ -132,13 +143,33 @@ class _AddResultDialogState extends State<AddResultDialog> {
     _awayText[index].clear();
   }
 
+  /// True while either mode has a save in flight.
+  bool get _busy => _entry.isSubmitting || _simple.isSubmitting;
+
+  bool get _canSave =>
+      _mode == ResultEntryMode.sets ? _entry.canSave : _simple.canSave;
+
+  /// Switches the entry form. The focused set field is unfocused first, so its row autofills
+  /// before the rows leave the tree. Each mode keeps its own state.
+  void _onModeChanged(ResultEntryMode mode) {
+    if (mode == _mode || _closing || !mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _mode = mode;
+      _failureText = null;
+      _fieldFailureText = null;
+    });
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     setState(() {
       _failureText = null;
       _fieldFailureText = null;
     });
-    final result = await _entry.submit();
+    final result = _mode == ResultEntryMode.sets
+        ? await _entry.submit()
+        : await _simple.submit();
     if (!mounted) return;
     switch (result) {
       case Ok<Match>():
@@ -155,11 +186,11 @@ class _AddResultDialogState extends State<AddResultDialog> {
   Widget build(BuildContext context) {
     final wide = isWide(context);
     return ListenableBuilder(
-      listenable: _entry,
+      listenable: Listenable.merge([_entry, _simple]),
       builder: (context, _) {
         // Back and the barrier wait for a save in flight, like the other league dialogs.
         return PopScope(
-          canPop: !_entry.isSubmitting,
+          canPop: !_busy,
           child: wide
               ? Dialog(
                   child: ConstrainedBox(
@@ -209,98 +240,26 @@ class _AddResultDialogState extends State<AddResultDialog> {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final when = widget.match.scheduledAt.toLocal();
-    final sets = _entry.sets;
-    final filledCount = sets
-        .where((set) => set.home != null || set.away != null)
-        .length;
-    final formError = _entry.formError;
-    // The error after a submit attempt wins; before it, the hint says what is missing.
-    final hint = formError ?? _entry.formHint;
-    final enabled = !_entry.matchWon;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.resultDialogTitle, style: textTheme.titleLarge),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          '${widget.match.homeTeam.name} ${l10n.matchVs} '
-          '${widget.match.awayTeam.name}',
-          style: textTheme.bodyLarge,
-        ),
-        Text(
-          '${DateFormat.yMMMEd(locale).format(when)}, '
-          '${DateFormat.Hm(locale).format(when)}',
-          style: textTheme.bodyMedium,
-        ),
+        AddResultHeader(match: widget.match),
         const SizedBox(height: AppSpacing.md),
-        Text(
-          '${_entry.homeWins} : ${_entry.awayWins}',
-          textAlign: TextAlign.center,
-          style: textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+        AddResultModeSelector(
+          mode: _mode,
+          finalDisabled: _simple.locked,
+          onChanged: _busy ? null : _onModeChanged,
         ),
-        Text(
-          l10n.resultSetsEntered(filledCount),
-          textAlign: TextAlign.center,
-          style: textTheme.bodyMedium,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (hint != null)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              matchErrorText(l10n, hint),
-              style: textTheme.bodyMedium?.copyWith(
-                color: formError != null
-                    ? scheme.error
-                    : scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.md),
-        Text(l10n.resultScores, style: textTheme.titleMedium),
-        if (!enabled) ...[
+        if (_simple.locked) ...[
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              ExcludeSemantics(
-                child: Icon(
-                  Icons.info_outline,
-                  size: 18,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(l10n.resultLockedHint, style: textTheme.bodySmall),
-              ),
-            ],
-          ),
+          AddResultNote(text: l10n.resultModeLocked),
         ],
-        const SizedBox(height: AppSpacing.sm),
-        for (var index = 0; index < setRowCount; index++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: AddResultSetRow(
-              index: index,
-              homeText: _homeText[index],
-              awayText: _awayText[index],
-              enabled: enabled,
-              filled: sets[index].home != null || sets[index].away != null,
-              errorText: _visibleSetError(l10n, index),
-              onFocusChange: (focused) => _onRowFocus(index, focused),
-              onHomeChanged: (text) => _entry.setScore(index, home: text),
-              onAwayChanged: (text) => _entry.setScore(index, away: text),
-              onClear: () => _clear(index),
-            ),
-          ),
+        const SizedBox(height: AppSpacing.md),
+        if (_mode == ResultEntryMode.sets)
+          ..._setsSection(context)
+        else
+          ..._finalSection(context),
         if (_failureText case final failure?) ...[
           const SizedBox(height: AppSpacing.sm),
           Semantics(
@@ -315,6 +274,82 @@ class _AddResultDialogState extends State<AddResultDialog> {
     );
   }
 
+  /// The set-by-set form (S36): live score, counter, hint, locked note and the five rows.
+  List<Widget> _setsSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final sets = _entry.sets;
+    final filledCount = sets
+        .where((set) => set.home != null || set.away != null)
+        .length;
+    final formError = _entry.formError;
+    // The error after a submit attempt wins; before it, the hint says what is missing.
+    final hint = formError ?? _entry.formHint;
+    final enabled = !_entry.matchWon;
+    return [
+      Text(
+        '${_entry.homeWins} : ${_entry.awayWins}',
+        textAlign: TextAlign.center,
+        style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      Text(
+        l10n.resultSetsEntered(filledCount),
+        textAlign: TextAlign.center,
+        style: textTheme.bodyMedium,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      if (hint != null)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xs),
+          child: Text(
+            matchErrorText(l10n, hint),
+            style: textTheme.bodyMedium?.copyWith(
+              color: formError != null ? scheme.error : scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      const SizedBox(height: AppSpacing.md),
+      Text(l10n.resultScores, style: textTheme.titleMedium),
+      if (!enabled) ...[
+        const SizedBox(height: AppSpacing.xs),
+        AddResultNote(text: l10n.resultLockedHint),
+      ],
+      const SizedBox(height: AppSpacing.sm),
+      for (var index = 0; index < setRowCount; index++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: AddResultSetRow(
+            index: index,
+            homeText: _homeText[index],
+            awayText: _awayText[index],
+            enabled: enabled,
+            filled: sets[index].home != null || sets[index].away != null,
+            errorText: _visibleSetError(l10n, index),
+            onFocusChange: (focused) => _onRowFocus(index, focused),
+            onHomeChanged: (text) => _entry.setScore(index, home: text),
+            onAwayChanged: (text) => _entry.setScore(index, away: text),
+            onClear: () => _clear(index),
+          ),
+        ),
+    ];
+  }
+
+  /// The final-score form (S37): the six options, disabled while locked or saving.
+  List<Widget> _finalSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return [
+      Text(l10n.resultFinalScoreHint, style: textTheme.titleMedium),
+      const SizedBox(height: AppSpacing.sm),
+      AddResultFinalScores(
+        selected: _simple.selected,
+        enabled: !_simple.locked && !_busy,
+        onSelect: _simple.select,
+      ),
+    ];
+  }
+
   /// The set error of [index], or null while that row has focus.
   String? _visibleSetError(AppLocalizations l10n, int index) {
     final code = _entry.setErrors[index];
@@ -324,7 +359,7 @@ class _AddResultDialogState extends State<AddResultDialog> {
 
   Widget _actions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final busy = _entry.isSubmitting;
+    final busy = _busy;
     return Wrap(
       alignment: WrapAlignment.end,
       spacing: AppSpacing.sm,
@@ -335,7 +370,7 @@ class _AddResultDialogState extends State<AddResultDialog> {
           child: Text(l10n.commonCancel),
         ),
         FilledButton(
-          onPressed: _entry.canSave && !busy ? _save : null,
+          onPressed: _canSave && !busy ? _save : null,
           child: busy
               ? SizedBox.square(
                   dimension: 20,

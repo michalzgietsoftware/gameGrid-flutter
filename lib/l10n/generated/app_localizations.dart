@@ -1236,6 +1236,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear a set to edit'**
   String get resultLockedHint;
+
+  /// Segment of the result dialog that enters the set-by-set scores (S36, S37).
+  ///
+  /// In en, this message translates to:
+  /// **'Set by set'**
+  String get resultModeSets;
+
+  /// Segment of the result dialog that enters only the final score (sets won), without set details (S37).
+  ///
+  /// In en, this message translates to:
+  /// **'Final score only'**
+  String get resultModeFinal;
+
+  /// Info line in the result dialog when the match already has set scores: the final-score mode is disabled (S37).
+  ///
+  /// In en, this message translates to:
+  /// **'This match has set scores; edit them set by set.'**
+  String get resultModeLocked;
+
+  /// Heading above the six final score options in the result dialog (S37).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the final score.'**
+  String get resultFinalScoreHint;
 }
 
 class _AppLocalizationsDelegate

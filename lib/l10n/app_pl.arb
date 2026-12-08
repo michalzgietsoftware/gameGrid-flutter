@@ -226,5 +226,9 @@
   "resultSetAwayScore": "Set {n}, wynik gości",
   "resultActionAdd": "Dodaj wynik",
   "resultActionEdit": "Edytuj wynik",
-  "resultLockedHint": "Wyczyść set, aby edytować"
+  "resultLockedHint": "Wyczyść set, aby edytować",
+  "resultModeSets": "Set po secie",
+  "resultModeFinal": "Tylko wynik końcowy",
+  "resultModeLocked": "Ten mecz ma wyniki setów; edytuj je set po secie.",
+  "resultFinalScoreHint": "Wybierz wynik końcowy."
 }

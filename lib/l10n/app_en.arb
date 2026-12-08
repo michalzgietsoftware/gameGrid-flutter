@@ -744,5 +744,13 @@
   "resultActionEdit": "Edit result",
   "@resultActionEdit": {"description": "Accessible label and tooltip of a schedule row with a result: opens the result dialog."},
   "resultLockedHint": "Clear a set to edit",
-  "@resultLockedHint": {"description": "Info line in the result dialog when a team has won 3 sets and all set fields are locked."}
+  "@resultLockedHint": {"description": "Info line in the result dialog when a team has won 3 sets and all set fields are locked."},
+  "resultModeSets": "Set by set",
+  "@resultModeSets": {"description": "Segment of the result dialog that enters the set-by-set scores (S36, S37)."},
+  "resultModeFinal": "Final score only",
+  "@resultModeFinal": {"description": "Segment of the result dialog that enters only the final score (sets won), without set details (S37)."},
+  "resultModeLocked": "This match has set scores; edit them set by set.",
+  "@resultModeLocked": {"description": "Info line in the result dialog when the match already has set scores: the final-score mode is disabled (S37)."},
+  "resultFinalScoreHint": "Choose the final score.",
+  "@resultFinalScoreHint": {"description": "Heading above the six final score options in the result dialog (S37)."}
 }

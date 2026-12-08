@@ -694,4 +694,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get resultLockedHint => 'Wyczyść set, aby edytować';
+
+  @override
+  String get resultModeSets => 'Set po secie';
+
+  @override
+  String get resultModeFinal => 'Tylko wynik końcowy';
+
+  @override
+  String get resultModeLocked =>
+      'Ten mecz ma wyniki setów; edytuj je set po secie.';
+
+  @override
+  String get resultFinalScoreHint => 'Wybierz wynik końcowy.';
 }
