@@ -77,6 +77,8 @@ flowchart LR
     S46["S46 VolleyRef privacy policy pages (EN / PL) (superseded)"]
     S67["S67 Static policy pages (HTML) for VolleyRef"]
     S47["S47 Public pages hosting and SEO: decision record"]
+    S87["S87 League visibility: indicator and toggle"]
+    S88["S88 Two QR codes on the match page: spectator and referee"]
   end
   subgraph v0_7_0["v0.7.0 Parity hardening (e2e, polish, cutover)"]
     S48["S48 End-to-end smoke tests on the web build"]
@@ -248,6 +250,8 @@ flowchart LR
   S49 --> S50
   S50 --> S53
   S44 --> S85
+  S45 --> S87
+  S44 --> S88
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -294,7 +298,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
-| 10 | S50 (v0.7.0), S68 (v0.7.0), S85 (v0.7.0) |
+| 10 | S50 (v0.7.0), S68 (v0.7.0), S85 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0) |
 | 11 | S53 (v0.7.0) |
 | 12 | S54 (v0.8.0) |
 | 13 | S55 (v0.8.0) |

@@ -40,6 +40,14 @@ class LeagueDetailController extends ChangeNotifier with LoadableController {
   /// Background refresh. Does not enter [ViewState.loading]; see the class comment.
   Future<void> reload() => run(_reloadFetch, showLoading: false);
 
+  /// Replaces the loaded league with [value] (S87: the league's visibility changed) without a loading
+  /// state. No effect when no league is loaded.
+  void replaceLeague(League value) {
+    if (_league == null) return;
+    _league = value;
+    notifyListeners();
+  }
+
   Future<Result<void>> _fetch() async {
     final result = await _leagues.getMine(leagueId);
     return switch (result) {

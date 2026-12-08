@@ -213,4 +213,37 @@ void main() {
       expect(notified, before);
     });
   });
+
+  group('replaceLeague (S87)', () {
+    test(
+      'replaces the loaded league and notifies, with no loading state',
+      () async {
+        final leagues = FakeLeagueService(leagues: [_league('league-1')]);
+        final controller = LeagueDetailController(leagues, 'league-1');
+        await controller.load();
+        final states = <ViewState>[];
+        controller.addListener(() => states.add(controller.state));
+
+        controller.replaceLeague(_league('league-1').copyWith(isPublic: true));
+
+        expect(controller.league!.isPublic, isTrue);
+        expect(controller.state, ViewState.ready);
+        expect(states, [ViewState.ready]);
+      },
+    );
+
+    test('does nothing when no league is loaded', () {
+      final controller = LeagueDetailController(
+        FakeLeagueService(),
+        'league-1',
+      );
+      var notified = 0;
+      controller.addListener(() => notified++);
+
+      controller.replaceLeague(_league('league-1'));
+
+      expect(controller.league, isNull);
+      expect(notified, 0);
+    });
+  });
 }

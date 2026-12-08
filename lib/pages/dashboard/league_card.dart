@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../components/status_badge.dart';
+import '../../components/visibility_badge.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -14,18 +15,23 @@ import '../../router/routes.dart';
 /// The text part is one button to `/leagues/<id>`; Enter and Space activate it too (InkWell).
 /// [showLifecycle] (flag `league.lifecycle`) adds the status badge and the start date line. [actions]
 /// (S23 delete and archive buttons) sit below the text, outside the InkWell, so a tap on them never
-/// reaches the navigation tap.
+/// reaches the navigation tap. [onVisibilityChanged] (S87, owner only) adds the public switch to the
+/// footer, also outside the InkWell; null leaves the switch out. [visibilityBusy] disables it.
 class LeagueCard extends StatelessWidget {
   const LeagueCard({
     super.key,
     required this.league,
     required this.showLifecycle,
     this.actions = const [],
+    this.onVisibilityChanged,
+    this.visibilityBusy = false,
   });
 
   final LeagueSummary league;
   final bool showLifecycle;
   final List<Widget> actions;
+  final ValueChanged<bool>? onVisibilityChanged;
+  final bool visibilityBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +74,8 @@ class LeagueCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(league.seasonName, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: AppSpacing.xs),
+                  VisibilityBadge(isPublic: league.isPublic),
                   if (showLifecycle) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
@@ -79,7 +87,7 @@ class LeagueCard extends StatelessWidget {
               ),
             ),
           ),
-          if (actions.isNotEmpty)
+          if (onVisibilityChanged != null || actions.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppComponentTokens.cardPadding - AppSpacing.sm,
@@ -89,10 +97,37 @@ class LeagueCard extends StatelessWidget {
               ),
               child: Wrap(
                 alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: AppSpacing.xs,
-                children: actions,
+                children: [
+                  if (onVisibilityChanged != null) _visibilitySwitch(context),
+                  ...actions,
+                ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// The public switch with its label. MergeSemantics gives the Switch the label text, so a screen
+  /// reader announces "Public league (visible to everyone)" with the on or off state as one control.
+  Widget _visibilitySwitch(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Switch(
+            value: league.isPublic,
+            onChanged: visibilityBusy ? null : onVisibilityChanged,
+          ),
+          Flexible(
+            child: Text(
+              l10n.leagueVisibilityToggleLabel,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
         ],
       ),
     );

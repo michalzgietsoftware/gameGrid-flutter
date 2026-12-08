@@ -164,6 +164,26 @@ class SupabaseLeagueService implements LeagueService {
     }
   }
 
+  @override
+  Future<Result<League>> setPublic(String leagueId, bool isPublic) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      // The explicit owner filter plus RLS (leagues_update). No row (PGRST116) is mapped to NotFound.
+      final row = await provider.client
+          .from(_table)
+          .update({'is_public': isPublic})
+          .eq('id', leagueId)
+          .eq('user_id', me)
+          .select()
+          .single();
+      return Ok(League.fromJson(row));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(mapError(e, st));
+    }
+  }
+
   /// The status of a league owned by [me]; zero rows (missing or not owned) is NotFound. Throws
   /// like the other calls, so the caller's catch maps malformed ids and PostgREST errors.
   Future<Result<LeagueStatus>> _ownedStatus(String leagueId, String me) async {

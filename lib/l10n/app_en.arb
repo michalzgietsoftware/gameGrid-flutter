@@ -817,5 +817,21 @@
   "publicLeagueOpenAdmin": "Open in admin",
   "@publicLeagueOpenAdmin": {"description": "Public league page (S45), shown to the league owner only: link to the league page in the admin area."},
   "publicLeagueReadOnly": "Read-only view",
-  "@publicLeagueReadOnly": {"description": "Public league page (S45): label that says the page cannot be changed."}
+  "@publicLeagueReadOnly": {"description": "Public league page (S45): label that says the page cannot be changed."},
+  "leagueVisibilityPublic": "Public",
+  "@leagueVisibilityPublic": {"description": "Visibility badge: league is public (S87)."},
+  "leagueVisibilityPrivate": "Private",
+  "@leagueVisibilityPrivate": {"description": "Visibility badge: league is private (S87)."},
+  "leagueVisibilityToggleLabel": "Public league (visible to everyone)",
+  "@leagueVisibilityToggleLabel": {"description": "Label of the public league switch on the dashboard card and the league page (S87)."},
+  "leagueVisibilityToggleHint": "Anyone with the link can see standings, schedule and matches.",
+  "@leagueVisibilityToggleHint": {"description": "Hint under the public league switch on the league page (S87)."},
+  "leagueVisibilityMadePublic": "League is now public.",
+  "@leagueVisibilityMadePublic": {"description": "Success snackbar after a league was made public (S87)."},
+  "leagueVisibilityMadePrivate": "League is now private.",
+  "@leagueVisibilityMadePrivate": {"description": "Success snackbar after a league was made private (S87)."},
+  "leagueVisibilityConfirmTitle": "Make this league public?",
+  "@leagueVisibilityConfirmTitle": {"description": "Title of the confirmation dialog before a league is made public (S87)."},
+  "leagueVisibilityConfirmBody": "Anyone with the link will be able to see the league, its standings, schedule and matches.",
+  "@leagueVisibilityConfirmBody": {"description": "Body of the confirmation dialog before a league is made public (S87)."}
 }

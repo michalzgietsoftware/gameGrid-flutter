@@ -17,6 +17,7 @@ error_view.dart  - ErrorView(error, onRetry?): localised message + Retry button
 loading_view.dart - LoadingView(skeleton?, rowCount?): centred spinner or skeleton rows, labelled commonLoading
 empty_view.dart  - EmptyView(icon, title, body, actionLabel?, onAction?): empty state; a non-null actionLabel always shows the button, disabled when onAction is null (S19)
 status_badge.dart - StatusBadge(LeagueStatus) (S19): pill with the status label (statusPlanned/Started/Finished); status colour (AppColors.planned/started/finished) as a dot, label in primary text; one semantics node with the label
+visibility_badge.dart - VisibilityBadge(isPublic) (S87): pill with the Public (globe) or Private (lock) label, one semantics node with the label
 snackbar_service.dart - SnackbarService(showSuccess / showError(context, message), showSuccessOn(messenger, message)): 4 s floating snackbar via ScaffoldMessenger; showSuccessOn takes a captured messenger for messages shown across a redirect (S16)
 confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm awaited, buttons disabled while pending, Err keeps the dialog open
 app_logo.dart - AppLogo({size}): brand image (assets/images/volleyref_logo.png, brandLogoAsset), localised appLogoSemantics label

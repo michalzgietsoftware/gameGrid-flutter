@@ -132,6 +132,12 @@ void main() {
     testWidgets('lifecycle on: cards show badge and start date', (
       tester,
     ) async {
+      // S87: the visibility badge and switch make the cards and the owner header taller; a taller
+      // view keeps the items this test taps or counts on screen.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       await _pump(tester, leagues: _fake());
       await tester.pumpAndSettle();
 
@@ -143,6 +149,12 @@ void main() {
     });
 
     testWidgets('Polish: section titles and badges in Polish', (tester) async {
+      // S87: the visibility badge and switch make the cards and the owner header taller; a taller
+      // view keeps the items this test taps or counts on screen.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       await _pump(tester, leagues: _fake(), locale: const Locale('pl'));
       await tester.pumpAndSettle();
 
@@ -210,6 +222,12 @@ void main() {
     });
 
     testWidgets('Enter on a focused card opens its league', (tester) async {
+      // S87: the visibility badge and switch make the cards and the owner header taller; a taller
+      // view keeps the items this test taps or counts on screen.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final router = await _pump(tester, leagues: _fake());
       await tester.pumpAndSettle();
 

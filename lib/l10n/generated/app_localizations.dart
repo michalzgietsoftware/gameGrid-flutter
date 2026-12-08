@@ -1416,6 +1416,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read-only view'**
   String get publicLeagueReadOnly;
+
+  /// Visibility badge: league is public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get leagueVisibilityPublic;
+
+  /// Visibility badge: league is private (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get leagueVisibilityPrivate;
+
+  /// Label of the public league switch on the dashboard card and the league page (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Public league (visible to everyone)'**
+  String get leagueVisibilityToggleLabel;
+
+  /// Hint under the public league switch on the league page (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link can see standings, schedule and matches.'**
+  String get leagueVisibilityToggleHint;
+
+  /// Success snackbar after a league was made public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'League is now public.'**
+  String get leagueVisibilityMadePublic;
+
+  /// Success snackbar after a league was made private (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'League is now private.'**
+  String get leagueVisibilityMadePrivate;
+
+  /// Title of the confirmation dialog before a league is made public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Make this league public?'**
+  String get leagueVisibilityConfirmTitle;
+
+  /// Body of the confirmation dialog before a league is made public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link will be able to see the league, its standings, schedule and matches.'**
+  String get leagueVisibilityConfirmBody;
 }
 
 class _AppLocalizationsDelegate

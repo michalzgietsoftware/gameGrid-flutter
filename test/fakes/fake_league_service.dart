@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/league.dart';
@@ -37,6 +39,10 @@ class FakeLeagueService implements LeagueService {
   AppError? createError;
   AppError? archiveError;
   AppError? deleteError;
+  AppError? setPublicError;
+
+  /// When set, [setPublic] waits for this completer before it answers (holds a request in flight).
+  Completer<void>? setPublicGate;
 
   @override
   Future<Result<GroupedLeagues>> listMine() async {
@@ -127,6 +133,19 @@ class FakeLeagueService implements LeagueService {
     }
     leagues.removeAt(index);
     return const Ok<void>(null);
+  }
+
+  /// Sets `is_public` on an owned league (S87). Unknown or other users' leagues are NotFound.
+  @override
+  Future<Result<League>> setPublic(String leagueId, bool isPublic) async {
+    recorder.record('setPublic', [leagueId, isPublic]);
+    final gate = setPublicGate;
+    if (gate != null) await gate.future;
+    if (setPublicError != null) return Err(setPublicError!);
+    final index = _indexOwned(leagueId);
+    if (index == null) return const Err(NotFound());
+    leagues[index] = leagues[index].copyWith(isPublic: isPublic);
+    return Ok(leagues[index]);
   }
 
   League? _ownedById(String leagueId) {

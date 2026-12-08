@@ -11,6 +11,7 @@ import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../controllers/league_actions_controller.dart';
+import '../../controllers/league_visibility_controller.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../domain/league_rules.dart';
@@ -40,6 +41,7 @@ class _DashboardPageState extends State<DashboardPage> {
   bool _initialised = false;
   late DashboardController _controller;
   late LeagueActionsController _actions;
+  late LeagueVisibilityController _visibility;
   late LeagueRules _rules;
 
   @override
@@ -51,12 +53,14 @@ class _DashboardPageState extends State<DashboardPage> {
     _rules = LeagueRules(deps.flags);
     _controller = DashboardController(deps.leagues)..load();
     _actions = LeagueActionsController(deps.leagues, _rules);
+    _visibility = LeagueVisibilityController(deps.leagues);
   }
 
   @override
   void dispose() {
     _controller.dispose();
     _actions.dispose();
+    _visibility.dispose();
     super.dispose();
   }
 
@@ -142,6 +146,48 @@ class _DashboardPageState extends State<DashboardPage> {
     ];
   }
 
+  /// Switches a league public or private (S87). Going public asks first; going private does not. On
+  /// success the list refreshes; on failure the mapped error is shown and the switch keeps its value.
+  Future<void> _setVisibility(LeagueSummary league, bool value) async {
+    if (!value) {
+      await _runVisibility(league, value);
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    await showConfirmDialog(
+      context,
+      title: l10n.leagueVisibilityConfirmTitle,
+      message: l10n.leagueVisibilityConfirmBody,
+      confirmLabel: l10n.commonConfirm,
+      onConfirm: () => _runVisibility(league, value),
+    );
+  }
+
+  /// One visibility change: success snackbar and refresh, or the error snackbar. Shared by the
+  /// confirm dialog (which stays open on an Err) and the direct switch.
+  Future<Result<void>> _runVisibility(LeagueSummary league, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await _visibility.setPublic(league.id, value);
+    if (mounted) {
+      switch (result) {
+        case Ok():
+          const SnackbarService().showSuccess(
+            context,
+            value
+                ? l10n.leagueVisibilityMadePublic
+                : l10n.leagueVisibilityMadePrivate,
+          );
+          _controller.refresh();
+        case Err(:final error):
+          const SnackbarService().showError(
+            context,
+            appErrorMessage(context, error),
+          );
+      }
+    }
+    return result.map((_) {});
+  }
+
   /// Opens the create league form (S20). A created league reloads the list in the background and
   /// shows a success snackbar.
   Future<void> _createLeague() async {
@@ -166,7 +212,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
       ],
       body: ListenableBuilder(
-        listenable: Listenable.merge([_controller, _actions]),
+        listenable: Listenable.merge([_controller, _actions, _visibility]),
         builder: (context, _) => _body(context),
       ),
     );
@@ -247,8 +293,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   _CardGrid(
                     leagues: section.leagues,
                     columns: columns,
-                    showLifecycle: lifecycle,
-                    actionsFor: (league) => _actionsFor(context, league),
+                    cardFor: (league) => _card(context, league, lifecycle),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
@@ -256,6 +301,18 @@ class _DashboardPageState extends State<DashboardPage> {
           );
         },
       ),
+    );
+  }
+
+  /// One card with its S23 actions and its S87 visibility switch (owner only, the dashboard is the
+  /// owner's list). The text part opens the league page.
+  LeagueCard _card(BuildContext context, LeagueSummary league, bool lifecycle) {
+    return LeagueCard(
+      league: league,
+      showLifecycle: lifecycle,
+      actions: _actionsFor(context, league),
+      onVisibilityChanged: (value) => _setVisibility(league, value),
+      visibilityBusy: _visibility.busyIds.contains(league.id),
     );
   }
 
@@ -292,14 +349,12 @@ class _CardGrid extends StatelessWidget {
   const _CardGrid({
     required this.leagues,
     required this.columns,
-    required this.showLifecycle,
-    required this.actionsFor,
+    required this.cardFor,
   });
 
   final List<LeagueSummary> leagues;
   final int columns;
-  final bool showLifecycle;
-  final List<Widget> Function(LeagueSummary league) actionsFor;
+  final LeagueCard Function(LeagueSummary league) cardFor;
 
   @override
   Widget build(BuildContext context) {
@@ -320,11 +375,7 @@ class _CardGrid extends StatelessWidget {
               if (i > 0) const SizedBox(width: AppComponentTokens.listGap),
               Expanded(
                 child: i < rowLeagues.length
-                    ? LeagueCard(
-                        league: rowLeagues[i],
-                        showLifecycle: showLifecycle,
-                        actions: actionsFor(rowLeagues[i]),
-                      )
+                    ? cardFor(rowLeagues[i])
                     : const SizedBox.shrink(),
               ),
             ],

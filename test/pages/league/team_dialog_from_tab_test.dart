@@ -84,6 +84,12 @@ void main() {
   testWidgets('Edit on a team card opens the prefilled edit form and saves', (
     tester,
   ) async {
+    // S87: the visibility badge and switch make the cards and the owner header taller; a taller
+    // view keeps the items this test taps or counts on screen.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1600);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final fake = FakeTeamService(
       teams: [team('t1', 'Bears', logo: 'https://a.io/bears.png')],
     );
@@ -107,6 +113,12 @@ void main() {
   testWidgets(
     'Delete on a team card confirms and hard-deletes the team (S28)',
     (tester) async {
+      // S87: the visibility badge and switch make the cards and the owner header taller; a taller
+      // view keeps the items this test taps or counts on screen.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final fake = FakeTeamService(teams: [team('t1', 'Bears')]);
       await _pump(tester, fake);
 

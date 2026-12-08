@@ -42,4 +42,8 @@ abstract class LeagueService {
   /// Deletes the league and, through the database cascade, its teams and matches. Only a PLANNED
   /// league may be deleted; any other status is refused with `Conflict(leagueStateForbidsDelete)` (S23).
   Future<Result<void>> delete(String leagueId);
+
+  /// Sets `is_public` on a league the signed-in user owns (S87). Returns the updated league. A league
+  /// that is not the caller's, or does not exist, is NotFound.
+  Future<Result<League>> setPublic(String leagueId, bool isPublic);
 }

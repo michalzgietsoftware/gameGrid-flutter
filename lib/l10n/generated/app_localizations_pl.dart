@@ -803,4 +803,31 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get publicLeagueReadOnly => 'Widok tylko do odczytu';
+
+  @override
+  String get leagueVisibilityPublic => 'Publiczna';
+
+  @override
+  String get leagueVisibilityPrivate => 'Prywatna';
+
+  @override
+  String get leagueVisibilityToggleLabel =>
+      'Liga publiczna (widoczna dla wszystkich)';
+
+  @override
+  String get leagueVisibilityToggleHint =>
+      'Każdy z linkiem zobaczy tabelę, terminarz i mecze.';
+
+  @override
+  String get leagueVisibilityMadePublic => 'Liga jest teraz publiczna.';
+
+  @override
+  String get leagueVisibilityMadePrivate => 'Liga jest teraz prywatna.';
+
+  @override
+  String get leagueVisibilityConfirmTitle => 'Upublicznić ligę?';
+
+  @override
+  String get leagueVisibilityConfirmBody =>
+      'Każdy z linkiem zobaczy ligę, jej tabelę, terminarz i mecze.';
 }

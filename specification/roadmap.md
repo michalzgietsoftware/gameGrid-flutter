@@ -20,14 +20,14 @@ v0.2.0  <- Authentication and profile at parity with the old app, using supabase
 v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete, plus a demo-data task for UI review.  (7 specs)
 v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (dates and weekdays).  (10 specs)
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
-v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (7 specs)
+v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
 v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend, hand the match QR to the referee app.  (8 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), invitations by email, role management UI, one-time results, version handling.  (11 specs)
 v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; contract with the referee app (Supabase Auth only).  (6 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-82 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+84 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -223,6 +223,8 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S46 | VolleyRef privacy policy pages (EN / PL) | `2026-12-06_1245-volleyref-policy-pages.md` | Superseded | deps: S06; Superseded by S67 (decision S47 option D) |
 | S67 | Static policy pages (HTML) for VolleyRef | `2026-12-06_1245a-static-policy-pages.md` | Done | deps: S06; NEW (from S47) |
 | S47 | Public pages hosting and SEO: decision record | `2026-12-06_1250-public-hosting-and-seo-decision.md` | Done | deps: S06; Decision record (option C + D), 2026-12-06 |
+| S87 | League visibility: indicator and toggle | `2026-12-08_1100-league-visibility-toggle.md` | Done | deps: S45; NEW: owner feedback 2026-12-08 |
+| S88 | Two QR codes on the match page: spectator and referee | `2026-12-08_1110-two-match-qr-codes.md` | Draft | deps: S44; NEW: owner feedback 2026-12-08 |
 
 **Exit criteria:**
 

@@ -799,4 +799,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicLeagueReadOnly => 'Read-only view';
+
+  @override
+  String get leagueVisibilityPublic => 'Public';
+
+  @override
+  String get leagueVisibilityPrivate => 'Private';
+
+  @override
+  String get leagueVisibilityToggleLabel =>
+      'Public league (visible to everyone)';
+
+  @override
+  String get leagueVisibilityToggleHint =>
+      'Anyone with the link can see standings, schedule and matches.';
+
+  @override
+  String get leagueVisibilityMadePublic => 'League is now public.';
+
+  @override
+  String get leagueVisibilityMadePrivate => 'League is now private.';
+
+  @override
+  String get leagueVisibilityConfirmTitle => 'Make this league public?';
+
+  @override
+  String get leagueVisibilityConfirmBody =>
+      'Anyone with the link will be able to see the league, its standings, schedule and matches.';
 }

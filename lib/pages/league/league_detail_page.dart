@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
+import '../../components/app_error_message.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/confirm_dialog.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../controllers/league_revision.dart';
+import '../../controllers/league_visibility_controller.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
 import '../../controllers/standings_controller.dart';
@@ -17,6 +21,7 @@ import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/league_rules.dart';
+import '../../domain/result.dart';
 import '../../models/league.dart';
 import '../../models/team.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -62,6 +67,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late ScheduleListController _scheduleList;
   late StandingsController _standings;
   late LeagueRevision _revision;
+  late LeagueVisibilityController _visibility;
   late final TabController _tabs;
   late int _shownTab;
 
@@ -87,6 +93,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _scheduleList = _createScheduleList();
     _standings = _createStandings();
     _revision = _createRevision();
+    _visibility = LeagueVisibilityController(Dependencies.of(context).leagues);
   }
 
   @override
@@ -197,8 +204,50 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _revision.bump();
   }
 
+  /// Switches the league public or private (S87, owner page). Going public asks first. On success the
+  /// loaded league is replaced in place (no loading state); on failure the mapped error is shown and
+  /// the switch keeps its value.
+  Future<void> _setVisibility(League league, bool value) async {
+    if (!value) {
+      await _runVisibility(league, value);
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    await showConfirmDialog(
+      context,
+      title: l10n.leagueVisibilityConfirmTitle,
+      message: l10n.leagueVisibilityConfirmBody,
+      confirmLabel: l10n.commonConfirm,
+      onConfirm: () => _runVisibility(league, value),
+    );
+  }
+
+  Future<Result<void>> _runVisibility(League league, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await _visibility.setPublic(league.id, value);
+    if (mounted) {
+      switch (result) {
+        case Ok(value: final updated):
+          const SnackbarService().showSuccess(
+            context,
+            updated.isPublic
+                ? l10n.leagueVisibilityMadePublic
+                : l10n.leagueVisibilityMadePrivate,
+          );
+          _controller.replaceLeague(updated);
+        case Err(:final error):
+          const SnackbarService().showError(
+            context,
+            appErrorMessage(context, error),
+          );
+      }
+    }
+    return result.map((_) {});
+  }
+
   @override
   void dispose() {
+    _visibility.dispose();
     _revision.dispose();
     _tabs.dispose();
     _teams.dispose();
@@ -213,7 +262,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: Listenable.merge([_controller, _visibility]),
       builder: (context, _) {
         final league = _controller.league;
         return AppScaffold(
@@ -239,7 +288,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LeagueHeader(league: league, showLifecycle: lifecycle),
+        LeagueHeader(
+          league: league,
+          showLifecycle: lifecycle,
+          onVisibilityChanged: (value) => _setVisibility(league, value),
+          visibilityBusy: _visibility.busyIds.contains(league.id),
+        ),
         TabBar(
           controller: _tabs,
           tabs: [

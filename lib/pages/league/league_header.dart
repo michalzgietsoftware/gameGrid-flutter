@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../components/status_badge.dart';
+import '../../components/visibility_badge.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league.dart';
@@ -9,16 +10,22 @@ import '../../models/league.dart';
 /// Header of the league page (S21, SCR-LEAGUE header): name, status badge, season and dates.
 ///
 /// [showLifecycle] (flag `league.lifecycle`) adds the status badge, the start date and, for a finished
-/// league, the finish date. "Created" is always shown.
+/// league, the finish date. "Created" is always shown. The visibility badge (S87) is always shown;
+/// [onVisibilityChanged] (owner only) adds the public switch under the dates, disabled while
+/// [visibilityBusy]. Null leaves the switch out (the public page).
 class LeagueHeader extends StatelessWidget {
   const LeagueHeader({
     super.key,
     required this.league,
     required this.showLifecycle,
+    this.onVisibilityChanged,
+    this.visibilityBusy = false,
   });
 
   final League league;
   final bool showLifecycle;
+  final ValueChanged<bool>? onVisibilityChanged;
+  final bool visibilityBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +61,8 @@ class LeagueHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(league.seasonName, style: theme.textTheme.bodyLarge),
           const SizedBox(height: AppSpacing.xs),
+          VisibilityBadge(isPublic: league.isPublic),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.leagueCreated(date(league.createdAt)),
             style: theme.textTheme.bodySmall,
@@ -69,6 +78,14 @@ class LeagueHeader extends StatelessWidget {
                 style: theme.textTheme.bodySmall,
               ),
           ],
+          if (onVisibilityChanged != null)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.leagueVisibilityToggleLabel),
+              subtitle: Text(l10n.leagueVisibilityToggleHint),
+              value: league.isPublic,
+              onChanged: visibilityBusy ? null : onVisibilityChanged,
+            ),
         ],
       ),
     );
