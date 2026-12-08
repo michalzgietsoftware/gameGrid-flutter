@@ -204,5 +204,15 @@
   "scheduleWindowSlotDoesNotFit": "Pierwszy mecz zaczyna się zbyt późno, żeby w ciągu doby zmieścił się choćby jeden mecz.",
   "scheduleWindowTooManyMatches": "Za mało miejsca: w ciągu dnia mieści się {maxPerDay, plural, one{najwyżej 1 mecz} few{najwyżej {maxPerDay} mecze} many{najwyżej {maxPerDay} meczów} other{najwyżej {maxPerDay} meczu}}, a potrzeba {requiredPerDay}. Potrzeba co najmniej {minDays} dni gry, a ten przedział ma {windowDays}.",
   "scheduleWindowStartInPast": "Data początku nie może być w przeszłości.",
-  "conflictScheduleWindowInvalid": "Wybrany termin nie mieści wszystkich meczów."
+  "conflictScheduleWindowInvalid": "Wybrany termin nie mieści wszystkich meczów.",
+  "setErrorEqual": "Wyniki muszą się różnić.",
+  "setErrorBelowTarget": "Zwycięzca musi zdobyć co najmniej {target} punktów.",
+  "setErrorLead": "Zwycięzca musi mieć co najmniej 2 punkty przewagi.",
+  "setErrorDeuce": "Gdy zwycięski wynik jest powyżej {limit}, różnica musi wynosić dokładnie 2.",
+  "setErrorGap": "Sety należy wypełniać po kolei, bez przerw.",
+  "setErrorBothRequired": "Oba wyniki muszą być wypełnione.",
+  "setErrorAfterFinished": "Nie wpisuj wyników po zakończeniu meczu.",
+  "matchErrorTooFew": "Wypełnij co najmniej 3 sety.",
+  "matchErrorNotFinished": "Mecz nie jest zakończony. Jedna drużyna musi wygrać 3 sety.",
+  "matchErrorCount": "Liczba wygranych setów nie zgadza się z liczbą rozegranych."
 }

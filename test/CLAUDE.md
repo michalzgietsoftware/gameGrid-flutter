@@ -19,6 +19,10 @@ domain/schedule/schedule_30_teams_test.dart - league of 30 teams end to end (S30
 domain/schedule/schedule_window_test.dart - ScheduleWindow (S83): owner cases at slots 60, 75, 90, 120 with exact error numbers, 2-year fit at 60, Saturday-only 12 matches, capacity per slot, fewer matches than days, open end and weekday alternation, all validation errors, DST weeks (2027-03-28, 2027-10-31) with local 18:00 and slot times, 870 strictly increasing, ArgumentError and StateError
 domain/schedule/schedule_options_window_test.dart - scheduleWindowOf (S84) copies every field of the options into the S83 window
 domain/schedule/schedule_dates_test.dart - assignScheduledDates (S30): future start (UTC day, time ignored, offset input), past start same weekday (today kept after 18:00) and different weekday (including Sunday from Monday), no start (next Saturday, Saturday -> +7, Sunday, Friday), UTC weekday near midnight, 7 * i days across the EU DST change, zero and negative count
+domain/scoring/set_rules_test.dart - validateSet literal vectors (regular set and fifth set: 25:23, 25:24, 26:24, 27:24, 24:26, 15:13, 15:14, 25:20 in set 5, 16:14, 14:12), target constants (S34)
+domain/scoring/set_draft_test.dart - SetDraft.parseScore vectors (blank, spaces, leading integer, signs, non-numeric) and fromText (S34)
+domain/scoring/match_validation_test.dart - validateMatch: 3:0, 3:1, 3:2, 2:3 with a 15-point fifth set, 4 sets 2:2 and 3 sets 2:1 (notFinished), fewer than 3 sets, gaps, half-filled sets, afterFinished, first error per set, set errors hide the form error, unmodifiable setErrors (S34)
+domain/scoring/match_points_test.dart - matchPoints for the six results and the ArgumentError messages; isValidFinalScore table (S34)
 domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 domain/league_rules_status_test.dart - LeagueRules status overloads (S23): canDeleteStatus, canArchiveStatus and the blockers by status equal the League methods for the whole status x lifecycle x deleteLeague matrix

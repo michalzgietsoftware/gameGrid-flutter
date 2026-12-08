@@ -609,4 +609,42 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get conflictScheduleWindowInvalid =>
       'Wybrany termin nie mieści wszystkich meczów.';
+
+  @override
+  String get setErrorEqual => 'Wyniki muszą się różnić.';
+
+  @override
+  String setErrorBelowTarget(int target) {
+    return 'Zwycięzca musi zdobyć co najmniej $target punktów.';
+  }
+
+  @override
+  String get setErrorLead =>
+      'Zwycięzca musi mieć co najmniej 2 punkty przewagi.';
+
+  @override
+  String setErrorDeuce(int limit) {
+    return 'Gdy zwycięski wynik jest powyżej $limit, różnica musi wynosić dokładnie 2.';
+  }
+
+  @override
+  String get setErrorGap => 'Sety należy wypełniać po kolei, bez przerw.';
+
+  @override
+  String get setErrorBothRequired => 'Oba wyniki muszą być wypełnione.';
+
+  @override
+  String get setErrorAfterFinished =>
+      'Nie wpisuj wyników po zakończeniu meczu.';
+
+  @override
+  String get matchErrorTooFew => 'Wypełnij co najmniej 3 sety.';
+
+  @override
+  String get matchErrorNotFinished =>
+      'Mecz nie jest zakończony. Jedna drużyna musi wygrać 3 sety.';
+
+  @override
+  String get matchErrorCount =>
+      'Liczba wygranych setów nie zgadza się z liczbą rozegranych.';
 }

@@ -1104,6 +1104,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The schedule window cannot hold all matches.'**
   String get conflictScheduleWindowInvalid;
+
+  /// Set error: the two scores are equal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores must be different.'**
+  String get setErrorEqual;
+
+  /// Set error: the winner has fewer points than the target.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner must score at least {target} points.'**
+  String setErrorBelowTarget(int target);
+
+  /// Set error: the winner leads by less than 2 points.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner must have at least a 2-point lead.'**
+  String get setErrorLead;
+
+  /// Set error: above the target the margin must be exactly 2. The limit is the target minus one.
+  ///
+  /// In en, this message translates to:
+  /// **'When the winning score is above {limit}, the point difference must be exactly 2.'**
+  String setErrorDeuce(int limit);
+
+  /// Match error: a set is filled after an empty set.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets must be filled sequentially without gaps.'**
+  String get setErrorGap;
+
+  /// Set error: only one score of a started set is filled.
+  ///
+  /// In en, this message translates to:
+  /// **'Both scores must be filled.'**
+  String get setErrorBothRequired;
+
+  /// Match error: a set is filled after one team has won 3 sets.
+  ///
+  /// In en, this message translates to:
+  /// **'No score should be entered after the match is finished.'**
+  String get setErrorAfterFinished;
+
+  /// Form error: fewer than 3 sets are filled.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 3 sets must be filled.'**
+  String get matchErrorTooFew;
+
+  /// Form error: no team has won 3 sets.
+  ///
+  /// In en, this message translates to:
+  /// **'The match is not finished yet. One team must win 3 sets.'**
+  String get matchErrorNotFinished;
+
+  /// Form error: sets won do not add up to the sets played.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of sets won does not match the number of sets played.'**
+  String get matchErrorCount;
 }
 
 class _AppLocalizationsDelegate

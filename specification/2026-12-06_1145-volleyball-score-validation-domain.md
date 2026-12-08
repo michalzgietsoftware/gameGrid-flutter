@@ -1,6 +1,6 @@
 # S34 Volleyball score validation (pure Dart port)
 
-**Status:** Draft | **Release:** v0.5.0 Results & Standings | **ID:** S34
+**Status:** Done | **Release:** v0.5.0 Results & Standings | **ID:** S34
 
 **Depends on:** `2026-12-06_0915-result-and-app-error-types.md`
 
@@ -64,12 +64,12 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Acceptance criteria
 
-- [ ] `validateSet`: equal -> `equalScores`; winner < target (25, or 15 for set index 4) -> `belowTarget`; lead < 2 -> `leadTooSmall`; winner > target and lead != 2 -> `deuceMustBeTwo`.
-- [ ] `validateMatch`: gaps -> `gap`; half-filled set -> `bothRequired`; set after the match is decided -> `afterFinished`; < 3 filled -> `tooFewSets`; no team with 3 sets -> `notFinished`; sets won + lost != sets played -> `countMismatch`.
-- [ ] `isValidFinalScore` accepts exactly 3:0, 3:1, 3:2, 2:3, 1:3, 0:3.
-- [ ] `matchPoints`: 3:0 and 3:1 -> 3, 3:2 -> 2, 2:3 -> 1, 0:3 and 1:3 -> 0; throws `ArgumentError` for negative or impossible results (messages as in the old function).
-- [ ] Vectors: 25:23 ok; 25:24 `leadTooSmall`; 26:24 ok; 27:24 `deuceMustBeTwo`; 24:26 ok; 15:13 in set 5 ok; 15:14 set 5 `leadTooSmall`; 25:20 in set 5 `deuceMustBeTwo`; 16:14 set 5 ok; 14:12 set 5 `belowTarget`.
-- [ ] Pure Dart: no Flutter import.
+- [x] `validateSet`: equal -> `equalScores`; winner < target (25, or 15 for set index 4) -> `belowTarget`; lead < 2 -> `leadTooSmall`; winner > target and lead != 2 -> `deuceMustBeTwo`.
+- [x] `validateMatch`: gaps -> `gap`; half-filled set -> `bothRequired`; set after the match is decided -> `afterFinished`; < 3 filled -> `tooFewSets`; no team with 3 sets -> `notFinished`; sets won + lost != sets played -> `countMismatch`.
+- [x] `isValidFinalScore` accepts exactly 3:0, 3:1, 3:2, 2:3, 1:3, 0:3.
+- [x] `matchPoints`: 3:0 and 3:1 -> 3, 3:2 -> 2, 2:3 -> 1, 0:3 and 1:3 -> 0; throws `ArgumentError` for negative or impossible results (messages as in the old function).
+- [x] Vectors: 25:23 ok; 25:24 `leadTooSmall`; 26:24 ok; 27:24 `deuceMustBeTwo`; 24:26 ok; 15:13 in set 5 ok; 15:14 set 5 `leadTooSmall`; 25:20 in set 5 `deuceMustBeTwo`; 16:14 set 5 ok; 14:12 set 5 `belowTarget`.
+- [x] Pure Dart: no Flutter import.
 
 ## Tests to write
 
@@ -83,9 +83,23 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [ ] One PR for this spec only (not yet opened; no commit made)
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-08):
+
+- The l10n keys are added to both ARB files and `lib/l10n/generated/` is regenerated, although the Files table lists only the four domain files. The keys follow the l10n section of this spec. No UI reads them yet (see TLDR).
+- `MatchValidation.isValid` is a getter (true when `setErrors` is empty and `formError` is null), not a constructor field. `MatchValidation` takes its `setErrors` map as an unmodifiable copy.
+- `MatchValidation.setErrors` keeps the first error found for each set index. Legacy `validateMatchScores` can push several messages for one set; the spec's `Map<int, SetErrorCode>` allows one.
+- `validateMatch` follows legacy precedence: a form error is computed only when there are no set errors. A gap marks every filled set after the first empty one (legacy flag stays set), not only the next one.
+- `SetDraft.parseScore` reads the legacy `parseInt` form: spaces are trimmed and the leading integer is taken ("12abc" is 12). A leading sign is accepted, so "-5" is -5. The UI only accepts digits, so this does not reach users.
+- The 0..99 set-score clamp of the DB trigger is not in the domain code, following the spec's open question (the UI clamps, the trigger is the final guard).
+- Legacy `validateMatchScores` also reports "A team cannot win more than 3 sets." It cannot be reached (counting stops at 3 wins) and is not ported; `MatchFormError` has the three spec codes only.
+- A test file for `SetDraft` parsing (`test/domain/scoring/set_draft_test.dart`) is added; the spec lists three test files.
+- The "Relevant micro maps" item names `AGENTS.md`; the repo uses `CLAUDE.md` for folder maps, so `lib/domain/CLAUDE.md` and `test/CLAUDE.md` are updated.

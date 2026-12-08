@@ -602,4 +602,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get conflictScheduleWindowInvalid =>
       'The schedule window cannot hold all matches.';
+
+  @override
+  String get setErrorEqual => 'Scores must be different.';
+
+  @override
+  String setErrorBelowTarget(int target) {
+    return 'Winner must score at least $target points.';
+  }
+
+  @override
+  String get setErrorLead => 'Winner must have at least a 2-point lead.';
+
+  @override
+  String setErrorDeuce(int limit) {
+    return 'When the winning score is above $limit, the point difference must be exactly 2.';
+  }
+
+  @override
+  String get setErrorGap => 'Sets must be filled sequentially without gaps.';
+
+  @override
+  String get setErrorBothRequired => 'Both scores must be filled.';
+
+  @override
+  String get setErrorAfterFinished =>
+      'No score should be entered after the match is finished.';
+
+  @override
+  String get matchErrorTooFew => 'At least 3 sets must be filled.';
+
+  @override
+  String get matchErrorNotFinished =>
+      'The match is not finished yet. One team must win 3 sets.';
+
+  @override
+  String get matchErrorCount =>
+      'The number of sets won does not match the number of sets played.';
 }

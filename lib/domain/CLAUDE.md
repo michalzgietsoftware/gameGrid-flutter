@@ -1,6 +1,6 @@
 # lib/domain/ - pure Dart rules
 
-**Responsibility:** business rules with no Flutter, no Supabase, no I/O: standings calculation, round-robin schedule generation, set / match score validation.
+**Responsibility:** business rules with no Flutter, no Supabase, no I/O: standings calculation, round-robin schedule generation, set / match score validation (scoring/).
 
 ## File map
 
@@ -18,10 +18,14 @@ schedule/round_robin.dart - generateDoubleRoundRobin, generateSingleRoundRobin (
 schedule/schedule_dates.dart - assignScheduledDates(matchCount, {startDate, required now}) (S30): UTC instants at 18:00 UTC, +7 days per match; future start = its UTC day, past start = next same UTC weekday (today allowed), no start = next Saturday (legacy RULE-DATES, Q-04)
 schedule/schedule_window.dart - ScheduleWindow (S83): start/end day, playing weekdays, first match time, slot minutes; validateScheduleWindow -> sealed ScheduleWindowError (no weekdays, end before start, no candidate days, slot does not fit, too many matches with playing-day counts); planScheduleWindow -> ScheduleWindowPlan (dayCount, peak maxPerDay); assignMatchDates spreads the S30 order over playing days, local wall-clock times (Q-04 in UTC is replaced here)
 schedule/schedule_options_window.dart - scheduleWindowOf(ScheduleOptions) (S84): the S83 window of the owner's options; pure
+scoring/set_rules.dart - SetErrorCode (equalScores, belowTarget, leadTooSmall, deuceMustBeTwo, gap, bothRequired, afterFinished); validateSet(home, away, {isFifthSet}) -> SetErrorCode? (null = valid; 25 points, 15 in set 5, 2-point lead, deuce rule) (S34, legacy RULE-SETS)
+scoring/set_draft.dart - SetDraft {home, away} (int?, null = empty field); fromText and parseScore (legacy parseInt: surrounding spaces, leading integer) (S34)
+scoring/match_validation.dart - validateMatch(List<SetDraft>) -> MatchValidation {setErrors (first error per set index), formError (MatchFormError: tooFewSets, notFinished, countMismatch; only when there are no set errors), homeWins, awayWins, isValid} (S34, gaps, half-filled sets, afterFinished)
+scoring/match_points.dart - isValidFinalScore(home, away) (3:0 to 0:3, RULE-SCORE); matchPoints({setsWon, setsLost}) (RULE-POINTS, ArgumentError with the legacy messages) (S34)
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```
 
-Planned: standings.dart, schedule_generator.dart, set_score_validator.dart (the TypeScript originals live in the legacy project under `docs/legacy/`).
+Planned: standings.dart (the TypeScript originals live in the legacy project under `docs/legacy/`).
 
 ## Who calls whom
 
