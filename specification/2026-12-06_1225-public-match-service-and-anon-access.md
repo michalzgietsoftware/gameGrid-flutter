@@ -1,6 +1,6 @@
 # S42 Public match detail service and anonymous access
 
-**Status:** Draft | **Release:** v0.6.0 Public pages | **ID:** S42
+**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S42
 
 **Depends on:** `2026-12-06_1140-match-model-and-schedule-list.md`, `2026-12-06_0950-route-guard-and-redirects.md`
 
@@ -47,10 +47,10 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] Works with the anonymous Supabase session (no auth required).
-- [ ] Private league + non-owner (including anonymous) -> `NotFound` (never `Forbidden`), so existence is not revealed.
-- [ ] Unknown id -> `NotFound`.
-- [ ] `isOwner` compares `league.user_id` with the current user id.
+- [x] Works with the anonymous Supabase session (no auth required).
+- [x] Private league + non-owner (including anonymous) -> `NotFound` (never `Forbidden`), so existence is not revealed.
+- [x] Unknown id -> `NotFound`.
+- [x] `isOwner` compares `league.user_id` with the current user id.
 
 ## Tests to write
 
@@ -63,9 +63,20 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings (no new strings)
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Recorded during implementation (S42, round 1):
+
+- Constructor: `SupabaseMatchService({required provider, currentUserId})` takes an optional `String? Function()? currentUserId` (same shape as `SupabaseLeagueService`), wired in `lib/app_bootstrap.dart` to `auth.currentUser?.id`. Without it the viewer is signed out. Existing call sites that pass only `provider` keep compiling.
+- Extra model constructor: `MatchDetail.fromJson` (reads the match columns and the nested `league` object) and `LeagueInfo.fromJson`. No `toJson`: nothing writes these objects.
+- Extra rule in `getDetail`: an embedded `league` that is null (the leagues RLS hid it from the caller) is NotFound, before the visibility check. RLS already hides private matches from non-owners (the `leagues` subquery in `matches_select` runs under the caller's RLS), so this null check and `canView` are defence in depth, not the primary guard.
+- Fake: `FakeMatchService.detailResult` (one canned `Result<MatchDetail>` for every `getDetail` call; default NotFound), no per-id lookup, since the fake has no league data.
+- Files beyond the table: `test/controllers/schedule_list_controller_test.dart` (its inline `MatchService` stub needs the new `getDetail` to compile) and `lib/app_bootstrap.dart` (wiring of `currentUserId`).
+- Tests: the two listed files, plus the existing service tests unchanged.

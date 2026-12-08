@@ -71,7 +71,10 @@ Future<AppBootstrap> bootstrapApp({
   );
   final teams = SupabaseTeamService(provider: provider);
   final schedule = SupabaseScheduleService(provider: provider);
-  final matches = SupabaseMatchService(provider: provider);
+  final matches = SupabaseMatchService(
+    provider: provider,
+    currentUserId: () => auth.currentUser?.id,
+  );
   if (supabase != null) session.start();
   return AppBootstrap(
     config: config,

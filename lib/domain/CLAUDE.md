@@ -26,6 +26,7 @@ scoring/match_points.dart - isValidFinalScore(home, away) (3:0 to 0:3, RULE-SCOR
 standings/standing_row.dart - StandingRow {teamId, teamName, played, wins, losses, points, setsWon, setsLost} (S38): setRatio (infinity when no set lost and some won, 0 when no sets, else the quotient), value equality, toString; no rank field (the rank is the position in the sorted list)
 standings/compute_standings.dart - computeStandings(teams, matches) (S38, RULE-POINTS, API-STANDINGS without the view): FINISHED matches with both scores only, every team gets a row (left join), rows in team order; a side with an unknown team id gets no row; counted matches with an invalid final score are skipped and passed to the optional onInvalid callback (never thrown)
 standings/sort_standings.dart - sortStandings(rows) (S38, RULE-SORT): points desc, setRatio desc, name asc case-insensitive (plain code-unit compare, Q-13); stable, returns a new list
+match_visibility.dart - canView(LeagueInfo, viewerId) (public league, or the owner) and isOwner(LeagueInfo, viewerId) (S42): a signed-out viewer (null) is never the owner; a private league for others is NotFound in the service, never Forbidden
 result_policy.dart - kAllowResultOverwrite = true (decision 0002, Q-05 option b; S69 flips it to false in v0.8.0); the default of MatchService.submitResult reads it (S35)
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```

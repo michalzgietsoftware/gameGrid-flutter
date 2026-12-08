@@ -1,12 +1,14 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/app_error.dart';
+import '../../domain/match_visibility.dart';
 import '../../domain/result.dart';
 import '../../domain/result_policy.dart';
 import '../../domain/scoring/match_points.dart';
 import '../../domain/scoring/match_validation.dart';
 import '../../domain/scoring/set_draft.dart';
 import '../../models/match.dart';
+import '../../models/match_detail.dart';
 import '../../models/result_input.dart';
 import '../error_mapper.dart';
 import '../match_service.dart';
@@ -17,10 +19,16 @@ import '../supabase_provider.dart';
 /// The teams are embedded through the two foreign keys, so one request returns the whole list. RLS
 /// limits the rows to the leagues the caller may read (`matches_select`). A malformed league id
 /// (22P02) is NotFound, like an unknown id (S21).
+///
+/// [getDetail] adds the league (embedded through `league_id`) and checks [canView] in Dart as a second
+/// layer. The viewer id comes from [currentUserId]; null (or no function) is a signed-out visitor.
 class SupabaseMatchService implements MatchService {
-  SupabaseMatchService({required this.provider});
+  SupabaseMatchService({required this.provider, this.currentUserId});
 
   final SupabaseProvider provider;
+
+  /// The signed-in user's id, or null when there is no session (typically `AuthService.currentUser`).
+  final String? Function()? currentUserId;
 
   static const String _table = 'matches';
 
@@ -29,6 +37,10 @@ class SupabaseMatchService implements MatchService {
       'id,scheduled_at,status,home_score,away_score,set_scores,'
       'home_team:home_team_id(id,name,logo_url),'
       'away_team:away_team_id(id,name,logo_url)';
+
+  /// Columns of the detail projection (S42): the list columns plus the league.
+  static const String _detailColumns =
+      '$_columns,league:league_id(id,name,season_name,user_id,is_public)';
 
   /// Postgres `invalid_text_representation`: the id is not a uuid.
   static const String _invalidUuid = '22P02';
@@ -48,6 +60,29 @@ class SupabaseMatchService implements MatchService {
           : byLeague.eq('status', status.value);
       final rows = await filtered.order('scheduled_at', ascending: true);
       return Ok(rows.map(Match.fromJson).toList());
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(mapError(e, st));
+    }
+  }
+
+  @override
+  Future<Result<MatchDetail>> getDetail(String matchId) async {
+    try {
+      final rows = await provider.client
+          .from(_table)
+          .select(_detailColumns)
+          .eq('id', matchId)
+          .limit(1);
+      if (rows.isEmpty) return const Err(NotFound());
+      final row = rows.first;
+      // The league embed is null when RLS hides the league: the same answer as an unknown id.
+      if (row['league'] == null) return const Err(NotFound());
+      final detail = MatchDetail.fromJson(row);
+      if (!canView(detail.league, currentUserId?.call())) {
+        return const Err(NotFound());
+      }
+      return Ok(detail);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(mapError(e, st));

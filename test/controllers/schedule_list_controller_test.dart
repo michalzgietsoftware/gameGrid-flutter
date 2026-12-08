@@ -8,6 +8,7 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/result_policy.dart';
 import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/match_detail.dart';
 import 'package:game_grid/models/result_input.dart';
 import 'package:game_grid/services/match_service.dart';
 
@@ -61,6 +62,10 @@ class _HeldMatchService implements MatchService {
     calls.add(call);
     return call.future;
   }
+
+  @override
+  Future<Result<MatchDetail>> getDetail(String matchId) =>
+      throw UnimplementedError('match detail is not used by this test');
 
   @override
   Future<Result<Match>> submitResult(

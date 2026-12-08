@@ -1,6 +1,7 @@
 import '../domain/result.dart';
 import '../domain/result_policy.dart';
 import '../models/match.dart';
+import '../models/match_detail.dart';
 import '../models/result_input.dart';
 
 /// Match data for a league (S33 read part; result submission S35, public detail S42).
@@ -14,6 +15,12 @@ abstract class MatchService {
     String leagueId, {
     MatchStatus? status,
   });
+
+  /// One match with its teams and league, for the public match page (S42). Works without a session.
+  ///
+  /// An unknown or malformed id is `NotFound`. A match of a private league is `NotFound` for every
+  /// viewer except the owner, also when signed out: existence is not revealed.
+  Future<Result<MatchDetail>> getDetail(String matchId);
 
   /// Enters the result of one match of [leagueId] and sets its status to FINISHED. Returns the updated
   /// match.

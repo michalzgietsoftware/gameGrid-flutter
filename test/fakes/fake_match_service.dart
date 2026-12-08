@@ -4,6 +4,7 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/result_policy.dart';
 import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/match_detail.dart';
 import 'package:game_grid/models/result_input.dart';
 import 'package:game_grid/services/match_service.dart';
 
@@ -11,8 +12,9 @@ import 'fake_supabase_helpers.dart';
 
 /// In-memory [MatchService]. Returns [matches] (filtered by status, ordered by kick-off time), or
 /// [listError] when it is set. [gate], when set, holds the call until it completes, so a test can
-/// observe the loading state. Every call is recorded in [recorder] as `listByLeague` or
-/// `submitResult` (arguments: leagueId, matchId, input, allowOverwrite).
+/// observe the loading state. [detailResult] answers `getDetail`. Every call is recorded in [recorder]
+/// as `listByLeague`, `getDetail` or `submitResult` (arguments: leagueId, matchId, input,
+/// allowOverwrite).
 class FakeMatchService implements MatchService {
   FakeMatchService({List<Match>? matches}) : matches = matches ?? <Match>[];
 
@@ -23,6 +25,9 @@ class FakeMatchService implements MatchService {
 
   AppError? listError;
   Completer<void>? gate;
+
+  /// Answer of every `getDetail` call. Null means NotFound (no detail is stored in this fake).
+  Result<MatchDetail>? detailResult;
 
   /// Answer of the next `submitResult` call. Null means: the stored match is updated with the input
   /// (FINISHED, scores), or NotFound when no match has that id.
@@ -40,6 +45,12 @@ class FakeMatchService implements MatchService {
         matches.where((m) => status == null || m.status == status).toList()
           ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
     return Ok(rows);
+  }
+
+  @override
+  Future<Result<MatchDetail>> getDetail(String matchId) async {
+    recorder.record('getDetail', [matchId]);
+    return detailResult ?? const Err(NotFound());
   }
 
   @override
