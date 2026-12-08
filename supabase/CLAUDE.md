@@ -13,11 +13,12 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
                  20260101000300_cron.sql                      pg_cron daily PLANNED -> STARTED
                  20260101000400_system_users_guard.sql        guarded, idempotent system/archive users (banned, no password)
                  20261208120000_lifecycle_edge_cases.sql     S71: lifecycle trigger in one pass, finished_at > start_date, day boundary start_date <= current_date
+                 20261208130000_match_result_log.sql         S70: match_result_log table, AFTER UPDATE trigger on matches, owner-only select
 seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams, matches); runs only on `supabase db reset` locally
 demo_data.sql - DEV ONLY demo data for UI review (S82): 2 users, 12 leagues in all statuses, teams, matches; applied only by scripts/demo_data.sh (mise run db-demo), never by db reset
 snippets/      - created empty by the Supabase CLI, untracked
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log
 ```
 
 Seed and guard notes:

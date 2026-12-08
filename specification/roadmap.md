@@ -192,7 +192,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 |---|---|---|---|---|
 | S34 | Volleyball score validation (pure Dart port) | `2026-12-06_1145-volleyball-score-validation-domain.md` | Done | deps: S04 |
 | S71 | Lifecycle trigger edge cases (squash open questions) | `2026-12-06_1146-lifecycle-trigger-edge-cases.md` | Done | deps: -; NEW: backend, squash open questions |
-| S70 | Match result audit log (trigger) | `2026-12-06_1147-match-result-audit-log.md` | Draft | deps: -; NEW: backend, audit of result changes |
+| S70 | Match result audit log (trigger) | `2026-12-06_1147-match-result-audit-log.md` | Done | deps: -; NEW: backend, audit of result changes |
 | S35 | Match result submission service | `2026-12-06_1150-match-result-service.md` | Approved | deps: S33, S34, S70, S71; Decided 2026-12-06 (Q-05 step 1): overwrite flag + audit log (S70) |
 | S36 | Set-by-set result dialog | `2026-12-06_1155-set-by-set-result-dialog.md` | Draft | deps: S35, S33 |
 | S37 | Simple (score-only) result entry (optional) | `2026-12-06_1200-simple-result-entry.md` | Draft | deps: S35, S36; In scope (decision 2026-12-06) |
