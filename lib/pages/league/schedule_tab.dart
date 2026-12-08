@@ -20,7 +20,8 @@ import 'match_row.dart';
 /// bounds keep "from" at or before "to".
 ///
 /// S36: with [canEnterResults] a row tap opens the set-by-set result dialog. After a saved result the
-/// list is refreshed silently (filter and list kept). With [onResultSaved] (S41) the tab only calls
+/// list is refreshed silently (filter and list kept). [readOnly] (S45) shows the rows without a result
+/// tap; the match links stay. With [onResultSaved] (S41) the tab only calls
 /// the hook and the owner refreshes the list (the page bumps `LeagueRevision`, which refreshes this
 /// list once); without it the tab refreshes itself.
 class ScheduleTab extends StatelessWidget {
@@ -29,9 +30,13 @@ class ScheduleTab extends StatelessWidget {
     required this.controller,
     this.canEnterResults = false,
     this.onResultSaved,
+    this.readOnly = false,
   });
 
   final ScheduleListController controller;
+
+  /// Public read-only variant (S45): rows never open the result dialog.
+  final bool readOnly;
 
   /// Whether the league accepts results (see `LeagueRules.canEnterResults`).
   final bool canEnterResults;
@@ -76,9 +81,10 @@ class ScheduleTab extends StatelessWidget {
         return _Content(
           controller: controller,
           fullRange: range,
-          onMatchTap: canEnterResults
+          onMatchTap: canEnterResults && !readOnly
               ? (match) => _enterResult(context, match)
               : null,
+          readOnly: readOnly,
         );
       },
     );
@@ -106,11 +112,13 @@ class _Content extends StatelessWidget {
     required this.controller,
     required this.fullRange,
     required this.onMatchTap,
+    required this.readOnly,
   });
 
   final ScheduleListController controller;
   final DateTimeRange fullRange;
   final ValueChanged<Match>? onMatchTap;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +173,11 @@ class _Content extends StatelessWidget {
             onRefresh: controller.refresh,
             child: visible.isEmpty
                 ? _NoMatchesInRange(text: l10n.scheduleNoMatchesInRange)
-                : _MatchList(matches: visible, onMatchTap: onMatchTap),
+                : _MatchList(
+                    matches: visible,
+                    onMatchTap: onMatchTap,
+                    readOnly: readOnly,
+                  ),
           ),
         ),
       ],
@@ -219,10 +231,15 @@ class _NoMatchesInRange extends StatelessWidget {
 }
 
 class _MatchList extends StatelessWidget {
-  const _MatchList({required this.matches, required this.onMatchTap});
+  const _MatchList({
+    required this.matches,
+    required this.onMatchTap,
+    required this.readOnly,
+  });
 
   final List<Match> matches;
   final ValueChanged<Match>? onMatchTap;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) => ListView.separated(
@@ -235,6 +252,7 @@ class _MatchList extends StatelessWidget {
       return MatchRow(
         match: match,
         onTap: onMatchTap == null ? null : () => onMatchTap!(match),
+        readOnly: readOnly,
       );
     },
   );

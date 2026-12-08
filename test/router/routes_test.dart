@@ -31,6 +31,7 @@ void main() {
         Routes.devGallery,
         Routes.splash,
         '/matches/m1',
+        '/public/leagues/l1',
         '/leagues',
         '/leagues/l1/extra',
         '/unknown',

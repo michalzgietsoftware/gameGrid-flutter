@@ -68,6 +68,26 @@ class SupabaseLeagueService implements LeagueService {
   }
 
   @override
+  Future<Result<League>> getPublic(String leagueId) async {
+    try {
+      // No user filter: anonymous visitors read public leagues through RLS. The explicit is_public
+      // filter keeps the rule even if the policy were wider.
+      final row = await provider.client
+          .from(_table)
+          .select()
+          .eq('id', leagueId)
+          .eq('is_public', true)
+          .single();
+      final league = League.fromJson(row);
+      if (!league.isPublic) return const Err(NotFound());
+      return Ok(league);
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(mapError(e, st));
+    }
+  }
+
+  @override
   Future<Result<League>> create(CreateLeagueInput input) async {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());

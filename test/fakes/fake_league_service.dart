@@ -33,6 +33,7 @@ class FakeLeagueService implements LeagueService {
 
   AppError? listMineError;
   AppError? getMineError;
+  AppError? getPublicError;
   AppError? createError;
   AppError? archiveError;
   AppError? deleteError;
@@ -69,6 +70,16 @@ class FakeLeagueService implements LeagueService {
     if (getMineError != null) return Err(getMineError!);
     final league = _ownedById(leagueId);
     return league == null ? const Err(NotFound()) : Ok(league);
+  }
+
+  /// Public read (S45): any user, signed in or not; a private league is NotFound.
+  @override
+  Future<Result<League>> getPublic(String leagueId) async {
+    recorder.record('getPublic', [leagueId]);
+    if (getPublicError != null) return Err(getPublicError!);
+    final index = leagues.indexWhere((l) => l.id == leagueId);
+    if (index == -1 || !leagues[index].isPublic) return const Err(NotFound());
+    return Ok(leagues[index]);
   }
 
   @override

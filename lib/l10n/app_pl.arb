@@ -254,5 +254,9 @@
   "standingsSetsLostFull": "Przegrane sety",
   "standingsLoaded": "Tabela załadowana. Liczba drużyn: {count}.",
   "standingsEmpty": "Brak danych tabeli",
-  "standingsSkippedNotice": "{count, plural, one{Pominięto 1 mecz z nieprawidłowym wynikiem.} few{Pominięto {count} mecze z nieprawidłowym wynikiem.} many{Pominięto {count} meczów z nieprawidłowym wynikiem.} other{Pominięto {count} meczów z nieprawidłowym wynikiem.}}"
+  "standingsSkippedNotice": "{count, plural, one{Pominięto 1 mecz z nieprawidłowym wynikiem.} few{Pominięto {count} mecze z nieprawidłowym wynikiem.} many{Pominięto {count} meczów z nieprawidłowym wynikiem.} other{Pominięto {count} meczów z nieprawidłowym wynikiem.}}",
+  "publicLeagueOpenAdmin": "Otwórz w panelu",
+  "@publicLeagueOpenAdmin": {"description": "Public league page (S45), shown to the league owner only: link to the league page in the admin area."},
+  "publicLeagueReadOnly": "Widok tylko do odczytu",
+  "@publicLeagueReadOnly": {"description": "Public league page (S45): label that says the page cannot be changed."}
 }

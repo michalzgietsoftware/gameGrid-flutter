@@ -15,6 +15,7 @@ import '../pages/landing_page.dart';
 import '../pages/league/league_detail_page.dart';
 import '../pages/match/match_page.dart';
 import '../pages/not_found_page.dart';
+import '../pages/public/public_league_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/placeholder_page.dart';
 import '../pages/splash_page.dart';
@@ -112,6 +113,11 @@ GoRouter createRouter({
         path: Routes.match,
         builder: (context, state) =>
             MatchPage(matchId: state.pathParameters['matchId']!),
+      ),
+      GoRoute(
+        path: Routes.publicLeague,
+        builder: (context, state) =>
+            PublicLeaguePage(leagueId: state.pathParameters['leagueId']!),
       ),
       // Policy pages have no top bar (S17).
       _placeholder(Routes.policyVolleyref, showTopBar: false),

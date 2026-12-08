@@ -3,7 +3,7 @@ import '../domain/feature_flags.dart';
 import 'routes.dart';
 
 /// Path prefixes that never wait for the session and are never redirected.
-const _alwaysOpenPrefixes = ['/matches/', '/policies/'];
+const _alwaysOpenPrefixes = ['/matches/', '/policies/', '/public/'];
 
 /// Characters that never belong in a redirect value: controls, DEL and whitespace.
 final _controlOrSpace = RegExp(r'[\x00-\x20\x7F\s]');
@@ -11,8 +11,8 @@ final _controlOrSpace = RegExp(r'[\x00-\x20\x7F\s]');
 /// The auth redirect for [uri] (go_router `redirect`), or null when the location may render.
 ///
 /// Rules (S11, decision 0005):
-/// - `/matches/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` are never redirected, whatever
-///   the status. The callback page waits for the session itself (S15).
+/// - `/matches/*`, `/public/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` are never
+///   redirected, whatever the status. The callback page waits for the session itself (S15).
 /// - Unknown status: every other path goes to `/splash`, carrying the requested path.
 /// - `/splash` with a known status resolves to the carried path (or `/`) with the same rules.
 /// - Signed in on `/`, `/login` or `/register` goes to `/dashboard`; with [recoveryPending] to

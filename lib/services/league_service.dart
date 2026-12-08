@@ -29,6 +29,11 @@ abstract class LeagueService {
   /// One league owned by the signed-in user. Other users' leagues (even public ones) are NotFound.
   Future<Result<League>> getMine(String leagueId);
 
+  /// One public league for anyone, signed in or not (S45). Private and unknown leagues (and a malformed
+  /// id) are NotFound, never Forbidden. The row is read without a user filter; RLS and an explicit
+  /// `is_public` check both apply.
+  Future<Result<League>> getPublic(String leagueId);
+
   Future<Result<League>> create(CreateLeagueInput input);
 
   /// Sets `archived_at`. A PLANNED league is refused with `Conflict(leagueStateForbidsArchive)` (S23).

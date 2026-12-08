@@ -1,6 +1,6 @@
 # S45 Public league page: standings and schedule (NEW)
 
-**Status:** Approved | **Release:** v0.6.0 Public pages | **ID:** S45
+**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S45
 
 **Depends on:** `2026-12-06_1215-standings-table-ui.md`, `2026-12-06_1225-public-match-service-and-anon-access.md`
 
@@ -35,11 +35,11 @@ See [`docs/legacy/behaviour-inventory.md`](../docs/legacy/behaviour-inventory.md
 
 ## Service API
 
-None in this spec.
+`LeagueService.getPublic(String leagueId) -> Future<Result<League>>` (see Backtrack).
 
 ## Controller API
 
-None in this spec.
+`PublicLeagueController(LeagueService, TeamService, MatchService, leagueId, {currentUserId})`: `load()`, `league`, `isNotFound`, `isOwner`, plus the `standings` and `schedule` controllers it owns (see Backtrack).
 
 ## l10n keys
 
@@ -56,10 +56,10 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 ## Acceptance criteria
 
-- [ ] Anonymous user can open a public league; standings equal the owner's view; no action buttons rendered.
-- [ ] Non-public league -> `NotFound` page (verify by explicit `is_public` check in addition to RLS).
-- [ ] Links to match pages (`/matches/:id`).
-- [ ] Owner opening the public URL sees the same read-only page with an 'Open in admin' link.
+- [x] Anonymous user can open a public league; standings equal the owner's view; no action buttons rendered.
+- [x] Non-public league -> `NotFound` page (verify by explicit `is_public` check in addition to RLS).
+- [x] Links to match pages (`/matches/:id`).
+- [x] Owner opening the public URL sees the same read-only page with an 'Open in admin' link.
 
 ## Tests to write
 
@@ -72,9 +72,19 @@ None. Resolved 2026-12-06: in scope, after the hosting decision (S47, now decide
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [ ] One PR for this spec only (not yet: the change is uncommitted on `dev`)
+
+## Backtrack
+
+- **Service API and Controller API.** Both sections said "None in this spec", but the Files table lists `getPublic` and the controller. Added `LeagueService.getPublic(leagueId)` (no user filter, explicit `is_public` check, private, unknown and malformed ids are NotFound) and `lib/controllers/public_league_controller.dart`, as the Files table says.
+- **Extra files.** `lib/router/auth_guard.dart` (`/public/` added to the always-open prefixes and its table tests), `lib/router/app_router.dart` (route builder), `lib/pages/league/schedule_tab.dart` (a `readOnly` flag passed to the rows), `lib/l10n/app_en.arb`, `lib/l10n/app_pl.arb` and the regenerated `lib/l10n/generated/` files, `test/fakes/fake_league_service.dart` (`getPublic`), and the matching router and `match_row` tests. None of them is in the Files table; the route, guard and l10n changes follow from the TLDR and the l10n section.
+- **`MatchRow` read-only variant.** Implemented as a `readOnly` parameter on `MatchRow` and `ScheduleTab`. In read-only mode the match arrow is always shown, even when `flags.detailPages` is off, because the public page's links must not depend on the S43 flag. The normal rule is unchanged.
+- **Tabs and loading.** The public page's tabs are not in the URL (no `?tab=`), and the standings and schedule are loaded together with the league, not on tab entry. The spec does not name either.
+- **"Standings equal the owner's view".** Verified by construction (the page reuses `StandingsController` and `StandingsTable`, the same as the league page) and by a visitor test that checks the team order and the table. There is no side-by-side test against the owner page.
+- **Test placement.** `getPublic` tests are in `test/services/supabase_league_public_test.dart`, a separate file, not appended to `supabase_league_service_test.dart`. Owner and visitor page tests share `test/pages/public/public_league_page_test.dart`.
+

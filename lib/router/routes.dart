@@ -40,6 +40,13 @@ abstract class Routes {
   static String matchPath(String matchId) =>
       '/matches/${Uri.encodeComponent(matchId)}';
 
+  /// Route pattern with the `:leagueId` path parameter of the public league page (S45).
+  static const String publicLeague = '/public/leagues/:leagueId';
+
+  /// The public league page location for [leagueId] (fills [publicLeague]).
+  static String publicLeaguePath(String leagueId) =>
+      '/public/leagues/${Uri.encodeComponent(leagueId)}';
+
   /// The parent location of [location], or null when the route has none (the back button of the
   /// content overlay is shown only for a non-null result). League pages return [dashboard]; the
   /// query and the fragment are ignored.

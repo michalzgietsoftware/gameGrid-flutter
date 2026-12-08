@@ -15,6 +15,7 @@ import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/landing_page.dart';
 import 'package:game_grid/pages/league/league_detail_page.dart';
 import 'package:game_grid/pages/match/match_page.dart';
+import 'package:game_grid/pages/public/public_league_page.dart';
 import 'package:game_grid/pages/league/standings_tab.dart';
 import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
@@ -86,6 +87,22 @@ void main() {
     test('matchPath encodes the id for the match route', () {
       expect(Routes.matchPath('abc-123'), '/matches/abc-123');
       expect(Routes.matchPath('a b/c'), '/matches/a%20b%2Fc');
+    });
+
+    testWidgets('/public/leagues/:leagueId shows PublicLeaguePage (S45)', (
+      tester,
+    ) async {
+      // The default fake has no league: the public page answers NotFound (the 404 page).
+      await pumpRouter(tester, Routes.publicLeaguePath('9f1c2d3e'));
+
+      expect(find.byType(PublicLeaguePage), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+      expect(find.byType(NotFoundPage), findsOneWidget);
+    });
+
+    test('publicLeaguePath encodes the id for the public league route', () {
+      expect(Routes.publicLeaguePath('abc-123'), '/public/leagues/abc-123');
+      expect(Routes.publicLeaguePath('a b/c'), '/public/leagues/a%20b%2Fc');
     });
 
     test('leaguePath encodes the id for the league route', () {

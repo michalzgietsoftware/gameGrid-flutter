@@ -797,4 +797,10 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get publicLeagueOpenAdmin => 'Otwórz w panelu';
+
+  @override
+  String get publicLeagueReadOnly => 'Widok tylko do odczytu';
 }

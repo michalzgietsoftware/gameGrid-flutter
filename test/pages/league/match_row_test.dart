@@ -259,5 +259,33 @@ void main() {
 
       expect(find.byIcon(Icons.arrow_forward), findsNothing);
     });
+
+    testWidgets(
+      'read-only row shows the match link even when detailPages is off (S45)',
+      (tester) async {
+        await pumpApp(
+          tester,
+          Scaffold(
+            body: ListView(
+              children: [MatchRow(match: _match(), readOnly: true)],
+            ),
+          ),
+          deps: fakeDependencies(
+            preferences: FakePreferencesService(),
+            flags: const FeatureFlags(
+              registerAccount: true,
+              deleteLeague: true,
+              lifecycle: true,
+              detailPages: false,
+            ),
+            buildInfo: const BuildInfo(version: 'v1', envName: 'local'),
+          ),
+        );
+
+        expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+        expect(find.bySemanticsLabel('Add result'), findsNothing);
+        expect(find.bySemanticsLabel('Edit result'), findsNothing);
+      },
+    );
   });
 }

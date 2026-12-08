@@ -793,4 +793,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get publicLeagueOpenAdmin => 'Open in admin';
+
+  @override
+  String get publicLeagueReadOnly => 'Read-only view';
 }

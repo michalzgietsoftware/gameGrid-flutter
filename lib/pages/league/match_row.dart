@@ -15,17 +15,26 @@ import '../../router/routes.dart';
 /// null leaves the row without a tap target. A tappable row shows an edit or add icon and is a
 /// button for screen readers ("Add result" or "Edit result").
 ///
-/// With `match.detailPages` on, an arrow button opens the public match page (S43).
+/// With `match.detailPages` on, an arrow button opens the public match page (S43). [readOnly] (S45,
+/// the public league page) never has a result tap and always shows the arrow.
 ///
 /// Date and time use the active locale. The layout holds at 320 dp: the header wraps, and the team
 /// names wrap inside their half of the row.
 class MatchRow extends StatelessWidget {
-  const MatchRow({super.key, required this.match, this.onTap});
+  const MatchRow({
+    super.key,
+    required this.match,
+    this.onTap,
+    this.readOnly = false,
+  });
 
   final Match match;
 
   /// Opens the result dialog for this match, or null when results cannot be entered.
   final VoidCallback? onTap;
+
+  /// Read-only variant for the public league page (S45): no result dialog, the match link is shown.
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +46,7 @@ class MatchRow extends StatelessWidget {
     final hasResult =
         finished && match.homeScore != null && match.awayScore != null;
     final sets = match.setScores?.sets ?? const [];
-    final detailPages = Dependencies.of(context).flags.detailPages;
+    final detailPages = readOnly || Dependencies.of(context).flags.detailPages;
     final content = Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(

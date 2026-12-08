@@ -1404,6 +1404,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{One result was ignored because its score is not valid.} other{{count} results were ignored because their scores are not valid.}}'**
   String standingsSkippedNotice(int count);
+
+  /// Public league page (S45), shown to the league owner only: link to the league page in the admin area.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in admin'**
+  String get publicLeagueOpenAdmin;
+
+  /// Public league page (S45): label that says the page cannot be changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only view'**
+  String get publicLeagueReadOnly;
 }
 
 class _AppLocalizationsDelegate

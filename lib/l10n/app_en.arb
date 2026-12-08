@@ -813,5 +813,9 @@
   "standingsEmpty": "No standings data available",
   "@standingsEmpty": {"description": "Standings tab empty state, also announced to screen readers (S40): the league has no teams."},
   "standingsSkippedNotice": "{count, plural, one{One result was ignored because its score is not valid.} other{{count} results were ignored because their scores are not valid.}}",
-  "@standingsSkippedNotice": {"description": "Muted notice above the standings table when finished matches were left out because their final score is not a legal result (S40). {count} is the number of skipped matches.", "placeholders": {"count": {"type": "int"}}}
+  "@standingsSkippedNotice": {"description": "Muted notice above the standings table when finished matches were left out because their final score is not a legal result (S40). {count} is the number of skipped matches.", "placeholders": {"count": {"type": "int"}}},
+  "publicLeagueOpenAdmin": "Open in admin",
+  "@publicLeagueOpenAdmin": {"description": "Public league page (S45), shown to the league owner only: link to the league page in the admin area."},
+  "publicLeagueReadOnly": "Read-only view",
+  "@publicLeagueReadOnly": {"description": "Public league page (S45): label that says the page cannot be changed."}
 }
