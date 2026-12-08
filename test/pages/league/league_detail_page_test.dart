@@ -10,9 +10,11 @@ import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/league/league_header.dart';
-import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/standings_tab.dart';
 import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 import 'package:game_grid/router/app_router.dart';
@@ -20,6 +22,8 @@ import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_match_service.dart';
+import '../../fakes/fake_team_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_router.dart';
@@ -60,6 +64,8 @@ Future<GoRouter> _pump(
   WidgetTester tester, {
   required String location,
   FakeLeagueService? leagues,
+  FakeTeamService? teams,
+  FakeMatchService? matches,
   FeatureFlags flags = _lifecycleOn,
   Locale locale = const Locale('en'),
 }) async {
@@ -68,6 +74,8 @@ Future<GoRouter> _pump(
     flags: flags,
     buildInfo: const BuildInfo(version: 'v0.3.0', envName: 'local'),
     leagues: leagues ?? FakeLeagueService(leagues: [_league()]),
+    teams: teams,
+    matches: matches,
   );
   final router = createRouter();
   await tester.pumpWidget(
@@ -98,7 +106,7 @@ Finder _tab(String label) => find.widgetWithText(Tab, label);
 
 /// The tab body widgets that are on stage (the TabBarView keeps the others off stage).
 Finder get _onStageTab => find.byWidgetPredicate(
-  (w) => w is TeamsTab || w is ScheduleTab || w is LeagueStandingsTab,
+  (w) => w is TeamsTab || w is ScheduleTab || w is StandingsTab,
   skipOffstage: true,
 );
 
@@ -202,7 +210,7 @@ void main() {
       await tester.tap(_tab('Standings'));
       await tester.pumpAndSettle();
       expect(currentLocation(router), '/leagues/l1?tab=standings');
-      expect(find.byType(LeagueStandingsTab), findsOneWidget);
+      expect(find.byType(StandingsTab), findsOneWidget);
 
       // Replace, not push: the tab changes leave no extra entries in the stack.
       expect(router.canPop(), isFalse);
@@ -211,7 +219,7 @@ void main() {
     testWidgets('initial ?tab=standings selects Standings', (tester) async {
       await _pump(tester, location: '/leagues/l1?tab=standings');
 
-      expect(find.byType(LeagueStandingsTab), findsOneWidget);
+      expect(find.byType(StandingsTab), findsOneWidget);
       expect(find.byType(TeamsTab), findsNothing);
     });
 
@@ -480,5 +488,94 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('standings fetch on tab entry (S40)', () {
+    /// Standings read the FINISHED matches; the schedule reads every match.
+    int standingsFetches(FakeMatchService matches) => matches.recorder.calls
+        .where(
+          (c) =>
+              c.method == 'listByLeague' && c.args[1] == MatchStatus.finished,
+        )
+        .length;
+
+    FakeTeamService teamsFake() => FakeTeamService(
+      teams: [Team(id: 'a', leagueId: 'l1', name: 'Aces')],
+    );
+
+    testWidgets('Teams -> Standings fetches once more, without a spinner', (
+      tester,
+    ) async {
+      final matches = FakeMatchService();
+      await _pump(
+        tester,
+        location: '/leagues/l1?tab=teams',
+        teams: teamsFake(),
+        matches: matches,
+      );
+      // The page loads the standings on mount, whichever tab is shown.
+      expect(standingsFetches(matches), 1);
+
+      await tester.tap(_tab('Standings'));
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pumpAndSettle();
+      expect(standingsFetches(matches), 2);
+    });
+
+    testWidgets('starting on ?tab=standings fetches once', (tester) async {
+      final matches = FakeMatchService();
+      await _pump(
+        tester,
+        location: '/leagues/l1?tab=standings',
+        teams: teamsFake(),
+        matches: matches,
+      );
+
+      expect(standingsFetches(matches), 1);
+    });
+
+    testWidgets(
+      'Teams -> Standings -> Teams -> Standings adds one fetch per entry',
+      (tester) async {
+        final matches = FakeMatchService();
+        await _pump(
+          tester,
+          location: '/leagues/l1?tab=teams',
+          teams: teamsFake(),
+          matches: matches,
+        );
+
+        await tester.tap(_tab('Standings'));
+        await tester.pumpAndSettle();
+        expect(standingsFetches(matches), 2);
+
+        await tester.tap(_tab('Teams'));
+        await tester.pumpAndSettle();
+        expect(standingsFetches(matches), 2);
+
+        await tester.tap(_tab('Standings'));
+        await tester.pumpAndSettle();
+        expect(standingsFetches(matches), 3);
+      },
+    );
+
+    testWidgets('re-selecting the Standings tab does not fetch', (
+      tester,
+    ) async {
+      final matches = FakeMatchService();
+      await _pump(
+        tester,
+        location: '/leagues/l1?tab=standings',
+        teams: teamsFake(),
+        matches: matches,
+      );
+
+      await tester.tap(_tab('Standings'));
+      await tester.pumpAndSettle();
+
+      expect(standingsFetches(matches), 1);
+    });
   });
 }

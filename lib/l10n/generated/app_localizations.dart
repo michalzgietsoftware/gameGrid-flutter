@@ -1260,6 +1260,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the final score.'**
   String get resultFinalScoreHint;
+
+  /// Standings table header: position column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'#'**
+  String get standingsRank;
+
+  /// Tooltip and screen reader name of the # column of the standings table (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get standingsRankFull;
+
+  /// Standings table header: team column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get standingsTeam;
+
+  /// Standings table header: matches played (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get standingsPlayed;
+
+  /// Tooltip and screen reader name of the M column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Matches'**
+  String get standingsPlayedFull;
+
+  /// Standings table header: matches won (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get standingsWins;
+
+  /// Tooltip and screen reader name of the W column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get standingsWinsFull;
+
+  /// Standings table header: matches lost (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get standingsLosses;
+
+  /// Tooltip and screen reader name of the L column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Losses'**
+  String get standingsLossesFull;
+
+  /// Standings table header: points (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Pts'**
+  String get standingsPoints;
+
+  /// Tooltip and screen reader name of the Pts column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get standingsPointsFull;
+
+  /// Standings table header: sets won (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'SW'**
+  String get standingsSetsWon;
+
+  /// Tooltip and screen reader name of the SW column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Sets won'**
+  String get standingsSetsWonFull;
+
+  /// Standings table header: sets lost (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'SL'**
+  String get standingsSetsLost;
+
+  /// Tooltip and screen reader name of the SL column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Sets lost'**
+  String get standingsSetsLostFull;
+
+  /// Screen reader announcement (live region) once the standings table has loaded (S40). {count} is the number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Standings loaded. 1 team displayed.} other{Standings loaded. {count} teams displayed.}}'**
+  String standingsLoaded(int count);
+
+  /// Standings tab empty state, also announced to screen readers (S40): the league has no teams.
+  ///
+  /// In en, this message translates to:
+  /// **'No standings data available'**
+  String get standingsEmpty;
+
+  /// Muted notice above the standings table when finished matches were left out because their final score is not a legal result (S40). {count} is the number of skipped matches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One result was ignored because its score is not valid.} other{{count} results were ignored because their scores are not valid.}}'**
+  String standingsSkippedNotice(int count);
 }
 
 class _AppLocalizationsDelegate

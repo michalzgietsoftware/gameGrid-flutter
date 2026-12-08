@@ -14,7 +14,7 @@ import 'package:game_grid/pages/auth/reset_password_page.dart';
 import 'package:game_grid/pages/auth/update_password_page.dart';
 import 'package:game_grid/pages/landing_page.dart';
 import 'package:game_grid/pages/league/league_detail_page.dart';
-import 'package:game_grid/pages/league/league_tabs.dart';
+import 'package:game_grid/pages/league/standings_tab.dart';
 import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 import 'package:game_grid/pages/not_found_page.dart';
@@ -218,7 +218,7 @@ void main() {
       expect(onStage<ScheduleTab>(), findsOneWidget);
 
       await pumpLeague('/leagues/abc?tab=standings');
-      expect(onStage<LeagueStandingsTab>(), findsOneWidget);
+      expect(onStage<StandingsTab>(), findsOneWidget);
 
       await pumpLeague('/leagues/abc');
       expect(onStage<TeamsTab>(), findsOneWidget);

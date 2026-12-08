@@ -707,4 +707,70 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get resultFinalScoreHint => 'Wybierz wynik końcowy.';
+
+  @override
+  String get standingsRank => '#';
+
+  @override
+  String get standingsRankFull => 'Miejsce';
+
+  @override
+  String get standingsTeam => 'Drużyna';
+
+  @override
+  String get standingsPlayed => 'M';
+
+  @override
+  String get standingsPlayedFull => 'Mecze';
+
+  @override
+  String get standingsWins => 'Z';
+
+  @override
+  String get standingsWinsFull => 'Zwycięstwa';
+
+  @override
+  String get standingsLosses => 'P';
+
+  @override
+  String get standingsLossesFull => 'Porażki';
+
+  @override
+  String get standingsPoints => 'Pkt';
+
+  @override
+  String get standingsPointsFull => 'Punkty';
+
+  @override
+  String get standingsSetsWon => 'SW';
+
+  @override
+  String get standingsSetsWonFull => 'Wygrane sety';
+
+  @override
+  String get standingsSetsLost => 'SP';
+
+  @override
+  String get standingsSetsLostFull => 'Przegrane sety';
+
+  @override
+  String standingsLoaded(int count) {
+    return 'Tabela załadowana. Liczba drużyn: $count.';
+  }
+
+  @override
+  String get standingsEmpty => 'Brak danych tabeli';
+
+  @override
+  String standingsSkippedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pominięto $count meczów z nieprawidłowym wynikiem.',
+      many: 'Pominięto $count meczów z nieprawidłowym wynikiem.',
+      few: 'Pominięto $count mecze z nieprawidłowym wynikiem.',
+      one: 'Pominięto 1 mecz z nieprawidłowym wynikiem.',
+    );
+    return '$_temp0';
+  }
 }

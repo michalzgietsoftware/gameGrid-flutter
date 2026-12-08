@@ -699,4 +699,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultFinalScoreHint => 'Choose the final score.';
+
+  @override
+  String get standingsRank => '#';
+
+  @override
+  String get standingsRankFull => 'Position';
+
+  @override
+  String get standingsTeam => 'Team';
+
+  @override
+  String get standingsPlayed => 'M';
+
+  @override
+  String get standingsPlayedFull => 'Matches';
+
+  @override
+  String get standingsWins => 'W';
+
+  @override
+  String get standingsWinsFull => 'Wins';
+
+  @override
+  String get standingsLosses => 'L';
+
+  @override
+  String get standingsLossesFull => 'Losses';
+
+  @override
+  String get standingsPoints => 'Pts';
+
+  @override
+  String get standingsPointsFull => 'Points';
+
+  @override
+  String get standingsSetsWon => 'SW';
+
+  @override
+  String get standingsSetsWonFull => 'Sets won';
+
+  @override
+  String get standingsSetsLost => 'SL';
+
+  @override
+  String get standingsSetsLostFull => 'Sets lost';
+
+  @override
+  String standingsLoaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Standings loaded. $count teams displayed.',
+      one: 'Standings loaded. 1 team displayed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get standingsEmpty => 'No standings data available';
+
+  @override
+  String standingsSkippedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results were ignored because their scores are not valid.',
+      one: 'One result was ignored because its score is not valid.',
+    );
+    return '$_temp0';
+  }
 }

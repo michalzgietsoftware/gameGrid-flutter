@@ -9,6 +9,7 @@ import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
+import '../../controllers/standings_controller.dart';
 import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
@@ -18,13 +19,16 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
-import 'league_tabs.dart';
 import 'schedule_tab.dart';
+import 'standings_tab.dart';
 import 'team_dialog.dart';
 import 'teams_tab.dart';
 
 /// Number of tabs: Teams, Schedule, Standings, in [LeagueTab] order.
 const int _tabCount = 3;
+
+/// Index of the Standings tab in [LeagueTab] order.
+const int _standingsIndex = 2;
 
 /// League page (S21, `/leagues/:leagueId`, SCR-LEAGUE shell).
 ///
@@ -52,7 +56,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late TeamsController _teams;
   late ScheduleController _schedule;
   late ScheduleListController _scheduleList;
+  late StandingsController _standings;
   late final TabController _tabs;
+  late int _shownTab;
 
   @override
   void initState() {
@@ -62,6 +68,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       vsync: this,
       initialIndex: widget.tab.index,
     )..addListener(_onTabChanged);
+    _shownTab = widget.tab.index;
   }
 
   @override
@@ -73,6 +80,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _teams = _createTeams();
     _schedule = ScheduleController(Dependencies.of(context).schedule);
     _scheduleList = _createScheduleList();
+    _standings = _createStandings();
   }
 
   @override
@@ -84,10 +92,14 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       _teams.dispose();
       _schedule.dispose();
       _scheduleList.dispose();
+      _standings.dispose();
       _controller = _createController();
       _teams = _createTeams();
       _schedule = ScheduleController(Dependencies.of(context).schedule);
       _scheduleList = _createScheduleList();
+      _standings = _createStandings();
+      // The new controller loads on mount; the tab entry check starts from the current tab.
+      _shownTab = widget.tab.index;
     }
     // URL changed (back or forward, or a link): move the tab bar to match. A tap already did.
     if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
@@ -100,6 +112,13 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   TeamsController _createTeams() =>
       TeamsController(Dependencies.of(context).teams, widget.leagueId)..load();
 
+  /// Standings are computed from the teams and the FINISHED matches (S39).
+  StandingsController _createStandings() {
+    final deps = Dependencies.of(context);
+    return StandingsController(deps.teams, deps.matches, widget.leagueId)
+      ..load();
+  }
+
   ScheduleListController _createScheduleList() =>
       ScheduleListController(Dependencies.of(context).matches, widget.leagueId)
         ..load();
@@ -108,10 +127,18 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   /// [didUpdateWidget], so the two never loop: the index already matches the route then.
   void _onTabChanged() {
     if (_tabs.indexIsChanging) return;
+    // Entering the Standings tab reloads it silently (the rows stay on screen meanwhile).
+    if (_tabs.index == _standingsIndex && _shownTab != _standingsIndex) {
+      _refreshStandings();
+    }
+    _shownTab = _tabs.index;
     final tab = LeagueTab.values[_tabs.index];
     if (tab == widget.tab) return;
     context.go(Routes.leagueTabPath(widget.leagueId, tab));
   }
+
+  /// Silent reload of the standings. Entering the tab calls it; S41 calls it after a result is saved.
+  void _refreshStandings() => _standings.refresh();
 
   /// After a schedule was generated (S32): show the Schedule tab, reload its matches and refresh the
   /// league, whose status may have changed.
@@ -127,6 +154,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _teams.dispose();
     _schedule.dispose();
     _scheduleList.dispose();
+    _standings.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -191,7 +219,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
                 canEnterResults: LeagueRules(deps.flags)
                     .canEnterResults(league),
               ),
-              LeagueStandingsTab(controller: _controller),
+              StandingsTab(controller: _standings),
             ],
           ),
         ),
