@@ -1016,6 +1016,12 @@ abstract class AppLocalizations {
   /// **'{league} - {season}'**
   String matchLeagueLink(String league, String season);
 
+  /// Public match page, owner only: the QR code that the referee app scans (S44). Read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for the referee app'**
+  String get matchQrLabel;
+
   /// Public match page: screen reader label of a score (final score or one set), home then away.
   ///
   /// In en, this message translates to:

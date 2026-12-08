@@ -529,6 +529,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get matchQrLabel => 'QR code for the referee app';
+
+  @override
   String matchScoreLabel(String home, String away) {
     return '$home to $away';
   }

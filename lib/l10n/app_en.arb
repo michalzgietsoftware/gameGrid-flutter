@@ -685,6 +685,8 @@
     "description": "Public match page: link to the league page, league name and season.",
     "placeholders": {"league": {"type": "String"}, "season": {"type": "String"}}
   },
+  "matchQrLabel": "QR code for the referee app",
+  "@matchQrLabel": {"description": "Public match page, owner only: the QR code that the referee app scans (S44). Read by screen readers."},
   "matchScoreLabel": "{home} to {away}",
   "@matchScoreLabel": {
     "description": "Public match page: screen reader label of a score (final score or one set), home then away.",

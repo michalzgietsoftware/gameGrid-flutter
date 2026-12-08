@@ -6,8 +6,10 @@ import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/match_qr_code.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/match_detail_controller.dart';
+import '../../domain/match_qr_payload.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -99,7 +101,7 @@ class _MatchPageState extends State<MatchPage> {
             title: title,
             // The league is the parent of a match; the route table cannot name it, so the page does.
             backPath: Routes.leaguePath(detail.league.id),
-            body: _MatchBody(detail: detail),
+            body: _MatchBody(detail: detail, isOwner: _controller.isOwner),
           ),
         );
       },
@@ -107,11 +109,14 @@ class _MatchPageState extends State<MatchPage> {
   }
 }
 
-/// League link, the teams on both sides and the centre column.
+/// League link, the teams on both sides, the centre column and, for the league owner, the QR code.
 class _MatchBody extends StatelessWidget {
-  const _MatchBody({required this.detail});
+  const _MatchBody({required this.detail, required this.isOwner});
 
   final MatchDetail detail;
+
+  /// Only the owner gets the QR: the widget is not built for anyone else.
+  final bool isOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -147,6 +152,14 @@ class _MatchBody extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (isOwner)
+            Center(
+              child: MatchQrCode(
+                data: matchQrPayload(detail),
+                semanticsLabel: l10n.matchQrLabel,
+              ),
+            ),
+          if (isOwner) const SizedBox(height: AppSpacing.lg),
         ],
       ),
     );

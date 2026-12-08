@@ -192,6 +192,7 @@
   "matchStatusScheduled": "ZAPLANOWANY",
   "matchStatusFinished": "ZAKOŃCZONY",
   "matchLeagueLink": "{league} - {season}",
+  "matchQrLabel": "Kod QR dla aplikacji sędziowskiej",
   "matchScoreLabel": "{home} do {away}",
   "scheduleOptionsTitle": "Opcje terminarza",
   "scheduleStartDate": "Data początku",
