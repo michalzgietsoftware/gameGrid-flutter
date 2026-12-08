@@ -85,6 +85,14 @@ Recorded during verifier iteration 2 (S43):
 - FINISHED with a missing score no longer shows `-:-`: the centre shows the date and time with the status label FINISHED (the database forbids this state; the page does not invent a score).
 - Navigation: the league link and the schedule-row arrow use `context.push`, so the system back returns to the previous page. `Routes.backPathFor` is unchanged (it returns null for `/matches/*`, since the league id is known only after loading); the match page passes `backPath: Routes.leaguePath(league.id)` to its AppScaffold once the match is loaded, so the back overlay goes to the league.
 
+Recorded in owner feedback (2026-12-08, items 1 and 2):
+
+- **Back overlay and league link by ownership.** `lib/pages/match/match_page.dart` `leagueLocation(leagueId, {isOwner})`: the owner gets `Routes.leaguePath` (`/leagues/:id`), everyone else, anonymous visitors included, gets `Routes.publicLeaguePath` (`/public/leagues/:id`, S45). Both the league link and the `backPath` use it. The league link still uses `context.push`. Before this change a signed-out visitor was sent to `/login` by the guard.
+- **No top-bar back.** The match page has the content overlay only (item 1 of the feedback, see the S17 backtrack item 16); the top bar has no back button.
+- **Audit of protected links on `/matches/:id` for a read-only visitor.** Grep of `lib/pages/match`, `lib/pages/public`, `lib/pages/league/{match_row,standings_tab,schedule_tab,league_header}.dart`, `lib/components`: the only links are the league link (fixed), the match arrow (`/matches/:id`, public), the top bar (`/`, `/login`, `/register`, user menu for signed-in users only). No other link reaches `/leagues/*`, `/dashboard` or `/profile` for a visitor.
+- **Tests.** `test/pages/match/match_page_test.dart`: anonymous, signed-in non-owner and owner league link destinations; overlay back target for visitor and owner. `test/router/public_access_router_test.dart` (new): the real `GameGridApp` with the real route table and `authRedirect`, signed-out and unknown session: `/matches/:id` and `/public/leagues/:id` render their pages with no `/login` or `/splash`, and the league link opens the public league page.
+- **Push assertions.** `currentLocation(router)` does not report a pushed route in go_router 18 (the location stays `/matches/...`), so the push tests assert the destination page text.
+
 ## Open questions
 
 - Old production hid the schedule's arrow link (`match.detailPages` off) though the page worked. Covered by S08 decision.

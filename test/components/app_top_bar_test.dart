@@ -279,6 +279,113 @@ void main() {
     });
   });
 
+  group('no back button in the top bar (owner rule)', () {
+    /// Pushes [page] from a root route, so the pushed route can pop (Navigator.canPop is true).
+    Future<void> pumpPushed(WidgetTester tester, Widget Function() page) async {
+      await tester.pumpWidget(
+        Dependencies(
+          dependencies: _deps(signedIn: true),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => page())),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    void expectNoLeadingBack(WidgetTester tester) {
+      final bar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(
+        Navigator.of(tester.element(find.byType(AppBar))).canPop(),
+        isTrue,
+        reason: 'the route must be pushed for this test to mean anything',
+      );
+      expect(bar.automaticallyImplyLeading, isFalse);
+      expect(bar.leading, isNull);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(BackButton),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(BackButtonIcon),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.arrow_back),
+        ),
+        findsNothing,
+      );
+    }
+
+    testWidgets('AppTopBar on a pushed route has no leading back', (
+      tester,
+    ) async {
+      await pumpPushed(
+        tester,
+        () => Scaffold(
+          appBar: const AppTopBar(title: 'Dashboard'),
+          body: const SizedBox(),
+        ),
+      );
+
+      expectNoLeadingBack(tester);
+    });
+
+    testWidgets('AppScaffold top bar on a pushed route has no leading back', (
+      tester,
+    ) async {
+      await pumpPushed(
+        tester,
+        () => const AppScaffold(title: 'Dashboard', body: SizedBox()),
+      );
+
+      expectNoLeadingBack(tester);
+    });
+
+    testWidgets('AppScaffold with backPath on a pushed route: overlay only', (
+      tester,
+    ) async {
+      await pumpPushed(
+        tester,
+        () => const AppScaffold(
+          title: 'Dashboard',
+          backPath: '/login',
+          body: SizedBox(),
+        ),
+      );
+
+      expectNoLeadingBack(tester);
+      expect(find.byTooltip('Back'), findsOneWidget);
+    });
+  });
+
   group('title separator', () {
     testWidgets('shown between the app name and the title', (tester) async {
       await _pumpBar(tester, _deps(), title: 'Dashboard');

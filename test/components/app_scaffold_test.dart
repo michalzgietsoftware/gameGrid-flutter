@@ -206,6 +206,66 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
   });
 
+  group('plain app bar on a pushed route (owner rule)', () {
+    testWidgets('showTopBar false has no leading back button', (tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        Dependencies(
+          dependencies: fakeDependencies(
+            preferences: FakePreferencesService(),
+            flags: const FeatureFlags.allOn(),
+            buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
+          ),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AppScaffold(
+                          title: 'Not found',
+                          showTopBar: false,
+                          body: SizedBox(),
+                        ),
+                      ),
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(
+        Navigator.of(tester.element(find.byType(AppBar))).canPop(),
+        isTrue,
+      );
+      final bar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(bar.automaticallyImplyLeading, isFalse);
+      expect(bar.leading, isNull);
+      expect(find.byType(BackButton), findsNothing);
+      expect(find.byType(BackButtonIcon), findsNothing);
+      expect(find.byIcon(Icons.arrow_back), findsNothing);
+    });
+  });
+
   group('back button overlay', () {
     testWidgets('absent without backPath, with either app bar', (tester) async {
       await _pumpAt(tester, const Size(800, 800));

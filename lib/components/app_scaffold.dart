@@ -123,6 +123,11 @@ class AppScaffold extends StatelessWidget {
   PreferredSizeWidget? _appBar() {
     if (showTopBar) return AppTopBar(title: title, actions: actions);
     if (title == null && actions.isEmpty) return null;
-    return AppBar(title: title == null ? null : Text(title!), actions: actions);
+    // No implied back button, even on a pushed route: the back button is the content overlay.
+    return AppBar(
+      automaticallyImplyLeading: false,
+      title: title == null ? null : Text(title!),
+      actions: actions,
+    );
   }
 }

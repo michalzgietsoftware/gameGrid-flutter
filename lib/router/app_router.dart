@@ -15,6 +15,7 @@ import '../pages/landing_page.dart';
 import '../pages/league/league_detail_page.dart';
 import '../pages/match/match_page.dart';
 import '../pages/not_found_page.dart';
+import '../pages/policy/policy_redirect_page.dart';
 import '../pages/public/public_league_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/splash_page.dart';
@@ -29,7 +30,8 @@ typedef RedirectFn = FutureOr<String?> Function(
 /// Builds the app router with the full legacy route table.
 ///
 /// Every route has a screen. The policy pages (`/policies/volleyref*`) are static HTML files in
-/// `web/policies/` served before the app (S67), so they have no route here. [refresh] re-runs
+/// `web/policies/` served before the app (S67); the routes here only redirect the Flutter dev web
+/// server to the files (`PolicyRedirectPage`, web only, 404 elsewhere). [refresh] re-runs
 /// [redirect] when it notifies (the auth session in S11). Unknown paths show [NotFoundPage].
 ///
 /// [redirect] is the auth guard (`authRedirect`, S11), wired in `lib/app.dart`.
@@ -66,6 +68,17 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.landing,
         builder: (context, state) => const LandingPage(),
+      ),
+      GoRoute(
+        path: Routes.policyVolleyref,
+        builder: (context, state) =>
+            const PolicyRedirectPage(target: '/policies/volleyref/index.html'),
+      ),
+      GoRoute(
+        path: Routes.policyVolleyrefPl,
+        builder: (context, state) => const PolicyRedirectPage(
+          target: '/policies/volleyref/pl/index.html',
+        ),
       ),
       GoRoute(
         path: Routes.login,

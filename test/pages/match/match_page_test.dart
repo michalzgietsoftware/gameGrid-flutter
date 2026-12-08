@@ -11,7 +11,9 @@ import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:game_grid/components/back_overlay_button.dart';
+import 'package:game_grid/models/app_user.dart';
 
+import '../../fakes/fake_auth_service.dart';
 import '../../fakes/fake_match_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_router.dart';
@@ -58,13 +60,20 @@ const _finishedSets = SetScores(
   ],
 );
 
-/// Mounts the match page at the match route, with the league route as a destination.
+const _owner = AppUser(id: 'owner', email: 'owner@example.com');
+const _other = AppUser(id: 'other', email: 'other@example.com');
+
+/// Mounts the match page at the match route, with the admin and public league routes as
+/// destinations. [signedIn] is the session user (null = anonymous visitor).
 Future<GoRouter> _pump(
   WidgetTester tester, {
   required FakeMatchService matches,
   Locale locale = const Locale('en'),
+  AppUser? signedIn,
 }) {
   final deps = testAppDependencies(matches: matches);
+  (deps.auth as FakeAuthService).currentUser = signedIn;
+  deps.session.start();
   return pumpTestRouter(
     tester,
     deps: deps,
@@ -79,6 +88,11 @@ Future<GoRouter> _pump(
       GoRoute(
         path: Routes.league,
         builder: (context, state) => const Scaffold(body: Text('LEAGUE PAGE')),
+      ),
+      GoRoute(
+        path: Routes.publicLeague,
+        builder: (context, state) =>
+            const Scaffold(body: Text('PUBLIC LEAGUE PAGE')),
       ),
     ],
   );
@@ -180,7 +194,7 @@ void main() {
       expect(find.text('R'), findsNothing);
     });
 
-    testWidgets('league link pushes the league page over the match page', (
+    testWidgets('anonymous league link pushes the public league page', (
       tester,
     ) async {
       final matches = FakeMatchService()..detailResult = Ok(_detail(_match()));
@@ -191,12 +205,43 @@ void main() {
       await tester.tap(find.text('Summer Cup - Season 2027'));
       await tester.pumpAndSettle();
 
-      expect(find.text('LEAGUE PAGE'), findsOneWidget);
+      expect(find.text('PUBLIC LEAGUE PAGE'), findsOneWidget);
+      expect(find.text('LEAGUE PAGE'), findsNothing);
       // Pushed, not replaced: the system back returns to the match page.
       router.pop();
       await tester.pumpAndSettle();
-      expect(find.text('LEAGUE PAGE'), findsNothing);
+      expect(find.text('PUBLIC LEAGUE PAGE'), findsNothing);
       expect(find.text('SCHEDULED'), findsOneWidget);
+    });
+
+    testWidgets(
+      'signed-in non-owner league link goes to the public league page',
+      (tester) async {
+        final matches = FakeMatchService()
+          ..detailResult = Ok(_detail(_match()));
+        await _pump(tester, matches: matches, signedIn: _other);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Summer Cup - Season 2027'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('PUBLIC LEAGUE PAGE'), findsOneWidget);
+        expect(find.text('LEAGUE PAGE'), findsNothing);
+      },
+    );
+
+    testWidgets('owner league link goes to the admin league page', (
+      tester,
+    ) async {
+      final matches = FakeMatchService()..detailResult = Ok(_detail(_match()));
+      await _pump(tester, matches: matches, signedIn: _owner);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Summer Cup - Season 2027'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('LEAGUE PAGE'), findsOneWidget);
+      expect(find.text('PUBLIC LEAGUE PAGE'), findsNothing);
     });
 
     testWidgets('unknown match shows the 404 page', (tester) async {
@@ -330,15 +375,34 @@ void main() {
       expect(find.text('FINISHED'), findsOneWidget);
     });
 
-    testWidgets('the back overlay goes to the league page', (tester) async {
-      final matches = FakeMatchService()..detailResult = Ok(_detail(_match()));
-      final router = await _pump(tester, matches: matches);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'the back overlay goes to the public league page for a visitor',
+      (tester) async {
+        final matches = FakeMatchService()
+          ..detailResult = Ok(_detail(_match()));
+        final router = await _pump(tester, matches: matches);
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(BackOverlayButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(BackOverlayButton));
+        await tester.pumpAndSettle();
 
-      expect(currentLocation(router), Routes.leaguePath('l1'));
-    });
+        expect(currentLocation(router), Routes.publicLeaguePath('l1'));
+      },
+    );
+
+    testWidgets(
+      'the back overlay goes to the admin league page for the owner',
+      (tester) async {
+        final matches = FakeMatchService()
+          ..detailResult = Ok(_detail(_match()));
+        final router = await _pump(tester, matches: matches, signedIn: _owner);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(BackOverlayButton));
+        await tester.pumpAndSettle();
+
+        expect(currentLocation(router), Routes.leaguePath('l1'));
+      },
+    );
   });
 }

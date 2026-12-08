@@ -12,6 +12,12 @@ abstract class Routes {
   static const String profile = '/profile';
   static const String dashboard = '/dashboard';
 
+  /// Dev-only redirect routes of the static policy pages (S67). Netlify serves the files before
+  /// the SPA fallback; the Flutter dev server does not, so these routes replace the document with
+  /// `/index.html` of the page (web only, see `PolicyRedirectPage`).
+  static const String policyVolleyref = '/policies/volleyref';
+  static const String policyVolleyrefPl = '/policies/volleyref/pl';
+
   /// Shown while the session status is unknown (S11). Never a real destination.
   static const String splash = '/splash';
 

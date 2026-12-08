@@ -88,3 +88,10 @@ None. Decided 2026-12-06. Consider moving the policy text to the referee app's o
 - **`PlaceholderPage` kept.** The class in `lib/pages/placeholder_page.dart` is no longer used by any route, but the router and smoke tests still assert `findsNothing` on it. It is not deleted here.
 - **Security headers unchanged.** The CSP in `netlify.toml` is still report-only and `style-src 'self'` already allows `/policies/policy.css`. The pages have no inline script or style.
 - **No flutter build web run.** The `build/web/policies/**` check is left for CI (`build-web`).
+
+Recorded in owner feedback (2026-12-08, item 3): `http://127.0.0.1:3000/policies/volleyref` showed the 404 page under `flutter run`.
+
+- **Deviation: dev-only redirect routes.** The criterion "The Flutter route table has no route for these paths" no longer holds. Flutter routes `/policies/volleyref`, `/policies/volleyref/` (and `/pl` variants) are registered in `lib/router/app_router.dart` (`Routes.policyVolleyref`, `Routes.policyVolleyrefPl`) and build `lib/pages/policy/policy_redirect_page.dart` (`PolicyRedirectPage(target)`). On the web the page does a full-page replace to `/policies/volleyref/index.html` (resp. `/pl/index.html`) through `window.location.replace` (`dart:js_interop`, conditional import `replace_location.dart`, stub on other platforms, no new dependency). Off the web it shows `NotFoundPage`.
+- **Production unchanged.** On Netlify the rewrites in `netlify.toml` answer these paths before the SPA fallback (`test/web/policy_pages_test.dart` still checks that), so the Flutter route is never reached there. The auth guard keeps `/policies/*` always open (no change).
+- **Why.** The Flutter dev web server serves `web/policies/volleyref/index.html` only at its file path; `/policies/volleyref` and its trailing-slash form fell back to the SPA `index.html`.
+- **Not verified in a browser.** The full-page replace could not be run here. Covered: routes (with and without trailing slash) and the off-web 404 in `test/router/app_router_test.dart` and `test/pages/policy/policy_redirect_page_test.dart`. The web branch is not unit-tested (VM only).

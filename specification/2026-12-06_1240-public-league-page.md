@@ -88,3 +88,10 @@ None. Resolved 2026-12-06: in scope, after the hosting decision (S47, now decide
 - **"Standings equal the owner's view".** Verified by construction (the page reuses `StandingsController` and `StandingsTable`, the same as the league page) and by a visitor test that checks the team order and the table. There is no side-by-side test against the owner page.
 - **Test placement.** `getPublic` tests are in `test/services/supabase_league_public_test.dart`, a separate file, not appended to `supabase_league_service_test.dart`. Owner and visitor page tests share `test/pages/public/public_league_page_test.dart`.
 
+
+Recorded in owner feedback (2026-12-08, items 1 and 2):
+
+- **No back overlay on the public league page.** The page has no `backPath`, also when it is reached from the match page (`/matches/:id`, which pushes it). The page cannot know its origin, and the owner asked for no overlay unless it is reached from the match page. Consequence: a visitor who opened it from a match has no in-app back button (the browser back returns to the match page). There is no top-bar back either (S17 backtrack item 16). Open for the owner: give the match-page push a different origin marker, or accept the browser back.
+- **Owner link stays owner-only.** `Open in admin` (`/leagues/:id`, push) is shown only when `controller.isOwner`. The page itself has no protected link for a visitor.
+- **Protected links audit.** The public league page reuses `StandingsTab` and `ScheduleTab` (read-only): its only links are the match arrows (`/matches/:id`, public). No link to `/leagues/*` for a visitor (see S43 backtrack).
+- **Route test.** `test/router/public_access_router_test.dart` (new) mounts the real router and guard for a signed-out and an unknown session: `/public/leagues/:id` renders the page, no redirect.

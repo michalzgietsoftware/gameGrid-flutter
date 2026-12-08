@@ -48,6 +48,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             : null;
         final l10n = AppLocalizations.of(context);
         return AppBar(
+          // Never a back button here, even on a pushed route (owner rule): back is the content
+          // overlay (BackOverlayButton). No leading widget and no implied leading.
+          automaticallyImplyLeading: false,
           title: _Brand(title: title),
           actions: [
             ...actions,

@@ -100,7 +100,10 @@ class _MatchPageState extends State<MatchPage> {
           child: AppScaffold(
             title: title,
             // The league is the parent of a match; the route table cannot name it, so the page does.
-            backPath: Routes.leaguePath(detail.league.id),
+            backPath: leagueLocation(
+              detail.league.id,
+              isOwner: _controller.isOwner,
+            ),
             body: _MatchBody(detail: detail, isOwner: _controller.isOwner),
           ),
         );
@@ -108,6 +111,13 @@ class _MatchPageState extends State<MatchPage> {
     );
   }
 }
+
+/// The league location a visitor may open from a match: the admin league page (`/leagues/:id`,
+/// protected) for the owner only; everyone else, anonymous visitors included, gets the public
+/// league page (S45), which needs no session. A protected link here would send a signed-out
+/// visitor to login.
+String leagueLocation(String leagueId, {required bool isOwner}) =>
+    isOwner ? Routes.leaguePath(leagueId) : Routes.publicLeaguePath(leagueId);
 
 /// League link, the teams on both sides, the centre column and, for the league owner, the QR code.
 class _MatchBody extends StatelessWidget {
@@ -130,7 +140,8 @@ class _MatchBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Center(
             child: TextButton(
-              onPressed: () => context.push(Routes.leaguePath(league.id)),
+              onPressed: () =>
+                  context.push(leagueLocation(league.id, isOwner: isOwner)),
               child: Text(
                 l10n.matchLeagueLink(league.name, league.seasonName),
                 textAlign: TextAlign.center,

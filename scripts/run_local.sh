@@ -2,6 +2,7 @@
 # Runs the app against the local Supabase stack (Docker) with ENV_NAME=local, without copying keys by hand.
 # Prerequisite: `mise run db-start` (or `supabase start`).
 # Usage: scripts/run_local.sh [flutter run args...]   e.g. scripts/run_local.sh -d chrome
+# Policy pages (VolleyRef privacy, EN and PL) are reachable on the web target at http://127.0.0.1:<port>/policies/volleyref and /policies/volleyref/pl (dev redirect route; Netlify serves them in production).
 #   LOCAL_WEB_PORT (default 3000) is the port used for SITE_URL and for `--web-port` on web targets.
 #   SITE_URL is http://127.0.0.1:<port>: supabase/config.toml allow-lists that origin (not localhost).
 # Android (emulator or USB phone): runs `adb reverse tcp:<API port> tcp:<API port>` for each connected device

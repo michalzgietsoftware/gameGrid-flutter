@@ -22,6 +22,7 @@ import 'package:game_grid/pages/league/teams_tab.dart';
 import 'package:game_grid/pages/not_found_page.dart';
 import 'package:game_grid/pages/profile/profile_page.dart';
 import 'package:game_grid/pages/placeholder_page.dart';
+import 'package:game_grid/pages/policy/policy_redirect_page.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
@@ -54,18 +55,32 @@ Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
 
 void main() {
   group('route table', () {
-    // The policy pages are static files served before the app (S67): no Flutter route, so the
-    // app itself answers with the 404 page.
-    for (final location in ['/policies/volleyref', '/policies/volleyref/pl']) {
-      testWidgets('$location has no Flutter route (static page, S67)', (
-        tester,
-      ) async {
-        await pumpRouter(tester, location);
+    // The policy pages are static files served before the app (S67). The Flutter routes only
+    // redirect the dev web server (PolicyRedirectPage, web only); off the web they show the 404 page.
+    for (final location in [
+      '/policies/volleyref',
+      '/policies/volleyref/',
+      '/policies/volleyref/pl',
+      '/policies/volleyref/pl/',
+    ]) {
+      testWidgets(
+        '$location shows the policy redirect route, 404 off the web',
+        (tester) async {
+          await pumpRouter(tester, location);
 
-        expect(find.byType(NotFoundPage), findsOneWidget);
-        expect(find.byType(PlaceholderPage), findsNothing);
-      });
+          expect(find.byType(PolicyRedirectPage), findsOneWidget);
+          expect(find.byType(NotFoundPage), findsOneWidget);
+          expect(find.byType(PlaceholderPage), findsNothing);
+        },
+      );
     }
+
+    testWidgets('/policies/other has no route (404 page)', (tester) async {
+      await pumpRouter(tester, '/policies/other');
+
+      expect(find.byType(PolicyRedirectPage), findsNothing);
+      expect(find.byType(NotFoundPage), findsOneWidget);
+    });
 
     testWidgets('/matches/:matchId shows MatchPage (unknown id: 404 page)', (
       tester,
