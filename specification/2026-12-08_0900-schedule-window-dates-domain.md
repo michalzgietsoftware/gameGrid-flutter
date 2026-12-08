@@ -1,6 +1,6 @@
 # S83 Schedule window: configurable dates and weekdays (pure Dart)
 
-**Status:** Approved | **Release:** v0.4.0 Teams & Schedule | **ID:** S83
+**Status:** Done | **Release:** v0.4.0 Teams & Schedule | **ID:** S83
 
 **Depends on:** `2026-12-06_1125-schedule-generator-domain.md`
 
@@ -131,23 +131,23 @@ None. This spec has no user-facing strings. The validation errors are mapped to 
 
 ## Acceptance criteria
 
-- [ ] `ScheduleWindow` asserts: `weekdays` is non-empty and within `1..7`; `firstMatchHour` is `0..23`; `firstMatchMinute` is `0..59`; `slotMinutes >= 1`. The time part of `startDay` and `endDay` is ignored. The default `slotMinutes` is 90.
-- [ ] `validateScheduleWindow` returns the errors in the order given in Design notes and returns `null` for a valid window. For `tooManyMatches` the four fields are `requiredPerDay = ceil(M/D)`, `maxPerDay = capacity`, `minimumDaysNeeded = ceil(M/capacity)`, `candidateDays = D`.
-- [ ] `capacity = (1440 - firstMatchMinutes) ~/ slotMinutes`; with first match 18:00 this is 6, 4, 4, 3 for slots 60, 75, 90, 120.
-- [ ] `matchCount < 1` throws `ArgumentError` (not a result).
-- [ ] Closed window: candidate days are all days in `[startDay, endDay]` whose weekday is selected. Match `i` goes to candidate `(i*D) ~/ M`; the k-th match of a day starts at first match + `k*slotMinutes`.
-- [ ] Open window: match `i` goes to the i-th candidate day from `startDay` (one match per day), with no limit on the count.
-- [ ] `assignMatchDates` returns local `DateTime` values in match order. They are strictly increasing, the first is on or after `startDay`, and for a closed window the last is on or before `endDay`.
-- [ ] Every returned date has local `hour` and `minute` equal to the first match time plus `k*slotMinutes` for its k-th match of the day (checked across the 2027-03-28 and 2027-10-31 DST changes, see Tests).
-- [ ] 30 teams (870 matches), Sat+Sun, 2027-01-02 .. 2027-06-30, slot 90: `tooManyMatches(17, 4, 218, 52)`. At slot 120: `tooManyMatches(17, 3, 290, 52)`.
-- [ ] 870 matches, Sat+Sun, 2027-01-02 .. 2028-12-31, slot 60: valid; `planScheduleWindow` gives `dayCount: 210`, `maxPerDay: 5`. At slot 90: `tooManyMatches(5, 4, 218, 210)`.
-- [ ] 12 matches, Saturday only, 2027-01-02 .. 2027-01-23, slot 90: valid; 3 matches on each of Jan 2, 9, 16, 23 at 18:00, 19:30 and 21:00.
-- [ ] Fewer matches than days: 6 matches, Sat+Sun, 6-month window: each match on a different day; the gaps between used candidate days differ by at most one candidate day.
-- [ ] Open end: 12 matches, Saturday only, from 2027-01-02: last match on 2027-03-20 (12th Saturday), `planScheduleWindow.lastDate` on that day.
-- [ ] Open end with `{Monday, Wednesday}` from a Tuesday: first match on the next Wednesday; days alternate Wed/Mon.
-- [ ] Errors: `noWeekdays` (empty set); `endBeforeStart`; `noCandidateDays` (start and end on a Monday, weekdays `{Saturday}`); `slotDoesNotFit` (first match 23:30, `slotMinutes: 60`); `tooManyMatches(7, 6, 2, 1)` for 7 matches on one Saturday at slot 60.
-- [ ] `planScheduleWindow` throws `StateError` for an invalid window.
-- [ ] `assignScheduledDates` (S30) and its tests are unchanged.
+- [x] `ScheduleWindow` asserts `firstMatchHour` is `0..23`, `firstMatchMinute` is `0..59` and `slotMinutes >= 1` (no assert on `weekdays`: a `const` constructor cannot check set contents). `validateScheduleWindow` checks the weekday contents: values outside `1..7` count as missing, and when no valid weekday remains the result is `ScheduleWindowNoWeekdays`. The time part of `startDay` and `endDay` is ignored. The default `slotMinutes` is 90.
+- [x] `validateScheduleWindow` returns the errors in the order given in Design notes and returns `null` for a valid window. For `tooManyMatches` the four fields are `requiredPerDay = ceil(M/D)`, `maxPerDay = capacity`, `minimumDaysNeeded = ceil(M/capacity)`, `candidateDays = D`.
+- [x] `capacity = (1440 - firstMatchMinutes) ~/ slotMinutes`; with first match 18:00 this is 6, 4, 4, 3 for slots 60, 75, 90, 120.
+- [x] `matchCount < 1` throws `ArgumentError` (not a result).
+- [x] Closed window: candidate days are all days in `[startDay, endDay]` whose weekday is selected. Match `i` goes to candidate `(i*D) ~/ M`; the k-th match of a day starts at first match + `k*slotMinutes`.
+- [x] Open window: match `i` goes to the i-th candidate day from `startDay` (one match per day), with no limit on the count.
+- [x] `assignMatchDates` returns local `DateTime` values in match order. They are strictly increasing, the first is on or after `startDay`, and for a closed window the last is on or before `endDay`.
+- [x] Every returned date has local `hour` and `minute` equal to the first match time plus `k*slotMinutes` for its k-th match of the day (checked across the 2027-03-28 and 2027-10-31 DST changes, see Tests).
+- [x] 30 teams (870 matches), Sat+Sun, 2027-01-02 .. 2027-06-30, slot 90: `tooManyMatches(17, 4, 218, 52)`. At slot 120: `tooManyMatches(17, 3, 290, 52)`.
+- [x] 870 matches, Sat+Sun, 2027-01-02 .. 2028-12-31, slot 60: valid; `planScheduleWindow` gives `dayCount: 210`, `maxPerDay: 5`. At slot 90: `tooManyMatches(5, 4, 218, 210)`.
+- [x] 12 matches, Saturday only, 2027-01-02 .. 2027-01-23, slot 90: valid; 3 matches on each of Jan 2, 9, 16, 23 at 18:00, 19:30 and 21:00.
+- [x] Fewer matches than days: 6 matches, Sat+Sun, 6-month window: each match on a different day; the gaps between used candidate days differ by at most one candidate day.
+- [x] Open end: 12 matches, Saturday only, from 2027-01-02: last match on 2027-03-20 (12th Saturday), `planScheduleWindow.lastDate` on that day.
+- [x] Open end with `{Monday, Wednesday}` from a Tuesday: first match on the next Wednesday; days alternate Wed/Mon.
+- [x] Errors: `noWeekdays` (empty set); `endBeforeStart`; `noCandidateDays` (start and end on a Monday, weekdays `{Saturday}`); `slotDoesNotFit` (first match 23:30, `slotMinutes: 60`); `tooManyMatches(7, 6, 2, 1)` for 7 matches on one Saturday at slot 60.
+- [x] `planScheduleWindow` throws `StateError` for an invalid window.
+- [x] `assignScheduledDates` (S30) and its tests are unchanged.
 
 ## Tests to write
 
@@ -166,11 +166,11 @@ All resolved on 2026-12-08:
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] No strings added (no l10n change in this spec)
-- [ ] `lib/domain/CLAUDE.md` updated for the new file
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] No strings added (no l10n change in this spec)
+- [x] `lib/domain/CLAUDE.md` updated for the new file
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
 
 ## Backtrack
@@ -180,3 +180,4 @@ None at approval (2026-12-08). Planned deviations, recorded here when implemente
 - **Dates are local, not UTC.** The legacy S30 rule builds 18:00 UTC. This spec builds the first match at 18:00 local civil time (owner decision 2026-12-08, device time zone). Q-04 is the reference for the change.
 - **Default slot 90 minutes.** The legacy rule has no slot concept; the default is an owner decision.
 - **Extra error variants and fields.** `ScheduleWindowSlotDoesNotFit`, `candidateDays` and `minimumDaysNeeded` were added to the owner's sketch (see Design notes).
+- **No weekday assert in the constructor.** The owner sketch asserts `weekdays` is non-empty and within 1..7. The constructor is `const`, and a const constructor cannot check set contents, so only the hour, minute and slot asserts remain. `validateScheduleWindow` instead counts only the values in 1..7 as playing weekdays and returns `ScheduleWindowNoWeekdays` when none is left (empty set, 0, 8, -1). The same filter is used by the day generator, so an open window with no valid weekday cannot loop forever.

@@ -16,6 +16,7 @@ validators/auth_validators.dart - AuthFieldError {emailRequired, emailInvalid, p
 schedule/match_pair.dart - MatchPair {homeTeamId, awayTeamId}: immutable value object (S30)
 schedule/round_robin.dart - generateDoubleRoundRobin, generateSingleRoundRobin (S30): circle method with a bye for odd counts, home/away flip by round parity, second leg swapped (legacy RULE-SCHEDULE); ArgumentError with the legacy messages
 schedule/schedule_dates.dart - assignScheduledDates(matchCount, {startDate, required now}) (S30): UTC instants at 18:00 UTC, +7 days per match; future start = its UTC day, past start = next same UTC weekday (today allowed), no start = next Saturday (legacy RULE-DATES, Q-04)
+schedule/schedule_window.dart - ScheduleWindow (S83): start/end day, playing weekdays, first match time, slot minutes; validateScheduleWindow -> sealed ScheduleWindowError (no weekdays, end before start, no candidate days, slot does not fit, too many matches with playing-day counts); planScheduleWindow -> ScheduleWindowPlan (dayCount, peak maxPerDay); assignMatchDates spreads the S30 order over playing days, local wall-clock times (Q-04 in UTC is replaced here)
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```
 
