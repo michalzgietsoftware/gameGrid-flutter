@@ -1,6 +1,6 @@
 # S47 Public pages hosting and SEO: decision record
 
-**Status:** Approved | **Release:** v0.6.0 Public pages | **ID:** S47
+**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S47
 
 **Depends on:** `2026-12-06_0925-router-skeleton-and-route-table.md`
 
@@ -56,9 +56,9 @@ Hosting is Netlify (see `netlify.toml`, `agent_docs/ci-cd.md`). Record: `docs/de
 
 ## Acceptance criteria
 
-- [ ] Decision record states the chosen option, date, owner and consequences (`docs/decisions/0001-public-pages-hosting-and-seo.md`).
-- [ ] S67 and S68 exist in the roadmap and the dependency graph; S46 is marked superseded by S67.
-- [ ] S53 (cutover) depends on S67 and S68.
+- [x] Decision record states the chosen option, date, owner and consequences (`docs/decisions/0001-public-pages-hosting-and-seo.md`).
+- [x] S67 and S68 exist in the roadmap and the dependency graph; S46 is marked superseded by S67.
+- [x] S53 (cutover) depends on S67 and S68.
 
 ## Tests to write
 
@@ -70,9 +70,9 @@ None. Resolved 2026-12-06.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

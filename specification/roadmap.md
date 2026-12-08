@@ -222,7 +222,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S45 | Public league page: standings and schedule (NEW) | `2026-12-06_1240-public-league-page.md` | Done | deps: S40, S42; In scope (decision 2026-12-06); NEW |
 | S46 | VolleyRef privacy policy pages (EN / PL) | `2026-12-06_1245-volleyref-policy-pages.md` | Superseded | deps: S06; Superseded by S67 (decision S47 option D) |
 | S67 | Static policy pages (HTML) for VolleyRef | `2026-12-06_1245a-static-policy-pages.md` | Done | deps: S06; NEW (from S47) |
-| S47 | Public pages hosting and SEO: decision record | `2026-12-06_1250-public-hosting-and-seo-decision.md` | Approved | deps: S06; Decision record (option C + D), 2026-12-06 |
+| S47 | Public pages hosting and SEO: decision record | `2026-12-06_1250-public-hosting-and-seo-decision.md` | Done | deps: S06; Decision record (option C + D), 2026-12-06 |
 
 **Exit criteria:**
 
