@@ -80,6 +80,7 @@ Future<AppBootstrap> bootstrapApp({
     config: config,
     dependencies: AppDependencies(
       preferences: preferences,
+      siteUrl: config.siteUrl,
       flags: FeatureFlags.forEnv(config.env),
       buildInfo: BuildInfo(version: config.appVersion, envName: config.envName),
       auth: auth,

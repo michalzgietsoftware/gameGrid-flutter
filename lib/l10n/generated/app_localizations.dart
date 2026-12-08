@@ -1022,6 +1022,24 @@ abstract class AppLocalizations {
   /// **'QR code for the referee app'**
   String get matchQrLabel;
 
+  /// Public match page, owner only: the spectator QR code that opens the public match page (S88). Read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code to follow the match'**
+  String get matchQrSpectatorLabel;
+
+  /// Visible caption under the spectator QR code on the match page (S88).
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the score'**
+  String get matchQrSpectatorCaption;
+
+  /// Visible caption under the referee QR code on the match page, shown only while the match is scheduled (S88).
+  ///
+  /// In en, this message translates to:
+  /// **'For the referee'**
+  String get matchQrRefereeCaption;
+
   /// Public match page: screen reader label of a score (final score or one set), home then away.
   ///
   /// In en, this message translates to:

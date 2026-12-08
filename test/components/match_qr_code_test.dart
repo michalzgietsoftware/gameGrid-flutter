@@ -21,4 +21,48 @@ void main() {
     expect(tester.getSize(find.byType(QrImageView)), const Size(200, 200));
     expect(find.bySemanticsLabel('QR'), findsOneWidget);
   });
+
+  testWidgets(
+    'the caption sits under the code at 200 px and wraps at text scale 2',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: MediaQueryData(
+                size: Size(320, 640),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: MatchQrCode(
+                data: '{"league_uuid":"l"}',
+                semanticsLabel: 'QR',
+                caption: 'Follow the score of this match',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Follow the score of this match'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(QrImageView)).width, 200);
+      final captionTop = tester
+          .getTopLeft(find.text('Follow the score of this match'))
+          .dy;
+      final codeBottom = tester.getBottomLeft(find.byType(QrImageView)).dy;
+      expect(captionTop, greaterThanOrEqualTo(codeBottom));
+    },
+  );
+
+  testWidgets('no caption renders the code alone', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MatchQrCode(data: '{"league_uuid":"l"}', semanticsLabel: 'QR'),
+        ),
+      ),
+    );
+
+    expect(find.byType(Text), findsNothing);
+  });
 }

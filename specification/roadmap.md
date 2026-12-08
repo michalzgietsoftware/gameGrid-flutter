@@ -224,7 +224,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S67 | Static policy pages (HTML) for VolleyRef | `2026-12-06_1245a-static-policy-pages.md` | Done | deps: S06; NEW (from S47) |
 | S47 | Public pages hosting and SEO: decision record | `2026-12-06_1250-public-hosting-and-seo-decision.md` | Done | deps: S06; Decision record (option C + D), 2026-12-06 |
 | S87 | League visibility: indicator and toggle | `2026-12-08_1100-league-visibility-toggle.md` | Done | deps: S45; NEW: owner feedback 2026-12-08 |
-| S88 | Two QR codes on the match page: spectator and referee | `2026-12-08_1110-two-match-qr-codes.md` | Draft | deps: S44; NEW: owner feedback 2026-12-08 |
+| S88 | Two QR codes on the match page: spectator and referee | `2026-12-08_1110-two-match-qr-codes.md` | Done | deps: S44; NEW: owner feedback 2026-12-08 |
 
 **Exit criteria:**
 

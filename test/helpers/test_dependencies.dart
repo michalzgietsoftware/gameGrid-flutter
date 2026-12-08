@@ -22,10 +22,12 @@ AppDependencies fakeDependencies({
   FakeTeamService? teams,
   FakeScheduleService? schedule,
   FakeMatchService? matches,
+  String siteUrl = '',
 }) {
   final auth = FakeAuthService();
   return AppDependencies(
     preferences: preferences,
+    siteUrl: siteUrl,
     flags: flags,
     buildInfo: buildInfo,
     auth: auth,
@@ -45,8 +47,10 @@ AppDependencies testAppDependencies({
   FakeTeamService? teams,
   FakeScheduleService? schedule,
   FakeMatchService? matches,
+  String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
+  siteUrl: siteUrl,
   flags: const FeatureFlags.allOn(),
   buildInfo: BuildInfo(version: version, envName: envName),
   leagues: leagues,

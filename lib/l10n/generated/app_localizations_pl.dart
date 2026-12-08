@@ -533,6 +533,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get matchQrLabel => 'Kod QR dla aplikacji sędziowskiej';
 
   @override
+  String get matchQrSpectatorLabel => 'Kod QR do śledzenia meczu';
+
+  @override
+  String get matchQrSpectatorCaption => 'Śledź wynik';
+
+  @override
+  String get matchQrRefereeCaption => 'Dla sędziego';
+
+  @override
   String matchScoreLabel(String home, String away) {
     return '$home do $away';
   }

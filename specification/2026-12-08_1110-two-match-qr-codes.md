@@ -1,6 +1,6 @@
 # S88 Two QR codes on the match page: spectator and referee
 
-**Status:** Draft | **Release:** v0.6.0 Public pages | **ID:** S88
+**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S88
 
 **Depends on:** `2026-12-06_1235-match-qr-code.md`
 
@@ -59,7 +59,9 @@ Spectators can follow a match by scanning a code; the referee code is offered on
 
 ## Backtrack
 
-(none yet)
+- `AppDependencies.siteUrl` added (spec did not name it). Optional with default `''` so the existing test constructions stay unchanged; the match page reads `Dependencies.of(context).siteUrl`, passed into the body as a constructor argument. Empty means no spectator code.
+- `lib/domain/match_public_url.dart` imports `lib/router/routes.dart` (for `Routes.matchPath`), a small layering exception to the domain rule (domain imports only dart and models). Routes is pure Dart constants, so no Flutter or I/O enters domain.
+- Layout: the QR codes are left-aligned (`WrapAlignment.start`) inside the body, so the spectator code sits bottom-left; `_QrCodes` lives in `match_page.dart` (not a separate component).
 
 ## Open questions
 

@@ -687,6 +687,12 @@
   },
   "matchQrLabel": "QR code for the referee app",
   "@matchQrLabel": {"description": "Public match page, owner only: the QR code that the referee app scans (S44). Read by screen readers."},
+  "matchQrSpectatorLabel": "QR code to follow the match",
+  "@matchQrSpectatorLabel": {"description": "Public match page, owner only: the spectator QR code that opens the public match page (S88). Read by screen readers."},
+  "matchQrSpectatorCaption": "Follow the score",
+  "@matchQrSpectatorCaption": {"description": "Visible caption under the spectator QR code on the match page (S88)."},
+  "matchQrRefereeCaption": "For the referee",
+  "@matchQrRefereeCaption": {"description": "Visible caption under the referee QR code on the match page, shown only while the match is scheduled (S88)."},
   "matchScoreLabel": "{home} to {away}",
   "@matchScoreLabel": {
     "description": "Public match page: screen reader label of a score (final score or one set), home then away.",

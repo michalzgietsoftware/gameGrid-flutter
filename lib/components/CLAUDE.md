@@ -21,7 +21,7 @@ visibility_badge.dart - VisibilityBadge(isPublic) (S87): pill with the Public (g
 snackbar_service.dart - SnackbarService(showSuccess / showError(context, message), showSuccessOn(messenger, message)): 4 s floating snackbar via ScaffoldMessenger; showSuccessOn takes a captured messenger for messages shown across a redirect (S16)
 confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm awaited, buttons disabled while pending, Err keeps the dialog open
 app_logo.dart - AppLogo({size}): brand image (assets/images/volleyref_logo.png, brandLogoAsset), localised appLogoSemantics label
-match_qr_code.dart - MatchQrCode({data, semanticsLabel}) (S44): QrImageView 200 px, quiet zone 2 modules (padding computed from the module count), error correction M, black modules on white in every theme; the page builds it for the owner only
+match_qr_code.dart - MatchQrCode({data, semanticsLabel, caption}) (S44, S88): QrImageView 200 px, quiet zone 2 modules (padding computed from the module count), error correction M, black modules on white in every theme; optional caption under the code (labelLarge, 200 px wide, wraps); the match page builds it for the owner only
 team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)
 ```
 

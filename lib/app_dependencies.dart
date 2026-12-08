@@ -25,9 +25,14 @@ class AppDependencies {
     required this.teams,
     required this.schedule,
     required this.matches,
+    this.siteUrl = '',
   });
 
   final PreferencesService preferences;
+
+  /// Public site URL (`SITE_URL`, empty when unset). The match page builds the spectator QR from it
+  /// (S88); empty means no spectator code.
+  final String siteUrl;
 
   /// Sign-in, registration and password operations (see `AuthService`, S10).
   final AuthService auth;

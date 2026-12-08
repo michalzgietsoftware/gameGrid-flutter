@@ -9,6 +9,7 @@ import '../../components/loading_view.dart';
 import '../../components/match_qr_code.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/match_detail_controller.dart';
+import '../../domain/match_public_url.dart';
 import '../../domain/match_qr_payload.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
@@ -104,7 +105,11 @@ class _MatchPageState extends State<MatchPage> {
               detail.league.id,
               isOwner: _controller.isOwner,
             ),
-            body: _MatchBody(detail: detail, isOwner: _controller.isOwner),
+            body: _MatchBody(
+              detail: detail,
+              isOwner: _controller.isOwner,
+              siteUrl: Dependencies.of(context).siteUrl,
+            ),
           ),
         );
       },
@@ -119,14 +124,21 @@ class _MatchPageState extends State<MatchPage> {
 String leagueLocation(String leagueId, {required bool isOwner}) =>
     isOwner ? Routes.leaguePath(leagueId) : Routes.publicLeaguePath(leagueId);
 
-/// League link, the teams on both sides, the centre column and, for the league owner, the QR code.
+/// League link, the teams on both sides, the centre column and, for the league owner, the QR codes.
 class _MatchBody extends StatelessWidget {
-  const _MatchBody({required this.detail, required this.isOwner});
+  const _MatchBody({
+    required this.detail,
+    required this.isOwner,
+    required this.siteUrl,
+  });
 
   final MatchDetail detail;
 
-  /// Only the owner gets the QR: the widget is not built for anyone else.
+  /// Only the owner gets the QR codes: the widgets are not built for anyone else.
   final bool isOwner;
+
+  /// `SITE_URL` for the spectator code; empty means no spectator code.
+  final String siteUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -162,15 +174,50 @@ class _MatchBody extends StatelessWidget {
               Expanded(child: MatchTeamBlock(team: match.awayTeam)),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
-          if (isOwner)
-            Center(
-              child: MatchQrCode(
-                data: matchQrPayload(detail),
-                semanticsLabel: l10n.matchQrLabel,
-              ),
+          if (isOwner) _QrCodes(detail: detail, siteUrl: siteUrl),
+        ],
+      ),
+    );
+  }
+}
+
+/// The owner's QR codes. The spectator code (opens this page; any status; not built when
+/// [siteUrl] is empty) comes first, the referee code (payload unchanged, SCHEDULED only) second.
+/// The Wrap puts them side by side on wide widths and stacks them on narrow ones.
+class _QrCodes extends StatelessWidget {
+  const _QrCodes({required this.detail, required this.siteUrl});
+
+  final MatchDetail detail;
+  final String siteUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final match = detail.match;
+    final spectatorUrl = siteUrl.isEmpty
+        ? null
+        : matchPublicUrl(siteUrl, match.id);
+    final showReferee = match.status == MatchStatus.scheduled;
+    if (spectatorUrl == null && !showReferee) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Wrap(
+        alignment: WrapAlignment.start,
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.lg,
+        children: [
+          if (spectatorUrl != null)
+            MatchQrCode(
+              data: spectatorUrl,
+              semanticsLabel: l10n.matchQrSpectatorLabel,
+              caption: l10n.matchQrSpectatorCaption,
             ),
-          if (isOwner) const SizedBox(height: AppSpacing.lg),
+          if (showReferee)
+            MatchQrCode(
+              data: matchQrPayload(detail),
+              semanticsLabel: l10n.matchQrLabel,
+              caption: l10n.matchQrRefereeCaption,
+            ),
         ],
       ),
     );
