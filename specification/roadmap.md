@@ -228,9 +228,9 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 **Exit criteria:**
 
-- [ ] Anonymous sees public matches, gets 404 for private ones; QR only for the owner; QR payload byte-identical to legacy.
-- [ ] `/policies/volleyref` and `/pl` live as static HTML at identical URLs (S67).
-- [ ] Public league page live (S45); S47 decision (option C + D) recorded.
+- [x] Anonymous sees public matches, gets 404 for private ones; QR only for the owner; QR payload byte-identical to legacy.
+- [x] `/policies/volleyref` and `/pl` live as static HTML at identical URLs (S67).
+- [x] Public league page live (S45); S47 decision (option C + D) recorded.
 
 ---
 
