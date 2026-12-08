@@ -2,9 +2,11 @@
 
 **Status:** Draft | **Release:** v0.7.0 Parity hardening | **ID:** S85
 
-**Depends on:** `2026-12-06_1235-match-qr-code.md`
+**Depends on:** `2026-12-06_1235-match-qr-code.md`, `2026-12-08_0950-referee-app-link-contract.md`
 
 ## TLDR
+
+> **Note (2026-12-08):** the contract (QR payload, assignment, RPCs, deep links, VolleyRef work) is now owned by S86 (`2026-12-08_0950-referee-app-link-contract.md`). This spec is narrowed to the local-run tooling and the two-app test procedure; where the text below conflicts with S86 (payload unchanged, "starting" a match, scan screen), S86 wins.
 
 The owner-only match QR (S44) must be usable by the referee app (`/home/zgietmt/Documents/Development/refereeApp/`, Flutter, branch `master`). Today that app has no QR scanning at all (no `qr`/`mobile_scanner` code or dependency). This spec ties the two projects together: a dev task that runs the referee app against the same local Supabase stack as GameGrid, and a verified hand-off in which scanning a GameGrid match QR starts that match in the referee app. It also settles S44's open question (does the referee app accept this exact payload?).
 
@@ -53,3 +55,7 @@ Prove end to end, on a device or emulator against the local backend: GameGrid we
 - [ ] Relevant `CLAUDE.md` maps updated
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only (plus its counterpart in the referee repo)
+
+## Backtrack
+
+- 2026-12-08: narrowed to the local-run tooling and test procedure; depends on S86, which owns the payload and the referee-side contract. Q-S85-1..3 are answered in S86 (section "Relation to S85"). The non-goal "no change to the QR payload" is superseded by S86 (QR v2 URL with a claim token). Header and a note added; no other text changed.
