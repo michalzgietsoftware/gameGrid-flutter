@@ -1,6 +1,6 @@
 # S86 GameGrid to VolleyRef link: referee QR, assignment, live score and status
 
-**Status:** Draft | **Release:** v0.7.0 Parity hardening | **ID:** S86
+**Status:** Approved | **Release:** v0.7.0 Parity hardening | **ID:** S86
 
 **Depends on:** `2026-12-06_1230-public-match-page.md`, `2026-12-06_1235-match-qr-code.md`
 
@@ -336,8 +336,8 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 Each has a default used if the owner does not answer.
 
-- Q-S86-1 Backend frozen rule: `specification/README.md` and the roadmap say schema changes start in v0.8.0 except approved small specs. Does the owner approve this additive migration (new tables, 3 columns, RPCs) in v0.7.0? Default: yes, additive only, no change to existing columns, the enum or existing policies; S86 is added to the "approved backend specs" list when approved.
-- Q-S86-2 The owner said live score is "already handled in VolleyRef v0.5.0". Inspection shows v0.5.0 (branch `dev`) publishes to Firebase/Firestore for a web viewer, not to Supabase. Is a NEW GameGrid publisher in VolleyRef (phase B) intended? Default: yes; the existing Firebase share stays unchanged and independent.
+- Q-S86-1 (ANSWERED 2026-12-08: yes) Backend frozen rule: `specification/README.md` and the roadmap say schema changes start in v0.8.0 except approved small specs. Does the owner approve this additive migration (new tables, 3 columns, RPCs) in v0.7.0? Default: yes, additive only, no change to existing columns, the enum or existing policies; S86 is added to the "approved backend specs" list when approved.
+- Q-S86-2 (ANSWERED 2026-12-08: yes, a new GameGrid publisher in VolleyRef, Firebase share stays until GameGrid is functional and replaces it) The owner said live score is "already handled in VolleyRef v0.5.0". Inspection shows v0.5.0 (branch `dev`) publishes to Firebase/Firestore for a web viewer, not to Supabase. Is a NEW GameGrid publisher in VolleyRef (phase B) intended? Default: yes; the existing Firebase share stays unchanged and independent.
 - Q-S86-3 Drop the legacy JSON QR (v1) from the screen in favour of the v2 URL? Default: yes; v1 builder and golden test stay in code (decision 0015).
 - Q-S86-4 Represent "live" as `started_at` + `match_live` instead of a new `LIVE` enum value? Default: yes (no change to standings, lifecycle trigger, existing tests). Alternative: add `LIVE`, update both views and the league trigger.
 - Q-S86-5 Lock owner result edits while a match is live (single writer)? Default: yes, owner can abort the live match and then edit.
@@ -376,4 +376,4 @@ S85 (`2026-12-08_1000-referee-app-qr-handoff.md`) is narrowed to the local-run t
 
 ## Backtrack
 
-None yet.
+- 2026-12-08: owner answered Q-S86-1 (yes) and Q-S86-2 (yes, Firebase share stays until GameGrid replaces it). Q-S86-3..13 keep their stated defaults. Implementation is split in three slices: A1 migration + pgTAP, A2 Flutter (domain, models, services, controller, page), A3 fallback page, `.well-known`, Netlify, decision record 0015, contract doc.

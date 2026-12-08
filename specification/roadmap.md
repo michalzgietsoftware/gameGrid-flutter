@@ -248,7 +248,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S52 | Error handling, offline and session-expiry behaviour | `2026-12-06_1315-error-handling-offline-session-expiry.md` | Draft | deps: S10, S07 |
 | S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15 |
 | S85 | Referee app QR handoff and local run task | `2026-12-08_1000-referee-app-qr-handoff.md` | Draft | deps: S44, S86; NEW: owner request 2026-12-08 (cross-project with refereeApp); narrowed to local-run tooling, contract owned by S86 |
-| S86 | GameGrid to VolleyRef link: referee QR, assignment, live score and status | `2026-12-08_0950-referee-app-link-contract.md` | Draft | deps: S43, S44; NEW: owner request 2026-12-08 (cross-project with refereeApp); extends S66, pulls minimal S63/S65 forward |
+| S86 | GameGrid to VolleyRef link: referee QR, assignment, live score and status | `2026-12-08_0950-referee-app-link-contract.md` | Approved | deps: S43, S44; NEW: owner request 2026-12-08 (cross-project with refereeApp); extends S66, pulls minimal S63/S65 forward |
 
 **Exit criteria:**
 
