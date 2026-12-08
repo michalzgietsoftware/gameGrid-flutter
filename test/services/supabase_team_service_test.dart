@@ -273,40 +273,62 @@ void main() {
     });
   });
 
-  group('anonymizeDelete', () {
-    test('renames the team to the deleted form, clears the logo and never sends DELETE', () async {
+  group('delete', () {
+    test('sends a DELETE by id (never a PATCH) and returns Ok', () async {
       server.reply = const StubReply(200, [
         {'id': 'team-1'},
       ]);
       final team = Team.fromJson(_teamRow(id: 'team-1', name: 'Blue Foxes'));
 
-      final result = await service.anonymizeDelete(team);
+      final result = await service.delete(team);
 
       final request = server.single();
-      expect(request.method, 'PATCH');
+      expect(request.method, 'DELETE');
       expect(request.path, '/rest/v1/teams');
       expect(request.query['id'], 'eq.team-1');
       expect(request.query['select'], 'id');
-      expect(request.body, {
-        'name': '[Deleted Team] Blue Foxes',
-        'logo_url': null,
-      });
-      expect(server.requests.any((r) => r.method == 'DELETE'), isFalse);
+      expect(server.requests.any((r) => r.method == 'PATCH'), isFalse);
       expect(result, isA<Ok<void>>());
     });
 
-    test('zero rows updated is NotFound', () async {
+    test('zero rows deleted is NotFound', () async {
       server.reply = const StubReply(200, []);
       final team = Team.fromJson(_teamRow(id: 'team-1', name: 'Blue Foxes'));
 
-      expect(_errorOf(await service.anonymizeDelete(team)), isA<NotFound>());
+      expect(_errorOf(await service.delete(team)), isA<NotFound>());
     });
 
     test('RLS rejection is Forbidden', () async {
       server.reply = const StubReply(403, _pgrst42501);
       final team = Team.fromJson(_teamRow(id: 'team-1', name: 'Blue Foxes'));
 
-      expect(_errorOf(await service.anonymizeDelete(team)), isA<Forbidden>());
+      expect(_errorOf(await service.delete(team)), isA<Forbidden>());
+    });
+
+    test('malformed team id (22P02) is NotFound', () async {
+      server.reply = const StubReply(400, _pgrstBadUuid);
+      final team = Team.fromJson(_teamRow(id: 'abc', name: 'Blue Foxes'));
+
+      expect(_errorOf(await service.delete(team)), isA<NotFound>());
+    });
+
+    test('team with matches (FK 23503, no ON DELETE action) maps to Unknown, not Conflict', () async {
+      // error_mapper has no case for 23503 and is left as it is (S28 decision): the
+      // violation surfaces as Unknown carrying the PostgrestException.
+      server.reply = const StubReply(409, {
+        'code': '23503',
+        'message':
+            'update or delete on table "teams" violates foreign key constraint',
+        'details':
+            'Key (id)=(team-1) is still referenced from table "matches".',
+        'hint': null,
+      });
+      final team = Team.fromJson(_teamRow(id: 'team-1', name: 'Blue Foxes'));
+
+      final error = _errorOf(await service.delete(team));
+
+      expect(error, isA<Unknown>());
+      expect(error, isNot(isA<Conflict>()));
     });
   });
 

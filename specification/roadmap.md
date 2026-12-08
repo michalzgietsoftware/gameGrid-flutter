@@ -167,7 +167,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S25 | Team model and TeamService | `2026-12-06_1100-team-model-and-service.md` | Done | deps: S18 |
 | S26 | Teams tab: list and frozen states | `2026-12-06_1105-team-list-tab.md` | Done | deps: S25, S21, S22 |
 | S27 | Team create / edit dialogs | `2026-12-06_1110-team-create-edit-dialogs.md` | Done | deps: S26; replaces the no-op `onAdd` / `onEdit` seam of `TeamsTab` (S26) |
-| S28 | Delete team (anonymise) action | `2026-12-06_1115-team-delete-anonymize.md` | Done | deps: S26, S07; replaces the no-op `onDelete` seam of `TeamsTab` (S26); Owner decision 2026-12-07: anonymised teams count as in the old app (4-team minimum and standings), no filtering (affects S31, S38). |
+| S28 | Delete team action (hard delete, owner decision 2026-12-08) | `2026-12-06_1115-team-delete-anonymize.md` | Done | deps: S26, S07; replaces the no-op `onDelete` seam of `TeamsTab` (S26); Owner decision 2026-12-08: teams are hard-deleted (SQL DELETE), only while the league is PLANNED (`LeagueRules.canModifyTeams`); a team with matches cannot be deleted (matches FK, 23503). The 2026-12-07 decision on anonymised teams is void (no anonymised teams exist). |
 | S30 | Schedule generator (pure Dart port) | `2026-12-06_1125-schedule-generator-domain.md` | Done | deps: S04 |
 | S31 | Schedule generation service and controller | `2026-12-06_1130-schedule-generation-service-and-controller.md` | Done | deps: S30, S25, S18 |
 | S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Done | deps: S31, S26, S22 |
@@ -175,7 +175,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 **Exit criteria:**
 
-- [ ] Add/edit/anonymise teams with frozen states; generate a double round robin: 4 teams -> 12 matches, 6 -> 30; schedule list with filters.
+- [ ] Add/edit/delete teams with frozen states; generate a double round robin: 4 teams -> 12 matches, 6 -> 30; schedule list with filters.
 - [ ] Generated pairings identical to the old algorithm for the same ordered team ids (test vectors).
 - [ ] Q-07 closed by the squashed migrations (pgTAP `supabase/tests/schedule_generation.test.sql`); S29 logo upload deferred to the Backlog.
 

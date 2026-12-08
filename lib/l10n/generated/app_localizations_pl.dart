@@ -462,8 +462,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get teamDeleteNote =>
-      'Drużyna zostanie zanonimizowana, ale wszystkie powiązane dane (mecze, wyniki) zostaną zachowane.';
+  String get teamDeleteNote => 'Drużyna zostanie trwale usunięta.';
 
   @override
   String get teamDeleted => 'Drużyna usunięta!';

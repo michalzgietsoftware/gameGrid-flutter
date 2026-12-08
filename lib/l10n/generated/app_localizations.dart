@@ -902,13 +902,13 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete team \"{name}\"?'**
   String teamDeleteQuestion(String name);
 
-  /// Delete team dialog note: the team is renamed and its logo removed, the row and its matches stay (S28).
+  /// Delete team dialog note: the team row is permanently deleted (S28, hard delete).
   ///
   /// In en, this message translates to:
-  /// **'The team will be anonymized, but all associated data (matches, results) will be preserved.'**
+  /// **'The team will be permanently deleted.'**
   String get teamDeleteNote;
 
-  /// Success snackbar after a team was anonymised (S28).
+  /// Success snackbar after a team was deleted (S28).
   ///
   /// In en, this message translates to:
   /// **'Team deleted successfully!'**

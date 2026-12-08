@@ -601,13 +601,13 @@
       }
     }
   },
-  "teamDeleteNote": "The team will be anonymized, but all associated data (matches, results) will be preserved.",
+  "teamDeleteNote": "The team will be permanently deleted.",
   "@teamDeleteNote": {
-    "description": "Delete team dialog note: the team is renamed and its logo removed, the row and its matches stay (S28)."
+    "description": "Delete team dialog note: the team row is permanently deleted (S28, hard delete)."
   },
   "teamDeleted": "Team deleted successfully!",
   "@teamDeleted": {
-    "description": "Success snackbar after a team was anonymised (S28)."
+    "description": "Success snackbar after a team was deleted (S28)."
   },
   "scheduleGenerate": "Generate schedule",
   "@scheduleGenerate": {

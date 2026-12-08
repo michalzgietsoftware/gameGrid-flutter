@@ -49,7 +49,7 @@ class ScheduleGenerateSection extends StatefulWidget {
 
   final League league;
 
-  /// Teams in the list (anonymised ones included, S28 decision).
+  /// Teams in the list.
   final int teamCount;
 
   /// False while the teams are loading or failed; no "at least 4" box is shown then.

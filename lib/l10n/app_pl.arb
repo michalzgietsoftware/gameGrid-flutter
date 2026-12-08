@@ -173,7 +173,7 @@
   "validationLogoUrl": "Logo musi być poprawnym adresem URL",
   "teamDeleteTitle": "Usuń drużynę",
   "teamDeleteQuestion": "Czy na pewno usunąć drużynę \"{name}\"?",
-  "teamDeleteNote": "Drużyna zostanie zanonimizowana, ale wszystkie powiązane dane (mecze, wyniki) zostaną zachowane.",
+  "teamDeleteNote": "Drużyna zostanie trwale usunięta.",
   "teamDeleted": "Drużyna usunięta!",
   "scheduleGenerate": "Generuj terminarz",
   "scheduleGenerating": "Generowanie...",

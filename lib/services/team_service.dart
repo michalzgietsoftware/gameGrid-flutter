@@ -1,7 +1,7 @@
 import '../domain/result.dart';
 import '../models/team.dart';
 
-/// Team data for a league: list, add, update and anonymising delete.
+/// Team data for a league: list, add, update and delete.
 ///
 /// Every method returns a [Result]. Writes rely on RLS (the league owner may write its teams); the
 /// service does not check the league status, the controller consults `LeagueRules` (S22). Duplicate
@@ -28,7 +28,9 @@ abstract class TeamService {
     bool clearLogo = false,
   });
 
-  /// "Deletes" a team by renaming it to `[Deleted Team] <name>` and clearing its logo. The row is kept
-  /// because matches refer to it. Never issues a SQL DELETE.
-  Future<Result<void>> anonymizeDelete(Team team);
+  /// Hard-deletes a team (SQL DELETE, S28 owner decision 2026-12-08). Allowed by RLS policy
+  /// `teams_delete` for the league owner. A team that has matches is refused: the matches foreign
+  /// key has no ON DELETE action, so the database raises 23503 and the error is mapped by
+  /// `error_mapper.dart`. A row that does not exist (or is hidden by RLS) is `NotFound`.
+  Future<Result<void>> delete(Team team);
 }

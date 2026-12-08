@@ -6,15 +6,16 @@ import '../../controllers/teams_controller.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team.dart';
 
-/// Confirms and anonymises [team] (S28, parity with DLG-DELETE-TEAM).
+/// Confirms and hard-deletes [team] (S28; owner decision 2026-12-08, replaces the anonymising delete).
 ///
 /// The dialog is the shared confirm dialog (S07): it shows the question with the team name, the
-/// note that the team is anonymised and its matches and results stay, and Cancel / Delete. While
-/// the request is in flight both buttons are disabled and the dialog cannot be dismissed. A failure
+/// note that the team is permanently deleted, and Cancel / Delete. Teams are only deletable while
+/// the league can change teams (the page offers Delete only when `LeagueRules.canModifyTeams`).
+/// While the request is in flight both buttons are disabled and the dialog cannot be dismissed. A failure
 /// (for example a frozen league, `Conflict(leagueStateForbidsTeamChange)`) keeps the dialog open
 /// with the friendly message inline.
 ///
-/// Completes with true when the team was anonymised: the success snackbar is shown on a messenger
+/// Completes with true when the team was deleted: the success snackbar is shown on a messenger
 /// captured before the dialog opens, and [teams] has already refreshed. False on cancel or failure.
 Future<bool> showDeleteTeamDialog(
   BuildContext context, {

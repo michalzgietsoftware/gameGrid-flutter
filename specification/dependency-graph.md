@@ -49,7 +49,7 @@ flowchart LR
     S25["S25 Team model and TeamService"]
     S26["S26 Teams tab: list and frozen states"]
     S27["S27 Team create / edit dialogs"]
-    S28["S28 Delete team (anonymise) action"]
+    S28["S28 Delete team action"]
     S30["S30 Schedule generator (pure Dart port)"]
     S31["S31 Schedule generation service and controller"]
     S32["S32 Generate-schedule button and locked states"]

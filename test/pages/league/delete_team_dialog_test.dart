@@ -42,7 +42,7 @@ League _league() {
 
 Team _team(String id, String name) => Team(id: id, leagueId: 'l1', name: name);
 
-/// Holds the anonymising delete until [gate] completes (an in-flight request).
+/// Holds the delete until [gate] completes (an in-flight request).
 class _GatedFake extends FakeTeamService {
   _GatedFake({super.teams});
 
@@ -52,11 +52,11 @@ class _GatedFake extends FakeTeamService {
   int starts = 0;
 
   @override
-  Future<Result<void>> anonymizeDelete(Team team) async {
+  Future<Result<void>> delete(Team team) async {
     starts++;
     final pending = gate;
     if (pending != null) await pending.future;
-    return super.anonymizeDelete(team);
+    return super.delete(team);
   }
 }
 
@@ -127,7 +127,7 @@ void main() {
 
   group('confirm dialog', () {
     testWidgets(
-      'shows the team name, the anonymising note and the cannot-undo line',
+      'shows the team name, the permanent-delete note and the cannot-undo line',
       (tester) async {
         await _pump(
           tester,
@@ -154,34 +154,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(fake.recorder.countOf('anonymizeDelete'), 0);
+      expect(fake.recorder.countOf('delete'), 0);
       expect(find.text('Bears'), findsOneWidget);
       expect(find.text(_en.teamDeleted), findsNothing);
     });
 
-    testWidgets(
-      'Delete anonymises the team: snackbar, the card shows the [Deleted Team] name',
-      (tester) async {
-        final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
-        await _pump(tester, fake: fake);
-        await _openDialog(tester);
+    testWidgets('Delete removes the team: snackbar, the card is gone', (
+      tester,
+    ) async {
+      final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
+      await _pump(tester, fake: fake);
+      await _openDialog(tester);
 
-        await tester.tap(_confirmButton(_en.commonDelete));
-        await tester.pumpAndSettle();
+      await tester.tap(_confirmButton(_en.commonDelete));
+      await tester.pumpAndSettle();
 
-        expect(find.byType(AlertDialog), findsNothing);
-        expect(fake.recorder.countOf('anonymizeDelete'), 1);
-        expect(find.text(_en.teamDeleted), findsOneWidget);
-        expect(find.text('[Deleted Team] Bears'), findsOneWidget);
-        expect(find.text('Bears'), findsNothing);
-      },
-    );
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(fake.recorder.countOf('delete'), 1);
+      expect(find.text(_en.teamDeleted), findsOneWidget);
+      expect(find.text('Bears'), findsNothing);
+      expect(find.textContaining('[Deleted Team]'), findsNothing);
+    });
 
     testWidgets(
       'a frozen league (Conflict) shows the friendly message and keeps the dialog open',
       (tester) async {
         final fake = FakeTeamService(teams: [_team('t1', 'Bears')])
-          ..anonymizeDeleteError = const Conflict(
+          ..deleteError = const Conflict(
             ConflictKind.leagueStateForbidsTeamChange,
           );
         await _pump(tester, fake: fake);
@@ -233,7 +232,7 @@ void main() {
         fake.gate!.complete();
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
-        expect(find.text('[Deleted Team] Bears'), findsOneWidget);
+        expect(find.text('Bears'), findsNothing);
         expect(fake.starts, 1);
       },
     );
@@ -264,7 +263,7 @@ void main() {
         await _pump(
           tester,
           fake: FakeTeamService(teams: [_team('t1', 'Bears')])
-            ..anonymizeDeleteError = const Conflict(
+            ..deleteError = const Conflict(
               ConflictKind.leagueStateForbidsTeamChange,
             ),
           locale: const Locale('pl'),

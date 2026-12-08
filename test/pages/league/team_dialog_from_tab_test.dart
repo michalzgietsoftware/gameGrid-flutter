@@ -104,31 +104,32 @@ void main() {
     expect(fake.recorder.countOf('update'), 1);
   });
 
-  testWidgets('Delete on a team card confirms and anonymises the team (S28)', (
-    tester,
-  ) async {
-    final fake = FakeTeamService(teams: [team('t1', 'Bears')]);
-    await _pump(tester, fake);
+  testWidgets(
+    'Delete on a team card confirms and hard-deletes the team (S28)',
+    (tester) async {
+      final fake = FakeTeamService(teams: [team('t1', 'Bears')]);
+      await _pump(tester, fake);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Delete').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete team'), findsOneWidget);
-    expect(
-      find.textContaining('Are you sure you want to delete team "Bears"?'),
-      findsOneWidget,
-    );
+      await tester.tap(find.widgetWithText(TextButton, 'Delete').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete team'), findsOneWidget);
+      expect(
+        find.textContaining('Are you sure you want to delete team "Bears"?'),
+        findsOneWidget,
+      );
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(FilledButton, 'Delete'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'Delete'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('Team deleted successfully!'), findsOneWidget);
-    expect(find.text('[Deleted Team] Bears'), findsOneWidget);
-    expect(fake.recorder.countOf('anonymizeDelete'), 1);
-  });
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Team deleted successfully!'), findsOneWidget);
+      expect(find.text('Bears'), findsNothing);
+      expect(fake.recorder.countOf('delete'), 1);
+    },
+  );
 }

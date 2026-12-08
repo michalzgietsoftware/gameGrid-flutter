@@ -20,9 +20,6 @@ class SupabaseTeamService implements TeamService {
 
   static const String _table = 'teams';
 
-  /// Prefix of an anonymised team name (S25, legacy DLG-DELETE-TEAM).
-  static const String deletedPrefix = '[Deleted Team] ';
-
   /// Postgres `invalid_text_representation`: the id is not a uuid. Such an id cannot name a row, so
   /// id-based methods report it as NotFound (S21), like an unknown id.
   static const String _invalidUuid = '22P02';
@@ -119,11 +116,11 @@ class SupabaseTeamService implements TeamService {
   }
 
   @override
-  Future<Result<void>> anonymizeDelete(Team team) async {
+  Future<Result<void>> delete(Team team) async {
     try {
       final rows = await provider.client
           .from(_table)
-          .update({'name': '$deletedPrefix${team.name}', 'logo_url': null})
+          .delete()
           .eq('id', team.id)
           .select('id');
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);

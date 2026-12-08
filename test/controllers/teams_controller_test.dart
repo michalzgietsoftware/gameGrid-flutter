@@ -154,7 +154,7 @@ void main() {
       controller.dispose();
     });
 
-    test('remove anonymises the team and refreshes the list', () async {
+    test('remove deletes the team and refreshes the list', () async {
       final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
       final controller = TeamsController(fake, 'l1');
       await controller.load();
@@ -162,14 +162,14 @@ void main() {
       final result = await controller.remove(controller.teams.single);
 
       expect(result, isA<Ok<void>>());
-      expect(fake.recorder.countOf('anonymizeDelete'), 1);
-      expect(controller.teams.map((t) => t.name), ['[Deleted Team] Bears']);
+      expect(fake.recorder.countOf('delete'), 1);
+      expect(controller.teams, isEmpty);
       controller.dispose();
     });
 
     test('a failed remove returns the error and keeps the list', () async {
       final fake = FakeTeamService(teams: [_team('t1', 'Bears')])
-        ..anonymizeDeleteError = const Forbidden();
+        ..deleteError = const Forbidden();
       final controller = TeamsController(fake, 'l1');
       await controller.load();
 

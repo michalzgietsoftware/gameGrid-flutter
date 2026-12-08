@@ -10,6 +10,8 @@
 --   PLANNED   = no matches, start date in the future
 --   STARTED   = SCHEDULED matches inserted first (start date in the past), then some FINISHED ones
 --   FINISHED  = only FINISHED matches (the trigger moves PLANNED -> STARTED -> FINISHED on the first two rows)
+-- FINISHED matches carry set_scores (3-5 sets, realistic volleyball set points) consistent with home_score and
+-- away_score, so the Schedule tab shows set results. Every set is validated by validate_set_scores_trigger.
 -- Idempotent: demo leagues (by fixed id) are deleted first, which cascades to their teams and matches;
 -- demo users use on conflict do nothing. Re-running gives the same rows.
 -- The file runs inside one transaction: a failed verification at the end rolls everything back.
@@ -147,21 +149,51 @@ join demo_plan p on p.n = s.n
 where s.idx > p.finished_count
 order by s.n, s.idx;
 
--- matches, step 2: FINISHED rows with 3-0 / 3-1 / 3-2 / 2-3 / 1-3 / 0-3 results
-insert into matches (id, league_id, home_team_id, away_team_id, scheduled_at, status, home_score, away_score)
+-- matches, step 2: FINISHED rows with 3-0 / 3-1 / 3-2 / 2-3 / 1-3 / 0-3 results and matching set_scores.
+-- The pattern says which side won each set in order ('H' home, 'A' away); its home and away counts are the
+-- final score. Set points by set number (validate_set_scores_trigger): set 1 25:20, set 2 25:23,
+-- set 3 27:25 (deuce, margin exactly 2), set 4 25:21, set 5 15:12 (only in 5-set matches). The winner
+-- side gets the first number. The trigger checks the sets against home_score / away_score on insert.
+insert into matches (id, league_id, home_team_id, away_team_id, scheduled_at, status, home_score, away_score, set_scores)
 select
-  ('f0000000-0000-0000-0000-' || lpad((s.n * 100 + s.idx)::text, 12, '0'))::uuid,
-  ('d0000000-0000-0000-0000-' || lpad(s.n::text, 12, '0'))::uuid,
-  ('e0000000-0000-0000-0000-' || lpad((s.n * 10 + s.home_t)::text, 12, '0'))::uuid,
-  ('e0000000-0000-0000-0000-' || lpad((s.n * 10 + s.away_t)::text, 12, '0'))::uuid,
-  now() - make_interval(days => s.idx),
+  f.id,
+  f.league_id,
+  f.home_team_id,
+  f.away_team_id,
+  f.scheduled_at,
   'FINISHED',
-  case s.idx % 6 when 0 then 3 when 1 then 3 when 2 then 3 when 3 then 2 when 4 then 1 else 0 end,
-  case s.idx % 6 when 0 then 0 when 1 then 1 when 2 then 2 when 3 then 3 when 4 then 3 else 3 end
-from demo_match_src s
-join demo_plan p on p.n = s.n
-where s.idx <= p.finished_count
-order by s.n, s.idx;
+  f.home_score,
+  f.away_score,
+  jsonb_build_object('sets', (
+    select jsonb_agg(
+      case when substr(f.pattern, k, 1) = 'H'
+        then jsonb_build_object('home', pts.won, 'away', pts.lost)
+        else jsonb_build_object('home', pts.lost, 'away', pts.won)
+      end
+      order by k
+    )
+    from generate_series(1, length(f.pattern)) as k
+    cross join lateral (
+      select (array[25, 25, 27, 25, 15])[k] as won, (array[20, 23, 25, 21, 12])[k] as lost
+    ) as pts
+  ))
+from (
+  select
+    s.n,
+    s.idx,
+    ('f0000000-0000-0000-0000-' || lpad((s.n * 100 + s.idx)::text, 12, '0'))::uuid as id,
+    ('d0000000-0000-0000-0000-' || lpad(s.n::text, 12, '0'))::uuid as league_id,
+    ('e0000000-0000-0000-0000-' || lpad((s.n * 10 + s.home_t)::text, 12, '0'))::uuid as home_team_id,
+    ('e0000000-0000-0000-0000-' || lpad((s.n * 10 + s.away_t)::text, 12, '0'))::uuid as away_team_id,
+    now() - make_interval(days => s.idx) as scheduled_at,
+    case s.idx % 6 when 0 then 3 when 1 then 3 when 2 then 3 when 3 then 2 when 4 then 1 else 0 end::smallint as home_score,
+    case s.idx % 6 when 0 then 0 when 1 then 1 when 2 then 2 when 3 then 3 when 4 then 3 else 3 end::smallint as away_score,
+    case s.idx % 6 when 0 then 'HHH' when 1 then 'HHAH' when 2 then 'HAHAH' when 3 then 'HAAHA' when 4 then 'AHAA' else 'AAA' end as pattern
+  from demo_match_src s
+  join demo_plan p on p.n = s.n
+  where s.idx <= p.finished_count
+) as f
+order by f.n, f.idx;
 
 drop table demo_match_src;
 drop table demo_plan;

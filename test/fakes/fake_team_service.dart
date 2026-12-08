@@ -25,7 +25,7 @@ class FakeTeamService implements TeamService {
   AppError? listError;
   AppError? addError;
   AppError? updateError;
-  AppError? anonymizeDeleteError;
+  AppError? deleteError;
 
   @override
   Future<Result<List<Team>>> list(String leagueId) async {
@@ -86,18 +86,12 @@ class FakeTeamService implements TeamService {
   }
 
   @override
-  Future<Result<void>> anonymizeDelete(Team team) async {
-    recorder.record('anonymizeDelete', [team]);
-    if (anonymizeDeleteError != null) return Err(anonymizeDeleteError!);
+  Future<Result<void>> delete(Team team) async {
+    recorder.record('delete', [team]);
+    if (deleteError != null) return Err(deleteError!);
     final index = teams.indexWhere((t) => t.id == team.id);
     if (index == -1) return const Err(NotFound());
-    final current = teams[index];
-    teams[index] = Team(
-      id: current.id,
-      leagueId: current.leagueId,
-      name: '[Deleted Team] ${current.name}',
-      logoUrl: null,
-    );
+    teams.removeAt(index);
     return const Ok<void>(null);
   }
 

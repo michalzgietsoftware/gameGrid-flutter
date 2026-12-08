@@ -461,8 +461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get teamDeleteNote =>
-      'The team will be anonymized, but all associated data (matches, results) will be preserved.';
+  String get teamDeleteNote => 'The team will be permanently deleted.';
 
   @override
   String get teamDeleted => 'Team deleted successfully!';

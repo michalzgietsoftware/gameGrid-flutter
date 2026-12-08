@@ -12,7 +12,7 @@ import '../fakes/fake_team_service.dart';
 Team _team(String id, String name, {String? logo}) =>
     Team(id: id, leagueId: 'l1', name: name, logoUrl: logo);
 
-/// Holds the anonymising delete of the team with id [gatedId] until [gate] completes, so a second
+/// Holds the delete of the team with id [gatedId] until [gate] completes, so a second
 /// call can arrive in flight. Other teams are not held.
 class _GatedFake extends FakeTeamService {
   _GatedFake({super.teams});
@@ -23,18 +23,18 @@ class _GatedFake extends FakeTeamService {
   int starts = 0;
 
   @override
-  Future<Result<void>> anonymizeDelete(Team team) async {
+  Future<Result<void>> delete(Team team) async {
     starts++;
     final pending = gate;
     if (pending != null && team.id == 't1') await pending.future;
-    return super.anonymizeDelete(team);
+    return super.delete(team);
   }
 }
 
 void main() {
-  group('TeamsController.remove (S28)', () {
+  group('TeamsController.remove (S28, hard delete)', () {
     test(
-      'anonymises through the service and refreshes the list with the new name',
+      'deletes through the service and refreshes the list without the team',
       () async {
         final bears = _team('t1', 'Bears', logo: 'https://a.io/bears.png');
         final fake = FakeTeamService(teams: [bears]);
@@ -44,17 +44,14 @@ void main() {
         final result = await controller.remove(bears);
 
         expect(result, isA<Ok<void>>());
-        expect(fake.recorder.countOf('anonymizeDelete'), 1);
+        expect(fake.recorder.countOf('delete'), 1);
         expect(
-          fake.recorder.calls
-              .lastWhere((c) => c.method == 'anonymizeDelete')
-              .args,
+          fake.recorder.calls.lastWhere((c) => c.method == 'delete').args,
           [bears],
         );
         expect(fake.recorder.countOf('list'), 2);
-        expect(controller.teams.single.name, '[Deleted Team] Bears');
-        expect(controller.teams.single.logoUrl, isNull);
-        expect(controller.teams.single.id, 't1');
+        expect(controller.teams, isEmpty);
+        expect(controller.state, ViewState.ready);
         controller.dispose();
       },
     );
@@ -62,7 +59,7 @@ void main() {
     test('a frozen league (Conflict) is refused: the list stays and is not reloaded', () async {
       final bears = _team('t1', 'Bears');
       final fake = FakeTeamService(teams: [bears])
-        ..anonymizeDeleteError = const Conflict(
+        ..deleteError = const Conflict(
           ConflictKind.leagueStateForbidsTeamChange,
         );
       final controller = TeamsController(fake, 'l1');
@@ -86,7 +83,7 @@ void main() {
     test('a network error is returned and keeps the list unchanged', () async {
       final bears = _team('t1', 'Bears');
       final fake = FakeTeamService(teams: [bears])
-        ..anonymizeDeleteError = const Network();
+        ..deleteError = const Network();
       final controller = TeamsController(fake, 'l1');
       await controller.load();
 
@@ -124,8 +121,8 @@ void main() {
 
       // The guard is released after the request: a later remove reaches the service again.
       fake.gate = null;
-      await controller.remove(controller.teams.single);
-      expect(fake.recorder.countOf('anonymizeDelete'), 2);
+      await controller.remove(bears);
+      expect(fake.recorder.countOf('delete'), 2);
       controller.dispose();
     });
 
