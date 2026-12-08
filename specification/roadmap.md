@@ -197,7 +197,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S36 | Set-by-set result dialog | `2026-12-06_1155-set-by-set-result-dialog.md` | Done | deps: S35, S33 |
 | S37 | Simple (score-only) result entry (optional) | `2026-12-06_1200-simple-result-entry.md` | Done | deps: S35, S36; In scope (decision 2026-12-06) |
 | S38 | Standings calculation and sort (pure Dart) | `2026-12-06_1205-standings-domain-calc-and-sort.md` | Done | deps: S34 |
-| S39 | Standings controller and data source | `2026-12-06_1210-standings-controller-and-data-source.md` | Draft | deps: S38, S33, S25 |
+| S39 | Standings controller and data source | `2026-12-06_1210-standings-controller-and-data-source.md` | Done | deps: S38, S33, S25 |
 | S40 | Standings tab table UI | `2026-12-06_1215-standings-table-ui.md` | Draft | deps: S39, S21, S07 |
 | S41 | Standings refresh after results (revision-based) | `2026-12-06_1220-standings-refresh-after-results.md` | Draft | deps: S40, S36; Revision-based refresh only; realtime in Backlog |
 
