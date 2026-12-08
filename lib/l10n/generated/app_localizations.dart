@@ -991,6 +991,119 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'vs'**
   String get matchVs;
+
+  /// Title of the schedule options dialog opened by Generate schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule options'**
+  String get scheduleOptionsTitle;
+
+  /// Label of the start date field in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get scheduleStartDate;
+
+  /// Label of the end date field in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'End date (optional)'**
+  String get scheduleEndDate;
+
+  /// Value of the end date field when the schedule has no end date.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date (open)'**
+  String get scheduleEndDateOpen;
+
+  /// Button that removes the end date of the schedule window.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear end date'**
+  String get scheduleEndDateClear;
+
+  /// Label of the weekday chips in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing days'**
+  String get scheduleWeekdays;
+
+  /// Label of the first match time field in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'First match time'**
+  String get scheduleFirstMatchTime;
+
+  /// Label of the slot length dropdown in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes between matches'**
+  String get scheduleSlotMinutes;
+
+  /// One option of the slot length dropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String scheduleSlotOption(int minutes);
+
+  /// Preview of the schedule window: match and playing day counts, the busiest day and the first and last match.
+  ///
+  /// In en, this message translates to:
+  /// **'{matches, plural, one{1 match} other{{matches} matches}} on {days, plural, one{1 day} other{{days} days}}, up to {perDay} per day, {first} - {last}'**
+  String scheduleWindowPreview(
+    int matches,
+    int days,
+    int perDay,
+    String first,
+    String last,
+  );
+
+  /// Error when no playing day is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one playing day.'**
+  String get scheduleWindowNoWeekdays;
+
+  /// Error when the end date is before the start date.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start date.'**
+  String get scheduleWindowEndBeforeStart;
+
+  /// Error when no selected playing day falls within the window.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected playing days falls within these dates.'**
+  String get scheduleWindowNoCandidateDays;
+
+  /// Error when the first match time leaves no room for a match on a day.
+  ///
+  /// In en, this message translates to:
+  /// **'The first match is too late for one match to fit on a day.'**
+  String get scheduleWindowSlotDoesNotFit;
+
+  /// Error when the window cannot hold all matches. minDays is the playing days needed, windowDays the playing days in the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough room: {maxPerDay, plural, one{up to 1 match fits} other{up to {maxPerDay} matches fit}} per day, but {requiredPerDay} are needed. At least {minDays} playing days are needed; this window has {windowDays}.'**
+  String scheduleWindowTooManyMatches(
+    int maxPerDay,
+    int requiredPerDay,
+    int minDays,
+    int windowDays,
+  );
+
+  /// Error when the start date is before today.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date cannot be in the past.'**
+  String get scheduleWindowStartInPast;
+
+  /// Conflict shown when the server-side check rejects the chosen schedule window.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule window cannot hold all matches.'**
+  String get conflictScheduleWindowInvalid;
 }
 
 class _AppLocalizationsDelegate

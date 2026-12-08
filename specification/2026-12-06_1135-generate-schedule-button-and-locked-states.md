@@ -94,4 +94,4 @@ Deviations from this spec made during implementation (date 2026-12-07):
 - If the league reload after a successful generation fails, `LeagueDetailController` clears the league and the whole page shows the error view, although the schedule was generated. This is the existing reload behaviour (S21); not changed here.
 - A result for a league the user has left is ignored: the section is keyed by league id, and the callback checks the league id captured at the start of the request (no snackbar, banner or navigation).
 - Extra test file `test/pages/league/teams_tab_schedule_flow_test.dart` (route table: snackbar, tab switch, league reload) to keep each test file under the size gate.
-
+- **Failure text moved into the options dialog (S84).** The Generate button now opens the schedule options dialog (S84). The request and its failures happen inside the dialog, which stays open with the mapped error. `ScheduleGenerateSection` no longer draws a red failure text; its success flow (snackbar, 5 s inline message, `onCreated`) is unchanged. The failure test now checks the dialog text. Details: S84 Backtrack, items 10 to 11.

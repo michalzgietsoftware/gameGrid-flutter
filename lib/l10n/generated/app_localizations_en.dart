@@ -511,4 +511,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchVs => 'vs';
+
+  @override
+  String get scheduleOptionsTitle => 'Schedule options';
+
+  @override
+  String get scheduleStartDate => 'Start date';
+
+  @override
+  String get scheduleEndDate => 'End date (optional)';
+
+  @override
+  String get scheduleEndDateOpen => 'No end date (open)';
+
+  @override
+  String get scheduleEndDateClear => 'Clear end date';
+
+  @override
+  String get scheduleWeekdays => 'Playing days';
+
+  @override
+  String get scheduleFirstMatchTime => 'First match time';
+
+  @override
+  String get scheduleSlotMinutes => 'Minutes between matches';
+
+  @override
+  String scheduleSlotOption(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String scheduleWindowPreview(
+    int matches,
+    int days,
+    int perDay,
+    String first,
+    String last,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matches,
+      locale: localeName,
+      other: '$matches matches',
+      one: '1 match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0 on $_temp1, up to $perDay per day, $first - $last';
+  }
+
+  @override
+  String get scheduleWindowNoWeekdays => 'Select at least one playing day.';
+
+  @override
+  String get scheduleWindowEndBeforeStart =>
+      'The end date is before the start date.';
+
+  @override
+  String get scheduleWindowNoCandidateDays =>
+      'None of the selected playing days falls within these dates.';
+
+  @override
+  String get scheduleWindowSlotDoesNotFit =>
+      'The first match is too late for one match to fit on a day.';
+
+  @override
+  String scheduleWindowTooManyMatches(
+    int maxPerDay,
+    int requiredPerDay,
+    int minDays,
+    int windowDays,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      maxPerDay,
+      locale: localeName,
+      other: 'up to $maxPerDay matches fit',
+      one: 'up to 1 match fits',
+    );
+    return 'Not enough room: $_temp0 per day, but $requiredPerDay are needed. At least $minDays playing days are needed; this window has $windowDays.';
+  }
+
+  @override
+  String get scheduleWindowStartInPast =>
+      'The start date cannot be in the past.';
+
+  @override
+  String get conflictScheduleWindowInvalid =>
+      'The schedule window cannot hold all matches.';
 }

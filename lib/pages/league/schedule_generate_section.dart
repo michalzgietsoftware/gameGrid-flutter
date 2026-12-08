@@ -8,10 +8,10 @@ import '../../controllers/schedule_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/league_rules.dart';
-import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league.dart';
 import 'schedule_info_tooltip.dart';
+import 'schedule_options_dialog.dart';
 
 /// How long the inline success message stays on the Teams tab (S32).
 const Duration scheduleSuccessDuration = Duration(seconds: 5);
@@ -29,10 +29,11 @@ const int _minTeams = 4;
 /// Enabled iff `LeagueRules.canGenerateSchedule` and not generating. With fewer than 4 teams a blue
 /// box says how many are missing. When the league state blocks team changes, the reason is the
 /// visible text the Teams tab already shows under Add (S26); the disabled button repeats it as a
-/// tooltip, so no second copy is drawn. Success: a snackbar on the messenger
-/// captured before the request, a green inline message for [scheduleSuccessDuration], then
-/// [onCreated] (the page switches to the Schedule tab and reloads the league). Failure: the mapped
-/// error text in red, kept until the next attempt.
+/// tooltip, so no second copy is drawn. The button opens the schedule options dialog (S84); the
+/// dialog sends the request and shows its failures. Success (a count from the dialog): a snackbar
+/// on the messenger captured before the dialog, a green inline message for
+/// [scheduleSuccessDuration], then [onCreated] (the page switches to the Schedule tab and reloads
+/// the league).
 ///
 /// The inline timer is a plain [Timer]: under `testWidgets` it runs on the fake clock, and it is
 /// cancelled on dispose.
@@ -68,7 +69,6 @@ class ScheduleGenerateSection extends StatefulWidget {
 class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
   Timer? _successTimer;
   String? _successText;
-  String? _failureText;
 
   @override
   void dispose() {
@@ -78,30 +78,29 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
 
   Future<void> _generate() async {
     final l10n = AppLocalizations.of(context);
-    // Captured before the request: the snackbar must outlive a tab switch.
+    // Captured before the dialog: the snackbar must outlive a tab switch.
     final messenger = ScaffoldMessenger.of(context);
-    _successTimer?.cancel();
-    setState(() {
-      _successText = null;
-      _failureText = null;
-    });
     final leagueId = widget.league.id;
-    final result = await widget.schedule.generate(leagueId);
+    final result = await showScheduleOptionsDialog(
+      context,
+      schedule: widget.schedule,
+      leagueId: leagueId,
+      leagueStartDay: widget.league.startDate.toLocal(),
+      teamCount: widget.teamCount,
+    );
+    final count = result?.valueOrNull;
+    if (count == null) return;
     // The page keys this section by league id, so a changed league disposes it; the id check also
     // covers a result that arrives for a league the user has already left (no banner, no navigation).
     if (!mounted || widget.league.id != leagueId) return;
-    switch (result) {
-      case Ok<int>(:final value):
-        final text = l10n.scheduleGenerated(value);
-        const SnackbarService().showSuccessOn(messenger, text);
-        _showSuccess(text);
-        widget.onCreated();
-      case Err<int>(:final error):
-        setState(() => _failureText = appErrorMessage(context, error));
-    }
+    final text = l10n.scheduleGenerated(count);
+    const SnackbarService().showSuccessOn(messenger, text);
+    _showSuccess(text);
+    widget.onCreated();
   }
 
   void _showSuccess(String text) {
+    _successTimer?.cancel();
     setState(() => _successText = text);
     _successTimer = Timer(scheduleSuccessDuration, () {
       if (mounted) setState(() => _successText = null);
@@ -111,8 +110,6 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     return ListenableBuilder(
       listenable: widget.schedule,
       builder: (context, _) {
@@ -157,13 +154,6 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
             if (_successText case final successText?) ...[
               const SizedBox(height: AppSpacing.sm),
               _SuccessBanner(key: scheduleSuccessKey, text: successText),
-            ],
-            if (_failureText case final failureText?) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                failureText,
-                style: textTheme.bodyMedium?.copyWith(color: scheme.error),
-              ),
             ],
           ],
         );

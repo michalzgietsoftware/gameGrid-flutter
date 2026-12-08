@@ -4,7 +4,9 @@ import '../../domain/app_error.dart';
 import '../../domain/result.dart';
 import '../../domain/schedule/match_pair.dart';
 import '../../domain/schedule/round_robin.dart';
-import '../../domain/schedule/schedule_dates.dart';
+import '../../domain/schedule/schedule_options_window.dart';
+import '../../domain/schedule/schedule_window.dart';
+import '../../models/schedule_options.dart';
 import '../error_mapper.dart';
 import '../schedule_service.dart';
 import '../supabase_provider.dart';
@@ -14,13 +16,12 @@ import '../supabase_provider.dart';
 /// Preconditions are read with `limit(1)` lists, not `maybeSingle` (see `supabase_team_service.dart`
 /// for why). Only when they pass, the pairings and dates are built in Dart and one RPC call replaces
 /// the SCHEDULED matches. The RPC is SECURITY INVOKER: RLS lets only the league owner write, and the
-/// league read below already answers NotFound for anyone else. [now] is the clock for the dates.
+/// league read below already answers NotFound for anyone else. The dates come from the owner's
+/// [ScheduleOptions] (S84, window in S83); the league start date is not used.
 class SupabaseScheduleService implements ScheduleService {
-  SupabaseScheduleService({required this.provider, DateTime Function()? now})
-    : _now = now ?? DateTime.now;
+  SupabaseScheduleService({required this.provider});
 
   final SupabaseProvider provider;
-  final DateTime Function() _now;
 
   /// Fewest teams for a schedule (legacy NotEnoughTeamsError).
   static const int minTeams = 4;
@@ -40,10 +41,12 @@ class SupabaseScheduleService implements ScheduleService {
   static const String _rlsMessage = 'row-level security';
 
   @override
-  Future<Result<int>> generate(String leagueId) async {
+  Future<Result<int>> generate(
+    String leagueId, {
+    required ScheduleOptions options,
+  }) async {
     try {
-      final startDate = await _startDate(leagueId);
-      if (startDate == null) return const Err(NotFound());
+      if (!await _leagueExists(leagueId)) return const Err(NotFound());
 
       final teamIds = await _teamIds(leagueId);
       if (teamIds.length < minTeams) {
@@ -56,12 +59,12 @@ class SupabaseScheduleService implements ScheduleService {
         return const Err(Conflict(ConflictKind.scheduleAlreadyStarted));
       }
 
+      final window = scheduleWindowOf(options);
       final pairs = generateDoubleRoundRobin(teamIds);
-      final dates = assignScheduledDates(
-        pairs.length,
-        startDate: startDate,
-        now: _now(),
-      );
+      if (validateScheduleWindow(pairs.length, window) != null) {
+        return const Err(Conflict(ConflictKind.scheduleWindowInvalid));
+      }
+      final dates = assignMatchDates(pairs.length, window);
       final rows = [
         for (var i = 0; i < pairs.length; i++)
           _payloadRow(leagueId, pairs[i], dates[i]),
@@ -77,15 +80,14 @@ class SupabaseScheduleService implements ScheduleService {
     }
   }
 
-  /// The league start date, or null when the league is missing or not visible to the caller.
-  Future<DateTime?> _startDate(String leagueId) async {
+  /// False when the league is missing or not visible to the caller (RLS).
+  Future<bool> _leagueExists(String leagueId) async {
     final rows = await provider.client
         .from(_leagues)
-        .select('start_date')
+        .select('id')
         .eq('id', leagueId)
         .limit(1);
-    if (rows.isEmpty) return null;
-    return DateTime.parse(rows.first['start_date'] as String);
+    return rows.isNotEmpty;
   }
 
   /// Team ids of the league, ordered by id (legacy: pairing order is the id order).

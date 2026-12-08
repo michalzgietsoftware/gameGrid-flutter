@@ -41,4 +41,4 @@ The last row is unverified against the live project (S10 open question, see the 
 
 ## TODO
 
-- `ConflictKind` has eleven values (incl. `businessRuleViolation` for `P0001`) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.
+- `ConflictKind` has twelve values (incl. `businessRuleViolation` for `P0001`) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.

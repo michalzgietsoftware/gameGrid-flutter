@@ -187,5 +187,22 @@
   "scheduleNoMatchesInRange": "Brak meczów w wybranym zakresie dat. Zmień filtry.",
   "matchPlanned": "Zaplanowany",
   "matchFinished": "Zakończony",
-  "matchVs": "vs"
+  "matchVs": "vs",
+  "scheduleOptionsTitle": "Opcje terminarza",
+  "scheduleStartDate": "Data początku",
+  "scheduleEndDate": "Data końca (opcjonalnie)",
+  "scheduleEndDateOpen": "Bez daty końca (otwarty)",
+  "scheduleEndDateClear": "Usuń datę końca",
+  "scheduleWeekdays": "Dni gry",
+  "scheduleFirstMatchTime": "Godzina pierwszego meczu",
+  "scheduleSlotMinutes": "Minut między meczami",
+  "scheduleSlotOption": "{minutes} min",
+  "scheduleWindowPreview": "{matches, plural, one{1 mecz} few{{matches} mecze} many{{matches} meczów} other{{matches} meczu}} w {days, plural, one{1 dniu gry} few{{days} dniach gry} many{{days} dniach gry} other{{days} dnia gry}}, najwięcej {perDay} dziennie, {first} - {last}",
+  "scheduleWindowNoWeekdays": "Wybierz co najmniej jeden dzień gry.",
+  "scheduleWindowEndBeforeStart": "Data końca jest wcześniejsza niż data początku.",
+  "scheduleWindowNoCandidateDays": "Żaden z wybranych dni gry nie przypada w tym przedziale dat.",
+  "scheduleWindowSlotDoesNotFit": "Pierwszy mecz zaczyna się zbyt późno, żeby w ciągu doby zmieścił się choćby jeden mecz.",
+  "scheduleWindowTooManyMatches": "Za mało miejsca: w ciągu dnia mieści się {maxPerDay, plural, one{najwyżej 1 mecz} few{najwyżej {maxPerDay} mecze} many{najwyżej {maxPerDay} meczów} other{najwyżej {maxPerDay} meczu}}, a potrzeba {requiredPerDay}. Potrzeba co najmniej {minDays} dni gry, a ten przedział ma {windowDays}.",
+  "scheduleWindowStartInPast": "Data początku nie może być w przeszłości.",
+  "conflictScheduleWindowInvalid": "Wybrany termin nie mieści wszystkich meczów."
 }

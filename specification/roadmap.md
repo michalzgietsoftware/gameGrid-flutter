@@ -173,7 +173,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Done | deps: S31, S26, S22 |
 | S33 | Match model, MatchService (read) and Schedule tab list | `2026-12-06_1140-match-model-and-schedule-list.md` | Done | deps: S25, S21, S07 |
 | S83 | Schedule window: configurable dates and weekdays (pure Dart) | `2026-12-08_0900-schedule-window-dates-domain.md` | Done | deps: S30; NEW: owner request 2026-12-08 |
-| S84 | Schedule options dialog and service wiring | `2026-12-08_0910-schedule-options-dialog.md` | Approved | deps: S83, S31, S32; NEW: owner request 2026-12-08 |
+| S84 | Schedule options dialog and service wiring | `2026-12-08_0910-schedule-options-dialog.md` | Done | deps: S83, S31, S32; NEW: owner request 2026-12-08 |
 
 **Exit criteria:**
 

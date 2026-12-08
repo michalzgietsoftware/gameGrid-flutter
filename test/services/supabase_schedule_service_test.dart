@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/schedule/round_robin.dart';
+import 'package:game_grid/domain/schedule/schedule_options_window.dart';
+import 'package:game_grid/domain/schedule/schedule_window.dart';
+import 'package:game_grid/models/schedule_options.dart';
 import 'package:game_grid/services/schedule_service.dart';
 import 'package:game_grid/services/supabase/supabase_schedule_service.dart';
 import 'package:game_grid/services/supabase_provider.dart';
@@ -10,12 +13,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../helpers/stub_http_server.dart';
 
 /// The real PostgREST client runs against a loopback stub server ([StubHttpServer]). A generate call
-/// makes up to four requests in this order: league (start date), teams, finished matches, RPC.
-/// The clock is fixed, so the dates are known: the league starts on 2027-03-06 (a future date).
+/// makes up to four requests in this order: league (existence), teams, finished matches, RPC.
+/// The dates come from the options (S84), so they do not depend on the clock.
 void main() {
   late StubHttpServer server;
   late SupabaseClient client;
   late ScheduleService service;
+
+  /// Saturdays of 2027 at 60-minute slots: 4 teams (12 matches) fit on the window.
+  final options = ScheduleOptions(
+    startDay: DateTime(2027, 1, 2),
+    endDay: DateTime(2027, 12, 31),
+    slotMinutes: 60,
+  );
 
   setUp(() async {
     server = StubHttpServer();
@@ -23,7 +33,6 @@ void main() {
     client = SupabaseClient(server.url, 'anon-key');
     service = SupabaseScheduleService(
       provider: SupabaseProvider(client: client),
-      now: () => DateTime.utc(2026, 12, 7, 12),
     );
   });
 
@@ -60,26 +69,33 @@ void main() {
     test('no league row is NotFound and nothing else is requested', () async {
       server.queue.addAll(replies(league: []));
 
-      final error = _errorOf(await service.generate('league-1'));
+      final error = _errorOf(
+        await service.generate('league-1', options: options),
+      );
 
       expect(error, isA<NotFound>());
       expect(server.requests, hasLength(1));
       expect(server.requests.single.path, '/rest/v1/leagues');
-      expect(server.requests.single.query['select'], 'start_date');
+      expect(server.requests.single.query['select'], 'id');
       expect(server.requests.single.query['id'], 'eq.league-1');
     });
 
     test('malformed league id (22P02) is NotFound, not Unknown', () async {
       server.reply = const StubReply(400, _pgrstBadUuid);
 
-      expect(_errorOf(await service.generate('abc')), isA<NotFound>());
+      expect(
+        _errorOf(await service.generate('abc', options: options)),
+        isA<NotFound>(),
+      );
       expect(server.requests, hasLength(1));
     });
 
     test('three teams is Conflict(notEnoughTeams) and no RPC call', () async {
       server.queue.addAll(replies(teamIds: ['a', 'b', 'c']));
 
-      final error = _errorOf(await service.generate('league-1'));
+      final error = _errorOf(
+        await service.generate('league-1', options: options),
+      );
 
       expect((error as Conflict).kind, ConflictKind.notEnoughTeams);
       expect(paths(), isNot(contains('/rest/v1/rpc/generate_league_schedule')));
@@ -88,7 +104,9 @@ void main() {
     test('no teams is Conflict(notEnoughTeams)', () async {
       server.queue.addAll(replies(teamIds: []));
 
-      final error = _errorOf(await service.generate('league-1'));
+      final error = _errorOf(
+        await service.generate('league-1', options: options),
+      );
 
       expect((error as Conflict).kind, ConflictKind.notEnoughTeams);
     });
@@ -96,7 +114,9 @@ void main() {
     test('31 teams is Conflict(tooManyTeams) and no RPC call', () async {
       server.queue.addAll(replies(teamIds: _ids(31)));
 
-      final error = _errorOf(await service.generate('league-1'));
+      final error = _errorOf(
+        await service.generate('league-1', options: options),
+      );
 
       expect((error as Conflict).kind, ConflictKind.tooManyTeams);
       expect(paths(), isNot(contains('/rest/v1/rpc/generate_league_schedule')));
@@ -107,7 +127,9 @@ void main() {
       () async {
         server.queue.addAll(replies(hasFinished: true));
 
-        final error = _errorOf(await service.generate('league-1'));
+        final error = _errorOf(
+          await service.generate('league-1', options: options),
+        );
 
         expect((error as Conflict).kind, ConflictKind.scheduleAlreadyStarted);
         expect(
@@ -122,7 +144,7 @@ void main() {
       () async {
         server.queue.addAll(replies());
 
-        await service.generate('league-1');
+        await service.generate('league-1', options: options);
 
         final teams = server.requests[1];
         expect(teams.path, '/rest/v1/teams');
@@ -140,7 +162,7 @@ void main() {
     test('one rpc call with the league id and the rows', () async {
       server.queue.addAll(replies());
 
-      await service.generate('league-1');
+      await service.generate('league-1', options: options);
 
       final rpc = server.requests.last;
       expect(rpc.method, 'POST');
@@ -154,7 +176,7 @@ void main() {
     test('each row has league, home, away and an ISO UTC time', () async {
       server.queue.addAll(replies());
 
-      await service.generate('league-1');
+      await service.generate('league-1', options: options);
 
       final rows = _rows(server);
       expect(
@@ -167,20 +189,61 @@ void main() {
         ]),
       );
       expect(rows.first['league_id'], 'league-1');
-      expect(rows.first['scheduled_at'], '2027-03-06T18:00:00.000Z');
-      // One match per week: the second row is seven days later, at the same UTC hour.
-      expect(rows[1]['scheduled_at'], '2027-03-13T18:00:00.000Z');
+      // The first match is 18:00 local on the first Saturday of the window, sent as UTC.
+      expect(
+        rows.first['scheduled_at'],
+        DateTime(2027, 1, 2, 18).toUtc().toIso8601String(),
+      );
       for (final row in rows) {
         expect(row['scheduled_at'], endsWith('Z'));
       }
     });
+
+    test('scheduled_at values are the window dates sent as UTC', () async {
+      server.queue.addAll(replies());
+
+      await service.generate('league-1', options: options);
+
+      final expected = assignMatchDates(12, scheduleWindowOf(options));
+      final rows = _rows(server);
+      for (var i = 0; i < rows.length; i++) {
+        expect(rows[i]['scheduled_at'], expected[i].toUtc().toIso8601String());
+      }
+    });
+
+    test(
+      'the slot length of the options decides whether the window fits',
+      () async {
+        // Three Saturdays, 4 teams: 4 matches a day. 90 minutes fits 4 a day, 120 minutes only 3.
+        final atNinety = ScheduleOptions(
+          startDay: DateTime(2027, 1, 2),
+          endDay: DateTime(2027, 1, 16),
+        );
+        server.queue.addAll(replies());
+        expect(
+          await service.generate('league-1', options: atNinety),
+          isA<Ok<int>>(),
+        );
+
+        final atTwoHours = ScheduleOptions(
+          startDay: DateTime(2027, 1, 2),
+          endDay: DateTime(2027, 1, 16),
+          slotMinutes: 120,
+        );
+        server.queue.addAll(replies());
+        final error = _errorOf(
+          await service.generate('league-1', options: atTwoHours),
+        );
+        expect((error as Conflict).kind, ConflictKind.scheduleWindowInvalid);
+      },
+    );
 
     test(
       'pairs are the double round robin of the team ids, in the order read',
       () async {
         server.queue.addAll(replies());
 
-        await service.generate('league-1');
+        await service.generate('league-1', options: options);
 
         final rows = _rows(server);
         final expected = generateDoubleRoundRobin([
@@ -198,11 +261,44 @@ void main() {
     );
   });
 
+  group('schedule window', () {
+    test('a window that cannot hold the matches is '
+        'Conflict(scheduleWindowInvalid) and no RPC call', () async {
+      // One Saturday holds 4 matches at 90 minutes; 12 are needed.
+      final oneDay = ScheduleOptions(
+        startDay: DateTime(2027, 1, 2),
+        endDay: DateTime(2027, 1, 3),
+      );
+      server.queue.addAll(replies());
+
+      final error = _errorOf(
+        await service.generate('league-1', options: oneDay),
+      );
+
+      expect((error as Conflict).kind, ConflictKind.scheduleWindowInvalid);
+      expect(paths(), isNot(contains('/rest/v1/rpc/generate_league_schedule')));
+    });
+
+    test('the S31 preconditions run before the window check', () async {
+      final oneDay = ScheduleOptions(
+        startDay: DateTime(2027, 1, 2),
+        endDay: DateTime(2027, 1, 3),
+      );
+      server.queue.addAll(replies(hasFinished: true));
+
+      final error = _errorOf(
+        await service.generate('league-1', options: oneDay),
+      );
+
+      expect((error as Conflict).kind, ConflictKind.scheduleAlreadyStarted);
+    });
+  });
+
   group('match count', () {
     test('four teams create 12 matches', () async {
       server.queue.addAll(replies(rpc: _rpcOk(12)));
 
-      final result = await service.generate('league-1');
+      final result = await service.generate('league-1', options: options);
 
       expect((result as Ok<int>).value, 12);
     });
@@ -210,16 +306,23 @@ void main() {
     test('six teams create 30 matches', () async {
       server.queue.addAll(replies(teamIds: _ids(6), rpc: _rpcOk(30)));
 
-      final result = await service.generate('league-1');
+      final result = await service.generate('league-1', options: options);
 
       expect((result as Ok<int>).value, 30);
       expect(_rows(server), hasLength(30));
     });
 
     test('thirty teams (the maximum) are accepted', () async {
+      // 870 matches need two years of Saturdays and Sundays at 60 minutes (peak 5 a day).
+      final twoYears = ScheduleOptions(
+        startDay: DateTime(2027, 1, 2),
+        endDay: DateTime(2028, 12, 31),
+        weekdays: {DateTime.saturday, DateTime.sunday},
+        slotMinutes: 60,
+      );
       server.queue.addAll(replies(teamIds: _ids(30), rpc: _rpcOk(870)));
 
-      final result = await service.generate('league-1');
+      final result = await service.generate('league-1', options: twoYears);
 
       expect((result as Ok<int>).value, 870);
     });
@@ -239,7 +342,9 @@ void main() {
         ),
       );
 
-      final error = _errorOf(await service.generate('league-1'));
+      final error = _errorOf(
+        await service.generate('league-1', options: options),
+      );
 
       expect(error, isA<Unknown>());
       expect((error as Unknown).cause, 'invalid input syntax');
@@ -260,20 +365,29 @@ void main() {
           ),
         );
 
-        expect(_errorOf(await service.generate('league-1')), isA<Forbidden>());
+        expect(
+          _errorOf(await service.generate('league-1', options: options)),
+          isA<Forbidden>(),
+        );
       },
     );
 
     test('an RPC rejected with 42501 is Forbidden', () async {
       server.queue.addAll(replies(rpc: const StubReply(403, _pgrst42501)));
 
-      expect(_errorOf(await service.generate('league-1')), isA<Forbidden>());
+      expect(
+        _errorOf(await service.generate('league-1', options: options)),
+        isA<Forbidden>(),
+      );
     });
 
     test('an RPC answer that is not one row is Unknown', () async {
       server.queue.addAll(replies(rpc: const StubReply(200, [])));
 
-      expect(_errorOf(await service.generate('league-1')), isA<Unknown>());
+      expect(
+        _errorOf(await service.generate('league-1', options: options)),
+        isA<Unknown>(),
+      );
     });
 
     test('no connection is Network', () async {
@@ -283,7 +397,10 @@ void main() {
         ),
       );
 
-      expect(_errorOf(await offline.generate('league-1')), isA<Network>());
+      expect(
+        _errorOf(await offline.generate('league-1', options: options)),
+        isA<Network>(),
+      );
     });
   });
 }
@@ -300,9 +417,7 @@ List<String> _ids(int count) => [
   for (var i = 1; i <= count; i++) 'team-${i.toString().padLeft(2, '0')}',
 ];
 
-const Map<String, dynamic> _leagueRow = {
-  'start_date': '2027-03-06T10:00:00+00:00',
-};
+const Map<String, dynamic> _leagueRow = {'id': 'league-1'};
 
 StubReply _rpcOk(int matchesCreated) => StubReply(200, [
   {'success': true, 'matches_created': matchesCreated, 'error_message': null},

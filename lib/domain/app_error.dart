@@ -71,6 +71,9 @@ enum ConflictKind {
   /// The schedule cannot be regenerated because matches have already started or finished.
   scheduleAlreadyStarted,
 
+  /// The chosen schedule window (dates, playing days, first match, slot) cannot hold all matches (S84).
+  scheduleWindowInvalid,
+
   /// The row changed since the client read it.
   versionMismatch,
 

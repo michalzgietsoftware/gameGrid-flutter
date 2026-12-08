@@ -512,4 +512,101 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get matchVs => 'vs';
+
+  @override
+  String get scheduleOptionsTitle => 'Opcje terminarza';
+
+  @override
+  String get scheduleStartDate => 'Data początku';
+
+  @override
+  String get scheduleEndDate => 'Data końca (opcjonalnie)';
+
+  @override
+  String get scheduleEndDateOpen => 'Bez daty końca (otwarty)';
+
+  @override
+  String get scheduleEndDateClear => 'Usuń datę końca';
+
+  @override
+  String get scheduleWeekdays => 'Dni gry';
+
+  @override
+  String get scheduleFirstMatchTime => 'Godzina pierwszego meczu';
+
+  @override
+  String get scheduleSlotMinutes => 'Minut między meczami';
+
+  @override
+  String scheduleSlotOption(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String scheduleWindowPreview(
+    int matches,
+    int days,
+    int perDay,
+    String first,
+    String last,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matches,
+      locale: localeName,
+      other: '$matches meczu',
+      many: '$matches meczów',
+      few: '$matches mecze',
+      one: '1 mecz',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dnia gry',
+      many: '$days dniach gry',
+      few: '$days dniach gry',
+      one: '1 dniu gry',
+    );
+    return '$_temp0 w $_temp1, najwięcej $perDay dziennie, $first - $last';
+  }
+
+  @override
+  String get scheduleWindowNoWeekdays => 'Wybierz co najmniej jeden dzień gry.';
+
+  @override
+  String get scheduleWindowEndBeforeStart =>
+      'Data końca jest wcześniejsza niż data początku.';
+
+  @override
+  String get scheduleWindowNoCandidateDays =>
+      'Żaden z wybranych dni gry nie przypada w tym przedziale dat.';
+
+  @override
+  String get scheduleWindowSlotDoesNotFit =>
+      'Pierwszy mecz zaczyna się zbyt późno, żeby w ciągu doby zmieścił się choćby jeden mecz.';
+
+  @override
+  String scheduleWindowTooManyMatches(
+    int maxPerDay,
+    int requiredPerDay,
+    int minDays,
+    int windowDays,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      maxPerDay,
+      locale: localeName,
+      other: 'najwyżej $maxPerDay meczu',
+      many: 'najwyżej $maxPerDay meczów',
+      few: 'najwyżej $maxPerDay mecze',
+      one: 'najwyżej 1 mecz',
+    );
+    return 'Za mało miejsca: w ciągu dnia mieści się $_temp0, a potrzeba $requiredPerDay. Potrzeba co najmniej $minDays dni gry, a ten przedział ma $windowDays.';
+  }
+
+  @override
+  String get scheduleWindowStartInPast =>
+      'Data początku nie może być w przeszłości.';
+
+  @override
+  String get conflictScheduleWindowInvalid =>
+      'Wybrany termin nie mieści wszystkich meczów.';
 }

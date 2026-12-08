@@ -11,6 +11,7 @@ import 'package:game_grid/domain/league_rules.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/schedule_generate_section.dart';
+import 'package:game_grid/pages/league/schedule_options_dialog.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
 
 import '../../fakes/fake_schedule_service.dart';
@@ -100,6 +101,21 @@ Future<_Host> _pump(
 }
 
 Finder _generate(String label) => find.widgetWithText(FilledButton, label);
+
+/// The Generate button of the options dialog (the Teams tab button sits behind it).
+Finder _dialogGenerate() => find.descendant(
+  of: find.byType(ScheduleOptionsDialog),
+  matching: find.widgetWithText(FilledButton, 'Generate schedule'),
+);
+
+/// Presses the Teams tab button, then the dialog's Generate button. No settle after the second
+/// tap, so a test can observe the in-flight state.
+Future<void> _confirmSchedule(WidgetTester tester) async {
+  await tester.tap(_generate('Generate schedule'));
+  await tester.pumpAndSettle();
+  await tester.tap(_dialogGenerate());
+  await tester.pump();
+}
 
 bool _enabled(WidgetTester tester, Finder button) =>
     tester.widget<ButtonStyleButton>(button).onPressed != null;
@@ -196,11 +212,14 @@ void main() {
       final service = FakeScheduleService()..gate = gate;
       final host = await _pump(tester, service: service);
 
-      await tester.tap(_generate('Generate schedule'));
-      await tester.pump();
+      await _confirmSchedule(tester);
 
-      expect(_generate('Generating...'), findsOneWidget);
-      expect(_enabled(tester, _generate('Generating...')), isFalse);
+      expect(find.text('Generating...'), findsNWidgets(2));
+      for (final button in tester.widgetList<FilledButton>(
+        find.widgetWithText(FilledButton, 'Generating...'),
+      )) {
+        expect(button.onPressed, isNull);
+      }
       expect(host.created, 0);
 
       gate.complete();
@@ -219,8 +238,7 @@ void main() {
       (tester) async {
         final host = await _pump(tester);
 
-        await tester.tap(_generate('Generate schedule'));
-        await tester.pump();
+        await _confirmSchedule(tester);
 
         expect(find.text('Schedule generated! (12 matches)'), findsWidgets);
         final inline = find.byKey(scheduleSuccessKey);
@@ -246,8 +264,7 @@ void main() {
       tester,
     ) async {
       await _pump(tester);
-      await tester.tap(_generate('Generate schedule'));
-      await tester.pump();
+      await _confirmSchedule(tester);
 
       // Disposing the tab with the message on screen must not leave a pending timer.
       await tester.pumpWidget(const SizedBox());
@@ -257,25 +274,30 @@ void main() {
   });
 
   group('failure', () {
-    testWidgets('mapped error text in red inline, no snackbar, no callback', (
-      tester,
-    ) async {
-      final service = FakeScheduleService()
-        ..error = const Conflict(ConflictKind.scheduleAlreadyStarted);
-      final host = await _pump(tester, service: service);
+    testWidgets(
+      'dialog stays open with the mapped red text; no snackbar, no callback',
+      (tester) async {
+        final service = FakeScheduleService()
+          ..error = const Conflict(ConflictKind.scheduleAlreadyStarted);
+        final host = await _pump(tester, service: service);
 
-      await tester.tap(_generate('Generate schedule'));
-      await tester.pumpAndSettle();
+        await _confirmSchedule(tester);
+        await tester.pumpAndSettle();
 
-      const text = 'Cannot regenerate schedule: league has finished matches.';
-      expect(find.text(text), findsOneWidget);
-      final color = tester.widget<Text>(find.text(text)).style?.color;
-      expect(color, AppTheme.light().colorScheme.error);
-      expect(find.byKey(scheduleSuccessKey), findsNothing);
-      expect(find.byType(SnackBar), findsNothing);
-      expect(host.created, 0);
-      expect(_enabled(tester, _generate('Generate schedule')), isTrue);
-    });
+        const text = 'Cannot regenerate schedule: league has finished matches.';
+        expect(find.byType(ScheduleOptionsDialog), findsOneWidget);
+        expect(find.text(text), findsOneWidget);
+        final color = tester.widget<Text>(find.text(text)).style?.color;
+        expect(color, AppTheme.light().colorScheme.error);
+        expect(find.byKey(scheduleSuccessKey), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(host.created, 0);
+        expect(
+          tester.widget<FilledButton>(_dialogGenerate()).onPressed,
+          isNotNull,
+        );
+      },
+    );
   });
 
   group('layout', () {

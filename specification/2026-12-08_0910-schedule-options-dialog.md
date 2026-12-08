@@ -1,6 +1,6 @@
 # S84 Schedule options dialog and service wiring
 
-**Status:** Approved | **Release:** v0.4.0 Teams & Schedule | **ID:** S84
+**Status:** Done | **Release:** v0.4.0 Teams & Schedule | **ID:** S84
 
 **Depends on:** `2026-12-08_0900-schedule-window-dates-domain.md`, `2026-12-06_1130-schedule-generation-service-and-controller.md`, `2026-12-06_1135-generate-schedule-button-and-locked-states.md`
 
@@ -108,7 +108,7 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 | `scheduleWindowEndBeforeStart` | The end date is before the start date. | Data końca jest wcześniejsza niż data początku. |
 | `scheduleWindowNoCandidateDays` | None of the selected playing days falls within these dates. | Żaden z wybranych dni gry nie przypada w tym przedziale dat. |
 | `scheduleWindowSlotDoesNotFit` | The first match is too late for one match to fit on a day. | Pierwszy mecz zaczyna się zbyt późno, żeby w ciągu doby zmieścił się choćby jeden mecz. |
-| `scheduleWindowTooManyMatches` | Not enough room: up to {maxPerDay} matches fit per day, but {requiredPerDay} are needed. At least {minDays} playing days are needed; this window has {windowDays}. | Za mało miejsca: w ciągu dnia mieści się najwyżej {maxPerDay} meczów, a potrzeba {requiredPerDay}. Potrzeba co najmniej {minDays} dni gry, a ten przedział ma {windowDays}. |
+| `scheduleWindowTooManyMatches` | Not enough room: {maxPerDay, plural, one{up to 1 match fits} other{up to {maxPerDay} matches fit}} per day, but {requiredPerDay} are needed. At least {minDays} playing days are needed; this window has {windowDays}. | Za mało miejsca: w ciągu dnia mieści się {maxPerDay, plural, one{najwyżej 1 mecz} few{najwyżej {maxPerDay} mecze} many{najwyżej {maxPerDay} meczów} other{najwyżej {maxPerDay} meczu}}, a potrzeba {requiredPerDay}. Potrzeba co najmniej {minDays} dni gry, a ten przedział ma {windowDays}. |
 | `scheduleWindowStartInPast` | The start date cannot be in the past. | Data początku nie może być w przeszłości. |
 | `conflictScheduleWindowInvalid` | The schedule window cannot hold all matches. | Wybrany termin nie mieści wszystkich meczów. |
 
@@ -118,23 +118,23 @@ Weekday chip labels and tooltips come from `intl` (`DateFormat.E` and `DateForma
 
 ## Acceptance criteria
 
-- [ ] Pressing 'Generate schedule' (S32) opens the dialog. No request is sent until the dialog's Generate button is pressed.
-- [ ] Defaults: `startDay` = league `start_date` if it is today or later, otherwise today; no end date; `{Saturday}`; 18:00; 90 minutes.
-- [ ] The start date picker cannot select a past day (first selectable day is today). A start date in the past (set by any other route) shows `scheduleWindowStartInPast` and disables Generate.
-- [ ] Seven weekday `FilterChip`s, Mon..Sun. The last selected chip cannot be deselected.
-- [ ] Slot dropdown (`DropdownButtonFormField`) with 60, 75, 90, 120 minutes (`scheduleSlotOption`), default 90. A dropdown is used instead of a segmented control so that four options fit a 320 dp screen at text scale 2.0.
-- [ ] Preview line (`scheduleWindowPreview`) is shown when `plan != null` and updates live when any field changes, including the slot. It is computed from `plan`, not hardcoded.
-- [ ] An error from S83 is shown inline with its message. For `tooManyMatches` the text shows `maxPerDay`, `requiredPerDay`, `minDays` (minimum playing days needed) and `windowDays` (playing days in the window).
-- [ ] Generate is disabled while `startInPast`, while `windowError != null` and while generating.
-- [ ] Generate calls `ScheduleController.generate(leagueId, options)`. On success the dialog closes with the `Result<int>` and the S32 success flow runs unchanged (snackbar with count, inline message, tab switch, league reload). On failure the error is shown inline with the mapped text and the dialog stays open.
-- [ ] Cancel closes the dialog without any request.
-- [ ] `SupabaseScheduleService` builds the dates with `assignMatchDates` (S83) using `options.slotMinutes`; `scheduled_at` values are UTC ISO strings; `assignScheduledDates` (S30) is no longer called by the service.
-- [ ] Preconditions of S31 (team count, finished matches, NotFound) still run first and keep their messages. A window error from the service maps to `Conflict(scheduleWindowInvalid)`.
-- [ ] No migration and no change to `generate_league_schedule`.
-- [ ] Layout: the dialog fits a 320 dp wide screen at text scale 2.0 without overflow. Chips wrap. The dropdown, the preview and the error text wrap. Action buttons stay visible (scroll the content, not the actions).
-- [ ] Accessibility: each chip has a text label and a tooltip with the full weekday name; each date and time field is a button with a label and tooltip; the dropdown has a label; the preview and the error are live regions; tap targets are at least 48 dp.
-- [ ] EN and PL keys exist in both ARB files; `flutter gen-l10n` run; no hardcoded user-facing strings.
-- [ ] Any error kind added to `app_error_message.dart` has an EN and PL test.
+- [x] Pressing 'Generate schedule' (S32) opens the dialog. No request is sent until the dialog's Generate button is pressed.
+- [x] Defaults: `startDay` = league `start_date` if it is today or later, otherwise today; no end date; `{Saturday}`; 18:00; 90 minutes.
+- [x] The start date picker cannot select a past day (first selectable day is today). A start date in the past (set by any other route) shows `scheduleWindowStartInPast` and disables Generate.
+- [x] Seven weekday `FilterChip`s, Mon..Sun. The last selected chip cannot be deselected.
+- [x] Slot dropdown (`DropdownButtonFormField`) with 60, 75, 90, 120 minutes (`scheduleSlotOption`), default 90. A dropdown is used instead of a segmented control so that four options fit a 320 dp screen at text scale 2.0.
+- [x] Preview line (`scheduleWindowPreview`) is shown when `plan != null` and updates live when any field changes, including the slot. It is computed from `plan`, not hardcoded.
+- [x] An error from S83 is shown inline with its message. For `tooManyMatches` the text shows `maxPerDay`, `requiredPerDay`, `minDays` (minimum playing days needed) and `windowDays` (playing days in the window).
+- [x] Generate is disabled while `startInPast`, while `windowError != null` and while generating.
+- [x] Generate calls `ScheduleController.generate(leagueId, options)`. On success the dialog closes with the `Result<int>` and the S32 success flow runs unchanged (snackbar with count, inline message, tab switch, league reload). On failure the error is shown inline with the mapped text and the dialog stays open.
+- [x] Cancel closes the dialog without any request.
+- [x] `SupabaseScheduleService` builds the dates with `assignMatchDates` (S83) using `options.slotMinutes`; `scheduled_at` values are UTC ISO strings; `assignScheduledDates` (S30) is no longer called by the service.
+- [x] Preconditions of S31 (team count, finished matches, NotFound) still run first and keep their messages. A window error from the service maps to `Conflict(scheduleWindowInvalid)`.
+- [x] No migration and no change to `generate_league_schedule`.
+- [x] Layout: the dialog fits a 320 dp wide screen at text scale 2.0 without overflow. Chips wrap. The dropdown, the preview and the error text wrap. Action buttons stay visible (scroll the content, not the actions).
+- [x] Accessibility: each chip has a text label and a tooltip with the full weekday name; each date and time field is a button with a label and tooltip; the dropdown has a label; the preview and the error are live regions; tap targets are at least 48 dp.
+- [x] EN and PL keys exist in both ARB files; `flutter gen-l10n` run; no hardcoded user-facing strings.
+- [x] Any error kind added to `app_error_message.dart` has an EN and PL test.
 
 ## Tests to write
 
@@ -161,14 +161,35 @@ Weekday chip labels and tooltips come from `intl` (`DateFormat.E` and `DateForma
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`) and `CLAUDE.md` updated if files or ownership changed
-- [ ] S31 Backtrack updated for the signature change
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`) and `CLAUDE.md` updated if files or ownership changed
+- [x] S31 Backtrack updated for the signature change
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
 
 ## Backtrack
 
-None at approval (2026-12-08).
+None at approval (2026-12-08). Recorded during round 1 (model, service, controller, l10n; the dialog and page wiring are round 2):
+
+1. **Window conversion lives in the domain.** `scheduleWindowOf(ScheduleOptions)` is in `lib/domain/schedule/schedule_options_window.dart` (new file, with `test/domain/schedule/schedule_options_window_test.dart`). Building the S83 window in `lib/models/` would make models import domain, which the layering does not allow.
+2. **`SupabaseScheduleService` has no `now` parameter.** The dates come from the options, so no clock is used. The league read keeps its place as the first check (NotFound) but selects `id` instead of `start_date`. The `start_date` column is no longer read by the service.
+3. **`ScheduleOptions` constructor is not `const`.** The slot check `allowedSlotMinutes.contains` is not a constant expression, so it is an assert in a normal constructor. `copyWith` takes `clearEndDay` because a nullable `endDay` cannot be set to null otherwise. `weekdays` is stored as an unmodifiable copy.
+4. **Argument checks in the controller.** `setSlotMinutes` throws `ArgumentError` outside the four values (the spec says "rejects"). `setWeekday` throws `ArgumentError` for a weekday outside 1..7 (the spec is silent). `ScheduleOptionsController` asserts `teamCount >= 2`, since zero or one team gives no matches and S83 throws for zero matches.
+5. **Interim page wiring.** `schedule_generate_section.dart` passes `ScheduleOptions(startDay: DateTime.now())` until round 2 replaces it with the dialog. The defaults give an open-ended Saturday schedule from today at 18:00 with 90 minutes (one match per playing day), so the S32 button keeps creating one match per week, starting today instead of the league start date.
+6. **`ConflictKind.scheduleWindowInvalid`** was added as listed in the spec. `agent_docs/error-codes.md` now says twelve kinds.
+7. **Not changed:** no migration, no change to the RPC, no dialog or page code (round 2).
+
+Recorded during round 2 (dialog, page wiring, tests):
+
+8. **Form split into a second file.** The dialog view is `lib/pages/league/schedule_options_dialog.dart` (dialog, helper, actions); the fields (pickers, chips, dropdown, preview, errors) are `lib/pages/league/schedule_options_form.dart`, to stay under the size gate.
+9. **Entry point with a clock.** `showScheduleOptionsDialog(context, {schedule, leagueId, leagueStartDay, teamCount, now = DateTime.now})` creates the `ScheduleOptionsController` and returns `Future<Result<int>?>`. The `now` parameter is a test seam, not in the contract above.
+10. **Dialog owns its controller and tracks busy locally.** The dialog disposes `ScheduleOptionsController` in its State (after the close animation), not in the helper. It listens only to its own controller and keeps a local `busy` flag around its `ScheduleController.generate` call, instead of listening to `ScheduleController.isGenerating`. Reason: the success flow switches tabs, which disposes the page that owns the `ScheduleController` while the dialog is still animating out; listening to it then threw "used after being disposed" (found by the flow test).
+11. **Dialog pops only on success.** A failure keeps the dialog open with the mapped text (appErrorMessage), so `ScheduleGenerateSection` receives `Ok` or null (cancel). The section takes `valueOrNull` and no longer has its own red failure text or a failure field; the S32 success flow is unchanged.
+12. **Section passes the local league start.** `leagueStartDay: league.startDate.toLocal()`, so the dialog's day comes from the device's calendar day, not the UTC day of the stored instant.
+13. **Pickers.** Start and end date pickers both use today as the first selectable day and ten years as the last; the initial day is clamped into that range (a start in the past is shown as today in the picker, the error still comes from the controller). Time uses `showTimePicker` with the first-match time as the initial value.
+14. **Slot dropdown uses `initialValue`.** The dropdown only changes through its own menu, so an uncontrolled initial value keeps it in step with the controller.
+15. **Tests.** `test/pages/league/schedule_options_dialog_test.dart` (12 tests) pumps `ScheduleOptionsDialog` directly with a controller the test holds, to reach invalid states that the UI cannot make (end before start, start in the past). `teams_tab_schedule_button_test.dart` and `teams_tab_schedule_flow_test.dart` now open the dialog first; the failure test checks the dialog's text instead of the section's.
+16. **End date picker starts at the start day.** The end date picker's first selectable day is the later of today and the start day (the spec says today for both pickers). A window ending before its start is still shown with `scheduleWindowEndBeforeStart`, not blocked in the picker.
+17. **Dialog route semantics.** The dialog is wrapped in a `Semantics` node with `scopesRoute`, `namesRoute` and the title as its label, so screen readers announce it as a named route.

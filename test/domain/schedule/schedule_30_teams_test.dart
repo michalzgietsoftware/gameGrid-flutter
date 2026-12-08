@@ -5,6 +5,9 @@ import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/schedule/match_pair.dart';
 import 'package:game_grid/domain/schedule/round_robin.dart';
 import 'package:game_grid/domain/schedule/schedule_dates.dart';
+import 'package:game_grid/domain/schedule/schedule_options_window.dart';
+import 'package:game_grid/domain/schedule/schedule_window.dart';
+import 'package:game_grid/models/schedule_options.dart';
 import 'package:game_grid/services/schedule_service.dart';
 import 'package:game_grid/services/supabase/supabase_schedule_service.dart';
 import 'package:game_grid/services/supabase_provider.dart';
@@ -16,7 +19,15 @@ import '../../helpers/stub_http_server.dart';
 /// app: double round robin, then weekly dates, then the RPC payload built by
 /// [SupabaseScheduleService] against the loopback stub server.
 final DateTime _now = DateTime.utc(2026, 12, 7, 12);
-final DateTime _leagueStart = DateTime.parse('2027-03-06T10:00:00+00:00');
+
+/// Two years of Saturdays and Sundays at 60-minute slots: 210 playing days, peak 5 per day, so the
+/// 870 matches fit (90 minutes would not, see S84).
+final ScheduleOptions _options = ScheduleOptions(
+  startDay: DateTime(2027, 1, 2),
+  endDay: DateTime(2028, 12, 31),
+  weekdays: {DateTime.saturday, DateTime.sunday},
+  slotMinutes: 60,
+);
 
 List<String> _teamIds(int count) => [
   for (var i = 1; i <= count; i++) 't${i.toString().padLeft(2, '0')}',
@@ -106,7 +117,6 @@ void main() {
       client = SupabaseClient(server.url, 'anon-key');
       service = SupabaseScheduleService(
         provider: SupabaseProvider(client: client),
-        now: () => _now,
       );
     });
 
@@ -116,11 +126,11 @@ void main() {
     });
 
     test(
-      'RPC p_matches has 870 rows, JSON under 1 MB, dates as the domain',
+      'RPC p_matches has 870 rows, JSON under 1 MB, dates from the window',
       () async {
         server.queue.addAll([
           StubReply(200, [
-            {'start_date': _leagueStart.toIso8601String()},
+            {'id': 'league-30'},
           ]),
           StubReply(200, [
             for (final id in _teamIds(30)) {'id': id},
@@ -131,7 +141,7 @@ void main() {
           ]),
         ]);
 
-        final result = await service.generate('league-30');
+        final result = await service.generate('league-30', options: _options);
         expect(result, isA<Ok<int>>());
 
         final rpc = server.requests.last;
@@ -149,13 +159,12 @@ void main() {
         print('30-team RPC body: ${encoded.length} bytes');
         expect(encoded.length, lessThan(1024 * 1024));
 
-        final expectedDates = assignScheduledDates(
-          870,
-          startDate: _leagueStart,
-          now: _now,
-        );
+        final expectedDates = assignMatchDates(870, scheduleWindowOf(_options));
         for (var i = 0; i < rows.length; i++) {
-          expect(rows[i]['scheduled_at'], expectedDates[i].toIso8601String());
+          expect(
+            rows[i]['scheduled_at'],
+            expectedDates[i].toUtc().toIso8601String(),
+          );
         }
 
         final ordered = {

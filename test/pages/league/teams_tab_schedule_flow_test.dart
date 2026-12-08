@@ -12,6 +12,7 @@ import 'package:game_grid/models/league.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/schedule_tab.dart';
 import 'package:game_grid/pages/league/schedule_generate_section.dart';
+import 'package:game_grid/pages/league/schedule_options_dialog.dart';
 import 'package:game_grid/router/app_router.dart';
 import 'package:go_router/go_router.dart';
 
@@ -80,6 +81,18 @@ Future<GoRouter> _pump(
   return router;
 }
 
+/// Presses the Teams tab Generate button, then the Generate button of the options dialog.
+Future<void> _generateFromDialog(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(
+      of: find.byType(ScheduleOptionsDialog),
+      matching: find.widgetWithText(FilledButton, 'Generate schedule'),
+    ),
+  );
+}
+
 /// The index of the tab bar on the league page (0 Teams, 1 Schedule, 2 Standings).
 int _selectedTab(WidgetTester tester) =>
     tester.widget<TabBar>(find.byType(TabBar)).controller!.index;
@@ -103,7 +116,7 @@ void main() {
       final matchLoadsBefore = matches.recorder.countOf('listByLeague');
       expect(_selectedTab(tester), 0);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+      await _generateFromDialog(tester);
       await tester.pumpAndSettle();
 
       expect(find.text('Schedule generated! (12 matches)'), findsWidgets);
@@ -134,7 +147,7 @@ void main() {
         ..gate = gate;
       final router = await _pump(tester, leagues: leagues, schedule: schedule);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+      await _generateFromDialog(tester);
       await tester.pump();
       expect(schedule.recorder.countOf('generate'), 1);
 

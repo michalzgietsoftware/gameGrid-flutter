@@ -4,15 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/schedule_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/schedule_options.dart';
 import 'package:game_grid/services/schedule_service.dart';
 
 import '../fakes/fake_schedule_service.dart';
 
+final _options = ScheduleOptions(
+  startDay: DateTime(2027, 1, 2),
+  endDay: DateTime(2027, 12, 31),
+  slotMinutes: 60,
+);
+
 /// A service whose call throws instead of returning a [Result].
 class _ThrowingScheduleService implements ScheduleService {
   @override
-  Future<Result<int>> generate(String leagueId) async =>
-      throw StateError('boom');
+  Future<Result<int>> generate(
+    String leagueId, {
+    required ScheduleOptions options,
+  }) async => throw StateError('boom');
 }
 
 void main() {
@@ -40,7 +49,7 @@ void main() {
     () async {
       service.matchesCreated = 30;
 
-      final result = await controller.generate('league-1');
+      final result = await controller.generate('league-1', _options);
 
       expect((result as Ok<int>).value, 30);
       expect(controller.lastCreated, 30);
@@ -48,7 +57,8 @@ void main() {
       expect(controller.isGenerating, isFalse);
       expect(notifications, 2);
       expect(service.recorder.countOf('generate'), 1);
-      expect(service.recorder.calls.single.args, ['league-1']);
+      expect(service.recorder.calls.single.args, ['league-1', _options]);
+      expect(service.lastOptions, _options);
     },
   );
 
@@ -59,7 +69,7 @@ void main() {
       if (controller.isGenerating) busyDuringCall = true;
     });
 
-    final pending = controller.generate('league-1');
+    final pending = controller.generate('league-1', _options);
     expect(controller.isGenerating, isTrue);
 
     service.gate!.complete();
@@ -72,8 +82,8 @@ void main() {
   test('a second call while busy is refused without a service call', () async {
     service.gate = Completer<void>();
 
-    final first = controller.generate('league-1');
-    final second = await controller.generate('league-1');
+    final first = controller.generate('league-1', _options);
+    final second = await controller.generate('league-1', _options);
 
     expect(
       (second as Err<int>).error,
@@ -91,8 +101,8 @@ void main() {
   });
 
   test('a call is allowed again after the previous one finished', () async {
-    await controller.generate('league-1');
-    await controller.generate('league-1');
+    await controller.generate('league-1', _options);
+    await controller.generate('league-1', _options);
 
     expect(service.recorder.countOf('generate'), 2);
   });
@@ -101,16 +111,17 @@ void main() {
     ConflictKind.notEnoughTeams,
     ConflictKind.tooManyTeams,
     ConflictKind.scheduleAlreadyStarted,
+    ConflictKind.scheduleWindowInvalid,
   ]) {
     test(
       'a ${kind.name} conflict sets the error and keeps lastCreated',
       () async {
         service.matchesCreated = 12;
-        await controller.generate('league-1');
+        await controller.generate('league-1', _options);
         service.matchesCreated = 0;
         service.error = Conflict(kind);
 
-        final result = await controller.generate('league-1');
+        final result = await controller.generate('league-1', _options);
 
         expect((result as Err<int>).error, isA<Conflict>());
         expect((controller.error as Conflict).kind, kind);
@@ -122,12 +133,12 @@ void main() {
 
   test('a success after a failure clears the error', () async {
     service.error = const Forbidden();
-    await controller.generate('league-1');
+    await controller.generate('league-1', _options);
     expect(controller.error, isA<Forbidden>());
 
     service.error = null;
     service.matchesCreated = 12;
-    await controller.generate('league-1');
+    await controller.generate('league-1', _options);
 
     expect(controller.error, isNull);
     expect(controller.lastCreated, 12);
@@ -139,7 +150,7 @@ void main() {
       final throwing = ScheduleController(_ThrowingScheduleService());
       addTearDown(throwing.dispose);
 
-      final result = await throwing.generate('league-1');
+      final result = await throwing.generate('league-1', _options);
 
       expect((result as Err<int>).error, isA<Unknown>());
       expect(throwing.error, isA<Unknown>());
@@ -154,7 +165,7 @@ void main() {
     var notified = 0;
     disposable.addListener(() => notified++);
 
-    final pending = disposable.generate('league-1');
+    final pending = disposable.generate('league-1', _options);
     final before = notified;
     disposable.dispose();
     service.gate!.complete();
