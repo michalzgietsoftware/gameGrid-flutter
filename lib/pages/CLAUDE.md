@@ -7,7 +7,7 @@
 ```
 landing_page.dart - LandingPage (S17, `/`): logo, app title, tagline, Get Started (to /register, hidden when flags.registerAccount is off) and Sign In (to /login); AppScaffold(showTopBar: false)
 config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names; no top bar
-placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern; showTopBar false for the policy pages (S17)
+placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern; no route uses it since S67 (the policy pages are static HTML)
 auth/login_page.dart - LoginPage (S12): email + password form, `?redirect=` (safeRedirectPath, else /dashboard) and `?error=` (plain text in the banner); state in LoginController, created in State from Dependencies.of(context).auth
 auth/register_page.dart - RegisterPage (S13): email, password, confirm form; success state replaces the form with the "check your inbox" text (email shown) and a "Go to sign in" button; no automatic sign-in; state in RegisterController
 auth/reset_password_page.dart - ResetPasswordPage (S14): email form, EN/PL, Enter submits; success replaces the form with the fixed `resetSent` text and a back-to-sign-in button; state in ResetPasswordController

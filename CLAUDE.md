@@ -35,6 +35,7 @@ supabase db push                              # production only, via the supabas
 scripts/audit_claude_md.sh                    # CLAUDE.md vs file tree
 scripts/loc_check.sh                          # file size gate
 scripts/check_specs.sh                        # specs vs roadmap, dependency graph and links
+scripts/check_policy_pages.sh                 # static policy pages (web/policies) vs the legacy Astro source (S67)
 scripts/version.sh                            # app version from git describe (APP_VERSION define; prints unknown without git)
 ```
 
@@ -56,10 +57,11 @@ test/            # mirrors lib/
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, run_dev.sh, run_local.sh, demo_data.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, demo_data.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
-netlify.toml     # web hosting config (Netlify): SPA redirect, headers, edge function stubs
+netlify.toml     # web hosting config (Netlify): policy rewrites, SPA redirect, headers, edge function stubs
+web/policies/    # static policy pages (S67): volleyref/ (EN) and volleyref/pl/ (PL) index.html, policy.css; plain HTML, no JavaScript
 docs/decisions/  # one short record per owner decision (index: README.md)
 ```
 

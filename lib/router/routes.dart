@@ -11,8 +11,6 @@ abstract class Routes {
   static const String authCallback = '/auth/callback';
   static const String profile = '/profile';
   static const String dashboard = '/dashboard';
-  static const String policyVolleyref = '/policies/volleyref';
-  static const String policyVolleyrefPl = '/policies/volleyref/pl';
 
   /// Shown while the session status is unknown (S11). Never a real destination.
   static const String splash = '/splash';

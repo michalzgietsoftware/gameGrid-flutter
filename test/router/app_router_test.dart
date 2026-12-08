@@ -52,25 +52,18 @@ Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
   return router;
 }
 
-PlaceholderPage placeholderOf(WidgetTester tester) =>
-    tester.widget<PlaceholderPage>(find.byType(PlaceholderPage));
-
 void main() {
   group('route table', () {
-    final cases = <String, String>{
-      '/policies/volleyref': Routes.policyVolleyref,
-      '/policies/volleyref/pl': Routes.policyVolleyrefPl,
-    };
-
-    for (final entry in cases.entries) {
-      testWidgets('${entry.key} shows the placeholder for ${entry.value}', (
+    // The policy pages are static files served before the app (S67): no Flutter route, so the
+    // app itself answers with the 404 page.
+    for (final location in ['/policies/volleyref', '/policies/volleyref/pl']) {
+      testWidgets('$location has no Flutter route (static page, S67)', (
         tester,
       ) async {
-        await pumpRouter(tester, entry.key);
+        await pumpRouter(tester, location);
 
-        expect(find.byType(PlaceholderPage), findsOneWidget);
-        expect(placeholderOf(tester).routeName, entry.value);
-        expect(find.byType(NotFoundPage), findsNothing);
+        expect(find.byType(NotFoundPage), findsOneWidget);
+        expect(find.byType(PlaceholderPage), findsNothing);
       });
     }
 

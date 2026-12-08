@@ -1,6 +1,6 @@
 # S67 Static policy pages (HTML) for VolleyRef
 
-**Status:** Draft | **Release:** v0.6.0 Public pages | **ID:** S67
+**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S67
 
 **Depends on:** `2026-12-06_0925-router-skeleton-and-route-table.md`
 
@@ -54,11 +54,11 @@ Static files win over the SPA fallback on Netlify unless `force = true` is set, 
 
 ## Acceptance criteria
 
-- [ ] `/policies/volleyref` and `/policies/volleyref/pl` return 200 with the full text and no JavaScript; the URLs never change (no redirect).
-- [ ] Text is a faithful copy: every heading and paragraph of the Astro source is present, including the "Last updated" date (owner reviews the diff).
-- [ ] `flutter build web` copies `web/policies/**` into `build/web/policies/**` (checked by listing the folder, no builds in tests).
-- [ ] Both pages have `<html lang>`, `<title>`, a viewport meta tag and the language switch link.
-- [ ] The Flutter route table has no route for these paths and the SPA fallback does not shadow them.
+- [ ] `/policies/volleyref` and `/policies/volleyref/pl` return 200 with the full text and no JavaScript; the URLs never change (no redirect). Not checked: needs the Netlify deploy and a browser (only the netlify.toml rules and the no-script rule are covered by tests).
+- [x] Text is a faithful copy: every heading and paragraph of the Astro source is present, including the "Last updated" date (`scripts/check_policy_pages.sh` compares headings, section count, links and all visible words; the owner still reviews the diff).
+- [ ] `flutter build web` copies `web/policies/**` into `build/web/policies/**` (checked by listing the folder, no builds in tests). Not checked: the build was not run in this change; CI `build-web` covers it.
+- [x] Both pages have `<html lang>`, `<title>`, a viewport meta tag and the language switch link.
+- [x] The Flutter route table has no route for these paths and the SPA fallback does not shadow them (the rewrites come before `from = "/*"`, checked in `test/web/policy_pages_test.dart`).
 
 ## Tests to write
 
@@ -71,9 +71,20 @@ None. Decided 2026-12-06. Consider moving the policy text to the referee app's o
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [ ] Acceptance criteria above all checked (two browser and Netlify checks left open, see above)
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings (no new strings: the policy text is content, not UI)
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [ ] One PR for this spec only (not yet committed)
+
+## Backtrack
+
+- **Diff guard is stronger than the spec.** `scripts/check_policy_pages.sh` compares the headings and section count (as specified) and also the link `href` values and the full sequence of visible words of `<main>` against the Astro source, plus the lang, title, viewport, stylesheet and no-script rules. A headings-only check cannot catch a changed paragraph, which the text criterion requires.
+- **Section count.** The spec says "11+ sections". The Astro sources have 13 each, so the tests assert exactly 13.
+- **Extra test.** `test/web/policy_pages_test.dart` also checks the `netlify.toml` rewrites (status 200, before `from = "/*"`, with and without trailing slash) and the dark-mode rule in `policy.css`. The rewrite order is the only guard for the SPA fallback.
+- **Trailing-slash rewrites.** Added `/policies/volleyref/` and `/policies/volleyref/pl/` next to the four paths in the spec table, as the Design notes ask for trailing-slash variants.
+- **Extra files.** `lib/router/app_router.dart` also loses the `placeholder_page.dart` import and the `_placeholder` helper (both only served the policy routes), and its doc comment changes. `test/router/routes_test.dart`, `test/router/app_router_test.dart` and `test/components/app_top_bar_test.dart` drop the policy placeholder expectations (the paths now show NotFoundPage). `lib/components/app_scaffold.dart` changes a doc comment only. `CLAUDE.md`, `lib/router/CLAUDE.md`, `lib/pages/CLAUDE.md` and `test/CLAUDE.md` are updated for the docs rule.
+- **`PlaceholderPage` kept.** The class in `lib/pages/placeholder_page.dart` is no longer used by any route, but the router and smoke tests still assert `findsNothing` on it. It is not deleted here.
+- **Security headers unchanged.** The CSP in `netlify.toml` is still report-only and `style-src 'self'` already allows `/policies/policy.css`. The pages have no inline script or style.
+- **No flutter build web run.** The `build/web/policies/**` check is left for CI (`build-web`).

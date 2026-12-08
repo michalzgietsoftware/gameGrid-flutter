@@ -1,0 +1,148 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Structural checks for the static policy pages (S67, decision 0001): `web/policies/**` must be
+/// plain HTML that works without JavaScript, and `netlify.toml` must serve the URLs before the SPA
+/// fallback. The text itself is compared with the Astro source by `scripts/check_policy_pages.sh`.
+class _PolicyPage {
+  const _PolicyPage({
+    required this.path,
+    required this.lang,
+    required this.title,
+    required this.heading,
+    required this.updated,
+    required this.otherHref,
+    required this.otherLabel,
+  });
+
+  final String path;
+  final String lang;
+  final String title;
+  final String heading;
+  final String updated;
+  final String otherHref;
+  final String otherLabel;
+}
+
+const _pages = [
+  _PolicyPage(
+    path: 'web/policies/volleyref/index.html',
+    lang: 'en',
+    title: 'Privacy Policy - VolleyRef',
+    heading: 'Privacy Policy',
+    updated: 'Last updated: December 6, 2026',
+    otherHref: '/policies/volleyref/pl',
+    otherLabel: 'Polski',
+  ),
+  _PolicyPage(
+    path: 'web/policies/volleyref/pl/index.html',
+    lang: 'pl',
+    title: 'Polityka Prywatności - VolleyRef',
+    heading: 'Polityka Prywatności',
+    updated: 'Ostatnia aktualizacja: 6 grudnia 2026',
+    otherHref: '/policies/volleyref',
+    otherLabel: 'English',
+  ),
+];
+
+/// Section count of the legacy Astro sources (sections 1 to 13 in both languages).
+const _sectionCount = 13;
+
+String _read(String path) => File(path).readAsStringSync();
+
+String _visibleHeading(String html) {
+  final match = RegExp(r'<h1>([^<]*)</h1>').firstMatch(html);
+  return match?.group(1) ?? '';
+}
+
+void main() {
+  group('policy pages', () {
+    for (final page in _pages) {
+      group(page.path, () {
+        late String html;
+        setUp(() => html = _read(page.path));
+
+        test('exists', () {
+          expect(File(page.path).existsSync(), isTrue);
+        });
+
+        test('declares its language and title', () {
+          expect(html, contains('<html lang="${page.lang}">'));
+          expect(html, contains('<title>${page.title}</title>'));
+        });
+
+        test('has charset and viewport meta tags', () {
+          expect(
+            html,
+            matches(RegExp(r'<meta\s+charset="utf-8"', caseSensitive: false)),
+          );
+          expect(
+            html,
+            contains(
+              '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            ),
+          );
+        });
+
+        test('has one h1 with the policy title and the last updated line', () {
+          expect(RegExp(r'<h1>').allMatches(html).length, 1);
+          expect(_visibleHeading(html), page.heading);
+          expect(html, contains(page.updated));
+        });
+
+        test('has the full set of sections', () {
+          expect(RegExp(r'<section\b').allMatches(html).length, _sectionCount);
+        });
+
+        test('links to the other language', () {
+          expect(
+            html,
+            contains('<a href="${page.otherHref}">${page.otherLabel}</a>'),
+          );
+        });
+
+        test('works without JavaScript', () {
+          expect(html.toLowerCase(), isNot(contains('<script')));
+        });
+
+        test('uses the shared stylesheet', () {
+          expect(
+            html,
+            contains('<link rel="stylesheet" href="/policies/policy.css">'),
+          );
+        });
+      });
+    }
+  });
+
+  group('web/policies/policy.css', () {
+    test('exists and has a dark mode rule', () {
+      final css = File('web/policies/policy.css');
+      expect(css.existsSync(), isTrue);
+      expect(css.readAsStringSync(), contains('prefers-color-scheme: dark'));
+    });
+  });
+
+  group('netlify.toml policy redirects', () {
+    final toml = _read('netlify.toml');
+    final spaFallback = toml.indexOf('from = "/*"');
+
+    test('the SPA fallback exists', () {
+      expect(spaFallback, greaterThan(-1));
+    });
+
+    for (final page in _pages) {
+      final from = page.path
+          .replaceFirst('web', '')
+          .replaceFirst('/index.html', '');
+      test('$from is rewritten with status 200 before the SPA fallback', () {
+        final rule = RegExp(
+          'from = "$from/?"\\s+to = "${page.path.replaceFirst('web', '')}"\\s+status = 200',
+        );
+        expect(rule.hasMatch(toml), isTrue, reason: '$from rule missing');
+        expect(toml.indexOf('from = "$from"'), lessThan(spaFallback));
+      });
+    }
+  });
+}

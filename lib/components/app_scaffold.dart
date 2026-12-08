@@ -37,7 +37,7 @@ class AppScaffold extends StatelessWidget {
   /// True for the plain page colour instead of the painted backdrop.
   final bool flat;
 
-  /// False for pages without the top bar: landing, policies, error and dev pages.
+  /// False for pages without the top bar: landing, not found, config error and dev pages.
   final bool showTopBar;
 
   /// Location of the back button overlaid on the content (S17 backtrack 15). Null means no back

@@ -26,8 +26,6 @@ void main() {
         Routes.updatePassword,
         Routes.authCallback,
         Routes.profile,
-        Routes.policyVolleyref,
-        Routes.policyVolleyrefPl,
         Routes.devGallery,
         Routes.splash,
         '/matches/m1',

@@ -5,21 +5,21 @@
 ## File map
 
 ```
-routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, authCallback, profile, dashboard, league, match, publicLeague (S45, `/public/leagues/:leagueId`; `publicLeaguePath(id)`), policyVolleyref, policyVolleyrefPl, devGallery, splash; `leaguePath(id)` builds `/leagues/<id>` with the id encoded; `leagueTabPath(id, tab)` adds `?tab=`; `backPathFor(location)` is the one table of back targets (`/leagues/<id>` -> dashboard, else null; AppScaffold's back overlay is shown only for a non-null result); query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
+routes.dart     - abstract class Routes (path constants: landing, login, register, resetPassword, updatePassword, authCallback, profile, dashboard, league, match, publicLeague (S45, `/public/leagues/:leagueId`; `publicLeaguePath(id)`), devGallery, splash; `leaguePath(id)` builds `/leagues/<id>` with the id encoded; `leagueTabPath(id, tab)` adds `?tab=`; `backPathFor(location)` is the one table of back targets (`/leagues/<id>` -> dashboard, else null; AppScaffold's back overlay is shown only for a non-null result); query names tab, redirect, error); enum LeagueTab (?tab=teams|schedule|standings)
 app_router.dart - createRouter({refresh, redirect, enableDevGallery, localeController}): GoRouter with the full route table, /dashboard (DashboardPage, S19), /leagues/:leagueId (LeagueDetailPage, S21, tab from `?tab=`), /splash (SplashPage), /update-password (UpdatePasswordPage), /auth/callback (AuthCallbackPage, S15), NotFoundPage as errorBuilder; /dev/gallery registered only when enableDevGallery is true; RedirectFn typedef
 auth_guard.dart - pure functions: authRedirect(status, uri, flags, {recoveryPending}) (the S11 redirect rules: unknown -> /splash, protected -> /login?redirect=, signed-in auth pages -> /dashboard) and safeRedirectPath(raw) (open-redirect check for the redirect value, shared with S12)
 ```
 
 ## Who calls whom
 
-`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (`MatchPage` on `/matches/:matchId` since S43; currently `PlaceholderPage` for the policy pages, `LandingPage` on `/`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query; `RegisterPage` on `/register`, `ResetPasswordPage` on `/reset-password`, `ProfilePage` on `/profile` with the LocaleController from createRouter). The guard reads only the session and the flags, never Supabase.
+`lib/app.dart` calls `createRouter()` with `refresh: session` and `redirect: authRedirect(session.status, state.uri, flags, ...)`. Route builders create pages in `lib/pages/` (`MatchPage` on `/matches/:matchId` since S43; `LandingPage` on `/`, `SplashPage`, `LoginPage` on `/login`, which reads `redirect` and `error` from the query; `RegisterPage` on `/register`, `ResetPasswordPage` on `/reset-password`, `ProfilePage` on `/profile` with the LocaleController from createRouter). The guard reads only the session and the flags, never Supabase.
 
 ## Invariants
 
 - Paths keep the legacy shapes (`/matches/:matchId`, `/policies/volleyref/pl`): old shared links and QR codes must keep working. Do not rename a path.
 - Every route in the legacy table exists; `/api-test` and `/api/**` are not ported.
 - Adding a screen: replace the `PlaceholderPage` builder of its route in `app_router.dart`; do not add a second route for the same path. `Routes.matchPath(id)` builds `/matches/<id>` with the id encoded (S43).
-- The policy routes (`/policies/*`) are PlaceholderPages with `showTopBar: false` (S17); every other page shows the top bar.
+- The policy pages (`/policies/volleyref`, `/policies/volleyref/pl`) are static HTML in `web/policies/` (S67), served by Netlify before the SPA fallback; they have no Flutter route, so the app shows NotFoundPage for them (for example under `flutter run`). Every other page shows the top bar.
 - Redirects are UX only; RLS enforces access.
 - Protected: `/dashboard`, `/profile`, `/leagues/*`. Public: `/`, `/login`, `/register`, `/reset-password`, `/update-password`, `/auth/callback`, `/matches/*`, `/public/*` (S45), `/policies/*`. `/matches/*`, `/public/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` never wait for the session (no redirect at all). The callback waits for the session itself (S15).
 - Unknown session status redirects every other path to `/splash?redirect=<requested path>`; the splash resolves with the same rules once the status is known.

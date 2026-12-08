@@ -17,7 +17,6 @@ import '../pages/match/match_page.dart';
 import '../pages/not_found_page.dart';
 import '../pages/public/public_league_page.dart';
 import '../pages/profile/profile_page.dart';
-import '../pages/placeholder_page.dart';
 import '../pages/splash_page.dart';
 import 'routes.dart';
 
@@ -29,9 +28,9 @@ typedef RedirectFn = FutureOr<String?> Function(
 
 /// Builds the app router with the full legacy route table.
 ///
-/// Routes without a screen yet show a [PlaceholderPage]; feature specs replace the
-/// builder of their own route (the league page is S21). [refresh] re-runs [redirect] when it notifies
-/// (the auth session in S11). Unknown paths show [NotFoundPage].
+/// Every route has a screen. The policy pages (`/policies/volleyref*`) are static HTML files in
+/// `web/policies/` served before the app (S67), so they have no route here. [refresh] re-runs
+/// [redirect] when it notifies (the auth session in S11). Unknown paths show [NotFoundPage].
 ///
 /// [redirect] is the auth guard (`authRedirect`, S11), wired in `lib/app.dart`.
 ///
@@ -119,15 +118,6 @@ GoRouter createRouter({
         builder: (context, state) =>
             PublicLeaguePage(leagueId: state.pathParameters['leagueId']!),
       ),
-      // Policy pages have no top bar (S17).
-      _placeholder(Routes.policyVolleyref, showTopBar: false),
-      _placeholder(Routes.policyVolleyrefPl, showTopBar: false),
     ],
   );
 }
-
-GoRoute _placeholder(String path, {bool showTopBar = true}) => GoRoute(
-  path: path,
-  builder: (context, state) =>
-      PlaceholderPage(routeName: path, showTopBar: showTopBar),
-);

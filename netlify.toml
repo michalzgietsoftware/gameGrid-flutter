@@ -8,16 +8,24 @@
   # [[edge_functions]] blocks below.
   # edge_functions = "netlify/edge-functions"
 
-# ---- Static policy pages (spec S67): served before the SPA fallback, URLs unchanged (status 200, no redirect).
-# Uncomment when web/policies/ exists.
-# [[redirects]]
-#   from = "/policies/volleyref"
-#   to = "/policies/volleyref/index.html"
-#   status = 200
-# [[redirects]]
-#   from = "/policies/volleyref/pl"
-#   to = "/policies/volleyref/pl/index.html"
-#   status = 200
+# ---- Static policy pages (spec S67, decision 0001): served before the SPA fallback, URLs unchanged
+# (status 200, no redirect). The files live in web/policies/ and are copied into build/web/.
+[[redirects]]
+  from = "/policies/volleyref"
+  to = "/policies/volleyref/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/volleyref/"
+  to = "/policies/volleyref/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/volleyref/pl"
+  to = "/policies/volleyref/pl/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/volleyref/pl/"
+  to = "/policies/volleyref/pl/index.html"
+  status = 200
 
 # ---- SPA fallback: every other path is handled by go_router.
 [[redirects]]

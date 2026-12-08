@@ -301,13 +301,12 @@ void main() {
   });
 
   group('where the top bar is absent', () {
-    testWidgets('landing and policy pages have none, other pages have one', (
+    testWidgets('landing and 404 pages have none, other pages have one', (
       tester,
     ) async {
       for (final entry in {
         '/': false,
         '/policies/volleyref': false,
-        '/policies/volleyref/pl': false,
         '/dashboard': true,
       }.entries) {
         await _pumpAppRouter(tester, entry.key);
