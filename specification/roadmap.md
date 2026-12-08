@@ -177,10 +177,10 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 **Exit criteria:**
 
-- [ ] Add/edit/delete teams with frozen states; generate a double round robin: 4 teams -> 12 matches, 6 -> 30; schedule list with filters.
-- [ ] Generated pairings identical to the old algorithm for the same ordered team ids (test vectors).
-- [ ] Q-07 closed by the squashed migrations (pgTAP `supabase/tests/schedule_generation.test.sql`); S29 logo upload deferred to the Backlog.
-- [ ] Schedule window (S83, S84): the owner can choose start day, optional end day, playing weekdays and first-match time; a window that cannot hold all matches is rejected in the dialog with the minimum playing days needed.
+- [x] Add/edit/delete teams with frozen states; generate a double round robin: 4 teams -> 12 matches, 6 -> 30; schedule list with filters. Verified manually by the owner, 2026-12-08.
+- [x] Generated pairings identical to the old algorithm for the same ordered team ids (test vectors).
+- [x] Q-07 closed by the squashed migrations (pgTAP `supabase/tests/schedule_generation.test.sql`); S29 logo upload deferred to the Backlog.
+- [x] Schedule window (S83, S84): the owner can choose start day, optional end day, playing weekdays and first-match time; a window that cannot hold all matches is rejected in the dialog with the minimum playing days needed.
 
 ---
 
