@@ -21,7 +21,7 @@ v0.3.0  <- League management at parity: dashboard by status, create, detail shel
 v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (dates and weekdays).  (10 specs)
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (7 specs)
-v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend.  (7 specs)
+v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend, hand the match QR to the referee app.  (8 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), invitations by email, role management UI, one-time results, version handling.  (11 specs)
 v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; contract with the referee app (Supabase Auth only).  (6 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
@@ -245,6 +245,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S51 | Responsive layout and accessibility polish | `2026-12-06_1310-responsive-accessibility-polish.md` | Draft | deps: S40, S36, S27 |
 | S52 | Error handling, offline and session-expiry behaviour | `2026-12-06_1315-error-handling-offline-session-expiry.md` | Draft | deps: S10, S07 |
 | S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15 |
+| S85 | Referee app QR handoff and local run task | `2026-12-08_1000-referee-app-qr-handoff.md` | Draft | deps: S44; NEW: owner request 2026-12-08 (cross-project with refereeApp) |
 
 **Exit criteria:**
 

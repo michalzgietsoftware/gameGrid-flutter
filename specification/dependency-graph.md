@@ -86,6 +86,7 @@ flowchart LR
     S51["S51 Responsive layout and accessibility polish"]
     S52["S52 Error handling, offline and session-expiry behaviour"]
     S53["S53 Cutover: deployment, DNS, auth redirect URLs, rollback"]
+    S85["S85 Referee app QR handoff and local run task"]
   end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
@@ -246,6 +247,7 @@ flowchart LR
   S48 --> S50
   S49 --> S50
   S50 --> S53
+  S44 --> S85
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -292,7 +294,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
-| 10 | S50 (v0.7.0), S68 (v0.7.0) |
+| 10 | S50 (v0.7.0), S68 (v0.7.0), S85 (v0.7.0) |
 | 11 | S53 (v0.7.0) |
 | 12 | S54 (v0.8.0) |
 | 13 | S55 (v0.8.0) |
