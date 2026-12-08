@@ -18,7 +18,7 @@ v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app 
 v0.1.2  <- Version footer: every page shows the app version from the git tag of the built commit and the environment under test.  (1 spec)
 v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
 v0.3.0  <- League management at parity: dashboard by status, create, detail shell, lifecycle rules, archive/delete, plus a demo-data task for UI review.  (7 specs)
-v0.4.0  <- Teams and schedule at parity.  (8 specs)
+v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (dates and weekdays).  (10 specs)
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (7 specs)
 v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend.  (7 specs)
@@ -27,7 +27,7 @@ v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; cont
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-80 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+82 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -172,12 +172,15 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S31 | Schedule generation service and controller | `2026-12-06_1130-schedule-generation-service-and-controller.md` | Done | deps: S30, S25, S18 |
 | S32 | Generate-schedule button and locked states | `2026-12-06_1135-generate-schedule-button-and-locked-states.md` | Done | deps: S31, S26, S22 |
 | S33 | Match model, MatchService (read) and Schedule tab list | `2026-12-06_1140-match-model-and-schedule-list.md` | Done | deps: S25, S21, S07 |
+| S83 | Schedule window: configurable dates and weekdays (pure Dart) | `2026-12-08_0900-schedule-window-dates-domain.md` | Approved | deps: S30; NEW: owner request 2026-12-08 |
+| S84 | Schedule options dialog and service wiring | `2026-12-08_0910-schedule-options-dialog.md` | Approved | deps: S83, S31, S32; NEW: owner request 2026-12-08 |
 
 **Exit criteria:**
 
 - [ ] Add/edit/delete teams with frozen states; generate a double round robin: 4 teams -> 12 matches, 6 -> 30; schedule list with filters.
 - [ ] Generated pairings identical to the old algorithm for the same ordered team ids (test vectors).
 - [ ] Q-07 closed by the squashed migrations (pgTAP `supabase/tests/schedule_generation.test.sql`); S29 logo upload deferred to the Backlog.
+- [ ] Schedule window (S83, S84): the owner can choose start day, optional end day, playing weekdays and first-match time; a window that cannot hold all matches is rejected in the dialog with the minimum playing days needed.
 
 ---
 

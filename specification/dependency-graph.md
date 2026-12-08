@@ -54,6 +54,8 @@ flowchart LR
     S31["S31 Schedule generation service and controller"]
     S32["S32 Generate-schedule button and locked states"]
     S33["S33 Match model, MatchService (read) and Schedule tab list"]
+    S83["S83 Schedule window: configurable dates and weekdays (pure Dart)"]
+    S84["S84 Schedule options dialog and service wiring"]
   end
   subgraph v0_5_0["v0.5.0 Results & Standings"]
     S34["S34 Volleyball score validation (pure Dart port)"]
@@ -202,8 +204,12 @@ flowchart LR
   S27 --> S29
   S27 --> S51
   S30 --> S31
+  S30 --> S83
   S31 --> S32
   S31 --> S49
+  S31 --> S84
+  S32 --> S84
+  S83 --> S84
   S33 --> S35
   S33 --> S36
   S33 --> S39
@@ -278,13 +284,13 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 |---|---|
 | 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0) |
 | 1 | S02 (v0.1.0), S05 (v0.1.0), S06 (v0.1.0), S08 (v0.1.0), S30 (v0.4.0), S34 (v0.5.0), S73 (v0.1.0) |
-| 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1) |
+| 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1), S83 (v0.4.0) |
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2) |
 | 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0), S80 (v0.1.1) |
 | 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0) |
 | 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
-| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0) |
+| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
 | 10 | S50 (v0.7.0), S68 (v0.7.0) |
 | 11 | S53 (v0.7.0) |
