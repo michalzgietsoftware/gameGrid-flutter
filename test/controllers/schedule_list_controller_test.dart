@@ -314,4 +314,91 @@ void main() {
       },
     );
   });
+
+  group('refresh (S36 iteration 2)', () {
+    test('reloads without the loading state and keeps the filter', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      await controller.load();
+      controller.setFilter(_range(_day(7), _day(7)));
+      service.matches.add(_match('f', DateTime(2026, 12, 7, 21)));
+
+      final pending = controller.refresh();
+      expect(controller.state, ViewState.ready);
+      await pending;
+
+      expect(controller.all, hasLength(6));
+      expect(controller.filter!.start, _day(7));
+      expect(_ids(controller.visible), containsAll(['b', 'c', 'f']));
+    });
+
+    test('a failed refresh keeps the list and the state', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      await controller.load();
+
+      service.listError = const Network();
+      await controller.refresh();
+
+      expect(controller.state, ViewState.ready);
+      expect(controller.error, isNull);
+      expect(controller.all, hasLength(5));
+    });
+
+    test('refresh is a no-op while a load is in flight', () async {
+      final service = _HeldMatchService();
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      final load = controller.load();
+
+      await controller.refresh();
+      expect(service.calls, hasLength(1));
+
+      service.calls[0].complete(Ok([_match('old', DateTime(2026, 12, 6, 10))]));
+      await load;
+      expect(_ids(controller.all), ['old']);
+    });
+
+    test(
+      'a refresh that answers after a newer load started does not replace it',
+      () async {
+        final service = _HeldMatchService();
+        final controller = ScheduleListController(service, 'league-1');
+        addTearDown(controller.dispose);
+        final refresh = controller.refresh();
+        final load = controller.load();
+
+        service.calls[0].complete(
+          Ok([_match('refreshed', DateTime(2026, 12, 9, 10))]),
+        );
+        await refresh;
+        service.calls[1].complete(
+          Ok([_match('loaded', DateTime(2026, 12, 6, 10))]),
+        );
+        await load;
+
+        expect(_ids(controller.all), ['loaded']);
+      },
+    );
+
+    test('a failed refresh does not stop a load started after it', () async {
+      final service = _HeldMatchService();
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      final refresh = controller.refresh();
+      final load = controller.load();
+
+      service.calls[0].complete(const Err(Network()));
+      await refresh;
+      service.calls[1].complete(
+        Ok([_match('loaded', DateTime(2026, 12, 6, 10))]),
+      );
+      await load;
+
+      expect(controller.state, ViewState.ready);
+      expect(_ids(controller.all), ['loaded']);
+    });
+  });
 }

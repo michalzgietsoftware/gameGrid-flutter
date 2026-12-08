@@ -1170,6 +1170,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The number of sets won does not match the number of sets played.'**
   String get matchErrorCount;
+
+  /// Title of the set-by-set result dialog (S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Add match result'**
+  String get resultDialogTitle;
+
+  /// Label of set row {n} (1 to 5) in the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n}'**
+  String resultSet(int n);
+
+  /// Live count of filled set rows in the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 5 sets entered'**
+  String resultSetsEntered(int count);
+
+  /// Heading above the five set rows of the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Scores'**
+  String get resultScores;
+
+  /// Snackbar after a match result was saved (S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Match result saved successfully!'**
+  String get resultSaved;
+
+  /// Tooltip and label of the clear button of set {n} in the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear set {n}'**
+  String resultClearSet(int n);
+
+  /// Accessible label of the home score field of set {n}.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} home score'**
+  String resultSetHomeScore(int n);
+
+  /// Accessible label of the away score field of set {n}.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} away score'**
+  String resultSetAwayScore(int n);
+
+  /// Accessible label and tooltip of a schedule row without a result: opens the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Add result'**
+  String get resultActionAdd;
+
+  /// Accessible label and tooltip of a schedule row with a result: opens the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit result'**
+  String get resultActionEdit;
+
+  /// Info line in the result dialog when a team has won 3 sets and all set fields are locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear a set to edit'**
+  String get resultLockedHint;
 }
 
 class _AppLocalizationsDelegate

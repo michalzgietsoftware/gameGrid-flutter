@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../app_dependencies.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
@@ -8,6 +9,7 @@ import '../../controllers/schedule_list_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
+import 'add_result_dialog.dart';
 import 'match_row.dart';
 
 /// Schedule tab of the league page (S33): date-range filters, the match rows and the legend.
@@ -16,10 +18,40 @@ import 'match_row.dart';
 /// come from the controller; a filter that hides every match shows its own message. The filters are
 /// date fields that open the platform date picker, so they work with the keyboard too. The range
 /// bounds keep "from" at or before "to".
+///
+/// S36: with [canEnterResults] a row tap opens the set-by-set result dialog. After a saved result the
+/// tab refreshes its matches silently (filter and list kept) and calls [onResultSaved]; the page can
+/// hook standings refresh there (S41).
 class ScheduleTab extends StatelessWidget {
-  const ScheduleTab({super.key, required this.controller});
+  const ScheduleTab({
+    super.key,
+    required this.controller,
+    this.canEnterResults = false,
+    this.onResultSaved,
+  });
 
   final ScheduleListController controller;
+
+  /// Whether the league accepts results (see `LeagueRules.canEnterResults`).
+  final bool canEnterResults;
+
+  /// Called after a result was saved, once the matches have been reloaded.
+  final VoidCallback? onResultSaved;
+
+  /// Opens the result dialog of [match] and, when it saved, reloads the list.
+  Future<void> _enterResult(BuildContext context, Match match) async {
+    final saved = await showAddResultDialog(
+      context,
+      matches: Dependencies.of(context).matches,
+      leagueId: controller.leagueId,
+      match: match,
+    );
+    if (!saved || !context.mounted) return;
+    // Silent: the list stays on screen and the date filter is kept.
+    await controller.refresh();
+    if (!context.mounted) return;
+    onResultSaved?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +68,13 @@ class ScheduleTab extends StatelessWidget {
         }
         final range = controller.fullRange;
         if (range == null) return const _EmptySchedule();
-        return _Content(controller: controller, fullRange: range);
+        return _Content(
+          controller: controller,
+          fullRange: range,
+          onMatchTap: canEnterResults
+              ? (match) => _enterResult(context, match)
+              : null,
+        );
       },
     );
   }
@@ -59,10 +97,15 @@ class _EmptySchedule extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.controller, required this.fullRange});
+  const _Content({
+    required this.controller,
+    required this.fullRange,
+    required this.onMatchTap,
+  });
 
   final ScheduleListController controller;
   final DateTimeRange fullRange;
+  final ValueChanged<Match>? onMatchTap;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +166,7 @@ class _Content extends StatelessWidget {
                     ),
                   ),
                 )
-              : _MatchList(matches: visible),
+              : _MatchList(matches: visible, onMatchTap: onMatchTap),
         ),
       ],
     );
@@ -147,16 +190,23 @@ class _Content extends StatelessWidget {
 }
 
 class _MatchList extends StatelessWidget {
-  const _MatchList({required this.matches});
+  const _MatchList({required this.matches, required this.onMatchTap});
 
   final List<Match> matches;
+  final ValueChanged<Match>? onMatchTap;
 
   @override
   Widget build(BuildContext context) => ListView.separated(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
     itemCount: matches.length,
     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-    itemBuilder: (context, index) => MatchRow(match: matches[index]),
+    itemBuilder: (context, index) {
+      final match = matches[index];
+      return MatchRow(
+        match: match,
+        onTap: onMatchTap == null ? null : () => onMatchTap!(match),
+      );
+    },
   );
 }
 

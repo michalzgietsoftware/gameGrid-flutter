@@ -215,5 +215,16 @@
   "matchErrorTooFew": "Wypełnij co najmniej 3 sety.",
   "matchErrorNotFinished": "Mecz nie jest zakończony. Jedna drużyna musi wygrać 3 sety.",
   "matchErrorCount": "Liczba wygranych setów nie zgadza się z liczbą rozegranych.",
-  "conflictResultAlreadySubmitted": "Ten mecz ma już wynik i nie można go zmienić."
+  "conflictResultAlreadySubmitted": "Ten mecz ma już wynik i nie można go zmienić.",
+  "resultDialogTitle": "Dodaj wynik meczu",
+  "resultSet": "Set {n}",
+  "resultSetsEntered": "Wpisano {count} z 5 setów",
+  "resultScores": "Wyniki setów",
+  "resultSaved": "Wynik meczu zapisany!",
+  "resultClearSet": "Wyczyść set {n}",
+  "resultSetHomeScore": "Set {n}, wynik gospodarzy",
+  "resultSetAwayScore": "Set {n}, wynik gości",
+  "resultActionAdd": "Dodaj wynik",
+  "resultActionEdit": "Edytuj wynik",
+  "resultLockedHint": "Wyczyść set, aby edytować"
 }

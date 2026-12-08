@@ -113,4 +113,20 @@ void main() {
       }
     }
   }
+
+  group('canEnterResults (S36)', () {
+    for (final status in LeagueStatus.values) {
+      test('$status: allowed unless archived', () {
+        final rules = LeagueRules(_flags(lifecycle: true, deleteLeague: true));
+        final league = _league(status);
+        expect(rules.canEnterResults(league), isTrue);
+        expect(
+          rules.canEnterResults(
+            league.copyWith(archivedAt: DateTime.utc(2027, 1, 1)),
+          ),
+          isFalse,
+        );
+      });
+    }
+  });
 }

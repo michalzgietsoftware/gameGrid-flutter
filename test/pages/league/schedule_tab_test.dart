@@ -268,4 +268,85 @@ void main() {
       },
     );
   }
+
+  group('results (S36)', () {
+    /// Mounts the tab with [service] in the dependencies (the dialog saves through them).
+    Future<List<int>> pumpResults(
+      WidgetTester tester,
+      FakeMatchService service, {
+      required bool canEnterResults,
+    }) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final controller = ScheduleListController(service, 'league-1')..load();
+      addTearDown(controller.dispose);
+      final saves = <int>[];
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: ScheduleTab(
+            controller: controller,
+            canEnterResults: canEnterResults,
+            onResultSaved: () => saves.add(1),
+          ),
+        ),
+        deps: testAppDependencies(matches: service),
+      );
+      await tester.pumpAndSettle();
+      return saves;
+    }
+
+    testWidgets('a row tap opens the result dialog when results are allowed', (
+      tester,
+    ) async {
+      final service = FakeMatchService(matches: _fixtures());
+      await pumpResults(tester, service, canEnterResults: true);
+
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add match result'), findsOneWidget);
+      expect(find.text('Alpha vs Bravo'), findsOneWidget);
+    });
+
+    testWidgets('a row tap does nothing when results are not allowed', (
+      tester,
+    ) async {
+      final service = FakeMatchService(matches: _fixtures());
+      await pumpResults(tester, service, canEnterResults: false);
+
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add match result'), findsNothing);
+    });
+
+    testWidgets(
+      'a saved result refreshes the list silently, calls onResultSaved and shows the new score',
+      (tester) async {
+        final service = FakeMatchService(matches: _fixtures());
+        final saves = await pumpResults(tester, service, canEnterResults: true);
+        await tester.tap(find.text('Alpha'));
+        await tester.pumpAndSettle();
+
+        for (var n = 1; n <= 3; n++) {
+          await tester.enterText(find.byKey(ValueKey('set-$n-home')), '25');
+          await tester.pump();
+          await tester.enterText(find.byKey(ValueKey('set-$n-away')), '10');
+          await tester.pump();
+        }
+        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Add match result'), findsNothing);
+        expect(service.recorder.countOf('submitResult'), 1);
+        expect(service.recorder.countOf('listByLeague'), 2);
+        // The refresh keeps the list on screen: no loading state.
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.text('3:0'), findsOneWidget);
+        expect(saves, hasLength(1));
+      },
+    );
+  });
 }

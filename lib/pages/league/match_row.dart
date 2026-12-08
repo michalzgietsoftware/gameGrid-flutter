@@ -8,14 +8,19 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 
 /// One match on the Schedule tab (S33): local date and time, home team, score or "vs" (with the set
-/// list for a finished match), away team and the status pill. Row tap is wired by S36.
+/// list for a finished match), away team and the status pill. [onTap] opens the result dialog (S36);
+/// null leaves the row without a tap target. A tappable row shows an edit or add icon and is a
+/// button for screen readers ("Add result" or "Edit result").
 ///
 /// Date and time use the active locale. The layout holds at 320 dp: the header wraps, and the team
 /// names wrap inside their half of the row.
 class MatchRow extends StatelessWidget {
-  const MatchRow({super.key, required this.match});
+  const MatchRow({super.key, required this.match, this.onTap});
 
   final Match match;
+
+  /// Opens the result dialog for this match, or null when results cannot be entered.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -27,61 +32,76 @@ class MatchRow extends StatelessWidget {
     final hasResult =
         finished && match.homeScore != null && match.awayScore != null;
     final sets = match.setScores?.sets ?? const [];
+    final content = Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${DateFormat.yMMMEd(locale).format(when)}, '
+                '${DateFormat.Hm(locale).format(when)}',
+                style: theme.textTheme.bodyMedium,
+              ),
+              MatchStatusPill(match.status),
+              if (onTap != null)
+                ExcludeSemantics(
+                  child: Icon(
+                    hasResult ? Icons.edit_outlined : Icons.add,
+                    size: AppLayout.feedbackIconSize / 2,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(child: _TeamSide(team: match.homeTeam, alignEnd: false)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Text(
+                  hasResult
+                      ? '${match.homeScore}:${match.awayScore}'
+                      : l10n.matchVs,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Expanded(child: _TeamSide(team: match.awayTeam, alignEnd: true)),
+            ],
+          ),
+          if (hasResult && sets.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              sets.map((set) => '${set.home}:${set.away}').join(', '),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ],
+      ),
+    );
+    final tap = onTap;
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  '${DateFormat.yMMMEd(locale).format(when)}, '
-                  '${DateFormat.Hm(locale).format(when)}',
-                  style: theme.textTheme.bodyMedium,
+      child: tap == null
+          ? content
+          : Semantics(
+              button: true,
+              label: hasResult ? l10n.resultActionEdit : l10n.resultActionAdd,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(
+                  AppComponentTokens.surfaceRadius,
                 ),
-                MatchStatusPill(match.status),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: _TeamSide(team: match.homeTeam, alignEnd: false),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  child: Text(
-                    hasResult
-                        ? '${match.homeScore}:${match.awayScore}'
-                        : l10n.matchVs,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: _TeamSide(team: match.awayTeam, alignEnd: true),
-                ),
-              ],
-            ),
-            if (hasResult && sets.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                sets.map((set) => '${set.home}:${set.away}').join(', '),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
+                onTap: tap,
+                child: content,
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
   }
 }

@@ -22,6 +22,10 @@ class LeagueRules {
   bool canGenerateSchedule(League league, int teamCount) =>
       canModifyTeams(league) && teamCount >= 4;
 
+  /// Match results may be entered or corrected (S36): any match of a league that is not archived.
+  /// Legacy DLG-ADD-RESULT opens for every match, FINISHED ones included (overwrite policy is S35).
+  bool canEnterResults(League league) => league.archivedAt == null;
+
   /// The league may be deleted: PLANNED and the `league.deleteLeague` flag is on.
   bool canDelete(League league) => canDeleteStatus(league.status);
 

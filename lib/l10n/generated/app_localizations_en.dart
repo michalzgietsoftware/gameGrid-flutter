@@ -643,4 +643,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matchErrorCount =>
       'The number of sets won does not match the number of sets played.';
+
+  @override
+  String get resultDialogTitle => 'Add match result';
+
+  @override
+  String resultSet(int n) {
+    return 'Set $n';
+  }
+
+  @override
+  String resultSetsEntered(int count) {
+    return '$count of 5 sets entered';
+  }
+
+  @override
+  String get resultScores => 'Set Scores';
+
+  @override
+  String get resultSaved => 'Match result saved successfully!';
+
+  @override
+  String resultClearSet(int n) {
+    return 'Clear set $n';
+  }
+
+  @override
+  String resultSetHomeScore(int n) {
+    return 'Set $n home score';
+  }
+
+  @override
+  String resultSetAwayScore(int n) {
+    return 'Set $n away score';
+  }
+
+  @override
+  String get resultActionAdd => 'Add result';
+
+  @override
+  String get resultActionEdit => 'Edit result';
+
+  @override
+  String get resultLockedHint => 'Clear a set to edit';
 }

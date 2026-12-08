@@ -186,7 +186,11 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
                 onDelete: (team) =>
                     showDeleteTeamDialog(context, teams: _teams, team: team),
               ),
-              ScheduleTab(controller: _scheduleList),
+              ScheduleTab(
+                controller: _scheduleList,
+                canEnterResults: LeagueRules(deps.flags)
+                    .canEnterResults(league),
+              ),
               LeagueStandingsTab(controller: _controller),
             ],
           ),

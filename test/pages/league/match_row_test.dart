@@ -171,4 +171,58 @@ void main() {
       });
     }
   });
+
+  group('result tap (S36)', () {
+    testWidgets('a tappable scheduled row is a button labelled Add result', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [MatchRow(match: _match(), onTap: () => taps++)],
+          ),
+        ),
+        deps: testAppDependencies(),
+      );
+
+      expect(find.bySemanticsLabel(RegExp('Add result')), findsOneWidget);
+      await tester.tap(find.text('Red Hawks'));
+      expect(taps, 1);
+    });
+
+    testWidgets('a finished row is labelled Edit result', (tester) async {
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [
+              MatchRow(
+                match: _match(
+                  status: MatchStatus.finished,
+                  homeScore: 2,
+                  awayScore: 1,
+                  setScores: _threeSets,
+                ),
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+        deps: testAppDependencies(),
+      );
+
+      expect(find.bySemanticsLabel(RegExp('Edit result')), findsOneWidget);
+    });
+
+    testWidgets('a row without onTap has no button and no result label', (
+      tester,
+    ) async {
+      await _pumpRow(tester, _match());
+
+      expect(find.bySemanticsLabel(RegExp('Add result')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Edit result')), findsNothing);
+    });
+  });
 }

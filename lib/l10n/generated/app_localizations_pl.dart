@@ -651,4 +651,47 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get matchErrorCount =>
       'Liczba wygranych setów nie zgadza się z liczbą rozegranych.';
+
+  @override
+  String get resultDialogTitle => 'Dodaj wynik meczu';
+
+  @override
+  String resultSet(int n) {
+    return 'Set $n';
+  }
+
+  @override
+  String resultSetsEntered(int count) {
+    return 'Wpisano $count z 5 setów';
+  }
+
+  @override
+  String get resultScores => 'Wyniki setów';
+
+  @override
+  String get resultSaved => 'Wynik meczu zapisany!';
+
+  @override
+  String resultClearSet(int n) {
+    return 'Wyczyść set $n';
+  }
+
+  @override
+  String resultSetHomeScore(int n) {
+    return 'Set $n, wynik gospodarzy';
+  }
+
+  @override
+  String resultSetAwayScore(int n) {
+    return 'Set $n, wynik gości';
+  }
+
+  @override
+  String get resultActionAdd => 'Dodaj wynik';
+
+  @override
+  String get resultActionEdit => 'Edytuj wynik';
+
+  @override
+  String get resultLockedHint => 'Wyczyść set, aby edytować';
 }

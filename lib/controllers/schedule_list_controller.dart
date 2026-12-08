@@ -73,6 +73,22 @@ class ScheduleListController extends ChangeNotifier with LoadableController {
     notifyListeners();
   }
 
+  /// Silent reload after a change made elsewhere (a saved result, S36): no loading state, keeps the
+  /// filter and the list on screen, and keeps the list when the fetch fails. It does nothing while a
+  /// load is in flight. The token moves only when the refresh succeeds, and a load that started
+  /// meanwhile wins over the refreshed data.
+  Future<void> refresh() async {
+    if (state == ViewState.loading) return;
+    final started = _loadToken;
+    final result = await _service.listByLeague(leagueId);
+    if (started != _loadToken) return;
+    if (result case Ok<List<Match>>(:final value)) {
+      _loadToken++;
+      _matches = value;
+      notifyListeners();
+    }
+  }
+
   Future<Result<void>> _fetch(int token) async {
     final result = await _service.listByLeague(leagueId);
     return switch (result) {
