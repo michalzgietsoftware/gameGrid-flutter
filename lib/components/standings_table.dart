@@ -9,10 +9,10 @@ import 'breakpoints.dart';
 /// The rank is the 1-based position in [rows] (ranks are unique, see S39).
 ///
 /// The rank and team cells are pinned on narrow screens: only the numeric columns scroll
-/// horizontally. The whole table scrolls vertically. On wide screens the team column takes the free
-/// width and nothing scrolls. Every row has one height that grows with the text scale (so a team
-/// name can wrap to two lines), and the pinned part and the numeric part use the same height, so
-/// they stay aligned.
+/// horizontally. The whole table scrolls vertically (always, so a parent RefreshIndicator works).
+/// On wide screens the team column takes the free width and nothing scrolls. Every row has one
+/// height that grows with the text scale (so a team name can wrap to two lines), and the pinned
+/// part and the numeric part use the same height, so they stay aligned.
 ///
 /// Header cells show the abbreviation with a [Tooltip] and a [Semantics] label with the full name
 /// (Matches, Wins, ...). No team logos. Numbers use tabular figures. Odd rows get the surface
@@ -168,7 +168,9 @@ class StandingsTable extends StatelessWidget {
             ),
           );
 
+    // Always scrollable: a short table still takes the overscroll that pull to refresh needs.
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [pinnedColumn, numericPart],

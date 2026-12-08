@@ -64,6 +64,14 @@ class ScheduleListController extends ChangeNotifier with LoadableController {
     return run(() => _fetch(token));
   }
 
+  /// Drops the chosen range, so [filter] is [fullRange] again. The page calls it after a schedule
+  /// was generated: the old range may not match the new matches (S41).
+  void clearFilter() {
+    if (_chosenFilter == null) return;
+    _chosenFilter = null;
+    notifyListeners();
+  }
+
   /// Sets the date range. Only the local days of [range] matter; the times are ignored.
   void setFilter(DateTimeRange range) {
     _chosenFilter = DateTimeRange(

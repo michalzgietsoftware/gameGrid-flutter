@@ -10,8 +10,6 @@ import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
-import 'package:game_grid/models/match.dart';
-import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/league/league_header.dart';
 import 'package:game_grid/pages/league/standings_tab.dart';
@@ -488,94 +486,5 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-  });
-
-  group('standings fetch on tab entry (S40)', () {
-    /// Standings read the FINISHED matches; the schedule reads every match.
-    int standingsFetches(FakeMatchService matches) => matches.recorder.calls
-        .where(
-          (c) =>
-              c.method == 'listByLeague' && c.args[1] == MatchStatus.finished,
-        )
-        .length;
-
-    FakeTeamService teamsFake() => FakeTeamService(
-      teams: [Team(id: 'a', leagueId: 'l1', name: 'Aces')],
-    );
-
-    testWidgets('Teams -> Standings fetches once more, without a spinner', (
-      tester,
-    ) async {
-      final matches = FakeMatchService();
-      await _pump(
-        tester,
-        location: '/leagues/l1?tab=teams',
-        teams: teamsFake(),
-        matches: matches,
-      );
-      // The page loads the standings on mount, whichever tab is shown.
-      expect(standingsFetches(matches), 1);
-
-      await tester.tap(_tab('Standings'));
-      await tester.pump();
-
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      await tester.pumpAndSettle();
-      expect(standingsFetches(matches), 2);
-    });
-
-    testWidgets('starting on ?tab=standings fetches once', (tester) async {
-      final matches = FakeMatchService();
-      await _pump(
-        tester,
-        location: '/leagues/l1?tab=standings',
-        teams: teamsFake(),
-        matches: matches,
-      );
-
-      expect(standingsFetches(matches), 1);
-    });
-
-    testWidgets(
-      'Teams -> Standings -> Teams -> Standings adds one fetch per entry',
-      (tester) async {
-        final matches = FakeMatchService();
-        await _pump(
-          tester,
-          location: '/leagues/l1?tab=teams',
-          teams: teamsFake(),
-          matches: matches,
-        );
-
-        await tester.tap(_tab('Standings'));
-        await tester.pumpAndSettle();
-        expect(standingsFetches(matches), 2);
-
-        await tester.tap(_tab('Teams'));
-        await tester.pumpAndSettle();
-        expect(standingsFetches(matches), 2);
-
-        await tester.tap(_tab('Standings'));
-        await tester.pumpAndSettle();
-        expect(standingsFetches(matches), 3);
-      },
-    );
-
-    testWidgets('re-selecting the Standings tab does not fetch', (
-      tester,
-    ) async {
-      final matches = FakeMatchService();
-      await _pump(
-        tester,
-        location: '/leagues/l1?tab=standings',
-        teams: teamsFake(),
-        matches: matches,
-      );
-
-      await tester.tap(_tab('Standings'));
-      await tester.pumpAndSettle();
-
-      expect(standingsFetches(matches), 1);
-    });
   });
 }

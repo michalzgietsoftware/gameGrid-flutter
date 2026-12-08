@@ -148,12 +148,47 @@ void main() {
       controller.dispose();
     });
 
-    test('failed reload shows the error and clears the league', () async {
-      final fake = FakeLeagueService(leagues: [_league('l1')]);
+    test('failed reload keeps the loaded league and the ready state', () async {
+      final fake = FakeLeagueService(leagues: [_league('l1', name: 'Kept')]);
       final controller = LeagueDetailController(fake, 'l1');
       await controller.load();
 
       fake.getMineError = const Network();
+      await controller.reload();
+
+      expect(controller.state, ViewState.ready);
+      expect(controller.error, isNull);
+      expect(controller.league?.name, 'Kept');
+      expect(controller.refreshError, isA<Network>());
+
+      fake.getMineError = null;
+      await controller.reload();
+      expect(controller.refreshError, isNull);
+      controller.dispose();
+    });
+
+    test(
+      'reload that finds the league gone clears it and shows NotFound',
+      () async {
+        final fake = FakeLeagueService(leagues: [_league('l1')]);
+        final controller = LeagueDetailController(fake, 'l1');
+        await controller.load();
+
+        fake.getMineError = const NotFound();
+        await controller.reload();
+
+        expect(controller.state, ViewState.error);
+        expect(controller.error, isA<NotFound>());
+        expect(controller.league, isNull);
+        controller.dispose();
+      },
+    );
+
+    test('reload without a loaded league fails like a load', () async {
+      final fake = FakeLeagueService(leagues: [_league('l1')])
+        ..getMineError = const Network();
+      final controller = LeagueDetailController(fake, 'l1');
+
       await controller.reload();
 
       expect(controller.state, ViewState.error);

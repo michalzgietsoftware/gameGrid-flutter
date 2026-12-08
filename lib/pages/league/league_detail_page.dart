@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +9,7 @@ import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
+import '../../controllers/league_revision.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
 import '../../controllers/standings_controller.dart';
@@ -15,6 +18,7 @@ import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/league_rules.dart';
 import '../../models/league.dart';
+import '../../models/team.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
@@ -57,6 +61,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late ScheduleController _schedule;
   late ScheduleListController _scheduleList;
   late StandingsController _standings;
+  late LeagueRevision _revision;
   late final TabController _tabs;
   late int _shownTab;
 
@@ -81,6 +86,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _schedule = ScheduleController(Dependencies.of(context).schedule);
     _scheduleList = _createScheduleList();
     _standings = _createStandings();
+    _revision = _createRevision();
   }
 
   @override
@@ -93,11 +99,13 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       _schedule.dispose();
       _scheduleList.dispose();
       _standings.dispose();
+      _revision.dispose();
       _controller = _createController();
       _teams = _createTeams();
       _schedule = ScheduleController(Dependencies.of(context).schedule);
       _scheduleList = _createScheduleList();
       _standings = _createStandings();
+      _revision = _createRevision();
       // The new controller loads on mount; the tab entry check starts from the current tab.
       _shownTab = widget.tab.index;
     }
@@ -119,6 +127,11 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       ..load();
   }
 
+  /// The changes of this league (S41). The listeners refresh the standings, the schedule list and
+  /// the league header; none of them bumps it.
+  LeagueRevision _createRevision() =>
+      LeagueRevision()..addListener(_onLeagueChanged);
+
   ScheduleListController _createScheduleList() =>
       ScheduleListController(Dependencies.of(context).matches, widget.leagueId)
         ..load();
@@ -137,19 +150,56 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     context.go(Routes.leagueTabPath(widget.leagueId, tab));
   }
 
-  /// Silent reload of the standings. Entering the tab calls it; S41 calls it after a result is saved.
+  /// Silent reload of the standings. Entering the tab calls it, and so does a league change (S41).
   void _refreshStandings() => _standings.refresh();
 
-  /// After a schedule was generated (S32): show the Schedule tab, reload its matches and refresh the
-  /// league, whose status may have changed.
+  /// A result was saved, a schedule generated or a team changed (S41). Each listener refreshes
+  /// once: the standings and the schedule list silently, the league header (its status may have
+  /// changed). The refreshes do not bump the revision, so this never loops.
+  void _onLeagueChanged() {
+    _refreshStandings();
+    // A silent refresh keeps the error state, so a failed schedule load is retried in full.
+    if (_scheduleList.state == ViewState.error) {
+      unawaited(_scheduleList.load());
+    } else {
+      unawaited(_scheduleList.refresh());
+    }
+    unawaited(_controller.reload());
+  }
+
+  /// The team dialogs complete with true when a team was saved or deleted; the page bumps the
+  /// revision. `mounted` is checked because the page may have gone while the dialog was open.
+  Future<void> _addTeam() async {
+    final saved = await showTeamDialog(context, teams: _teams);
+    if (saved && mounted) _revision.bump();
+  }
+
+  Future<void> _editTeam(Team team) async {
+    final saved = await showTeamDialog(context, teams: _teams, team: team);
+    if (saved && mounted) _revision.bump();
+  }
+
+  Future<void> _deleteTeam(Team team) async {
+    final deleted = await showDeleteTeamDialog(
+      context,
+      teams: _teams,
+      team: team,
+    );
+    if (deleted && mounted) _revision.bump();
+  }
+
+  /// After a schedule was generated (S32): show the Schedule tab, then the league changed (the
+  /// schedule, the table and the status).
   void _onScheduleCreated() {
     context.go(Routes.leagueTabPath(widget.leagueId, LeagueTab.schedule));
-    _scheduleList.load();
-    _controller.reload();
+    // The old date range may not fit the new matches: the list falls back to the full range.
+    _scheduleList.clearFilter();
+    _revision.bump();
   }
 
   @override
   void dispose() {
+    _revision.dispose();
     _tabs.dispose();
     _teams.dispose();
     _schedule.dispose();
@@ -208,16 +258,15 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
                 rules: LeagueRules(deps.flags),
                 schedule: _schedule,
                 onScheduleCreated: _onScheduleCreated,
-                onAdd: () => showTeamDialog(context, teams: _teams),
-                onEdit: (team) =>
-                    showTeamDialog(context, teams: _teams, team: team),
-                onDelete: (team) =>
-                    showDeleteTeamDialog(context, teams: _teams, team: team),
+                onAdd: _addTeam,
+                onEdit: _editTeam,
+                onDelete: _deleteTeam,
               ),
               ScheduleTab(
                 controller: _scheduleList,
                 canEnterResults: LeagueRules(deps.flags)
                     .canEnterResults(league),
+                onResultSaved: _revision.bump,
               ),
               StandingsTab(controller: _standings),
             ],

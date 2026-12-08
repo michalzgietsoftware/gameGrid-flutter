@@ -315,6 +315,56 @@ void main() {
     );
   });
 
+  group('clearFilter (S41)', () {
+    test('drops the chosen range: filter is the full range again', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      await controller.load();
+      final full = controller.fullRange;
+      controller.setFilter(_range(_day(7), _day(7)));
+
+      controller.clearFilter();
+
+      expect(controller.filter, full);
+      expect(_ids(controller.visible), ['a', 'b', 'c', 'd', 'e']);
+    });
+
+    test('notifies once, and not when no range was chosen', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      await controller.load();
+      var notified = 0;
+      controller.addListener(() => notified++);
+
+      controller.clearFilter();
+      expect(notified, 0);
+
+      controller.setFilter(_range(_day(7), _day(7)));
+      expect(notified, 1);
+      controller.clearFilter();
+      expect(notified, 2);
+    });
+
+    test('a silent refresh after clearFilter recomputes the range', () async {
+      final service = FakeMatchService(matches: _schedule());
+      final controller = ScheduleListController(service, 'league-1');
+      addTearDown(controller.dispose);
+      await controller.load();
+      controller.setFilter(_range(_day(7), _day(7)));
+      service.matches
+        ..clear()
+        ..add(_match('x', DateTime(2027, 1, 10, 12)));
+
+      controller.clearFilter();
+      await controller.refresh();
+
+      expect(_ids(controller.visible), ['x']);
+      expect(controller.filter!.start, DateTime(2027, 1, 10));
+    });
+  });
+
   group('refresh (S36 iteration 2)', () {
     test('reloads without the loading state and keeps the filter', () async {
       final service = FakeMatchService(matches: _schedule());

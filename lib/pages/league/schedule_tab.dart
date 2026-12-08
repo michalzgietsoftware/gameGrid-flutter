@@ -20,8 +20,9 @@ import 'match_row.dart';
 /// bounds keep "from" at or before "to".
 ///
 /// S36: with [canEnterResults] a row tap opens the set-by-set result dialog. After a saved result the
-/// tab refreshes its matches silently (filter and list kept) and calls [onResultSaved]; the page can
-/// hook standings refresh there (S41).
+/// list is refreshed silently (filter and list kept). With [onResultSaved] (S41) the tab only calls
+/// the hook and the owner refreshes the list (the page bumps `LeagueRevision`, which refreshes this
+/// list once); without it the tab refreshes itself.
 class ScheduleTab extends StatelessWidget {
   const ScheduleTab({
     super.key,
@@ -35,7 +36,8 @@ class ScheduleTab extends StatelessWidget {
   /// Whether the league accepts results (see `LeagueRules.canEnterResults`).
   final bool canEnterResults;
 
-  /// Called after a result was saved, once the matches have been reloaded.
+  /// Called after a result was saved. When set, the owner is responsible for refreshing [controller]
+  /// (no second fetch here); when null the tab refreshes its own list before the call.
   final VoidCallback? onResultSaved;
 
   /// Opens the result dialog of [match] and, when it saved, reloads the list.
@@ -47,10 +49,13 @@ class ScheduleTab extends StatelessWidget {
       match: match,
     );
     if (!saved || !context.mounted) return;
+    final onSaved = onResultSaved;
+    if (onSaved != null) {
+      onSaved();
+      return;
+    }
     // Silent: the list stays on screen and the date filter is kept.
     await controller.refresh();
-    if (!context.mounted) return;
-    onResultSaved?.call();
   }
 
   @override
@@ -155,18 +160,13 @@ class _Content extends StatelessWidget {
         const _Legend(),
         const SizedBox(height: AppSpacing.sm),
         Expanded(
-          child: visible.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      l10n.scheduleNoMatchesInRange,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  ),
-                )
-              : _MatchList(matches: visible, onMatchTap: onMatchTap),
+          // Pull to refresh reloads the matches silently; the filter stays.
+          child: RefreshIndicator(
+            onRefresh: controller.refresh,
+            child: visible.isEmpty
+                ? _NoMatchesInRange(text: l10n.scheduleNoMatchesInRange)
+                : _MatchList(matches: visible, onMatchTap: onMatchTap),
+          ),
         ),
       ],
     );
@@ -189,6 +189,35 @@ class _Content extends StatelessWidget {
   }
 }
 
+/// The filter hides every match. A scrollable fills the area, so pull to refresh still works.
+class _NoMatchesInRange extends StatelessWidget {
+  const _NoMatchesInRange({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(
+          height: constraints.maxHeight,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _MatchList extends StatelessWidget {
   const _MatchList({required this.matches, required this.onMatchTap});
 
@@ -197,6 +226,7 @@ class _MatchList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView.separated(
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
     itemCount: matches.length,
     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),

@@ -128,7 +128,8 @@ void main() {
       expect(_selectedTab(tester), 1);
       expect(find.byType(ScheduleTab), findsOneWidget);
       expect(leagues.recorder.countOf('getMine'), loadsBefore + 1);
-      expect(matches.recorder.countOf('listByLeague'), matchLoadsBefore + 1);
+      // The schedule list and the standings each refresh once (S41 revision).
+      expect(matches.recorder.countOf('listByLeague'), matchLoadsBefore + 2);
     },
   );
 

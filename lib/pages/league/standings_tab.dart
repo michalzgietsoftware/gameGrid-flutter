@@ -11,10 +11,11 @@ import '../../l10n/generated/app_localizations.dart';
 /// Standings tab of the league page (S40): the table of [controller]'s rows, or its loading, error
 /// (with retry) and empty states.
 ///
-/// The page creates and loads the controller. The tab only reads it. A live region announces the
-/// result once per load (the loaded count, or the empty text), through a hidden node for the table
-/// and the visible text for the empty state. A muted notice tells the user when finished matches
-/// were left out because their final score is not legal (`skippedMatches`).
+/// The page creates and loads the controller. The tab only reads it, and pull to refresh calls its
+/// silent refresh. A live region announces the result once per load (the loaded count, or the empty
+/// text), through a hidden node for the table and the visible text for the empty state. A muted
+/// notice tells the user when finished matches were left out because their final score is not legal
+/// (`skippedMatches`).
 class StandingsTab extends StatelessWidget {
   const StandingsTab({super.key, required this.controller});
 
@@ -67,7 +68,13 @@ class StandingsTab extends StatelessWidget {
               _SkippedNotice(count: skipped),
             ],
             const SizedBox(height: AppSpacing.sm),
-            Expanded(child: StandingsTable(rows: rows)),
+            // Pull to refresh reloads the table silently; the rows stay until the fetch lands.
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: controller.refresh,
+                child: StandingsTable(rows: rows),
+              ),
+            ),
           ],
         );
       },

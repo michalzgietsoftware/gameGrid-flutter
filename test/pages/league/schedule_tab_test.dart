@@ -275,6 +275,7 @@ void main() {
       WidgetTester tester,
       FakeMatchService service, {
       required bool canEnterResults,
+      bool withHook = true,
     }) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
@@ -288,7 +289,7 @@ void main() {
           body: ScheduleTab(
             controller: controller,
             canEnterResults: canEnterResults,
-            onResultSaved: () => saves.add(1),
+            onResultSaved: withHook ? () => saves.add(1) : null,
           ),
         ),
         deps: testAppDependencies(matches: service),
@@ -322,31 +323,65 @@ void main() {
       expect(find.text('Add match result'), findsNothing);
     });
 
+    Future<void> saveThreeSets(WidgetTester tester) async {
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      for (var n = 1; n <= 3; n++) {
+        await tester.enterText(find.byKey(ValueKey('set-$n-home')), '25');
+        await tester.pump();
+        await tester.enterText(find.byKey(ValueKey('set-$n-away')), '10');
+        await tester.pump();
+      }
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets(
-      'a saved result refreshes the list silently, calls onResultSaved and shows the new score',
+      'with onResultSaved the owner refreshes the list: the tab only calls the hook',
       (tester) async {
         final service = FakeMatchService(matches: _fixtures());
         final saves = await pumpResults(tester, service, canEnterResults: true);
-        await tester.tap(find.text('Alpha'));
-        await tester.pumpAndSettle();
-
-        for (var n = 1; n <= 3; n++) {
-          await tester.enterText(find.byKey(ValueKey('set-$n-home')), '25');
-          await tester.pump();
-          await tester.enterText(find.byKey(ValueKey('set-$n-away')), '10');
-          await tester.pump();
-        }
-        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-        await tester.pumpAndSettle();
+        await saveThreeSets(tester);
 
         expect(find.text('Add match result'), findsNothing);
         expect(service.recorder.countOf('submitResult'), 1);
+        // No fetch from the tab itself: the page refreshes the list once through the revision.
+        expect(service.recorder.countOf('listByLeague'), 1);
+        expect(saves, hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'without onResultSaved a saved result refreshes the list silently and shows the new score',
+      (tester) async {
+        final service = FakeMatchService(matches: _fixtures());
+        final saves = await pumpResults(
+          tester,
+          service,
+          canEnterResults: true,
+          withHook: false,
+        );
+        await saveThreeSets(tester);
+
+        expect(find.text('Add match result'), findsNothing);
         expect(service.recorder.countOf('listByLeague'), 2);
         // The refresh keeps the list on screen: no loading state.
         expect(find.byType(CircularProgressIndicator), findsNothing);
         expect(find.text('3:0'), findsOneWidget);
-        expect(saves, hasLength(1));
+        expect(saves, isEmpty);
       },
     );
+
+    testWidgets('pull to refresh reloads the list once', (tester) async {
+      final service = FakeMatchService(matches: _fixtures());
+      await pumpResults(tester, service, canEnterResults: false);
+      final before = service.recorder.countOf('listByLeague');
+
+      await tester.fling(find.text('Alpha'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(service.recorder.countOf('listByLeague'), before + 1);
+      expect(find.text('Alpha'), findsOneWidget);
+    });
   });
 }
