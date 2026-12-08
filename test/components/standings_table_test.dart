@@ -87,13 +87,36 @@ void main() {
     await pumpTable(tester, sample, size: const Size(320, 640));
 
     expectNoLayoutErrors(tester);
-    for (final label in ['#', 'Team', 'M', 'W', 'L', 'Pts', 'SW', 'SL']) {
+    for (final label in ['#', 'Team', 'M', 'W', 'L', 'SW', 'SL', 'Pts']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(find.text('Aces'), findsOneWidget);
     expect(find.text('Blue Bears'), findsOneWidget);
     expect(find.text('Pts'), findsOneWidget);
     expect(find.text('9'), findsWidgets);
+  });
+
+  testWidgets('Pts is the last column and its values are bold', (tester) async {
+    await pumpTable(tester, [
+      row('x', 'Xeno', points: 11, setsWon: 5, setsLost: 2),
+    ], size: const Size(1200, 900));
+
+    expectNoLayoutErrors(tester);
+    final pts = tester.getTopLeft(find.text('Pts'));
+    final sl = tester.getTopLeft(find.text('SL'));
+    expect(pts.dx, greaterThan(sl.dx));
+    expect(
+      tester.widget<Text>(find.text('11')).style?.fontWeight,
+      FontWeight.bold,
+    );
+    expect(
+      tester.widget<Text>(find.text('5')).style?.fontWeight,
+      isNot(FontWeight.bold),
+    );
+    expect(
+      tester.widget<Text>(find.text('Pts')).style?.fontWeight,
+      FontWeight.bold,
+    );
   });
 
   testWidgets('no overflow at 320 dp with text scale 2.0', (tester) async {

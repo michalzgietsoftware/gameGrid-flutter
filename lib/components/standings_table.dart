@@ -5,7 +5,7 @@ import '../domain/standings/standing_row.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'breakpoints.dart';
 
-/// Standings table (S40): columns #, Team, M, W, L, Pts, SW, SL for [rows], already in table order.
+/// Standings table (S40): columns #, Team, M, W, L, SW, SL, Pts for [rows], already in table order.
 /// The rank is the 1-based position in [rows] (ranks are unique, see S39).
 ///
 /// The rank and team cells are pinned on narrow screens: only the numeric columns scroll
@@ -88,11 +88,6 @@ class StandingsTable extends StatelessWidget {
         value: (r) => r.losses,
       ),
       _NumberColumn(
-        abbreviation: l10n.standingsPoints,
-        fullName: l10n.standingsPointsFull,
-        value: (r) => r.points,
-      ),
-      _NumberColumn(
         abbreviation: l10n.standingsSetsWon,
         fullName: l10n.standingsSetsWonFull,
         value: (r) => r.setsWon,
@@ -101,6 +96,12 @@ class StandingsTable extends StatelessWidget {
         abbreviation: l10n.standingsSetsLost,
         fullName: l10n.standingsSetsLostFull,
         value: (r) => r.setsLost,
+      ),
+      _NumberColumn(
+        abbreviation: l10n.standingsPoints,
+        fullName: l10n.standingsPointsFull,
+        value: (r) => r.points,
+        bold: true,
       ),
     ];
     final numbers = Column(
@@ -135,6 +136,7 @@ class StandingsTable extends StatelessWidget {
                   child: Text(
                     '${column.value(rows[i])}',
                     style: style.copyWith(
+                      fontWeight: column.bold ? FontWeight.bold : null,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -274,11 +276,13 @@ class _NumberColumn {
     required this.abbreviation,
     required this.fullName,
     required this.value,
+    this.bold = false,
   });
 
   final String abbreviation;
   final String fullName;
   final int Function(StandingRow row) value;
+  final bool bold;
 }
 
 /// One cell of a numeric column, centred.

@@ -203,10 +203,10 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 **Exit criteria:**
 
-- [ ] Set-by-set result entry rejects exactly what the old validator/trigger rejected; saving updates standings and (via trigger) league status.
-- [ ] Standings numbers and order equal the old SQL view for the same data (S49 parity test).
-- [ ] Q-05 step 1 applied (overwrite flag + audit log S70); S71 lifecycle edge cases fixed; S41 refresh is revision-based only.
-- [ ] League status shown in the app matches the DB status after schedule generation and results (verified manually against local Supabase; moved from v0.3.0).
+- [x] Set-by-set result entry rejects exactly what the old validator/trigger rejected; saving updates standings and (via trigger) league status.
+- [ ] Standings numbers and order equal the old SQL view for the same data (S49 parity test). Deferred: S49 is in a later release; owner confirmed standings by manual check.
+- [x] Q-05 step 1 applied (overwrite flag + audit log S70); S71 lifecycle edge cases fixed; S41 refresh is revision-based only.
+- [x] League status shown in the app matches the DB status after schedule generation and results (verified manually against local Supabase; moved from v0.3.0).
 
 ---
 
