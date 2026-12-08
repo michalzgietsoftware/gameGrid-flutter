@@ -22,6 +22,7 @@ scoring/set_rules.dart - SetErrorCode (equalScores, belowTarget, leadTooSmall, d
 scoring/set_draft.dart - SetDraft {home, away} (int?, null = empty field); fromText and parseScore (legacy parseInt: surrounding spaces, leading integer) (S34)
 scoring/match_validation.dart - validateMatch(List<SetDraft>) -> MatchValidation {setErrors (first error per set index), formError (MatchFormError: tooFewSets, notFinished, countMismatch; only when there are no set errors), homeWins, awayWins, isValid} (S34, gaps, half-filled sets, afterFinished)
 scoring/match_points.dart - isValidFinalScore(home, away) (3:0 to 0:3, RULE-SCORE); matchPoints({setsWon, setsLost}) (RULE-POINTS, ArgumentError with the legacy messages) (S34)
+result_policy.dart - kAllowResultOverwrite = true (decision 0002, Q-05 option b; S69 flips it to false in v0.8.0); the default of MatchService.submitResult reads it (S35)
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```
 

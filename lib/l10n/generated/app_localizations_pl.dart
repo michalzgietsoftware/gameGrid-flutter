@@ -611,6 +611,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wybrany termin nie mieści wszystkich meczów.';
 
   @override
+  String get conflictResultAlreadySubmitted =>
+      'Ten mecz ma już wynik i nie można go zmienić.';
+
+  @override
   String get setErrorEqual => 'Wyniki muszą się różnić.';
 
   @override

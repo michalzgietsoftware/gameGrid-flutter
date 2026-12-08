@@ -701,6 +701,8 @@
   "@scheduleWindowStartInPast": {"description": "Error when the start date is before today."},
   "conflictScheduleWindowInvalid": "The schedule window cannot hold all matches.",
   "@conflictScheduleWindowInvalid": {"description": "Conflict shown when the server-side check rejects the chosen schedule window."},
+  "conflictResultAlreadySubmitted": "This match already has a final result and cannot be changed.",
+  "@conflictResultAlreadySubmitted": {"description": "Conflict shown when the owner tries to change the result of a match that is already finished (S35)."},
   "setErrorEqual": "Scores must be different.",
   "@setErrorEqual": {"description": "Set error: the two scores are equal."},
   "setErrorBelowTarget": "Winner must score at least {target} points.",

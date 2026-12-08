@@ -2,7 +2,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/app_error.dart';
 import '../../domain/result.dart';
+import '../../domain/result_policy.dart';
+import '../../domain/scoring/match_points.dart';
+import '../../domain/scoring/match_validation.dart';
+import '../../domain/scoring/set_draft.dart';
 import '../../models/match.dart';
+import '../../models/result_input.dart';
 import '../error_mapper.dart';
 import '../match_service.dart';
 import '../supabase_provider.dart';
@@ -48,7 +53,88 @@ class SupabaseMatchService implements MatchService {
       return Err(mapError(e, st));
     }
   }
+
+  @override
+  Future<Result<Match>> submitResult(
+    String leagueId,
+    String matchId,
+    ResultInput input, {
+    bool allowOverwrite = kAllowResultOverwrite,
+  }) async {
+    final invalid = _validateResult(input);
+    if (invalid != null) return Err(invalid);
+    try {
+      if (!allowOverwrite) {
+        final current = await provider.client
+            .from(_table)
+            .select('status')
+            .eq('id', matchId)
+            .eq('league_id', leagueId)
+            .limit(1);
+        if (current.isEmpty) return const Err(NotFound());
+        if (current.first['status'] == MatchStatus.finished.value) {
+          return const Err(Conflict(ConflictKind.resultAlreadySubmitted));
+        }
+      }
+      // Scoped by league too: a match of another league matches no row and is NotFound. RLS also
+      // limits the update to the owner; a row it hides is NotFound as well. The audit trigger
+      // (S70) records the change; the client writes no log row.
+      final rows = await provider.client
+          .from(_table)
+          .update(_resultPayload(input))
+          .eq('id', matchId)
+          .eq('league_id', leagueId)
+          .select(_columns);
+      if (rows.isEmpty) return const Err(NotFound());
+      return Ok(Match.fromJson(rows.first));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(mapError(e, st));
+    }
+  }
 }
+
+/// The S34 checks, in order: the final score, then (when sets are given) the set rules and the
+/// tally against the final score. Returns null when the input may be sent.
+Validation? _validateResult(ResultInput input) {
+  if (!isValidFinalScore(input.homeScore, input.awayScore)) {
+    return const Validation({
+      'homeScore': 'invalidFinalScore',
+      'awayScore': 'invalidFinalScore',
+    }, null);
+  }
+  final sets = input.setScores;
+  if (sets == null) return null;
+
+  final check = validateMatch([
+    for (final set in sets.sets) SetDraft(home: set.home, away: set.away),
+  ]);
+  if (!check.isValid) {
+    // Field keys: 'set1'..'set5' for a set error, 'setScores' for a form error. The values are
+    // machine codes (SetErrorCode / MatchFormError names), never shown to users.
+    return Validation({
+      for (final entry in check.setErrors.entries)
+        'set${entry.key + 1}': entry.value.name,
+      if (check.formError != null) 'setScores': check.formError!.name,
+    }, null);
+  }
+  if (check.homeWins != input.homeScore || check.awayWins != input.awayScore) {
+    return const Validation({
+      'homeScore': 'setsMismatch',
+      'awayScore': 'setsMismatch',
+    }, null);
+  }
+  return null;
+}
+
+/// The update body: the two scores and the status always, `set_scores` only when it is given, so
+/// omitting it keeps the stored value.
+Map<String, dynamic> _resultPayload(ResultInput input) => {
+  'home_score': input.homeScore,
+  'away_score': input.awayScore,
+  'status': MatchStatus.finished.value,
+  if (input.setScores != null) 'set_scores': input.setScores!.toJson(),
+};
 
 bool _isMalformedId(Object e) =>
     e is PostgrestException && e.code == SupabaseMatchService._invalidUuid;

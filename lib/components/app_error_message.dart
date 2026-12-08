@@ -7,7 +7,7 @@ import '../l10n/generated/app_localizations.dart';
 ///
 /// Never returns server text: `Validation.message` and `Unknown.cause` are for logging only.
 /// The switch is exhaustive over the sealed hierarchy, so a new subtype fails to compile here.
-/// Conflicts get a per-kind text for the lifecycle rules (S22) and the schedule rules (S31, S84); the other kinds are
+/// Conflicts get a per-kind text for the lifecycle rules (S22), the schedule rules (S31, S84) and the result rule (S35); the other kinds are
 /// listed explicitly with the generic text, so a new [ConflictKind] also fails to compile here.
 String appErrorMessage(BuildContext context, AppError error) {
   final l10n = AppLocalizations.of(context);
@@ -31,6 +31,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.tooManyTeams => l10n.conflictTooManyTeams,
     ConflictKind.scheduleAlreadyStarted => l10n.conflictScheduleStarted,
     ConflictKind.scheduleWindowInvalid => l10n.conflictScheduleWindowInvalid,
+    ConflictKind.resultAlreadySubmitted => l10n.conflictResultAlreadySubmitted,
     ConflictKind.duplicateTeamName ||
     ConflictKind.versionMismatch ||
     ConflictKind.emailAlreadyRegistered ||

@@ -85,4 +85,7 @@ enum ConflictKind {
 
   /// A rule enforced by a database trigger or function was violated; details are in the server message, which is never shown to users.
   businessRuleViolation,
+
+  /// The match already has a final result and the policy forbids overwriting it (S35, decision 0002).
+  resultAlreadySubmitted,
 }

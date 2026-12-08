@@ -22,6 +22,17 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 | 403 | `Forbidden` |
 | other / missing | `Unknown(cause)` |
 
+### Match result (S35, `SupabaseMatchService.submitResult` only)
+
+Not mapped in `error_mapper.dart`: the service decides these before or around the write.
+
+| Signal | `AppError` |
+|---|---|
+| Input fails the S34 checks (final score, set rules, tally vs final score) | `Validation` with field keys `homeScore`, `awayScore`, `setN` or `setScores`; no request is sent |
+| Overwrite refused: `allowOverwrite` false and the stored match is FINISHED | `Conflict(resultAlreadySubmitted)` |
+| Update matched no row (other league, unknown id, or hidden by RLS) | `NotFound` |
+| `validate_set_scores` raises P0001 on the update | `Conflict(businessRuleViolation)` (mapper row above) |
+
 ### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
 
 Mapped in the service, not in `error_mapper.dart`, because only sign-up has this meaning.
@@ -41,4 +52,4 @@ The last row is unverified against the live project (S10 open question, see the 
 
 ## TODO
 
-- `ConflictKind` has twelve values (incl. `businessRuleViolation` for `P0001`) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.
+- `ConflictKind` has thirteen values (incl. `businessRuleViolation` for `P0001` and `resultAlreadySubmitted` from S35) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.

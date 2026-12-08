@@ -1105,6 +1105,12 @@ abstract class AppLocalizations {
   /// **'The schedule window cannot hold all matches.'**
   String get conflictScheduleWindowInvalid;
 
+  /// Conflict shown when the owner tries to change the result of a match that is already finished (S35).
+  ///
+  /// In en, this message translates to:
+  /// **'This match already has a final result and cannot be changed.'**
+  String get conflictResultAlreadySubmitted;
+
   /// Set error: the two scores are equal.
   ///
   /// In en, this message translates to:

@@ -6,7 +6,9 @@ import 'package:game_grid/controllers/base_controller.dart';
 import 'package:game_grid/controllers/schedule_list_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/domain/result_policy.dart';
 import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/result_input.dart';
 import 'package:game_grid/services/match_service.dart';
 
 import '../fakes/fake_match_service.dart';
@@ -59,6 +61,14 @@ class _HeldMatchService implements MatchService {
     calls.add(call);
     return call.future;
   }
+
+  @override
+  Future<Result<Match>> submitResult(
+    String leagueId,
+    String matchId,
+    ResultInput input, {
+    bool allowOverwrite = kAllowResultOverwrite,
+  }) => throw UnimplementedError('result entry is not used by this test');
 }
 
 void main() {

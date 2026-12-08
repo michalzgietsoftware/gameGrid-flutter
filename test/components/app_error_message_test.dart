@@ -32,7 +32,7 @@ final _en = AppLocalizationsEn();
 final _pl = AppLocalizationsPl();
 
 void main() {
-  // Lifecycle (S22) and schedule (S31, S84) conflicts have their own text; every other kind shows the generic one.
+  // Lifecycle (S22), schedule (S31, S84) and result (S35) conflicts have their own text; every other kind shows the generic one.
   final lifecycleCases =
       <
         ConflictKind,
@@ -68,6 +68,10 @@ void main() {
         ConflictKind.scheduleWindowInvalid: (
           (l) => l.conflictScheduleWindowInvalid,
           (l) => l.conflictScheduleWindowInvalid,
+        ),
+        ConflictKind.resultAlreadySubmitted: (
+          (l) => l.conflictResultAlreadySubmitted,
+          (l) => l.conflictResultAlreadySubmitted,
         ),
       };
 

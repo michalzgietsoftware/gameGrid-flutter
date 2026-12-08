@@ -604,6 +604,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The schedule window cannot hold all matches.';
 
   @override
+  String get conflictResultAlreadySubmitted =>
+      'This match already has a final result and cannot be changed.';
+
+  @override
   String get setErrorEqual => 'Scores must be different.';
 
   @override

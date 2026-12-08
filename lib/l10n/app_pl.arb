@@ -214,5 +214,6 @@
   "setErrorAfterFinished": "Nie wpisuj wyników po zakończeniu meczu.",
   "matchErrorTooFew": "Wypełnij co najmniej 3 sety.",
   "matchErrorNotFinished": "Mecz nie jest zakończony. Jedna drużyna musi wygrać 3 sety.",
-  "matchErrorCount": "Liczba wygranych setów nie zgadza się z liczbą rozegranych."
+  "matchErrorCount": "Liczba wygranych setów nie zgadza się z liczbą rozegranych.",
+  "conflictResultAlreadySubmitted": "Ten mecz ma już wynik i nie można go zmienić."
 }
