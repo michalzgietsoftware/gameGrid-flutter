@@ -1,6 +1,6 @@
 # lib/domain/ - pure Dart rules
 
-**Responsibility:** business rules with no Flutter, no Supabase, no I/O: standings calculation, round-robin schedule generation, set / match score validation (scoring/).
+**Responsibility:** business rules with no Flutter, no Supabase, no I/O: standings calculation (standings/), round-robin schedule generation, set / match score validation (scoring/).
 
 ## File map
 
@@ -23,11 +23,12 @@ scoring/set_draft.dart - SetDraft {home, away} (int?, null = empty field); fromT
 scoring/autofill.dart - autofill(SetDraft, setIndex) -> SetDraft: the empty side of a set with one side typed (target 25, 15 in set 5; typed >= target unchanged, < target-1 gets target, else typed + 2 capped at 99); maxSetScore = 99 (S36, legacy DLG-ADD-RESULT)
 scoring/match_validation.dart - validateMatch(List<SetDraft>) -> MatchValidation {setErrors (first error per set index), formError (MatchFormError: tooFewSets, notFinished, countMismatch; only when there are no set errors), homeWins, awayWins, isValid} (S34, gaps, half-filled sets, afterFinished)
 scoring/match_points.dart - isValidFinalScore(home, away) (3:0 to 0:3, RULE-SCORE); matchPoints({setsWon, setsLost}) (RULE-POINTS, ArgumentError with the legacy messages) (S34)
+standings/standing_row.dart - StandingRow {teamId, teamName, played, wins, losses, points, setsWon, setsLost} (S38): setRatio (infinity when no set lost and some won, 0 when no sets, else the quotient), value equality, toString; no rank field (the rank is the position in the sorted list)
+standings/compute_standings.dart - computeStandings(teams, matches) (S38, RULE-POINTS, API-STANDINGS without the view): FINISHED matches with both scores only, every team gets a row (left join), rows in team order; a side with an unknown team id gets no row; counted matches with an invalid final score are skipped and passed to the optional onInvalid callback (never thrown)
+standings/sort_standings.dart - sortStandings(rows) (S38, RULE-SORT): points desc, setRatio desc, name asc case-insensitive (plain code-unit compare, Q-13); stable, returns a new list
 result_policy.dart - kAllowResultOverwrite = true (decision 0002, Q-05 option b; S69 flips it to false in v0.8.0); the default of MatchService.submitResult reads it (S35)
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
 ```
-
-Planned: standings.dart (the TypeScript originals live in the legacy project under `docs/legacy/`).
 
 ## Who calls whom
 
