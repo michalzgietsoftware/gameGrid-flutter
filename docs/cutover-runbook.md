@@ -10,7 +10,7 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), `
 - **Agent (local)**: a repo check that runs against the local Supabase stack or on the repo only. An agent may run these, and the owner may too.
 - Placeholders in angle brackets are filled in by the owner and never committed: `<SITE_URL>` (the environment's public site URL), `<STAGING_SITE_URL>`, `<PROJECT_REF>`, `<READONLY_DATABASE_URL>`, `<KNOWN_MATCH_UUID>`, `<FREEZE_START>`, `<SWITCH_DATE>`, `<DEPLOY_REFERENCE>`, `<OUTSIDE_REPO>` (a directory outside the repository for schema dumps), `<SCRATCH_DB_URL>` (a throwaway local Postgres, never a hosted host).
 - **CLI target**: the Supabase CLI is 'local by default' from 3.x (`supabase --version`). Every hosted command in this runbook passes `--remote` (the project from `supabase link`). `--linked` still works on CLI 3.x only, is deprecated and will be removed in v4; this runbook does not use it. Run `supabase --version` before the first hosted command and record the version in `cutover-signoff.md`.
-- **Workflow target (N1)**: `.github/workflows/supabase-deploy.yml` runs `supabase db push` without `--remote`, so on CLI 3.x it targets the local database, not the hosted project. The workflow is not changed by this runbook; the fix is a separate owner-approved PR (`hitl-todo.md`). Until it is merged, its `workflow_run` trigger stays disabled (steps 6 and 20).
+- **Workflow target (N1)**: `.github/workflows/supabase-deploy.yml` ran `supabase db push` without `--remote`, so on CLI 3.x it targeted the local database, not the hosted project. The workflow now runs `supabase db push --remote` (changed 2026-12-09 on `dev`; never run on GitHub). Until it is on `master` and its first run is checked in the Supabase deploy log, its `workflow_run` trigger stays disabled (steps 6 and 20).
 - Every step has: **Owner**, **Do**, **Check** (stop when it fails) and **Rollback**.
 
 ## Gates before the freeze
@@ -305,7 +305,7 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), `
 ### 20. Freeze window ends (OWNER-ONLY)
 
 - **Owner**: owner.
-- **Do**: announce the end of the freeze. Re-enable the automatic `supabase-deploy.yml` trigger only if G2.2 keeps it, and only after note N1 (`--remote` in the workflow) is merged.
+- **Do**: announce the end of the freeze. Re-enable the automatic `supabase-deploy.yml` trigger only if G2.2 keeps it, and only after note N1 (`--remote` in the workflow) is on `master` and its first log is checked.
 - **Check**: `cutover-signoff.md` sections 2 and 3 are complete.
 - **Rollback**: the freeze can be restarted before the end of the day.
 
