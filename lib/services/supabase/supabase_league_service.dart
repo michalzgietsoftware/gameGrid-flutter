@@ -44,7 +44,7 @@ class SupabaseLeagueService implements LeagueService {
       final leagues = rows.map(LeagueSummary.fromJson);
       return Ok(GroupedLeagues.fromList(leagues));
     } catch (e, st) {
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -63,7 +63,7 @@ class SupabaseLeagueService implements LeagueService {
       return Ok(League.fromJson(row));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -83,7 +83,7 @@ class SupabaseLeagueService implements LeagueService {
       return Ok(league);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -109,7 +109,7 @@ class SupabaseLeagueService implements LeagueService {
           .single();
       return Ok(League.fromJson(row));
     } catch (e, st) {
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -135,7 +135,7 @@ class SupabaseLeagueService implements LeagueService {
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -160,7 +160,7 @@ class SupabaseLeagueService implements LeagueService {
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -180,7 +180,7 @@ class SupabaseLeagueService implements LeagueService {
       return Ok(League.fromJson(row));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 

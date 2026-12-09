@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'components/offline_banner.dart';
+import 'controllers/connectivity_controller.dart';
 import 'controllers/locale_controller.dart';
 import 'controllers/session_controller.dart';
 import 'design/app_theme.dart';
@@ -23,6 +25,7 @@ class GameGridApp extends StatelessWidget {
     this.enableDevGallery = false,
     required this.session,
     required this.flags,
+    this.connectivity,
   }) : _locale = localeController ?? ValueNotifier<Locale?>(null),
        _router = createRouter(
          refresh: session,
@@ -53,6 +56,9 @@ class GameGridApp extends StatelessWidget {
   /// Feature flags read by the auth guard (`/register` needs `registerAccount`).
   final FeatureFlags flags;
 
+  /// Drives the offline banner above the app (S52). Null hides it.
+  final ConnectivityController? connectivity;
+
   /// Listened to for locale changes; a no-op notifier when [localeController] is null.
   final Listenable _locale;
   final GoRouter _router;
@@ -81,7 +87,9 @@ class GameGridApp extends StatelessWidget {
           if (problems.isNotEmpty) {
             return ConfigErrorPage(problems: problems);
           }
-          return child!;
+          final connectivity = this.connectivity;
+          if (connectivity == null) return child!;
+          return ConnectivityFrame(connectivity: connectivity, child: child!);
         },
       ),
     );

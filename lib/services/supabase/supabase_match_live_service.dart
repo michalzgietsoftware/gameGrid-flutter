@@ -43,7 +43,7 @@ class SupabaseMatchLiveService implements MatchLiveService {
       return Ok<MatchLive?>(MatchLive.fromJson(rows.first));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -57,7 +57,7 @@ class SupabaseMatchLiveService implements MatchLiveService {
       return Ok(RefereeInvite.fromJson(data as Map<String, dynamic>));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapRefereeRpcError(e, st));
+      return Err(provider.report(mapRefereeRpcError(e, st)));
     }
   }
 
@@ -68,7 +68,7 @@ class SupabaseMatchLiveService implements MatchLiveService {
       return const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapRefereeRpcError(e, st));
+      return Err(provider.report(mapRefereeRpcError(e, st)));
     }
   }
 }

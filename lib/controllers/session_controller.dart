@@ -22,6 +22,8 @@ class SessionController extends ChangeNotifier {
   SessionStatus _status = SessionStatus.unknown;
   AppUser? _user;
   bool _recoveryPending = false;
+  bool _expired = false;
+  bool _expiring = false;
   bool _disposed = false;
 
   SessionStatus get status => _status;
@@ -50,8 +52,30 @@ class SessionController extends ChangeNotifier {
   /// after the call does not see a stale session; the `signedOut` event then changes nothing.
   Future<Result<void>> signOut() async {
     final result = await _auth.signOut();
-    if (result is Ok<void>) _set(SessionStatus.signedOut, null, false);
+    if (result is Ok<void>) {
+      _set(SessionStatus.signedOut, null, false, expired: false);
+    }
     return result;
+  }
+
+  /// True when the session ended because a service answered Unauthenticated (S52). The login page
+  /// shows the reason while it is set. Cleared by the next sign-in and by a manual sign-out.
+  bool get sessionExpired => _expired;
+
+  /// Ends the session after a service answered Unauthenticated (S52). Several services can fail at
+  /// once, so only the first call signs out; later calls return at once. A failed sign-out request
+  /// still ends the local session: the user lands on login with [sessionExpired] set.
+  Future<void> expire() async {
+    if (_disposed || _expiring || _status == SessionStatus.signedOut) return;
+    _expiring = true;
+    try {
+      await _auth.signOut();
+    } catch (_) {
+      // Best effort: the local state below is what the router reads.
+    } finally {
+      _expiring = false;
+    }
+    _set(SessionStatus.signedOut, null, false, expired: true);
   }
 
   /// Clears the recovery flag once the password has been set (used by the update-password screen).
@@ -60,26 +84,40 @@ class SessionController extends ChangeNotifier {
   void _onEvent(AuthEvent event) {
     switch (event) {
       case AuthEvent.signedIn:
-        _set(SessionStatus.signedIn, _auth.currentUser, _recoveryPending);
+        _set(
+          SessionStatus.signedIn,
+          _auth.currentUser,
+          _recoveryPending,
+          expired: false,
+        );
       case AuthEvent.signedOut:
         _set(SessionStatus.signedOut, null, false);
       case AuthEvent.passwordRecovery:
-        _set(SessionStatus.signedIn, _auth.currentUser, true);
+        _set(SessionStatus.signedIn, _auth.currentUser, true, expired: false);
       case AuthEvent.tokenRefreshed:
         _set(_status, _auth.currentUser, _recoveryPending);
     }
   }
 
-  void _set(SessionStatus status, AppUser? user, bool recoveryPending) {
+  /// Applies a state change and notifies once when something changed. [expired] null keeps the flag.
+  void _set(
+    SessionStatus status,
+    AppUser? user,
+    bool recoveryPending, {
+    bool? expired,
+  }) {
     if (_disposed) return;
+    final nextExpired = expired ?? _expired;
     if (status == _status &&
         user == _user &&
-        recoveryPending == _recoveryPending) {
+        recoveryPending == _recoveryPending &&
+        nextExpired == _expired) {
       return;
     }
     _status = status;
     _user = user;
     _recoveryPending = recoveryPending;
+    _expired = nextExpired;
     notifyListeners();
   }
 

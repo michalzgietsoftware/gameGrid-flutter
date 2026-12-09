@@ -28,6 +28,7 @@
   "errorForbidden": "Brak dostępu.",
   "errorNotFound": "Nie znaleziono.",
   "errorNetwork": "Błąd połączenia. Sprawdź internet.",
+  "offlineBanner": "Brak połączenia. Pokazujemy ostatnio wczytane dane.",
   "errorUnknown": "Coś poszło nie tak. Spróbuj ponownie.",
   "errorConflict": "Ta zmiana koliduje z aktualnymi danymi. Odśwież i spróbuj ponownie.",
   "conflictArchivePlanned": "Nie można zarchiwizować planowanej ligi. Użyj usuwania.",

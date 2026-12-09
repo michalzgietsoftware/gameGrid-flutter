@@ -121,9 +121,11 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
   }
 
-  LeagueDetailController _createController() =>
-      LeagueDetailController(Dependencies.of(context).leagues, widget.leagueId)
-        ..load();
+  LeagueDetailController _createController() => LeagueDetailController(
+    Dependencies.of(context).leagues,
+    widget.leagueId,
+    connectivity: Dependencies.of(context).connectivity,
+  )..load();
 
   TeamsController _createTeams() =>
       TeamsController(Dependencies.of(context).teams, widget.leagueId)..load();

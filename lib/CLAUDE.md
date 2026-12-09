@@ -7,7 +7,7 @@
 ```
 main.dart           - entry point, kept thin: bootstrapApp, then runApp(Dependencies(GameGridApp))
 app_bootstrap.dart  - bootstrapApp(config, preferences): AppBootstrap (Supabase when valid, LocaleController loaded, AppDependencies with FeatureFlags.forEnv and BuildInfo from config, enableDevGallery via isDevGalleryEnabled: local only); pure wiring, tested
-app.dart            - GameGridApp: MaterialApp.router, theme, l10n, router from router/app_router.dart
+app.dart            - GameGridApp: MaterialApp.router, theme, l10n, router from router/app_router.dart; the builder mounts OfflineBanner above the navigator when a ConnectivityController is passed (S52)
 app_dependencies.dart - AppDependencies (service interfaces: auth, leagues, teams, schedule, matches (S33); SessionController, FeatureFlags, BuildInfo for the footer, siteUrl for the match page QR (S88)) and Dependencies.of(context) InheritedWidget
 ```
 

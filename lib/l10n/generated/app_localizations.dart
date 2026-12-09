@@ -266,6 +266,12 @@ abstract class AppLocalizations {
   /// **'Connection error. Check your internet connection.'**
   String get errorNetwork;
 
+  /// Strip above the whole app while the backend cannot be reached. Shown until the connection is back.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Showing the last loaded data.'**
+  String get offlineBanner;
+
   /// Generic fallback error for unexpected failures.
   ///
   /// In en, this message translates to:

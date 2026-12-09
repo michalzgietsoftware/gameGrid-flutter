@@ -99,6 +99,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Connection error. Check your internet connection.';
 
   @override
+  String get offlineBanner => 'You are offline. Showing the last loaded data.';
+
+  @override
   String get errorUnknown => 'Something went wrong. Please try again.';
 
   @override

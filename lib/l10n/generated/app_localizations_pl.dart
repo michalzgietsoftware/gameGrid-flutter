@@ -97,6 +97,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get errorNetwork => 'Błąd połączenia. Sprawdź internet.';
 
   @override
+  String get offlineBanner =>
+      'Brak połączenia. Pokazujemy ostatnio wczytane dane.';
+
+  @override
   String get errorUnknown => 'Coś poszło nie tak. Spróbuj ponownie.';
 
   @override

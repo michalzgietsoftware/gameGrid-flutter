@@ -1,10 +1,12 @@
 import 'app_dependencies.dart';
+import 'controllers/connectivity_controller.dart';
 import 'controllers/locale_controller.dart';
 import 'controllers/session_controller.dart';
 import 'domain/app_env.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
+import 'services/supabase/supabase_connectivity_probe.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
 import 'services/supabase/supabase_league_service.dart';
@@ -77,7 +79,20 @@ Future<AppBootstrap> bootstrapApp({
     currentUserId: () => auth.currentUser?.id,
   );
   final matchLive = SupabaseMatchLiveService(provider: provider);
-  if (supabase != null) session.start();
+  // A service's Unauthenticated ends the session once (S52).
+  provider.onUnauthenticated = session.expire;
+  final connectivity = ConnectivityController(
+    SupabaseConnectivityProbe(
+      supabaseUrl: config.supabaseUrl,
+      anonKey: config.supabaseAnonKey,
+    ),
+  );
+  // A request that failed with Network triggers a probe at once (S52).
+  provider.onNetworkFailure = connectivity.onNetworkFailure;
+  if (supabase != null) {
+    session.start();
+    connectivity.start();
+  }
   return AppBootstrap(
     config: config,
     dependencies: AppDependencies(
@@ -92,6 +107,7 @@ Future<AppBootstrap> bootstrapApp({
       schedule: schedule,
       matches: matches,
       matchLive: matchLive,
+      connectivity: connectivity,
     ),
     localeController: localeController,
     supabase: supabase,

@@ -34,7 +34,7 @@ class SupabaseStandingsViewService implements StandingsViewService {
       return Ok(rows.map(_rowFromJson).toList());
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 }

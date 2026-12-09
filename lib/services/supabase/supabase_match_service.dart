@@ -63,7 +63,7 @@ class SupabaseMatchService implements MatchService {
       return Ok(rows.map(Match.fromJson).toList());
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -86,7 +86,7 @@ class SupabaseMatchService implements MatchService {
       return Ok(detail);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -125,7 +125,7 @@ class SupabaseMatchService implements MatchService {
       return Ok(Match.fromJson(rows.first));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 }

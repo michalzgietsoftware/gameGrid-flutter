@@ -120,7 +120,8 @@ class _LoginPageState extends State<LoginPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _formMaxWidth),
             child: ListenableBuilder(
-              listenable: _controller,
+              // The session also changes the banner: an expired session shows its reason (S52).
+              listenable: Listenable.merge([_controller, _session]),
               builder: (context, _) => _buildForm(context, l10n),
             ),
           ),
@@ -199,7 +200,7 @@ class _LoginPageState extends State<LoginPage> {
     final external = _controller.externalError;
     if (external != null) return external;
     return switch (_controller.banner) {
-      null => null,
+      null => _session.sessionExpired ? l10n.errorUnauthenticated : null,
       LoginBanner.invalidCredentials => l10n.loginInvalidCredentials,
       LoginBanner.network => l10n.errorNetwork,
       LoginBanner.unknown => l10n.errorUnknown,

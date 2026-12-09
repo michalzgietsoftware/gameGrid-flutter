@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'controllers/connectivity_controller.dart';
 import 'controllers/session_controller.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
@@ -27,8 +28,12 @@ class AppDependencies {
     required this.schedule,
     required this.matches,
     required this.matchLive,
+    this.connectivity,
     this.siteUrl = '',
   });
+
+  /// Offline banner state and the reconnect hook (S52). Null in tests that do not start it.
+  final ConnectivityController? connectivity;
 
   final PreferencesService preferences;
 

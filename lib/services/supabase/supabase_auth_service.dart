@@ -158,7 +158,9 @@ class SupabaseAuthService implements AuthService {
       await _auth.updateUser(UserAttributes(password: newPassword));
       return const Ok<void>(null);
     } catch (e, st) {
-      return _fail(e, st);
+      // The update password form handles an expired link itself (linkExpired), so it must not end
+      // the session (S52).
+      return _fail(e, st, endsSession: false);
     }
   }
 
@@ -176,7 +178,7 @@ class SupabaseAuthService implements AuthService {
           password: oldPassword,
         );
       } on AuthRetryableFetchException catch (e, st) {
-        return _fail(e, st);
+        return _fail(e, st, endsSession: false);
       } on AuthException {
         return const Err(Validation({'oldPassword': 'invalid'}, null));
       }
@@ -187,15 +189,14 @@ class SupabaseAuthService implements AuthService {
       } catch (_) {}
       return const Ok<void>(null);
     } catch (e, st) {
-      return _fail(e, st);
+      return _fail(e, st, endsSession: false);
     }
   }
 
-  /// Maps a failure to [Network] for fetch failures (no response, or 5xx), otherwise through [mapError].
-  /// `mapError` does not classify [AuthRetryableFetchException] itself, so it is handled here.
-  Result<T> _fail<T>(Object e, StackTrace st) => Err<T>(
-    e is AuthRetryableFetchException ? const Network() : mapError(e, st),
-  );
+  /// Maps a failure through [mapError] and reports it to the provider (S52). [endsSession] false
+  /// keeps an Unauthenticated answer from ending the session (see [setNewPassword]).
+  Result<T> _fail<T>(Object e, StackTrace st, {bool endsSession = true}) =>
+      Err<T>(provider.report(mapError(e, st), endsSession: endsSession));
 
   /// Maps a Supabase auth event to the app's [AuthEvent]. Returns null for events the app ignores.
   /// The initial session becomes signedIn or signedOut depending on whether a session is stored.

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../domain/result.dart';
 import '../models/league_summary.dart';
 import '../services/league_service.dart';
 import 'base_controller.dart';
+import 'connectivity_controller.dart';
 
 /// Dashboard (S19): the signed-in user's non-archived leagues grouped by status.
 ///
@@ -11,9 +14,14 @@ import 'base_controller.dart';
 /// groups already on screen stay until the new list arrives, and a failed refresh keeps them too.
 /// A failed [load] leaves [groups] empty; [load] again is the retry.
 class DashboardController extends ChangeNotifier with LoadableController {
-  DashboardController(this._leagues);
+  /// With [connectivity], the list reloads silently when the connection comes back (S52).
+  DashboardController(this._leagues, {ConnectivityController? connectivity}) {
+    _connectivity = connectivity;
+    _connectivity?.addReconnectListener(_onReconnect);
+  }
 
   final LeagueService _leagues;
+  ConnectivityController? _connectivity;
 
   GroupedLeagues _groups = const GroupedLeagues(
     planned: [],
@@ -37,6 +45,22 @@ class DashboardController extends ChangeNotifier with LoadableController {
 
   /// Background reload. Does not enter [ViewState.loading]; see the class comment.
   Future<void> refresh() => run(_fetch, showLoading: false);
+
+  /// Reconnect: a silent refresh of the loaded list, or the first load when nothing has loaded yet.
+  void _onReconnect() {
+    if (_hasLoaded) {
+      unawaited(refresh());
+    } else {
+      unawaited(load());
+    }
+  }
+
+  @override
+  void dispose() {
+    _connectivity?.removeReconnectListener(_onReconnect);
+    _connectivity = null;
+    super.dispose();
+  }
 
   Future<Result<void>> _fetch() async {
     final result = await _leagues.listMine();

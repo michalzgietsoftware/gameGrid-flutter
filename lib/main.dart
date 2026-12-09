@@ -25,6 +25,7 @@ Future<void> main() async {
         enableDevGallery: boot.enableDevGallery,
         session: boot.dependencies.session,
         flags: boot.dependencies.flags,
+        connectivity: boot.dependencies.connectivity,
       ),
     ),
   );

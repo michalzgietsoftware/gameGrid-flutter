@@ -51,7 +51,10 @@ class _DashboardPageState extends State<DashboardPage> {
     _initialised = true;
     final deps = Dependencies.of(context);
     _rules = LeagueRules(deps.flags);
-    _controller = DashboardController(deps.leagues)..load();
+    _controller = DashboardController(
+      deps.leagues,
+      connectivity: deps.connectivity,
+    )..load();
     _actions = LeagueActionsController(deps.leagues, _rules);
     _visibility = LeagueVisibilityController(deps.leagues);
   }

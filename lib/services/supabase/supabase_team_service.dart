@@ -35,7 +35,7 @@ class SupabaseTeamService implements TeamService {
       return Ok(rows.map(Team.fromJson).toList());
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -63,7 +63,7 @@ class SupabaseTeamService implements TeamService {
       return Ok(Team.fromJson(row));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -111,7 +111,7 @@ class SupabaseTeamService implements TeamService {
       return Ok(Team.fromJson(row));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 
@@ -126,7 +126,7 @@ class SupabaseTeamService implements TeamService {
       return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 }

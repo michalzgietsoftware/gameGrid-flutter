@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/app_error.dart';
@@ -11,13 +12,20 @@ AppError mapError(Object e, StackTrace st) {
   if (e is AppError) return e;
   if (e is PostgrestException) return _fromPostgrest(e);
   if (e is AuthException) return _fromAuth(e);
-  if (e is TimeoutException || _isSocketOrHttpClientError(e)) {
+  // A request past its timeout is aborted by TimedHttpClient (S52).
+  if (e is TimeoutException ||
+      e is http.RequestAbortedException ||
+      _isSocketOrHttpClientError(e)) {
     return const Network();
   }
   return Unknown(e);
 }
 
 AppError _fromPostgrest(PostgrestException e) {
+  // A JWT the server rejects (expired or invalid) ends the session (S52).
+  if (e.code == 'PGRST301' || e.message.contains('JWT expired')) {
+    return const Unauthenticated();
+  }
   switch (e.code) {
     // Unique violation. Placeholder kind: the schema has no team-name constraint yet, see agent_docs/error-codes.md.
     case '23505':
@@ -79,6 +87,9 @@ AppError mapRefereeRpcError(Object e, StackTrace st) {
 }
 
 AppError _fromAuth(AuthException e) {
+  // Auth wraps every transport failure, including a timed-out request, in a retryable fetch error
+  // (S52): no usable response, same as a lost connection.
+  if (e is AuthRetryableFetchException) return const Network();
   final status = int.tryParse(e.statusCode ?? '');
   switch (status) {
     case 400:

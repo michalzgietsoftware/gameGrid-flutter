@@ -76,7 +76,7 @@ class SupabaseScheduleService implements ScheduleService {
       return _mapResult(data);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(mapError(e, st));
+      return Err(provider.report(mapError(e, st)));
     }
   }
 

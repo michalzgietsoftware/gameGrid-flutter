@@ -22,6 +22,23 @@ const _siteUrl = 'https://gamegrid.test';
 const _resetRedirect = '$_siteUrl/auth/callback';
 const _email = 'player@example.com';
 
+/// A service on [auth] whose provider counts onUnauthenticated calls.
+class _ExpiryCounter {
+  _ExpiryCounter(GoTrueClient auth) {
+    final client = _MockClient();
+    when(() => client.auth).thenReturn(auth);
+    service = SupabaseAuthService(
+      provider: SupabaseProvider(client: client)
+        ..onUnauthenticated = (() => expired++),
+      siteUrl: _siteUrl,
+      isWeb: true,
+    );
+  }
+
+  late final SupabaseAuthService service;
+  int expired = 0;
+}
+
 AppError _errorOf<T>(Result<T> result) => switch (result) {
   Err<T>(:final error) => error,
   Ok<T>() => fail('expected an Err, got $result'),
@@ -373,6 +390,17 @@ void main() {
       );
       verifyNever(() => auth.signOut());
     });
+
+    test('Unauthenticated is returned and does not end the session', () async {
+      final spy = _ExpiryCounter(auth);
+      when(() => auth.updateUser(any()))
+          .thenThrow(AuthApiException('JWT expired', statusCode: '401'));
+
+      final error = _errorOf(await spy.service.setNewPassword('new-pw'));
+
+      expect(error, isA<Unauthenticated>());
+      expect(spy.expired, 0);
+    });
   });
 
   group('changePassword', () {
@@ -396,6 +424,21 @@ void main() {
       expect((error as Validation).fieldErrors, {'oldPassword': 'invalid'});
       verifyNever(() => auth.updateUser(any()));
       verifyNever(() => auth.signOut());
+    });
+
+    test('an Unauthenticated update does not end the session', () async {
+      final spy = _ExpiryCounter(auth);
+      final user = mockUser();
+      when(() => auth.currentUser).thenReturn(user);
+      when(() => auth.signInWithPassword(email: _email, password: 'old'))
+          .thenAnswer((_) async => AuthResponse());
+      when(() => auth.updateUser(any()))
+          .thenThrow(AuthApiException('JWT expired', statusCode: '401'));
+
+      final error = _errorOf(await spy.service.changePassword('old', 'new'));
+
+      expect(error, isA<Unauthenticated>());
+      expect(spy.expired, 0);
     });
 
     test('a failed sign-out after the update still returns Ok', () async {

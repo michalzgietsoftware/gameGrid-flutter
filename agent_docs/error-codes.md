@@ -19,6 +19,7 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 |---|---|
 | 400, 422 | `Validation(message)` |
 | 401 | `Unauthenticated` |
+| PostgREST `PGRST301` or message `JWT expired` (S52) | `Unauthenticated`; the provider's `report` ends the session once (`SessionController.expire`) |
 | 403 | `Forbidden` |
 | other / missing | `Unknown(cause)` |
 
@@ -85,6 +86,8 @@ All kinds above are in `lib/domain/app_error.dart`. Mapping is covered by `test/
 | Exception | `AppError` |
 |---|---|
 | `TimeoutException`, `SocketException`, `ClientException` (matched by `toString()` prefix, see mapper comment) | `Network` |
+| `http.RequestAbortedException` (S52: a request past the 15 s `requestTimeout` in `TimedHttpClient`) | `Network` |
+| `AuthRetryableFetchException` (S52: auth transport failure, timeout or 5xx) | `Network` |
 
 ## TODO
 

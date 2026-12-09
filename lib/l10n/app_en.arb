@@ -118,6 +118,10 @@
   "@errorNetwork": {
     "description": "Error shown when the request never reached the server or timed out."
   },
+  "offlineBanner": "You are offline. Showing the last loaded data.",
+  "@offlineBanner": {
+    "description": "Strip above the whole app while the backend cannot be reached. Shown until the connection is back."
+  },
   "errorUnknown": "Something went wrong. Please try again.",
   "@errorUnknown": {
     "description": "Generic fallback error for unexpected failures."

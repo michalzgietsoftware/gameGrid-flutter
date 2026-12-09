@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../domain/app_error.dart';
@@ -5,6 +7,7 @@ import '../domain/result.dart';
 import '../models/league.dart';
 import '../services/league_service.dart';
 import 'base_controller.dart';
+import 'connectivity_controller.dart';
 
 /// League page (S21): the signed-in owner's league, loaded by id.
 ///
@@ -19,10 +22,19 @@ import 'base_controller.dart';
 /// sets the error state, because the league is gone. Without a loaded league a reload behaves as a
 /// load.
 class LeagueDetailController extends ChangeNotifier with LoadableController {
-  LeagueDetailController(this._leagues, this.leagueId);
+  /// With [connectivity], the league reloads silently when the connection comes back (S52).
+  LeagueDetailController(
+    this._leagues,
+    this.leagueId, {
+    ConnectivityController? connectivity,
+  }) {
+    _connectivity = connectivity;
+    _connectivity?.addReconnectListener(_onReconnect);
+  }
 
   final LeagueService _leagues;
   final String leagueId;
+  ConnectivityController? _connectivity;
 
   League? _league;
   AppError? _refreshError;
@@ -46,6 +58,16 @@ class LeagueDetailController extends ChangeNotifier with LoadableController {
     if (_league == null) return;
     _league = value;
     notifyListeners();
+  }
+
+  /// Reconnect: a silent reload (a load when nothing is loaded yet, see [reload]).
+  void _onReconnect() => unawaited(reload());
+
+  @override
+  void dispose() {
+    _connectivity?.removeReconnectListener(_onReconnect);
+    _connectivity = null;
+    super.dispose();
   }
 
   Future<Result<void>> _fetch() async {
