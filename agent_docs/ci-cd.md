@@ -12,7 +12,7 @@ All workflows are in `.github/workflows/`. Third-party actions are pinned to maj
 | `build-android.yml` | tags `v*`, not `v*-dev*` | appbundle + apk with `APP_VERSION` (`fetch-depth: 0`), signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
 | `release.yml` | tags `v*`, not `v*-dev*` | GitHub Release with notes generated from conventional commits. `-dev` tags never start it (`tags: ['v*', '!v*-dev*']`) |
 | `e2e.yml` | manual (`workflow_dispatch`), PR to `dev` with path filter (`lib/**`, `e2e/**`, `supabase/**`, `pubspec*`, `web/**`) | S48 browser e2e: Flutter web build with the local defines, `supabase start -x ...` (CLI pinned to 3.2.0), `npm ci` in `e2e/`, `npx playwright install --with-deps chromium`, `scripts/run_e2e.sh`; uploads `e2e/test-results` and `e2e/playwright-report` on failure; `supabase stop --no-backup` always. Not in `ci.yml`: not a required check yet. Unverified in CI until the owner runs it (see `e2e/README.md`) |
-| `supabase-deploy.yml` | manual, or master after CI success | `supabase db push` and function deploy to production behind Environment `production`; skips with a notice while the Supabase secrets are TODO |
+| `supabase-deploy.yml` | manual, or master after CI success | `supabase db push --remote` and function deploy to production behind Environment `production`; skips with a notice while the Supabase secrets are TODO |
 
 Flutter SDK pin: `FLUTTER_VERSION` in the `env:` block of `ci.yml` (currently `3.47.9`, stable channel, used by every job through `subosito/flutter-action`). Bump it together with the local SDK (`flutter --version`) in one PR. Pub packages are cached per job (key from `pubspec.lock`).
 

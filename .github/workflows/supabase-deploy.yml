@@ -54,7 +54,7 @@ jobs:
 
       - name: Push migrations
         if: ${{ steps.cfg.outputs.configured == 'true' }}
-        run: supabase db push
+        run: supabase db push --remote
 
       - name: Deploy edge functions
         if: ${{ steps.cfg.outputs.configured == 'true' }}
