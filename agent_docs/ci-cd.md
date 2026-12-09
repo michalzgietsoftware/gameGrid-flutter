@@ -18,7 +18,7 @@ Flutter SDK pin: `FLUTTER_VERSION` in the `env:` block of `ci.yml` (currently `3
 
 ## Secrets and variables
 
-Local values live in `.env` (gitignored; template `.env.example`, every external value is `TODO`). `scripts/run_dev.sh` reads `.env` and passes only `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` and `ENV_NAME` to the app with `--dart-define`; it fails with a clear message when a value is `TODO`. `AppConfig.isSupabaseConfigured` is false for empty or `TODO` values.
+Local values live in `.env` (gitignored; template `.env.example`): only the four app values (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `ENV_NAME`), all local and non-secret. Server-side secrets exist only as GitHub Secrets, never in `.env`; agents must not read `.env` at all (global rule plus `deny` rules in the owner's Claude Code settings). `scripts/run_dev.sh` reads `.env` and passes only `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` and `ENV_NAME` to the app with `--dart-define`; it fails with a clear message when a value is `TODO`. `AppConfig.isSupabaseConfigured` is false for empty or `TODO` values.
 
 Repository secrets (Settings -> Secrets and variables -> Actions):
 

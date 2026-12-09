@@ -94,6 +94,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 ## Key Notes
 
 - RLS is the security boundary. Never trust the client: hiding a button is not authorization. Every table has RLS and a pgTAP test.
+- Secrets live only in GitHub Secrets. The local `.env` holds only the four non-secret app values; never put tokens, passwords or keystores in it, and never read `.env` or any git-ignored file (also enforced by `deny` rules in the owner's Claude Code settings).
 - Never use the service-role key in the app. Only the anon (publishable) key is shipped.
 - Never edit an applied migration; add a new timestamped one.
 - No hardcoded user-facing strings: use l10n keys in BOTH ARB files, then `flutter gen-l10n`.

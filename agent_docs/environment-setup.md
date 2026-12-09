@@ -28,7 +28,7 @@ flutter run --dart-define-from-file=config/env.local.json
 
 ## Scripts
 
-`scripts/run_dev.sh` reads `.env` and passes the four defines plus `APP_VERSION=$(scripts/version.sh)` (see `.env.example`; it fails on `TODO`). Its `ENV_FILE` variable selects another env file.
+`scripts/run_dev.sh` reads `.env` and passes the four defines plus `APP_VERSION=$(scripts/version.sh)` (see `.env.example`; it fails on `TODO`). `.env` holds only these local, non-secret values; server-side secrets (Supabase CLI token, database password, Netlify, Android signing) exist only in GitHub Secrets. Its `ENV_FILE` variable selects another env file.
 
 ### App version (`APP_VERSION`, S81)
 
