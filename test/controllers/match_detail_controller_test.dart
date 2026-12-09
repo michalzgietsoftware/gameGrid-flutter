@@ -127,4 +127,48 @@ void main() {
       );
     });
   });
+
+  group('MatchDetailController.refresh (S86)', () {
+    test(
+      'a silent reload replaces the detail without a loading state',
+      () async {
+        final fake = FakeMatchService()..detailResult = Ok(_detail());
+        final controller = MatchDetailController(
+          fake,
+          'm1',
+          currentUserId: () => null,
+        );
+        await controller.load();
+        final states = <ViewState>[];
+        controller.addListener(() => states.add(controller.state));
+        fake.detailResult = Ok(_detail(ownerId: 'other'));
+
+        await controller.refresh();
+
+        expect(controller.detail?.league.ownerId, 'other');
+        expect(controller.state, ViewState.ready);
+        expect(states, everyElement(ViewState.ready));
+      },
+    );
+
+    test(
+      'a failed reload keeps the loaded detail and the ready state',
+      () async {
+        final fake = FakeMatchService()..detailResult = Ok(_detail());
+        final controller = MatchDetailController(
+          fake,
+          'm1',
+          currentUserId: () => null,
+        );
+        await controller.load();
+        fake.detailResult = const Err(Network());
+
+        await controller.refresh();
+
+        expect(controller.detail, isNotNull);
+        expect(controller.state, ViewState.ready);
+        expect(controller.error, isNull);
+      },
+    );
+  });
 }

@@ -44,6 +44,16 @@ class MatchDetailController extends ChangeNotifier with LoadableController {
   /// First fetch, or retry after an error. Shows [ViewState.loading].
   Future<void> load() => run(_fetch);
 
+  /// Silent reload (S86 live polling): no loading state, and a failed reload keeps the loaded detail and
+  /// the ready state, so a network blip never replaces the page with an error.
+  Future<void> refresh() async {
+    final result = await _matches.getDetail(matchId);
+    if (result case Ok<MatchDetail>(:final value)) {
+      _detail = value;
+      notifyListeners();
+    }
+  }
+
   Future<Result<void>> _fetch() async {
     final result = await _matches.getDetail(matchId);
     switch (result) {

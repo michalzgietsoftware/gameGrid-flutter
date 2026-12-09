@@ -57,7 +57,7 @@ The mapper does not yet tell these apart (it drops the server message). When the
 
 ### Referee RPCs (S86 A1b, migration `20261208150000_referee_link_rpcs.sql`)
 
-The mapper does not know these yet. Proposed mapping, for the slice that adds the referee services (the mapper drops the server message, so the service reads `PostgrestException.message` first). Every row is a `raise exception` (SQLSTATE `P0001`) unless the Signal column says otherwise.
+Mapped by `mapRefereeRpcError` in `lib/services/error_mapper.dart` (S86 A2): the service reads `PostgrestException.message` first, then falls back to `mapError`. The table below is the mapping as implemented. Every row is a `raise exception` (SQLSTATE `P0001`) unless the Signal column says otherwise.
 
 | Signal | Meaning | Proposed `AppError` |
 |---|---|---|
@@ -65,20 +65,20 @@ The mapper does not know these yet. Proposed mapping, for the slice that adds th
 | `42501`, message `not_league_owner` | owner-only RPC (`create_referee_invite`, `abort_live_match`) called by someone else | `Forbidden` |
 | `42501`, message `not_match_referee` | referee RPC called by a user not assigned to the match | `Forbidden` |
 | `42501` with no message (anon, no `execute` privilege) | the RPC is not granted to anon | `Forbidden` |
-| JSON result `{"error":"invalid_or_expired_claim"}` (returned, NOT raised) | any invalid, expired, revoked, claimed or wrong token, or a match that does not exist | `Conflict(businessRuleViolation)` with a dedicated kind proposed: `claimInvalid`. The same value for every case, so tokens cannot be probed. The service checks the `error` key of the result |
-| `P0001`, message `claim_rate_limited` | 5 failed claims by one user on one match within 10 minutes | new `ConflictKind.claimRateLimited` (proposed) |
-| `P0001`, message `match_already_has_referee` | a valid token, but another user is the active referee | new `ConflictKind.matchAlreadyHasReferee` (proposed) |
-| `P0001`, message `match_already_started` | `create_referee_invite` or `start_match` on a live match | `Conflict(businessRuleViolation)` (proposed: `matchAlreadyStarted`) |
-| `P0001`, message `match_not_started` | `push_match_live`, `submit_match_result` or `abort_live_match` on a match that is not live | `Conflict(businessRuleViolation)` (proposed: `matchNotStarted`) |
-| `P0001`, message `match_finished` | any referee write, `start_match`, `create_referee_invite` or `abort_live_match` on a finished match | `Conflict(businessRuleViolation)` (proposed: `matchFinished`) |
+| JSON result `{"error":"invalid_or_expired_claim"}` (returned, NOT raised) | any invalid, expired, revoked, claimed or wrong token, or a match that does not exist | `Conflict(ConflictKind.claimInvalid)` (kind added in A2). GameGrid makes no claim call, so no GameGrid code reads this key yet; the referee app checks the `error` key |
+| `P0001`, message `claim_rate_limited` | 5 failed claims by one user on one match within 10 minutes | `Conflict(claimRateLimited)` |
+| `P0001`, message `match_already_has_referee` | a valid token, but another user is the active referee | `Conflict(matchAlreadyHasReferee)` |
+| `P0001`, message `match_already_started` | `create_referee_invite` or `start_match` on a live match | `Conflict(businessRuleViolation)` (`matchAlreadyStarted`) |
+| `P0001`, message `match_not_started` | `push_match_live`, `submit_match_result` or `abort_live_match` on a match that is not live | `Conflict(businessRuleViolation)` (`matchNotStarted`) |
+| `P0001`, message `match_finished` | any referee write, `start_match`, `create_referee_invite` or `abort_live_match` on a finished match | `Conflict(businessRuleViolation)` (`matchFinished`) |
 | `P0001`, message `invalid_live_payload` | `push_match_live` or `start_match` with an out-of-range, malformed or missing value, `completed_sets` whose length is neither `current_set - 1` nor (`current_set` when one side has 3 sets), or `p_rev` outside 0..1000000 (also a null `p_home_is_team_a`) | `Validation` (the app should never send it; treat as a bug report, `Unknown` is acceptable) |
 | `P0001`, message `invalid_result` | `submit_match_result` with a null score or a null `set_scores` | `Validation` (fields `homeScore`, `awayScore`, `setScores`) |
 | `P0001`, message `invalid_stats_status` | `set_match_stats_status` with a value other than `recording` or `available` | `Validation` |
-| `P0001`, message `stats_status_window_closed` | statistics flag outside the live window and the 24 hours after the finish | `Conflict(businessRuleViolation)` (proposed: `statsWindowClosed`) |
+| `P0001`, message `stats_status_window_closed` | statistics flag outside the live window and the 24 hours after the finish | `Conflict(businessRuleViolation)` (`statsWindowClosed`) |
 | `P0001` from `validate_set_scores` | the final result breaks the set rules | `Conflict(businessRuleViolation)` (existing row) |
 | `P0001`, message `match_is_live` / `match_state_rpc_only` | owner direct writes while live (A1a guard) | see the referee live guard section above |
 
-Sample values in the proposed kinds are not yet in `lib/domain/app_error.dart`. Adding them is a change to that file and to `test/services/error_mapper_test.dart`, in the slice that maps the referee services.
+All kinds above are in `lib/domain/app_error.dart`. Mapping is covered by `test/services/supabase_match_live_service_test.dart`.
 
 ## Transport
 
@@ -88,4 +88,4 @@ Sample values in the proposed kinds are not yet in `lib/domain/app_error.dart`. 
 
 ## TODO
 
-- `ConflictKind` has thirteen values (incl. `businessRuleViolation` for `P0001` and `resultAlreadySubmitted` from S35) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.
+- `ConflictKind` has twenty values (incl. `businessRuleViolation` for `P0001` and `resultAlreadySubmitted` from S35) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.

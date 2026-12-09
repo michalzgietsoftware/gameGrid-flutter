@@ -32,10 +32,17 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.scheduleAlreadyStarted => l10n.conflictScheduleStarted,
     ConflictKind.scheduleWindowInvalid => l10n.conflictScheduleWindowInvalid,
     ConflictKind.resultAlreadySubmitted => l10n.conflictResultAlreadySubmitted,
+    ConflictKind.matchAlreadyStarted => l10n.conflictMatchAlreadyStarted,
+    ConflictKind.matchNotStarted => l10n.conflictMatchNotStarted,
+    ConflictKind.matchFinished => l10n.conflictMatchFinished,
     ConflictKind.duplicateTeamName ||
     ConflictKind.versionMismatch ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.invalidStatusTransition ||
-    ConflictKind.businessRuleViolation => l10n.errorConflict,
+    ConflictKind.businessRuleViolation ||
+    ConflictKind.claimInvalid ||
+    ConflictKind.claimRateLimited ||
+    ConflictKind.matchAlreadyHasReferee ||
+    ConflictKind.statsWindowClosed => l10n.errorConflict,
   };
 }

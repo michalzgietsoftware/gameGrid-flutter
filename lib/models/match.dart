@@ -21,6 +21,28 @@ enum MatchStatus {
   String toJson() => value;
 }
 
+/// Statistics flag of a match (`matches.stats_status`, S86): set by the referee app, shown as a label.
+enum MatchStatsStatus {
+  none('none'),
+  recording('recording'),
+  available('available');
+
+  const MatchStatsStatus(this.value);
+
+  /// The database value.
+  final String value;
+
+  /// Parses the database value. Unknown values throw [FormatException], like [MatchStatus].
+  static MatchStatsStatus fromJson(String value) {
+    for (final status in values) {
+      if (status.value == value) return status;
+    }
+    throw FormatException('Unknown stats status', value);
+  }
+
+  String toJson() => value;
+}
+
 /// A team as embedded in a match (`home_team:home_team_id(id,name,logo_url)`).
 class MatchTeam {
   const MatchTeam({required this.id, required this.name, this.logoUrl});
@@ -48,7 +70,8 @@ class MatchTeam {
 }
 
 /// A match row (`matches` table) with the two teams embedded. Scores are null until a result is
-/// entered; [setScores] is null when the column is null.
+/// entered; [setScores] is null when the column is null. [startedAt] is set when a referee started the
+/// match (S86); a live match is SCHEDULED with a start time.
 class Match {
   const Match({
     required this.id,
@@ -59,6 +82,8 @@ class Match {
     this.homeScore,
     this.awayScore,
     this.setScores,
+    this.startedAt,
+    this.statsStatus = MatchStatsStatus.none,
   });
 
   factory Match.fromJson(Map<String, dynamic> json) => Match(
@@ -70,6 +95,10 @@ class Match {
     setScores: json['set_scores'] == null
         ? null
         : SetScores.fromJson(json['set_scores'] as Map<String, dynamic>),
+    startedAt: json['started_at'] == null
+        ? null
+        : DateTime.parse(json['started_at'] as String),
+    statsStatus: MatchStatsStatus.fromJson(json['stats_status'] as String),
     homeTeam: MatchTeam.fromJson(json['home_team'] as Map<String, dynamic>),
     awayTeam: MatchTeam.fromJson(json['away_team'] as Map<String, dynamic>),
   );
@@ -91,6 +120,13 @@ class Match {
   /// Set-by-set scores, or null when none were entered.
   final SetScores? setScores;
 
+  /// When the referee started the match (`started_at`), or null. Not null while live and after a
+  /// referee-submitted finish.
+  final DateTime? startedAt;
+
+  /// Statistics flag (`stats_status`); [MatchStatsStatus.none] unless the referee set it.
+  final MatchStatsStatus statsStatus;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'scheduled_at': scheduledAt.toUtc().toIso8601String(),
@@ -98,6 +134,8 @@ class Match {
     'home_score': homeScore,
     'away_score': awayScore,
     'set_scores': setScores?.toJson(),
+    'started_at': startedAt?.toUtc().toIso8601String(),
+    'stats_status': statsStatus.toJson(),
     'home_team': homeTeam.toJson(),
     'away_team': awayTeam.toJson(),
   };

@@ -8,6 +8,7 @@ import 'services/app_config.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
 import 'services/supabase/supabase_league_service.dart';
+import 'services/supabase/supabase_match_live_service.dart';
 import 'services/supabase/supabase_match_service.dart';
 import 'services/supabase/supabase_schedule_service.dart';
 import 'services/supabase/supabase_team_service.dart';
@@ -75,6 +76,7 @@ Future<AppBootstrap> bootstrapApp({
     provider: provider,
     currentUserId: () => auth.currentUser?.id,
   );
+  final matchLive = SupabaseMatchLiveService(provider: provider);
   if (supabase != null) session.start();
   return AppBootstrap(
     config: config,
@@ -89,6 +91,7 @@ Future<AppBootstrap> bootstrapApp({
       teams: teams,
       schedule: schedule,
       matches: matches,
+      matchLive: matchLive,
     ),
     localeController: localeController,
     supabase: supabase,

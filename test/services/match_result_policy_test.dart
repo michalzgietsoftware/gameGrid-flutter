@@ -128,6 +128,8 @@ Map<String, dynamic> _matchRow() => {
   'home_score': 3,
   'away_score': 1,
   'set_scores': null,
+  'started_at': null,
+  'stats_status': 'none',
   'home_team': {'id': 't-1', 'name': 'Red Hawks', 'logo_url': null},
   'away_team': {'id': 't-2', 'name': 'Blue Foxes', 'logo_url': null},
 };

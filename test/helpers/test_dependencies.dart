@@ -5,6 +5,7 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/services/preferences_service.dart';
 
 import '../fakes/fake_auth_service.dart';
+import '../fakes/fake_match_live_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/fake_match_service.dart';
@@ -12,8 +13,8 @@ import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
 
 /// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
-/// [FakeLeagueService], [FakeTeamService], [FakeScheduleService] and [FakeMatchService] (pass them to
-/// inspect or preload).
+/// [FakeLeagueService], [FakeTeamService], [FakeScheduleService], [FakeMatchService] and
+/// [FakeMatchLiveService] (pass them to inspect or preload).
 AppDependencies fakeDependencies({
   required PreferencesService preferences,
   required FeatureFlags flags,
@@ -22,6 +23,7 @@ AppDependencies fakeDependencies({
   FakeTeamService? teams,
   FakeScheduleService? schedule,
   FakeMatchService? matches,
+  FakeMatchLiveService? matchLive,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -36,6 +38,7 @@ AppDependencies fakeDependencies({
     teams: teams ?? FakeTeamService(),
     schedule: schedule ?? FakeScheduleService(),
     matches: matches ?? FakeMatchService(),
+    matchLive: matchLive ?? FakeMatchLiveService(),
   );
 }
 
@@ -47,6 +50,7 @@ AppDependencies testAppDependencies({
   FakeTeamService? teams,
   FakeScheduleService? schedule,
   FakeMatchService? matches,
+  FakeMatchLiveService? matchLive,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -57,4 +61,5 @@ AppDependencies testAppDependencies({
   teams: teams,
   schedule: schedule,
   matches: matches,
+  matchLive: matchLive,
 );

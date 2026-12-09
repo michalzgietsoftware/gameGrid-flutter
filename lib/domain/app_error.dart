@@ -88,4 +88,26 @@ enum ConflictKind {
 
   /// The match already has a final result and the policy forbids overwriting it (S35, decision 0002).
   resultAlreadySubmitted,
+
+  /// The referee claim token is invalid, expired, revoked, used or for another match (S86). The app
+  /// never shows the reason: every cause gives the same value. GameGrid makes no claim call today.
+  claimInvalid,
+
+  /// Too many failed claims by one user on one match (S86, 5 in 10 minutes).
+  claimRateLimited,
+
+  /// Another user is already the active referee of the match (S86, one referee per match).
+  matchAlreadyHasReferee,
+
+  /// The match has already started (S86): an invite or a start was refused.
+  matchAlreadyStarted,
+
+  /// The match is not live (S86): a live-only action (push, submit, abort) was refused.
+  matchNotStarted,
+
+  /// The match is FINISHED (S86): no live write is possible any more.
+  matchFinished,
+
+  /// The statistics flag may only change while live or in the 24 hours after the finish (S86).
+  statsWindowClosed,
 }

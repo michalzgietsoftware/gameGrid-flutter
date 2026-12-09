@@ -3,7 +3,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../design/tokens.dart';
 
-/// QR code of a match page (S44 referee, S88 spectator): 200 px, quiet zone 2 modules, error
+/// QR code of a match page (S86 referee, S88 spectator): 200 px, quiet zone 2 modules, error
 /// correction M. Dark modules on a white square in every theme, so the code stays scannable in
 /// dark mode. The optional [caption] sits under the code at the code's width and wraps with the
 /// text scale.
@@ -15,7 +15,7 @@ class MatchQrCode extends StatelessWidget {
     this.caption,
   });
 
-  /// The payload string (see `matchQrPayload`, `matchPublicUrl`).
+  /// The payload string (see `matchQrPayloadV2`, `matchPublicUrl`).
   final String data;
 
   /// Read by screen readers instead of the image.

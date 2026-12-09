@@ -15,6 +15,8 @@ Map<String, dynamic> _matchJson({
   'home_score': homeScore,
   'away_score': awayScore,
   'set_scores': setScores,
+  'started_at': null,
+  'stats_status': 'none',
   'home_team': {'id': 't-1', 'name': 'Red Hawks', 'logo_url': null},
   'away_team': {
     'id': 't-2',

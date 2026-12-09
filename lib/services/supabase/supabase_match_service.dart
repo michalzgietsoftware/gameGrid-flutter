@@ -35,6 +35,7 @@ class SupabaseMatchService implements MatchService {
   /// Columns of the list projection; must match the fields [Match.fromJson] reads.
   static const String _columns =
       'id,scheduled_at,status,home_score,away_score,set_scores,'
+      'started_at,stats_status,'
       'home_team:home_team_id(id,name,logo_url),'
       'away_team:away_team_id(id,name,logo_url)';
 

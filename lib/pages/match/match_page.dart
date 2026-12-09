@@ -1,32 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
-import '../../components/match_qr_code.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/match_detail_controller.dart';
-import '../../domain/match_public_url.dart';
-import '../../domain/match_qr_payload.dart';
-import '../../design/component_tokens.dart';
+import '../../controllers/match_live_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../models/match.dart';
 import '../../models/match_detail.dart';
-import '../../models/set_scores.dart';
+import '../../models/match_live.dart';
 import '../../router/routes.dart';
 import '../not_found_page.dart';
+import 'match_centre.dart';
+import 'match_owner_section.dart';
 import 'match_team_block.dart';
 
 /// Public match page (S43, `/matches/:matchId`): reachable without a session.
 ///
-/// League link (to the league page), the two team blocks and the centre: the score with the set
-/// chips for a FINISHED match, otherwise the local date and time. The state lives in
-/// [MatchDetailController]; NotFound shows the app's 404 page. The controller is created in State
-/// from [Dependencies] and reloaded when the route's match id changes.
+/// League link (to the league page), the two team blocks and the centre (see [MatchCentre]): the live
+/// score while a referee has started the match (S86), the score for a FINISHED match, otherwise the
+/// local date and time. The state lives in [MatchDetailController] (the match) and [MatchLiveController]
+/// (the live row, the owner's referee actions and the 10 s poll); both are created here from
+/// [Dependencies] and recreated when the route's match id changes. NotFound shows the app's 404 page.
 class MatchPage extends StatefulWidget {
   const MatchPage({super.key, required this.matchId});
 
@@ -36,16 +34,24 @@ class MatchPage extends StatefulWidget {
   State<MatchPage> createState() => _MatchPageState();
 }
 
-class _MatchPageState extends State<MatchPage> {
+class _MatchPageState extends State<MatchPage> with WidgetsBindingObserver {
   bool _initialised = false;
-  late MatchDetailController _controller;
+  late MatchDetailController _detail;
+  late MatchLiveController _live;
+
+  @override
+  void initState() {
+    super.initState();
+    // The poll pauses while the app is hidden (background, hidden web tab) and resumes after.
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialised) return;
     _initialised = true;
-    _controller = _createController(widget.matchId);
+    _createControllers(widget.matchId);
   }
 
   @override
@@ -53,40 +59,69 @@ class _MatchPageState extends State<MatchPage> {
     super.didUpdateWidget(oldWidget);
     if (widget.matchId != oldWidget.matchId) {
       // Another match on the same route: never show the previous one under the new id.
-      _controller.dispose();
-      _controller = _createController(widget.matchId);
+      _disposeControllers();
+      _createControllers(widget.matchId);
     }
   }
 
-  MatchDetailController _createController(String matchId) {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _live.startLivePolling();
+    } else {
+      _live.stopLivePolling();
+    }
+  }
+
+  void _createControllers(String matchId) {
     final deps = Dependencies.of(context);
     final session = deps.session;
-    return MatchDetailController(
+    final detail = MatchDetailController(
       deps.matches,
       matchId,
       currentUserId: () => session.user?.id,
-    )..load();
+    );
+    final live = MatchLiveController(
+      deps.matchLive,
+      detail,
+      siteUrl: deps.siteUrl,
+    );
+    _detail = detail;
+    _live = live;
+    // Polling starts once the match is loaded; a retry after an error starts it again.
+    _load();
+  }
+
+  void _load() {
+    final live = _live;
+    _detail.load().then((_) => live.startLivePolling());
+  }
+
+  void _disposeControllers() {
+    _live.dispose();
+    _detail.dispose();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _disposeControllers();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: Listenable.merge([_detail, _live, _live.live]),
       builder: (context, _) {
-        if (_controller.isNotFound) return const NotFoundPage();
-        final error = _controller.error;
-        if (_controller.state == ViewState.error && error != null) {
+        if (_detail.isNotFound) return const NotFoundPage();
+        final error = _detail.error;
+        if (_detail.state == ViewState.error && error != null) {
           return AppScaffold(
-            body: ErrorView(error: error, onRetry: _controller.load),
+            body: ErrorView(error: error, onRetry: _load),
           );
         }
-        final detail = _controller.detail;
+        final detail = _detail.detail;
         if (detail == null) {
           return const AppScaffold(body: LoadingView());
         }
@@ -95,20 +130,19 @@ class _MatchPageState extends State<MatchPage> {
           detail.match.homeTeam.name,
           detail.match.awayTeam.name,
         );
+        final isOwner = _detail.isOwner;
         return Title(
           title: title,
           color: Theme.of(context).colorScheme.primary,
           child: AppScaffold(
             title: title,
             // The league is the parent of a match; the route table cannot name it, so the page does.
-            backPath: leagueLocation(
-              detail.league.id,
-              isOwner: _controller.isOwner,
-            ),
+            backPath: leagueLocation(detail.league.id, isOwner: isOwner),
             body: _MatchBody(
               detail: detail,
-              isOwner: _controller.isOwner,
-              siteUrl: Dependencies.of(context).siteUrl,
+              live: _live.live.value,
+              isOwner: isOwner,
+              liveController: _live,
             ),
           ),
         );
@@ -124,21 +158,21 @@ class _MatchPageState extends State<MatchPage> {
 String leagueLocation(String leagueId, {required bool isOwner}) =>
     isOwner ? Routes.leaguePath(leagueId) : Routes.publicLeaguePath(leagueId);
 
-/// League link, the teams on both sides, the centre column and, for the league owner, the QR codes.
+/// League link, the teams on both sides, the centre column and, for the league owner, the owner section.
 class _MatchBody extends StatelessWidget {
   const _MatchBody({
     required this.detail,
+    required this.live,
     required this.isOwner,
-    required this.siteUrl,
+    required this.liveController,
   });
 
   final MatchDetail detail;
+  final MatchLive? live;
 
-  /// Only the owner gets the QR codes: the widgets are not built for anyone else.
+  /// Only the owner gets the QR codes and the abort button: the widgets are not built for anyone else.
   final bool isOwner;
-
-  /// `SITE_URL` for the spectator code; empty means no spectator code.
-  final String siteUrl;
+  final MatchLiveController liveController;
 
   @override
   Widget build(BuildContext context) {
@@ -169,156 +203,18 @@ class _MatchBody extends StatelessWidget {
               Expanded(child: MatchTeamBlock(team: match.homeTeam)),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 96, maxWidth: 144),
-                child: _Centre(match: match),
+                child: MatchCentre(match: match, live: live),
               ),
               Expanded(child: MatchTeamBlock(team: match.awayTeam)),
             ],
           ),
-          if (isOwner) _QrCodes(detail: detail, siteUrl: siteUrl),
-        ],
-      ),
-    );
-  }
-}
-
-/// The owner's QR codes. The spectator code (opens this page; any status; not built when
-/// [siteUrl] is empty) comes first, the referee code (payload unchanged, SCHEDULED only) second.
-/// The Wrap puts them side by side on wide widths and stacks them on narrow ones.
-class _QrCodes extends StatelessWidget {
-  const _QrCodes({required this.detail, required this.siteUrl});
-
-  final MatchDetail detail;
-  final String siteUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final match = detail.match;
-    final spectatorUrl = siteUrl.isEmpty
-        ? null
-        : matchPublicUrl(siteUrl, match.id);
-    final showReferee = match.status == MatchStatus.scheduled;
-    if (spectatorUrl == null && !showReferee) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-      child: Wrap(
-        alignment: WrapAlignment.start,
-        spacing: AppSpacing.lg,
-        runSpacing: AppSpacing.lg,
-        children: [
-          if (spectatorUrl != null)
-            MatchQrCode(
-              data: spectatorUrl,
-              semanticsLabel: l10n.matchQrSpectatorLabel,
-              caption: l10n.matchQrSpectatorCaption,
-            ),
-          if (showReferee)
-            MatchQrCode(
-              data: matchQrPayload(detail),
-              semanticsLabel: l10n.matchQrLabel,
-              caption: l10n.matchQrRefereeCaption,
+          if (isOwner)
+            MatchOwnerSection(
+              match: match,
+              controller: liveController,
+              siteUrl: liveController.siteUrl,
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Score and set chips for a FINISHED match with both scores; the local date and time otherwise.
-/// The status text ends both: FINISHED or SCHEDULED, read from the match status.
-class _Centre extends StatelessWidget {
-  const _Centre({required this.match});
-
-  final Match match;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final finished = match.status == MatchStatus.finished;
-    final home = match.homeScore;
-    final away = match.awayScore;
-    if (finished && home != null && away != null) {
-      final sets = match.setScores?.sets ?? const <SetScore>[];
-      return Column(
-        children: [
-          Semantics(
-            label: l10n.matchScoreLabel('$home', '$away'),
-            excludeSemantics: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$home:$away',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          if (sets.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [for (final set in sets) _SetChip(set: set)],
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.matchStatusFinished, style: theme.textTheme.labelMedium),
-        ],
-      );
-    }
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final when = DateFormat.yMMMMEEEEd(locale)
-        .add_Hm()
-        .format(match.scheduledAt.toLocal());
-    final statusLabel = finished
-        ? l10n.matchStatusFinished
-        : l10n.matchStatusScheduled;
-    return Column(
-      children: [
-        Text(
-          when,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyLarge,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(statusLabel, style: theme.textTheme.labelMedium),
-      ],
-    );
-  }
-}
-
-/// One set as `home:away` in a pill like the status pill of the schedule. Read as the score
-/// label, not as the raw text.
-class _SetChip extends StatelessWidget {
-  const _SetChip({required this.set});
-
-  final SetScore set;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      label: l10n.matchScoreLabel('${set.home}', '${set.away}'),
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surfaceVariant(context),
-          border: Border.all(color: AppColors.border(context)),
-          borderRadius: BorderRadius.circular(AppComponentTokens.chipRadius),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          child: Text(
-            '${set.home}:${set.away}',
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-        ),
       ),
     );
   }

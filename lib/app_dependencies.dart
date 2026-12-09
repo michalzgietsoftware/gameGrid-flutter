@@ -5,6 +5,7 @@ import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
 import 'services/league_service.dart';
+import 'services/match_live_service.dart';
 import 'services/match_service.dart';
 import 'services/preferences_service.dart';
 import 'services/schedule_service.dart';
@@ -25,6 +26,7 @@ class AppDependencies {
     required this.teams,
     required this.schedule,
     required this.matches,
+    required this.matchLive,
     this.siteUrl = '',
   });
 
@@ -51,6 +53,9 @@ class AppDependencies {
 
   /// Match data for a league (see `MatchService`, S33).
   final MatchService matches;
+
+  /// Live state and the owner's referee actions (see `MatchLiveService`, S86).
+  final MatchLiveService matchLive;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

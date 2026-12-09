@@ -37,6 +37,47 @@ AppError _fromPostgrest(PostgrestException e) {
   return Unknown(e);
 }
 
+/// Maps an error of a referee RPC (S86, rows of `agent_docs/error-codes.md` "Referee RPCs").
+///
+/// The referee RPCs raise with a plain message (`raise exception 'match_finished'`), not a distinct
+/// code, so the message is read first. Anything else goes to [mapError]. `invalid_or_expired_claim` is
+/// a returned JSON value, not an exception, so it is mapped by the caller that reads the result.
+AppError mapRefereeRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'not_authenticated':
+        return const Unauthenticated();
+      case 'not_league_owner':
+      case 'not_match_referee':
+        return const Forbidden();
+      case 'claim_rate_limited':
+        return const Conflict(ConflictKind.claimRateLimited);
+      case 'match_already_has_referee':
+        return const Conflict(ConflictKind.matchAlreadyHasReferee);
+      case 'match_already_started':
+        return const Conflict(ConflictKind.matchAlreadyStarted);
+      case 'match_not_started':
+        return const Conflict(ConflictKind.matchNotStarted);
+      case 'match_finished':
+        return const Conflict(ConflictKind.matchFinished);
+      case 'stats_status_window_closed':
+        return const Conflict(ConflictKind.statsWindowClosed);
+      case 'invalid_result':
+        return const Validation({
+          'homeScore': 'invalidResult',
+          'awayScore': 'invalidResult',
+          'setScores': 'invalidResult',
+        }, null);
+      case 'invalid_stats_status':
+        return const Validation({'status': 'invalidStatsStatus'}, null);
+      // A payload the app should never send: a bug report, not a user message.
+      case 'invalid_live_payload':
+        return Unknown(e);
+    }
+  }
+  return mapError(e, st);
+}
+
 AppError _fromAuth(AuthException e) {
   final status = int.tryParse(e.statusCode ?? '');
   switch (status) {

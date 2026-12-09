@@ -66,3 +66,5 @@ Spectators can follow a match by scanning a code; the referee code is offered on
 ## Open questions
 
 - A match that is started (in progress) is not modelled yet (`MatchStatus` has SCHEDULED and FINISHED). Until the S86 contract adds a start state, "not started" means SCHEDULED.
+- 2026-12-09, S86 A2: the referee code is now the v2 URL (`matchQrPayloadV2`), created on a button press and shown only while scheduled; after the start a hint replaces it. The follow code is unchanged. The "not started" rule is now `started_at` null (see S86 Backtrack A2).
+

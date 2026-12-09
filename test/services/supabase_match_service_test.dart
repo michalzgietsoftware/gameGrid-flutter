@@ -44,6 +44,7 @@ void main() {
       expect(
         select,
         'id,scheduled_at,status,home_score,away_score,set_scores,'
+        'started_at,stats_status,'
         'home_team:home_team_id(id,name,logo_url),'
         'away_team:away_team_id(id,name,logo_url)',
       );
@@ -152,6 +153,8 @@ Map<String, dynamic> _matchRow({
   'home_score': homeScore,
   'away_score': awayScore,
   'set_scores': setScores,
+  'started_at': null,
+  'stats_status': 'none',
   'home_team': {'id': 't-1', 'name': 'Red Hawks', 'logo_url': null},
   'away_team': {
     'id': 't-2',

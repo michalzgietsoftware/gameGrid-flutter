@@ -530,16 +530,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get matchQrLabel => 'Kod QR dla aplikacji sędziowskiej';
-
-  @override
   String get matchQrSpectatorLabel => 'Kod QR do śledzenia meczu';
 
   @override
   String get matchQrSpectatorCaption => 'Śledź wynik';
-
-  @override
-  String get matchQrRefereeCaption => 'Dla sędziego';
 
   @override
   String matchScoreLabel(String home, String away) {
@@ -839,4 +833,49 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get leagueVisibilityConfirmBody =>
       'Każdy z linkiem zobaczy ligę, jej tabelę, terminarz i mecze.';
+
+  @override
+  String get conflictMatchAlreadyStarted => 'Ten mecz już się rozpoczął.';
+
+  @override
+  String get conflictMatchNotStarted => 'Ten mecz nie jest na żywo.';
+
+  @override
+  String get conflictMatchFinished => 'Ten mecz już się zakończył.';
+
+  @override
+  String get matchRefereeQrLabel => 'Kod QR dla sędziego (VolleyRef)';
+
+  @override
+  String get matchRefereeQrShow => 'Pokaż kod QR sędziego';
+
+  @override
+  String matchRefereeQrExpires(String time) {
+    return 'Kod wygasa o $time';
+  }
+
+  @override
+  String get matchRefereeQrStarted =>
+      'Mecz się rozpoczął, kod sędziego nie jest już potrzebny';
+
+  @override
+  String get matchStatusLive => 'Na żywo';
+
+  @override
+  String matchLiveSet(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String get matchLiveRefereeAssigned => 'Sędzia przypisany';
+
+  @override
+  String get matchStatsAvailable => 'Statystyki dostępne';
+
+  @override
+  String get matchAbortLive => 'Anuluj mecz na żywo';
+
+  @override
+  String get matchAbortLiveConfirm =>
+      'Przywrócić mecz do zaplanowanych? Dane na żywo zostaną usunięte.';
 }

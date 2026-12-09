@@ -529,16 +529,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get matchQrLabel => 'QR code for the referee app';
-
-  @override
   String get matchQrSpectatorLabel => 'QR code to follow the match';
 
   @override
   String get matchQrSpectatorCaption => 'Follow the score';
-
-  @override
-  String get matchQrRefereeCaption => 'For the referee';
 
   @override
   String matchScoreLabel(String home, String away) {
@@ -835,4 +829,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leagueVisibilityConfirmBody =>
       'Anyone with the link will be able to see the league, its standings, schedule and matches.';
+
+  @override
+  String get conflictMatchAlreadyStarted => 'This match has already started.';
+
+  @override
+  String get conflictMatchNotStarted => 'This match is not live.';
+
+  @override
+  String get conflictMatchFinished => 'This match has already finished.';
+
+  @override
+  String get matchRefereeQrLabel => 'QR code for the referee (VolleyRef)';
+
+  @override
+  String get matchRefereeQrShow => 'Show referee QR';
+
+  @override
+  String matchRefereeQrExpires(String time) {
+    return 'The code expires at $time';
+  }
+
+  @override
+  String get matchRefereeQrStarted =>
+      'The match has started, the referee code is no longer needed';
+
+  @override
+  String get matchStatusLive => 'Live';
+
+  @override
+  String matchLiveSet(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String get matchLiveRefereeAssigned => 'Referee assigned';
+
+  @override
+  String get matchStatsAvailable => 'Statistics available';
+
+  @override
+  String get matchAbortLive => 'Cancel live match';
+
+  @override
+  String get matchAbortLiveConfirm =>
+      'Return this match to scheduled? Live data is removed.';
 }

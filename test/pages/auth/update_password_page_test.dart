@@ -16,6 +16,7 @@ import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_team_service.dart';
 import '../../fakes/fake_match_service.dart';
 import '../../fakes/fake_schedule_service.dart';
+import '../../fakes/fake_match_live_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_router.dart';
@@ -198,6 +199,7 @@ void main() {
       leagues: FakeLeagueService(),
       teams: FakeTeamService(),
       schedule: FakeScheduleService(),
+      matchLive: FakeMatchLiveService(),
       matches: FakeMatchService(),
     );
     auth = gated;

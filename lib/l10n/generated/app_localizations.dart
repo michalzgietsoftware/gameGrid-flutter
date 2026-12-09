@@ -1016,12 +1016,6 @@ abstract class AppLocalizations {
   /// **'{league} - {season}'**
   String matchLeagueLink(String league, String season);
 
-  /// Public match page, owner only: the QR code that the referee app scans (S44). Read by screen readers.
-  ///
-  /// In en, this message translates to:
-  /// **'QR code for the referee app'**
-  String get matchQrLabel;
-
   /// Public match page, owner only: the spectator QR code that opens the public match page (S88). Read by screen readers.
   ///
   /// In en, this message translates to:
@@ -1033,12 +1027,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow the score'**
   String get matchQrSpectatorCaption;
-
-  /// Visible caption under the referee QR code on the match page, shown only while the match is scheduled (S88).
-  ///
-  /// In en, this message translates to:
-  /// **'For the referee'**
-  String get matchQrRefereeCaption;
 
   /// Public match page: screen reader label of a score (final score or one set), home then away.
   ///
@@ -1482,6 +1470,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anyone with the link will be able to see the league, its standings, schedule and matches.'**
   String get leagueVisibilityConfirmBody;
+
+  /// Conflict shown when a live match action is refused because of the match state (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'This match has already started.'**
+  String get conflictMatchAlreadyStarted;
+
+  /// Conflict shown when a live match action is refused because of the match state (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'This match is not live.'**
+  String get conflictMatchNotStarted;
+
+  /// Conflict shown when a live match action is refused because of the match state (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'This match has already finished.'**
+  String get conflictMatchFinished;
+
+  /// Match page, owner: the referee QR code (S86) that VolleyRef scans. Read by screen readers and shown under the code.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for the referee (VolleyRef)'**
+  String get matchRefereeQrLabel;
+
+  /// Match page, owner, scheduled match: button that creates a one-time referee code (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Show referee QR'**
+  String get matchRefereeQrShow;
+
+  /// Match page, owner: when the referee code stops working. {time} is a local clock time (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'The code expires at {time}'**
+  String matchRefereeQrExpires(String time);
+
+  /// Match page, owner: shown in place of the referee code once the match has started (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'The match has started, the referee code is no longer needed'**
+  String get matchRefereeQrStarted;
+
+  /// Match page centre: status of a match that a referee started and has not finished (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get matchStatusLive;
+
+  /// Match page, live match: the set in play (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Set {number}'**
+  String matchLiveSet(int number);
+
+  /// Match page, live match: a referee has started the match (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Referee assigned'**
+  String get matchLiveRefereeAssigned;
+
+  /// Match page: the referee flagged statistics as available (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics available'**
+  String get matchStatsAvailable;
+
+  /// Match page, owner: button and dialog title that undo a mistaken start (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel live match'**
+  String get matchAbortLive;
+
+  /// Match page, owner: body of the confirmation dialog before a live match is cancelled (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Return this match to scheduled? Live data is removed.'**
+  String get matchAbortLiveConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -31,7 +31,13 @@ domain/result_test.dart - Result: when, map, valueOrNull for Ok and Err
 domain/feature_flags_test.dart - table env x flag: known envs all on, unknown env all off
 domain/league_rules_status_test.dart - LeagueRules status overloads (S23): canDeleteStatus, canArchiveStatus and the blockers by status equal the League methods for the whole status x lifecycle x deleteLeague matrix
 domain/match_public_url_test.dart - matchPublicUrl (S88): joins site URL and path, trailing slashes give one slash, sub-path kept, match id encoded like Routes.matchPath
-domain/match_qr_payload_test.dart - matchQrPayload (S44): exact string vector with fixed uuids (byte-identical to the legacy JSON.stringify, key order, no spaces)
+domain/match_qr_payload_test.dart - matchQrPayloadV1 (S44): exact string vector with fixed uuids (byte-identical to the legacy JSON.stringify, key order, no spaces); matchQrPayloadV2 (S86): URL, trailing slashes, invalid tokens
+domain/match_display_status_test.dart - matchDisplayStatus (S86): scheduled, live (started and SCHEDULED), finished with and without a start
+contract/referee_link_contract_test.dart - the shared vector file contract/referee_link_v2_vectors.json (S86): V1 expected JSON, V2 URLs, invalid tokens; the same file is committed in the referee repo
+controllers/match_live_controller_test.dart - MatchLiveController (S86): display status and QR rule, invite creation (in-flight guard, errors, invalid token), abortLive (owner, non-owner, not live), polling (immediate tick, scheduled reads no live row, tick flips to live, FINISHED stops, no overlap, failed read keeps the row, stop/start, no loaded match, dispose) with a fake scheduler
+pages/match/match_page_harness.dart - shared pump and fixtures for the match page tests (S43, S86, S88)
+pages/match/match_page_live_test.dart - MatchPage live (S86): live badge, sets and points, labels, anon view, owner hint and cancel with confirm, started finished hint, poll flips scheduled to live, 320 dp
+services/supabase_match_live_service_test.dart - SupabaseMatchLiveService (S86) on the stub server: match_live read, create_referee_invite and abort_live_match RPCs, every referee RPC message mapped to its AppError
 domain/match_visibility_test.dart - canView and isOwner (S42): public and private league x owner, other user and signed-out viewer; empty id is not the owner
 domain/league_rules_test.dart - LeagueRules (S22, S36): status x lifecycle x deleteLeague matrix for canModifyTeams, canGenerateSchedule (3/4/30 teams), canDelete, canArchive and the three blockers; canEnterResults off only when archived; rules never mutate the league
 services/error_mapper_test.dart - table-driven: each exception or code to its AppError
