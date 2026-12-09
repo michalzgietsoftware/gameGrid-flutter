@@ -19,3 +19,4 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0013 | [No Claude code-review workflows in CI (2026-12-07)](0013-no-claude-code-review-workflows.md) | S09 |
 | 0014 | [VolleyRef logo as launcher icon and favicon (2026-12-07)](0014-logo-as-launcher-icon-and-favicon.md) | S77 |
 | 0015 | [Referee QR v2: universal link with a claim token (2026-12-08)](0015-referee-qr-v2-link-and-claim-token.md) | S86, S44, S66 |
+| 0016 | [Greenfield production deploy: existing Netlify site, recreated database (2026-12-09)](0016-greenfield-production-deploy.md) | S53, S50, S89 |

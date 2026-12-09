@@ -1,7 +1,7 @@
 # Auth redirect URLs
 
 Supabase only redirects to URLs on its allow-list. Each environment needs the entries below in
-**Authentication > URL Configuration** (hosted projects, owner step, verified in S53) and in
+**Authentication > URL Configuration** (hosted project, owner step, `docs/cutover-runbook.md` step 4) and in
 `supabase/config.toml` for the local stack.
 
 The app builds the targets in `lib/services/supabase/supabase_auth_service.dart`:
@@ -20,60 +20,44 @@ is a web page, not an auth redirect target, so it has no entry here; the associa
 
 ## Entries per environment
 
-| Environment | Site URL | Redirect URLs to add |
+Two environments exist: `local` and `prod` (decision 0016, 2026-12-09; no staging or integration project).
+
+| Environment | Site URL | Redirect URLs |
 |---|---|---|
-| local | `http://127.0.0.1:3000` | `http://127.0.0.1:3000/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
-| staging (cutover rehearsal, S53) | the staging `SITE_URL` (`<STAGING_SITE_URL>`, owner TODO) | `<STAGING_SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
-| integration | the integration `SITE_URL` (owner TODO) | `<SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
-| prod | the production `SITE_URL` (owner TODO) | `<SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
+| local | `http://127.0.0.1:3000` | `http://127.0.0.1:3000/auth/callback`, `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
+| prod | `https://gamegrid-volley.netlify.app` | `https://gamegrid-volley.netlify.app/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
 
-Staging may use the integration project or the production project (owner decision, S53 open questions). If it
-uses the production project, its staging origin is added to the production list as an extra entry; it is never a
-replacement for the production entries.
-
-The Site URL of a hosted project is `<SITE_URL>` of that environment. The mobile scheme is the same
-in every environment because the app has one bundle per platform.
+The mobile scheme is the same in every environment because the app has one bundle per platform.
 
 Local: `supabase/config.toml` (`[auth] additional_redirect_urls`) already lists the local callback, the older
 `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback` and `volleyref://auth-callback` (S86). Keep `site_url = "http://127.0.0.1:3000"`.
 
-## Final list for the cutover (S53)
+## Production list (S53)
 
-The list that must be in place on the hosted project before the DNS switch. Nothing else is needed for the
-Flutter build; the referee app's universal link is not an auth target.
+The hosted project holds exactly these entries and nothing else (runbook step 4). The hosted database is recreated
+from zero, so no legacy entry is kept: remove the Astro callback `<old host>/api/auth/callback` and any other old
+host if the existing project is reused (option B of runbook step 2).
 
-Production (`<SITE_URL>` = the production `SITE_URL`):
-
-- Site URL: `<SITE_URL>`. If the production hostname is the one the Astro site uses today, the Site URL does not
-  change at the switch (only the DNS record does, see `docs/cutover-runbook.md` step 17).
+- Site URL: `https://gamegrid-volley.netlify.app`
 - Redirect URLs:
-  - `<SITE_URL>/auth/callback`
+  - `https://gamegrid-volley.netlify.app/auth/callback`
   - `io.gamegrid.app://auth-callback`
   - `volleyref://auth-callback`
-- Legacy: `<SITE_URL>/api/auth/callback` (the Astro callback, see the old `docs/legacy/ops/SUPABASE_CONFIGURATION.md`).
-  Keep it while it exists in the list. Remove it only after the Astro site is retired (30 days after the switch,
-  `docs/cutover-runbook.md` step 22), as a separate owner step.
 
-Staging (`<STAGING_SITE_URL>`): the same three entries with the staging origin.
-
-Local: `http://127.0.0.1:3000/auth/callback`, `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback`,
-`volleyref://auth-callback` (already in `supabase/config.toml`).
-
-**Rule (S53): nothing is removed from the allow-list before the DNS switch.** Entries are only added before the
-switch. A rollback to the Astro site keeps every entry, so the Astro callback keeps working. Removal happens
-only after retirement, as described above.
+A later custom domain (optional owner step) adds its own `/auth/callback` entry and becomes the Site URL; the
+`netlify.app` entry is removed only after the custom domain works.
 
 Email templates (Authentication > Email Templates): the links use `{{ .ConfirmationURL }}`, or `{{ .SiteURL }}` plus
-`/auth/callback`. The legacy text `{{ .SiteURL }}/api/auth/callback?type=signup` and `?type=recovery` must not remain
-in a template after the switch. Check the rendered link of one sign-up and one reset email (cutover runbook step 3).
+`/auth/callback`. The legacy text `{{ .SiteURL }}/api/auth/callback?type=signup` and `?type=recovery` must not be
+in a template. Check the rendered link of one sign-up and one reset email (runbook steps 5 and 13).
 
 ## Open checks (S53)
 
 - The allow-list matches exact URLs. Every redirect the app sends has no query (the recovery
   signal comes from the session), so the list entries above are the full set. A `?type=recovery`
   suffix is rejected by Supabase and falls back to the Site URL (seen locally, 2026-12-07).
-- Send one sign-up and one reset email to a real inbox per environment and check where the link
-  lands (`/auth/callback` on web, the app on Android and iOS). Owner steps: runbook steps 2 and 3.
+- Send one sign-up and one reset email to a real inbox on production and check where the link
+  lands (`/auth/callback` on web, the app on Android and iOS). Owner step: runbook step 13.
 - The mobile scheme is verified only on a device or emulator. The intent filter
   (`android/app/src/main/AndroidManifest.xml`) and the URL type (`ios/Runner/Info.plist`) must keep
   the scheme `io.gamegrid.app` and the host `auth-callback`.

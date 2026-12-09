@@ -10,7 +10,7 @@ State of `dev` when written (2026-12-09). Checked by `scripts/check_parity.sh`: 
 - **partial**: implemented, but the covering spec is not `Done` yet, or a cutover or device check is still pending.
 - **deviation**: the Flutter behaviour differs from the legacy app on purpose. The notes link an owner decision (`docs/decisions/NNNN-*.md`), a spec Backtrack, or a Q-id.
 - **deferred**: postponed to a later release or to the Backlog; the notes name the spec or roadmap item.
-- **unverified**: needs an owner or manual check (for example a legacy account signing in on staging). No automated test can prove it.
+- **unverified**: needs an owner or manual check (for example a sign-in on the production build). No automated test can prove it.
 
 ## Summary
 
@@ -63,13 +63,13 @@ State of `dev` when written (2026-12-09). Checked by `scripts/check_parity.sh`: 
 | RULE-LIFECYCLE | S22 `2026-12-06_1045-league-lifecycle-rules-domain.md`; S71 `2026-12-06_1146-lifecycle-trigger-edge-cases.md` | `test/domain/league_rules_status_test.dart`, `test/domain/league_rules_test.dart`, `supabase/tests/lifecycle.test.sql` | deviation | Rules as legacy, with the UI gates always on (decision `docs/decisions/0003-feature-flags-default-on.md`). The daily cron and the `transition-league-status` function are backend and unchanged. |
 | RULE-SCHEDULE | S30 `2026-12-06_1125-schedule-generator-domain.md` | `test/domain/schedule/round_robin_test.dart`, `test/domain/schedule/schedule_30_teams_test.dart` | done | Circle method, home and away swap in the second leg; 4 teams give 12 matches, 6 give 30. |
 | RULE-DATES | S83 `2026-12-08_0900-schedule-window-dates-domain.md`; S30 (base) | `test/domain/schedule/schedule_dates_test.dart`, `test/domain/schedule/schedule_window_test.dart` | deviation | One match per week kept (Q-04). Dates are device-local 18:00 (and the chosen slot), not UTC 18:00. S83 Backtrack, owner decision 2026-12-08. |
-| API-AUTH-LOGIN | S10 `2026-12-06_0945-auth-service-and-session-controller.md`; S12 | `test/services/supabase_auth_service_test.dart`, `test/controllers/login_controller_test.dart` | unverified | Unit tests cover the call. Sign-in of a real legacy account with its old password on staging is an owner check (`docs/cutover-signoff.md`, `hitl-todo.md`). |
+| API-AUTH-LOGIN | S10 `2026-12-06_0945-auth-service-and-session-controller.md`; S12 | `test/services/supabase_auth_service_test.dart`, `test/controllers/login_controller_test.dart` | unverified | Unit tests cover the call. The legacy account check was dropped on 2026-12-09 (no legacy users, decision 0016); a real sign-in on the production build is an owner check (`docs/cutover-runbook.md` step 13). |
 | API-AUTH-REGISTER | S13 `2026-12-06_1000-register-screen.md`; S10 | `test/services/supabase_auth_service_test.dart`, `test/controllers/register_controller_test.dart` | unverified | Same open question as SCR-REGISTER (duplicate email with confirmation on): check on the live project. |
 | API-AUTH-RESET | S14 `2026-12-06_1005-reset-password-request-screen.md`; S10 | `test/services/supabase_auth_service_test.dart`, `test/controllers/reset_password_controller_test.dart` | done | `resetPasswordForEmail` with the callback redirect. |
 | API-AUTH-UPDATE | S15 `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md`; S16 `2026-12-06_1015-profile-screen-and-change-password.md` | `test/controllers/update_password_controller_test.dart`, `test/controllers/change_password_controller_test.dart`, `test/services/supabase_auth_service_test.dart` | done | Recovery update and change password (re-check of the old password, then sign-out). |
 | API-AUTH-LOGOUT | S10 `2026-12-06_0945-auth-service-and-session-controller.md`; S17 | `test/services/supabase_auth_service_test.dart`, `test/components/user_menu_test.dart` | done | `signOut` from the user menu. |
 | API-AUTH-CALLBACK | S15 `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md` | `test/pages/auth/auth_callback_page_test.dart`, `test/controllers/auth_callback_controller_test.dart`, `test/services/supabase_auth_redirect_test.dart` | partial | As SCR-AUTH-CALLBACK: device and hosted-project checks are S53. |
-| API-AUTH-EXTERNAL | none (not ported; roadmap header and decision `docs/decisions/0010-referee-app-identity-complete-switch.md`) | none | unverified | Not ported: `X-API-Key` and the Bearer middleware are gone. Owner must confirm the referee app does not call `externalLogin` (S53 open question). |
+| API-AUTH-EXTERNAL | none (not ported; roadmap header and decision `docs/decisions/0010-referee-app-identity-complete-switch.md`) | none | unverified | Not ported: `X-API-Key` and the Bearer middleware are gone. The endpoints go away with the Astro site, which nobody uses (decision `docs/decisions/0016-greenfield-production-deploy.md`); owner confirms the row at sign-off. |
 | API-LEAGUE-LIST | S18 `2026-12-06_1025-league-model-and-service.md`; S19 | `test/services/supabase_league_service_test.dart`, `test/controllers/dashboard_controller_test.dart` | done | Owner filter (`user_id`) and `archived_at is null` asserted in the service test. |
 | API-LEAGUE-CREATE | S18 `2026-12-06_1025-league-model-and-service.md`; S20 | `test/services/supabase_league_service_test.dart`, `test/controllers/create_league_controller_test.dart` | done | Status defaults to PLANNED in the database. |
 | API-LEAGUE-GET | S18 `2026-12-06_1025-league-model-and-service.md`; S21; S45 `2026-12-06_1240-public-league-page.md` | `test/services/supabase_league_service_test.dart`, `test/services/supabase_league_public_test.dart` | done | Owner read as legacy. A public read of `is_public` leagues exists for the public page (S45, extra; Q-02). |
@@ -139,7 +139,7 @@ Every spec file with an `## Open questions` section. Status: **resolved** (decis
 
 | Spec | Open question (short) | Status and pointer |
 |---|---|---|
-| S72 `2026-12-06_0910a-system-users-bootstrap-and-dev-seed.md` | Reconcile migration history with production (`supabase migration repair`) | deferred to S53 (cutover step) |
+| S72 `2026-12-06_0910a-system-users-bootstrap-and-dev-seed.md` | Reconcile migration history with production (`supabase migration repair`) | resolved: obsolete, the hosted database is recreated from zero (decision `docs/decisions/0016-greenfield-production-deploy.md`, 2026-12-09) |
 | S04 `2026-12-06_0915-result-and-app-error-types.md` | Trigger exceptions returned HTTP 500 | resolved: `P0001` maps to `businessRuleViolation` (owner decision recorded in S04) |
 | S06 `2026-12-06_0925-router-skeleton-and-route-table.md` | Catch-all rewrite on the host for path URLs | deferred to S53 (`netlify.toml` has the SPA redirect; verify at cutover) |
 | S07 `2026-12-06_0930-feedback-components.md` | Conflict-kind messages | resolved: added by the specs that introduce each kind |
@@ -170,7 +170,7 @@ Every spec file with an `## Open questions` section. Status: **resolved** (decis
 | S48 `2026-12-06_1255-e2e-smoke-web.md` | Playwright or `integration_test`; which Supabase target | deferred to S48 (Draft) |
 | S68 `2026-12-06_1255a-netlify-edge-meta-injection.md` | Previews for the owner route `/leagues/:id` | owner: default is no previews for owner routes |
 | S50 `2026-12-06_1305-parity-checklist-and-data-verification.md` | Who signs off | owner: `docs/cutover-signoff.md` |
-| S53 `2026-12-06_1320-cutover-deploy-and-rollback.md` | Does the referee app call `externalLogin` or the Bearer path | owner (see API-AUTH-EXTERNAL) |
+| S53 `2026-12-06_1320-cutover-deploy-and-rollback.md` | Does the referee app call `externalLogin` or the Bearer path | resolved: decision `docs/decisions/0016-greenfield-production-deploy.md` (Astro site unused and wiped); row API-AUTH-EXTERNAL stays `unverified` until the sign-off |
 | S54 `2026-12-06_1325-league-members-schema.md` | Role set; keep `leagues.user_id` | resolved for roles: decision `docs/decisions/0008-roles.md`; `user_id` deferred to S56 |
 | S56 `2026-12-06_1335-rls-policies-rewrite.md` | Can admins archive? | deferred to S56 (recommended: owner only) |
 | S59 `2026-12-06_1350-invitations-schema.md` | Invitee's auth email must equal the invited email | deferred to S59 (recommended: yes) |
@@ -191,4 +191,4 @@ Specs with an empty section or "None" (resolved or nothing open): S01, S02, S03,
 
 ## Owner-only items
 
-Sign-off steps, the staging sign-in, and the production count run are in [`cutover-signoff.md`](cutover-signoff.md). Owner TODOs are in [`../hitl-todo.md`](../hitl-todo.md).
+Sign-off steps and the first deploy results are in [`cutover-signoff.md`](cutover-signoff.md). Owner TODOs are in [`../hitl-todo.md`](../hitl-todo.md).

@@ -26,10 +26,10 @@ Repository secrets (Settings -> Secrets and variables -> Actions):
 |---|---|---|
 | `SUPABASE_URL` | build-web, build-android | public project URL baked into the build |
 | `SUPABASE_ANON_KEY` | build-web, build-android | anon / publishable key (public by design) |
-| `vars.SITE_URL` | build-web, build-android | repository **variable** (not secret): public site URL for auth redirects; empty builds show ConfigErrorPage |
-| `vars.ENV_NAME` | build-web, build-android | repository **variable**: `local`, `integration` or `prod`; empty builds show ConfigErrorPage |
+| `vars.SITE_URL` | build-web, build-android | repository **variable** (not secret): public site URL for auth redirects (`https://gamegrid-volley.netlify.app`, set 2026-12-09); empty builds show ConfigErrorPage |
+| `vars.ENV_NAME` | build-web, build-android | repository **variable**: `prod` (set 2026-12-09). The app also accepts `local` and `integration`, but only `prod` and `local` environments exist (decision 0016); empty builds show ConfigErrorPage |
 | `NETLIFY_AUTH_TOKEN` | build-web | Netlify personal access token |
-| `NETLIFY_SITE_ID` | build-web | site id (Site settings -> Site information) |
+| `NETLIFY_SITE_ID` | build-web | site id of the existing site `gamegrid-volley` (Site configuration -> Site details) |
 | `ANDROID_KEYSTORE_BASE64` | build-android | `base64 -w0 upload.jks`; signing skipped when absent |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | build-android | |
 
@@ -45,12 +45,12 @@ Netlify site environment variables (TODO, owner): `SUPABASE_URL`, `SUPABASE_ANON
 
 ## TODO secrets checklist
 
-Nothing below is set yet. Tick each item when the value is provided (and replace the `TODO` in your local `.env` where the value is also needed locally).
+Tick each item when the value is provided (and replace the `TODO` in your local `.env` where the value is also needed locally). The order for the first production deploy is in `docs/cutover-runbook.md`.
 
-- [ ] `SUPABASE_URL` and `SUPABASE_ANON_KEY`: create/choose the Supabase project; local values come from `supabase start`. Add as repository secrets.
-- [ ] `SITE_URL` and `ENV_NAME`: add as repository variables (Settings -> Secrets and variables -> Actions -> Variables). Without them the built app shows ConfigErrorPage.
+- [ ] `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the hosted project recreated from zero (runbook steps 1 to 3); local values come from `supabase start`. Add as repository secrets.
+- [x] `SITE_URL` and `ENV_NAME`: repository variables `https://gamegrid-volley.netlify.app` and `prod` (set by the owner, 2026-12-09).
 - [ ] `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`: add to Environment `production`.
-- [ ] `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`: create the Netlify site (no Git connection needed, deploys come from Actions), add as repository secrets.
+- [ ] `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`: the existing Netlify site `gamegrid-volley` (the old Astro site). Unlink its Git repository and stop its builds so the Astro build cannot overwrite the Flutter deploy, delete its old environment variables (runbook step 7), then add both as repository secrets. Deploys come from Actions only.
 - [ ] `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: create the upload keystore (only before the first Play release).
 - [ ] Netlify site env vars `SUPABASE_URL`, `SUPABASE_ANON_KEY` (anon key only; the S68 edge function falls back to the plain app without them).
 - [ ] SMTP/email provider values (Backlog: provider not decided).
@@ -58,7 +58,7 @@ Nothing below is set yet. Tick each item when the value is provided (and replace
 
 ## Manual steps (cannot be done from the repo)
 
-1. Create GitHub Environment `production`: enable Required reviewers (add the owner), restrict deployment branches to `master`.
+1. Create GitHub Environment `production` before the first merge to `master`: enable Required reviewers (add the owner), restrict deployment branches to `master` (runbook step 6; otherwise the first `supabase-deploy.yml` run creates it unprotected).
 2. Branch protection for `master` and `dev`: require PR, require status checks `CI / analyze`, `CI / test`, `CI / build-web`, `Supabase / migrations` (when relevant), require linear history optional, block force pushes, require review from CODEOWNERS on `master`.
 3. Add the secrets above (see the checklist).
 4. Enable Dependabot alerts and Actions "Allow GitHub Actions to create and approve pull requests" only if needed.
@@ -66,7 +66,7 @@ Nothing below is set yet. Tick each item when the value is provided (and replace
 
 ## Netlify
 
-`build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about the host. `netlify.toml` (repo root) holds the SPA redirect `/* /index.html 200`, security headers (CSP is report-only until the e2e smoke tests pass), cache headers and the `[[edge_functions]]` blocks for `meta-injection` (active since S68; static policy pages S67 are served before the SPA fallback). Previews are `https://pr-<number>--<site>.netlify.app`.
+`build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about the host. Production is the existing site `https://gamegrid-volley.netlify.app` (decision 0016); it has no Git link and no build settings of its own. `netlify.toml` (repo root) holds the SPA redirect `/* /index.html 200`, security headers (CSP is report-only until the e2e smoke tests pass), cache headers and the `[[edge_functions]]` blocks for `meta-injection` (active since S68; static policy pages S67 are served before the SPA fallback). Previews are `https://pr-<number>--<site>.netlify.app`.
 
 ## Tags and versions
 

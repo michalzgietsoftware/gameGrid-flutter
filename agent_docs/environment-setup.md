@@ -7,7 +7,7 @@ The app reads four required `--dart-define` values and one optional value in `li
 | `SUPABASE_URL` | Project URL (local: `http://127.0.0.1:54321` after `supabase start`) |
 | `SUPABASE_ANON_KEY` | Anon / publishable key (public by design; never the service-role key) |
 | `SITE_URL` | Public site URL. The single source for auth redirect values (`emailRedirectTo`, `redirectTo`) |
-| `ENV_NAME` | `local`, `integration` or `prod` |
+| `ENV_NAME` | `local`, `integration` or `prod`. Only `local` and `prod` environments exist (decision 0016); `integration` stays a valid value |
 | `APP_VERSION` | Optional (not validated). The output of `scripts/version.sh` (`git describe --tags --always --dirty`); shown in the footer of every page (S81). Absent: `unknown` |
 
 ## Run with a define file
