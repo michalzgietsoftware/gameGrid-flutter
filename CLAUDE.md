@@ -26,6 +26,8 @@ flutter gen-l10n                              # regenerate lib/l10n/generated (c
 supabase start                                # local backend (Docker)
 mise run db-start && mise run run-local -- -d chrome   # local backend, then the app against it (ENV_NAME=local, no keys copied)
 scripts/run_local.sh [-d chrome]              # same as run-local without mise (needs supabase start)
+mise run run-referee -- -d <device>          # VolleyRef referee app ($REFEREE_APP_DIR, default ../refereeApp) against the local stack (S85)
+scripts/run_referee_local.sh [flutter args]   # same as run-referee without mise (starts the local stack if down)
 mise run db-demo                              # DEV ONLY: demo users and leagues (supabase/demo_data.sql) into the running local stack
 mise run db-reset-demo                        # DEV ONLY: supabase db reset, then db-demo
 scripts/demo_data.sh                          # what db-demo runs (docker exec psql; needs the local stack up)
@@ -57,7 +59,7 @@ test/            # mirrors lib/
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, demo_data.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): policy rewrites, SPA redirect, headers, edge function stubs
@@ -101,6 +103,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
 - `agent_docs/error-codes.md` - backend error codes (Postgres, PostgREST, Auth) and their `AppError` mapping
 - `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME, APP_VERSION), config/ files
+- `agent_docs/referee-app-handoff.md` - VolleyRef hand-off: local run of both apps (`run-referee`), claim flow test with demo data (links `docs/referee-app-contract.md`, S85)
 - `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/router/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes

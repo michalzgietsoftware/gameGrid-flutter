@@ -40,6 +40,11 @@ description = "Run the app against the local Supabase stack (needs db-start); ex
 run = "scripts/run_local.sh"
 raw = true # attach stdin/TTY so flutter run gets r (hot reload) and R (hot restart)
 
+[tasks.run-referee]
+description = "Run the VolleyRef referee app ($REFEREE_APP_DIR, default ../refereeApp) against the local Supabase stack; extra args go to flutter run (S85)"
+run = "scripts/run_referee_local.sh"
+raw = true # attach stdin/TTY so flutter run gets r (hot reload) and R (hot restart)
+
 [tasks.analyze]
 run = "flutter analyze"
 

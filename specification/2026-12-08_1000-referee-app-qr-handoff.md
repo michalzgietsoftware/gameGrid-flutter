@@ -52,7 +52,7 @@ Prove end to end, on a device or emulator against the local backend: GameGrid we
 
 - [ ] Acceptance criteria above all checked
 - [ ] `flutter analyze` clean and `flutter test` green in both repos
-- [ ] Relevant `CLAUDE.md` maps updated
+- [x] Relevant `CLAUDE.md` maps updated
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only (plus its counterpart in the referee repo)
 
@@ -60,3 +60,12 @@ Prove end to end, on a device or emulator against the local backend: GameGrid we
 
 - 2026-12-08: narrowed to the local-run tooling and test procedure; depends on S86, which owns the payload and the referee-side contract. Q-S85-1..3 are answered in S86 (section "Relation to S85"). The non-goal "no change to the QR payload" is superseded by S86 (QR v2 URL with a claim token). Header and a note added; no other text changed.
 - 2026-12-09, S86 A3: the referee link the handoff scripts must test is `<SITE_URL>/referee/<match_uuid>#t=<token>&v=2`. The fallback page `web/referee/index.html` and the `.well-known` files are served by Netlify only, so the local run (`mise run run-referee`) does not serve them; the App Link path is verified on a device after deploy (S86 acceptance). The contract is `docs/referee-app-contract.md`.
+- 2026-12-09, S85 implementation (local-run tooling, iteration 1). Deviations and decisions:
+  - `scripts/run_referee_local.sh` starts the local stack with `supabase start` when `supabase status` fails ("starts or reuses"). `run_local.sh` only fails in that case; the referee script differs on purpose.
+  - The define file is JSON (`flutter run --dart-define-from-file` requires JSON), not the KEY=VALUE file of `run_dev.sh`. It is a mktemp file, mode 600, removed on exit.
+  - `adb reverse` covers the web port (`LOCAL_WEB_PORT`) as well as the API port, so an emulator browser can reach GameGrid on 127.0.0.1.
+  - The "script test" is `test/scripts/run_referee_local_test.dart` (stubbed `supabase` and `flutter`; the referee app is never run). The file was not in the file table; `test/CLAUDE.md` lists it.
+  - `REFEREE_APP_DIR` (default `../refereeApp`) is read from the environment (mise loads `.env`). The task description in `mise.toml` names it.
+  - The referee app at its current commit has no Supabase code and does not read `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` or `ENV_NAME`; the script passes them anyway (the convention of S86 phase B). Until that phase, the app does not use them.
+  - No `docs/decisions/` record: the payload did not change.
+  - The acceptance criteria are NOT checked: the referee app was not run in this iteration (by instruction), so the QR scan and the two-device flow are unverified. Status stays Draft until the owner runs the procedure in `agent_docs/referee-app-handoff.md`.
