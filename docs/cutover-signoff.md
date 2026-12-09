@@ -20,15 +20,16 @@ Changed on 2026-12-09 (decision 0016): the before/after count comparison, the le
 ## 2. Owner gates
 
 - [ ] Hosted database holds nothing needed, confirmed before the reset (runbook step 1). Date: `[YYYY-MM-DD]`. Statement: "the hosted database holds nothing I need".
-- [ ] Recreate method used (runbook G2.1, step 2): `[ ] A new project   [ ] B db reset --remote --no-seed`. Supabase CLI version: `____`.
-- [ ] Owner has read `docs/parity-checklist.md`, including the 18 `deviation` rows, and accepts them.
-- [ ] Owner has checked the `unverified` rows (7): API-AUTH-LOGIN, API-AUTH-REGISTER, SCR-REGISTER, API-AUTH-EXTERNAL, Q-14, RULE-SORT and Q-13 (the last two: plain lowercase name tie-break in the standings, S38 only, no decision record yet). API-AUTH-EXTERNAL and Q-14: the Astro `/api/*` endpoints go away with the site (decision 0016).
+- [ ] New Supabase project created in an EU region (runbook G2.1, step 2; decided 2026-12-09). Region: `____`. Old project paused, not deleted: [ ]. Fallback B used instead (`db reset --remote --no-seed`): [ ] (reason: `____`). Supabase CLI version: `____`.
+- [x] Owner confirmed on 2026-12-09 (in chat, recorded by the agent): the VolleyRef referee app does not call `externalLogin`, the Bearer path or `MOBILE_API_KEY` (parity row API-AUTH-EXTERNAL, decision 0016).
+- [ ] Owner has read `docs/parity-checklist.md`, including the 19 `deviation` rows, and accepts them.
+- [ ] Owner has checked the `unverified` rows (6): API-AUTH-LOGIN, API-AUTH-REGISTER, SCR-REGISTER, Q-14, RULE-SORT and Q-13 (the last two: plain lowercase name tie-break in the standings, S38 only, no decision record yet). Q-14: the Astro `/api/*` endpoints go away with the site (decision 0016); the rest of the dead-code list is still the owner's to confirm.
 
 ## 3. First deploy results
 
 | Runbook step | Result | Date |
 |---|---|---|
-| 3. Recreated database verified (migration list, diff, cron, users, anon `[]`) | `____` | `[YYYY-MM-DD]` |
+| 3. New project verified (migration list, diff, cron, users, anon `[]`) | `____` | `[YYYY-MM-DD]` |
 | 4, 5. Auth URL list and email templates | `____` | `[YYYY-MM-DD]` |
 | 7. Netlify site: Git unlinked, old variables removed, edge variables set | `____` | `[YYYY-MM-DD]` |
 | 9. First `e2e.yml` run on GitHub | `____` | `[YYYY-MM-DD]` |

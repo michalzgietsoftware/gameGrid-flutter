@@ -372,6 +372,8 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Item | Origin | Notes |
 |---|---|---|
 | **Owner to confirm: any further backlog threads** | owner message cut off after "SMTP," on 2026-12-06 | Ask the owner for the rest of the list. |
+| Tag-based production web deploy | owner 2026-12-09 (S53 G2.2, decision 0016) | The first production deploy keeps `build-web.yml` deploying on every `master` push. The next app version moves the production deploy to release tags `vX.Y.Z` (and manual dispatch), because the footer version comes from `git describe` (`scripts/version.sh`, S81) and should name a release. Needs a spec; no workflow change yet. |
+| Custom domain | owner 2026-12-09 (decision 0016) | Not before v1; development stays on `https://gamegrid-volley.netlify.app`. Decide the domain before any referee QR code is printed (QR codes and App Links carry the host; S86 risk). |
 | Transactional email provider and domain (SPF/DKIM/DMARC) | decision 0009, S60 | NOT decided. The S104 outbox (v0.8.0) holds the `EmailTransport` interface and the dev implementation (local Inbucket), so the release is not blocked. Production needs: provider choice, sender domain, DNS records, secrets (`TODO` in `.env`), Supabase Auth custom SMTP. |
 | Realtime standings | S41 (realtime part removed) | Needs `matches` in the `supabase_realtime` publication, RLS-aware filters, a Flutter channel service behind a flag. Revision-based refresh already ships in S41. |
 | Referee availability schedules (default always available; narrow by hours of the day, weekdays or dates) | owner requirement B, 2026-12-09 | Not in v0.9.0. Would filter or rank the S105 picker. |

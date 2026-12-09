@@ -8,7 +8,7 @@ All workflows are in `.github/workflows/`. Third-party actions are pinned to maj
 |---|---|---|
 | `ci.yml` | PR, push to dev/master | three jobs: `analyze` (gen-l10n drift check, `dart format --set-exit-if-changed`, `flutter analyze`, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh`); `test` (`flutter test --coverage`, incl. the EN/PL ARB sync test, coverage artifact); `build-web` (`flutter build web --release` with placeholder dart-defines and `APP_VERSION` from `scripts/version.sh`, checkout with `fetch-depth: 0`, no secrets). The `test` job also runs `deno test netlify/edge-functions/` (S68, `denoland/setup-deno@v2.0.5`, Deno `2.9.8`), guarded by `hashFiles` so it is skipped while no TypeScript file exists. Status check names: `CI / analyze`, `CI / test`, `CI / build-web` |
 | `supabase.yml` | PR / push touching `supabase/**` | `supabase start`, `db reset` from zero, `db lint`, `supabase test db` (pgTAP in `supabase/tests/`) |
-| `build-web.yml` | PR, push to master | build Flutter web with `APP_VERSION` (`fetch-depth: 0`) (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
+| `build-web.yml` | PR, push to master (production deploy on every `master` push; moving it to `vX.Y.Z` tags is planned for the next app version, roadmap Backlog, decision 0016) | build Flutter web with `APP_VERSION` (`fetch-depth: 0`) (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
 | `build-android.yml` | tags `v*`, not `v*-dev*` | appbundle + apk with `APP_VERSION` (`fetch-depth: 0`), signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
 | `release.yml` | tags `v*`, not `v*-dev*` | GitHub Release with notes generated from conventional commits. `-dev` tags never start it (`tags: ['v*', '!v*-dev*']`) |
 | `e2e.yml` | manual (`workflow_dispatch`), PR to `dev` with path filter (`lib/**`, `e2e/**`, `supabase/**`, `pubspec*`, `web/**`) | S48 browser e2e: Flutter web build with the local defines, `supabase start -x ...` (CLI pinned to 3.2.0), `npm ci` in `e2e/`, `npx playwright install --with-deps chromium`, `scripts/run_e2e.sh`; uploads `e2e/test-results` and `e2e/playwright-report` on failure; `supabase stop --no-backup` always. Not in `ci.yml`: not a required check yet. Unverified in CI until the owner runs it (see `e2e/README.md`) |
@@ -47,9 +47,9 @@ Netlify site environment variables (TODO, owner): `SUPABASE_URL`, `SUPABASE_ANON
 
 Tick each item when the value is provided (and replace the `TODO` in your local `.env` where the value is also needed locally). The order for the first production deploy is in `docs/cutover-runbook.md`.
 
-- [ ] `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the hosted project recreated from zero (runbook steps 1 to 3); local values come from `supabase start`. Add as repository secrets.
+- [ ] `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the NEW hosted Supabase project (EU region, decision 0016, runbook step 2); the old project's values are obsolete. Local values come from `supabase start`. Add as repository secrets.
 - [x] `SITE_URL` and `ENV_NAME`: repository variables `https://gamegrid-volley.netlify.app` and `prod` (set by the owner, 2026-12-09).
-- [ ] `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`: add to Environment `production`.
+- [ ] `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`: add to Environment `production` (ref and password of the NEW project).
 - [ ] `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`: the existing Netlify site `gamegrid-volley` (the old Astro site). Unlink its Git repository and stop its builds so the Astro build cannot overwrite the Flutter deploy, delete its old environment variables (runbook step 7), then add both as repository secrets. Deploys come from Actions only.
 - [ ] `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: create the upload keystore (only before the first Play release).
 - [ ] Netlify site env vars `SUPABASE_URL`, `SUPABASE_ANON_KEY` (anon key only; the S68 edge function falls back to the plain app without them).
@@ -79,5 +79,5 @@ Tick each item when the value is provided (and replace the `TODO` in your local 
 
 1. Merge `dev` into `master` via PR (CI green).
 2. Tag `vX.Y.Z` on `master` and push the tag.
-3. `release.yml` creates the Release with notes; `build-android.yml` attaches binaries; web deploys from the master push.
+3. `release.yml` creates the Release with notes; `build-android.yml` attaches binaries; web deploys from the master push. Planned (owner 2026-12-09): the next app version deploys web from the `vX.Y.Z` tag instead, so the footer version from `scripts/version.sh` names the release (roadmap Backlog "Tag-based production web deploy"; workflows unchanged for now).
 4. Run `supabase-deploy.yml` (or let it follow CI on master) and approve in the `production` environment.

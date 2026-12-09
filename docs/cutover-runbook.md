@@ -1,6 +1,6 @@
 # First production deploy runbook (S53)
 
-The ordered steps for the first production deploy of GameGrid: the Flutter web build goes to the existing Netlify site `https://gamegrid-volley.netlify.app` (it overwrites the old Astro site), and the hosted Supabase database is recreated from zero from `supabase/migrations/`. Nobody uses the Astro site or the hosted data, so nothing is preserved and there is no rollback to Astro (decision [0016](decisions/0016-greenfield-production-deploy.md), 2026-12-09). Only two environments exist: `prod` (hosted) and `local`.
+The ordered steps for the first production deploy of GameGrid: the Flutter web build goes to the existing Netlify site `https://gamegrid-volley.netlify.app` (it overwrites the old Astro site), and the hosted Supabase database is recreated from zero from `supabase/migrations/`. Nobody uses the Astro site or the hosted data, so nothing is preserved and there is no rollback to Astro; the new hosted database is a new Supabase project in an EU region, and the old project stays paused until the owner deletes it (decision [0016](decisions/0016-greenfield-production-deploy.md), 2026-12-09). Only two environments exist: `prod` (hosted) and `local`.
 
 This file is the step list. The owner records the results in [`cutover-signoff.md`](cutover-signoff.md) and the open items in [`../hitl-todo.md`](../hitl-todo.md). The steps that the 2026-12-09 decision removed are listed in the appendix "Dropped on 2026-12-09".
 
@@ -28,35 +28,39 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 
 - **Owner**: owner.
 - **Do**: decide and record in the S53 Open questions (or a decision file):
-  1. How the hosted database is recreated (step 2): option A, a new Supabase project, or option B, `supabase db reset --remote --no-seed` on the existing project.
-  2. Production web deploy trigger: keep the deploy on every `master` push (current `build-web.yml`) or move it to `vX.Y.Z` tags and manual dispatch (a separate PR).
-  3. CSP enforcing date (step 14 names the trigger).
-- **Check**: the three answers are written down.
+  1. How the hosted database is recreated (step 2). **Decided 2026-12-09:** a new Supabase project in an EU region (option A). `supabase db reset --remote --no-seed` on the old project (option B) is only a documented fallback.
+  2. Production web deploy trigger. **Decided 2026-12-09:** the first deploy keeps the deploy on every `master` push (`build-web.yml` unchanged). The next app version moves the production deploy to release tags `vX.Y.Z`, because the footer version comes from `git describe` (`scripts/version.sh`, S81); roadmap Backlog row "Tag-based production web deploy".
+  3. CSP enforcing date (step 14 names the trigger). Open.
+  4. Custom domain. **Decided 2026-12-09:** none before v1; development stays on `https://gamegrid-volley.netlify.app`. The domain is decided before any referee QR code is printed.
+- **Check**: the answers are written down; only item 3 is open.
 - **Rollback**: none.
 
 ## Phase 1: hosted Supabase
 
 ### 1. Confirm the hosted database holds nothing needed (OWNER-ONLY, read-only)
 
-- **Owner**: owner. This is the gate before the only destructive step.
+- **Owner**: owner. This is the gate before the old data is given up: before the old project is deleted (option A) or reset (fallback B).
 - **Do**: in the Supabase dashboard of the current hosted project, open Table Editor and read the row counts of `profiles`, `leagues`, `teams` and `matches`; open Authentication > Users and read the user count. Look, do not export or copy anything.
-- **Check**: the owner confirms in writing in `cutover-signoff.md` section 2 (date and the sentence "the hosted database holds nothing I need") before step 2. If anything is needed, stop: step 2 is not run and decision 0016 is revisited.
+- **Check**: the owner confirms in writing in `cutover-signoff.md` section 2 (date and the sentence "the hosted database holds nothing I need") before step 2. If anything is needed, stop: the old project is not deleted and decision 0016 is revisited.
 - **Rollback**: none (read-only).
 
-### 2. Recreate the hosted database from zero (OWNER-ONLY, destructive)
+### 2. Create the new hosted project from zero (OWNER-ONLY)
 
 - **Owner**: owner, after step 1. Never run by an agent.
-- **Do**, one of the two options chosen in G2.1:
-  - **Option A (new project).** Create a new Supabase project (region per the S90 owner item, EU expected). It also drops the legacy auth users, edge functions, storage and secrets of the old project. Then:
+- **Do** (option A, decided 2026-12-09):
+  1. Create a new Supabase project in an EU region (record the region for the privacy policy, S90 owner item). Keep its database password in the owner's password manager only.
+  2. Apply the migrations:
 
-    ```bash
-    supabase link --project-ref <PROJECT_REF>
-    supabase db push --remote --dry-run
-    supabase db push --remote
-    ```
+     ```bash
+     supabase link --project-ref <PROJECT_REF>
+     supabase db push --remote --dry-run
+     supabase db push --remote
+     ```
 
-    The dry run must list exactly the 13 files of `supabase/migrations/` (four baseline `20260101000000` to `20260101000300`, the guard `20260101000400`, the S89 delta `20260601000000` and seven S86 files `20261208120000` to `20261208150200`). Delete or pause the old project afterwards (owner choice).
-  - **Option B (reset the existing project).**
+     `<PROJECT_REF>` is the NEW project's ref. The dry run must list exactly the 13 files of `supabase/migrations/` (four baseline `20260101000000` to `20260101000300`, the guard `20260101000400`, the S89 delta `20260601000000` and seven S86 files `20261208120000` to `20261208150200`). `db push` never runs the seed.
+  3. The new project's `SUPABASE_URL`, anon key and project ref replace the old ones everywhere: GitHub repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (step 8), the `production` Environment secrets `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD` (step 6), the Netlify site variables (step 7), the Auth settings and templates of the new project (steps 4 and 5), and the exact host in the CSP (step 14).
+  4. The old project stays paused and untouched (pause it in the dashboard; do not delete it) until the owner deletes it in a later, separate step. Every secret of the old project is obsolete from now on: its URL, anon key, service-role key, database password and project ref. Nothing new may use them; delete them wherever the owner kept them.
+- **Fallback B (only if option A cannot be used): reset the old project.**
 
     ```bash
     supabase link --project-ref <PROJECT_REF>
@@ -66,8 +70,8 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
     `--no-seed` is mandatory: `supabase/config.toml` has `[db.seed] enabled = true`, so a reset without it loads `supabase/seed.sql` (dev users with a known password) into production. The command asks for confirmation; do not pass `--yes`.
 
   A connection password, if the CLI asks for one, goes into the owner's shell only (never printed, never committed).
-- **Check**: the command ends without error; step 3 passes.
-- **Rollback**: none; this step destroys the old data by design (step 1 is the gate). A failed migration is fixed forward with a new timestamped migration, never by editing an applied one (`supabase/CLAUDE.md`).
+- **Check**: the commands end without error; step 3 passes; the old project is paused, not deleted.
+- **Rollback**: option A changes nothing in the old project; until it is deleted, nothing is lost. Fallback B destroys the old data by design (step 1 is the gate). A failed migration is fixed forward with a new timestamped migration, never by editing an applied one (`supabase/CLAUDE.md`).
 
 ### 3. Verify the recreated database (OWNER-ONLY, read-only)
 
@@ -76,8 +80,8 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
   - `supabase migration list --remote`: the local and remote columns list the same 13 versions; no legacy `2025*` version.
   - `supabase db diff --remote --schema public` prints nothing (the hosted `public` schema equals `supabase/migrations/`).
   - Cron job (not covered by the `public` diff), in the dashboard SQL editor: `select jobname, command from cron.job;` shows `transition-planned-leagues-to-started` with `select public.transition_planned_leagues_to_started();`.
-  - Authentication > Users: only the two banned system users of `20260101000400` (option B: delete any leftover legacy user in the dashboard; they are unused by decision 0016). No `dev-owner@example.com` (that would mean the seed ran: reset again with `--no-seed`).
-  - Edge Functions (option B): delete any legacy function that is not in `supabase/functions/`.
+  - Authentication > Users: only the two banned system users of `20260101000400`. No `dev-owner@example.com` (that would mean the seed ran). Fallback B only: delete any leftover legacy user in the dashboard (unused by decision 0016); if the seed ran, reset again with `--no-seed`.
+  - Edge Functions (fallback B only): delete any legacy function that is not in `supabase/functions/`.
   - Anonymous RLS spot check with the anon key only (`$SUPABASE_ANON_KEY` from the owner's shell, never printed):
 
     ```bash
@@ -90,7 +94,7 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 ### 4. Auth URL configuration (OWNER-ONLY)
 
 - **Owner**: owner.
-- **Do**: Authentication > URL Configuration. Site URL `https://gamegrid-volley.netlify.app`. Redirect URLs exactly the production list of [`auth-redirect-urls.md`](auth-redirect-urls.md): `https://gamegrid-volley.netlify.app/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback`. Remove any other entry (option B may still hold the Astro `/api/auth/callback` entries).
+- **Do**: Authentication > URL Configuration. Site URL `https://gamegrid-volley.netlify.app`. Redirect URLs exactly the production list of [`auth-redirect-urls.md`](auth-redirect-urls.md): `https://gamegrid-volley.netlify.app/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback`. The new project starts empty; with fallback B, remove the old Astro `/api/auth/callback` entries and any other entry.
 - **Check**: the list matches `auth-redirect-urls.md` exactly. The emails are checked in step 13.
 - **Rollback**: re-enter the previous list (keep a copy before editing).
 
@@ -106,7 +110,7 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 ### 6. GitHub Environment `production` (OWNER-ONLY, before any merge to `master`)
 
 - **Owner**: owner.
-- **Do**: Settings > Environments > `production`: Required reviewers (the owner), deployment branches restricted to `master`. Environment secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` (the project of step 2) and `SUPABASE_DB_PASSWORD` (`agent_docs/ci-cd.md`).
+- **Do**: Settings > Environments > `production`: Required reviewers (the owner), deployment branches restricted to `master`. Environment secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD` (both of the NEW project of step 2) (`agent_docs/ci-cd.md`).
 - **Check**: the Environment exists with reviewers before step 10. Otherwise GitHub creates it unprotected on the first `supabase-deploy.yml` run, and the `workflow_run` trigger would run it after the green CI on `master`.
 - **Rollback**: none needed.
 
@@ -115,8 +119,8 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 - **Owner**: owner, in the Netlify UI of the site `gamegrid-volley` (the old Astro site).
 - **Do**:
   1. Site configuration > Build & deploy > Continuous deployment: unlink the Git repository (or stop builds), so no Astro build can run and overwrite the Flutter deploy. Turn off deploy previews and branch deploys from Git. Deploys come from GitHub Actions only (`build-web.yml`).
-  2. Site configuration > Environment variables: delete every old Astro variable. If one of them was a Supabase service-role key or `MOBILE_API_KEY`, treat it as exposed history: with option A the old project goes away; with option B rotate the keys in the Supabase dashboard (Settings > API).
-  3. Add the site environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (anon key of the project of step 2, never the service-role key) for the `meta-injection` edge function (S68).
+  2. Site configuration > Environment variables: delete every old Astro variable. If one of them was a Supabase service-role key or `MOBILE_API_KEY`, treat it as exposed history: it belongs to the old project, whose secrets are obsolete (step 2.4); with fallback B rotate the keys in the Supabase dashboard (Settings > API).
+  3. Add the site environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (URL and anon key of the NEW project of step 2, never the service-role key) for the `meta-injection` edge function (S68).
   4. Note the Site ID (Site configuration > Site details) for step 8. Do not rename the site: its name is the production URL.
 - **Check**: no Git repository linked; the variable list holds only the two new names.
 - **Rollback**: none. The old Astro deploys stay in the deploy list but are not a rollback target (decision 0016).
@@ -124,7 +128,7 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 ### 8. Repository secrets (OWNER-ONLY)
 
 - **Owner**: owner.
-- **Do**: Settings > Secrets and variables > Actions, repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (project of step 2), `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` (the existing site, step 7.4). The variables `SITE_URL=https://gamegrid-volley.netlify.app` and `ENV_NAME=prod` are already set.
+- **Do**: Settings > Secrets and variables > Actions, repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the NEW project of step 2), `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` (the existing site, step 7.4). The variables `SITE_URL=https://gamegrid-volley.netlify.app` and `ENV_NAME=prod` are already set.
 - **Check**: the four names exist (values are not readable back, that is expected).
 - **Rollback**: none needed.
 
@@ -140,7 +144,7 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 ### 10. Merge to `master`: production web deploy (owner merge, then CI)
 
 - **Owner**: owner merges; CI builds and deploys.
-- **Do**: merge `dev` into `master` by PR (CI green). The `build-web.yml` job `build` produces the artifact and the `deploy` job runs `netlify-cli@17 deploy --dir=build/web --prod` (S53 Backtrack 1). `supabase-deploy.yml` then waits for approval in the `production` Environment: handle it in step 12, not before.
+- **Do**: merge `dev` into `master` by PR (CI green). For this first deploy the trigger stays the `master` push (G2.2); tag-based deploys come with the next app version. The `build-web.yml` job `build` produces the artifact and the `deploy` job runs `netlify-cli@17 deploy --dir=build/web --prod` (S53 Backtrack 1). `supabase-deploy.yml` then waits for approval in the `production` Environment: handle it in step 12, not before.
 - **Check**: the deploy log shows a production deploy to the existing site and the edge function list of exactly one function, `meta-injection` (S68 Backtrack 14).
 - **Rollback**: `Publish deploy` of an earlier Flutter deploy, or revert the merge commit and redeploy. Before the first Flutter deploy there is no earlier Flutter deploy: fix forward.
 
@@ -211,7 +215,8 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 
 ## Not part of this deploy
 
-- **Custom domain.** `https://gamegrid-volley.netlify.app` is the production URL. A custom domain is a later, optional owner step. Printed QR codes (follow and referee) and the App Link association carry the host, so the domain is decided before QR codes are printed or handed to referees.
+- **Custom domain.** Decided 2026-12-09 (G2.4): no custom domain before v1; `https://gamegrid-volley.netlify.app` is the production URL during development. Printed QR codes (follow and referee) and the App Link association carry the host, so the domain is decided before any referee QR code is printed or handed to referees.
+- **Deleting the old Supabase project.** A later owner step, after this runbook; the old project stays paused until then.
 - **VolleyRef Firebase share stays.** The referee app's live score share (Firebase) stays until GameGrid replaces it (S86, Q-S86-2 answered 2026-12-08). This deploy does not touch the referee app or its Firebase project.
 - **Legacy `/api/*` endpoints** are not ported (parity rows API-AUTH-*, Q-14). They disappear with the Astro site; nobody uses it (decision 0016).
 

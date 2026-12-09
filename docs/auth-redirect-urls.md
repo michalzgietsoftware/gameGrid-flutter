@@ -34,9 +34,9 @@ Local: `supabase/config.toml` (`[auth] additional_redirect_urls`) already lists 
 
 ## Production list (S53)
 
-The hosted project holds exactly these entries and nothing else (runbook step 4). The hosted database is recreated
-from zero, so no legacy entry is kept: remove the Astro callback `<old host>/api/auth/callback` and any other old
-host if the existing project is reused (option B of runbook step 2).
+The hosted project holds exactly these entries and nothing else (runbook step 4). Production is a new Supabase
+project (decision 0016), so it starts with no legacy entry. Only with the reset fallback of runbook step 2 would the
+old Astro callback `<old host>/api/auth/callback` and other old hosts have to be removed.
 
 - Site URL: `https://gamegrid-volley.netlify.app`
 - Redirect URLs:
@@ -44,8 +44,8 @@ host if the existing project is reused (option B of runbook step 2).
   - `io.gamegrid.app://auth-callback`
   - `volleyref://auth-callback`
 
-A later custom domain (optional owner step) adds its own `/auth/callback` entry and becomes the Site URL; the
-`netlify.app` entry is removed only after the custom domain works.
+No custom domain before v1 (owner, 2026-12-09). When one comes, it adds its own `/auth/callback` entry and becomes
+the Site URL; the `netlify.app` entry is removed only after the custom domain works.
 
 Email templates (Authentication > Email Templates): the links use `{{ .ConfirmationURL }}`, or `{{ .SiteURL }}` plus
 `/auth/callback`. The legacy text `{{ .SiteURL }}/api/auth/callback?type=signup` and `?type=recovery` must not be

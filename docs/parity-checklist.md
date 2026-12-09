@@ -18,9 +18,9 @@ State of `dev` when written (2026-12-09). Checked by `scripts/check_parity.sh`: 
 |---|---|
 | done | 37 |
 | partial | 9 |
-| deviation | 18 |
+| deviation | 19 |
 | deferred | 2 |
-| unverified | 7 |
+| unverified | 6 |
 | **Total inventory ids** | **73** |
 
 `scripts/check_parity.sh` checks the id total and the status values; the per-status split is a snapshot at the date above.
@@ -69,7 +69,7 @@ State of `dev` when written (2026-12-09). Checked by `scripts/check_parity.sh`: 
 | API-AUTH-UPDATE | S15 `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md`; S16 `2026-12-06_1015-profile-screen-and-change-password.md` | `test/controllers/update_password_controller_test.dart`, `test/controllers/change_password_controller_test.dart`, `test/services/supabase_auth_service_test.dart` | done | Recovery update and change password (re-check of the old password, then sign-out). |
 | API-AUTH-LOGOUT | S10 `2026-12-06_0945-auth-service-and-session-controller.md`; S17 | `test/services/supabase_auth_service_test.dart`, `test/components/user_menu_test.dart` | done | `signOut` from the user menu. |
 | API-AUTH-CALLBACK | S15 `2026-12-06_1010-update-password-screen-and-auth-deeplinks.md` | `test/pages/auth/auth_callback_page_test.dart`, `test/controllers/auth_callback_controller_test.dart`, `test/services/supabase_auth_redirect_test.dart` | partial | As SCR-AUTH-CALLBACK: device and hosted-project checks are S53. |
-| API-AUTH-EXTERNAL | none (not ported; roadmap header and decision `docs/decisions/0010-referee-app-identity-complete-switch.md`) | none | unverified | Not ported: `X-API-Key` and the Bearer middleware are gone. The endpoints go away with the Astro site, which nobody uses (decision `docs/decisions/0016-greenfield-production-deploy.md`); owner confirms the row at sign-off. |
+| API-AUTH-EXTERNAL | none (not ported; roadmap header and decision `docs/decisions/0010-referee-app-identity-complete-switch.md`) | none | deviation | Not ported: `X-API-Key` and the Bearer middleware are gone. The endpoints go away with the Astro site. Owner confirmed on 2026-12-09 that the VolleyRef app does not call `externalLogin`, the Bearer path or `MOBILE_API_KEY` (decision `docs/decisions/0016-greenfield-production-deploy.md`; was `unverified` until then). |
 | API-LEAGUE-LIST | S18 `2026-12-06_1025-league-model-and-service.md`; S19 | `test/services/supabase_league_service_test.dart`, `test/controllers/dashboard_controller_test.dart` | done | Owner filter (`user_id`) and `archived_at is null` asserted in the service test. |
 | API-LEAGUE-CREATE | S18 `2026-12-06_1025-league-model-and-service.md`; S20 | `test/services/supabase_league_service_test.dart`, `test/controllers/create_league_controller_test.dart` | done | Status defaults to PLANNED in the database. |
 | API-LEAGUE-GET | S18 `2026-12-06_1025-league-model-and-service.md`; S21; S45 `2026-12-06_1240-public-league-page.md` | `test/services/supabase_league_service_test.dart`, `test/services/supabase_league_public_test.dart` | done | Owner read as legacy. A public read of `is_public` leagues exists for the public page (S45, extra; Q-02). |
@@ -170,7 +170,7 @@ Every spec file with an `## Open questions` section. Status: **resolved** (decis
 | S48 `2026-12-06_1255-e2e-smoke-web.md` | Playwright or `integration_test`; which Supabase target | deferred to S48 (Draft) |
 | S68 `2026-12-06_1255a-netlify-edge-meta-injection.md` | Previews for the owner route `/leagues/:id` | owner: default is no previews for owner routes |
 | S50 `2026-12-06_1305-parity-checklist-and-data-verification.md` | Who signs off | owner: `docs/cutover-signoff.md` |
-| S53 `2026-12-06_1320-cutover-deploy-and-rollback.md` | Does the referee app call `externalLogin` or the Bearer path | resolved: decision `docs/decisions/0016-greenfield-production-deploy.md` (Astro site unused and wiped); row API-AUTH-EXTERNAL stays `unverified` until the sign-off |
+| S53 `2026-12-06_1320-cutover-deploy-and-rollback.md` | Does the referee app call `externalLogin` or the Bearer path | resolved: decision `docs/decisions/0016-greenfield-production-deploy.md` (Astro site unused and wiped); owner confirmed 2026-12-09 that VolleyRef does not call them; row API-AUTH-EXTERNAL is `deviation` |
 | S54 `2026-12-06_1325-league-members-schema.md` | Role set; keep `leagues.user_id` | resolved for roles: decision `docs/decisions/0008-roles.md`; `user_id` deferred to S56 |
 | S56 `2026-12-06_1335-rls-policies-rewrite.md` | Can admins archive? | deferred to S56 (recommended: owner only) |
 | S59 `2026-12-06_1350-invitations-schema.md` | Invitee's auth email must equal the invited email | deferred to S59 (recommended: yes) |
