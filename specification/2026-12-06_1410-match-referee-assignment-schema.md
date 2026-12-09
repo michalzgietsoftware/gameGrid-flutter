@@ -63,3 +63,11 @@ None.
 - [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Recorded during implementation (S86, slices A1a, A1b and A3, 2026-12-08 and 2026-12-09):
+- The `match_referees` table is created as specified here (`20261208140000_referee_link_schema.sql`). The assignment is made by the QR claim (`claim_match_referee`, source `qr_claim`), not by an owner UI; the owner UI is S64.
+- Helper functions `is_match_referee` and `is_match_owner` back the RLS policies (see S86 Backtrack, A1a item 1). The `matches_select_assigned` policy is S86's narrow read.
+- One active referee per match by default (Q-S86-6); the table allows more rows for later line judges.
+- The contract for the referee app is `docs/referee-app-contract.md`.

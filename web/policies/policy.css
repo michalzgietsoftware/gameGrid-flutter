@@ -12,6 +12,7 @@
   --info-bg: #e8f1fc;
   --warn-bg: #fefce8;
   --warn-border: #ca8a04;
+  --on-primary: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -26,6 +27,7 @@
     --info-bg: #172554;
     --warn-bg: #422006;
     --warn-border: #eab308;
+    --on-primary: #0f172a;
   }
 }
 * { box-sizing: border-box; }
@@ -55,5 +57,6 @@ li { margin: 4px 0; }
 .notice.warn { background: var(--warn-bg); border-left: 4px solid var(--warn-border); }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.button { display: inline-block; padding: 12px 20px; border-radius: 8px; background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 600; }
 th, td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
 th { font-weight: 600; }

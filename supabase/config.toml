@@ -170,6 +170,9 @@ additional_redirect_urls = [
   "https://127.0.0.1:3000",
   "http://127.0.0.1:3000/auth/callback",
   "io.gamegrid.app://auth-callback",
+  # Referee app (VolleyRef, S86 A3): its own redirect scheme. The universal link host (SITE_URL, /referee/*)
+  # is not an auth redirect target and needs no entry. See docs/auth-redirect-urls.md.
+  "volleyref://auth-callback",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600

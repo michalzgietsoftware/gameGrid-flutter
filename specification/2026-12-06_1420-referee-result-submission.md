@@ -65,3 +65,7 @@ None new (reuse existing keys; no hardcoded strings).
 - [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Recorded during implementation (S86, slice A1b and A3, 2026-12-08 and 2026-12-09): the referee result write is the RPC `submit_match_result(p_match_id, p_home_score, p_away_score, p_set_scores)` (`20261208150000_referee_link_rpcs.sql`), write-once for the referee (a second call raises `match_finished`). It goes through the normal UPDATE path, so `validate_set_scores`, the league status trigger and `match_result_log` (referee as `changed_by`) run as for an owner entry. The owner may still correct a FINISHED result (decision 0002, logged as `overwritten`). The referee-side calls are documented in `docs/referee-app-contract.md`.

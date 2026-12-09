@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>VolleyRef referee link</title>
+  <link rel="stylesheet" href="/policies/policy.css">
+</head>
+<body>
+<main class="page">
+  <div class="card">
+    <h1>VolleyRef referee link</h1>
+    <p class="updated">Link dla sędziego VolleyRef</p>
+
+    <!-- Static fallback for the referee QR code of GameGrid (S86, phase A3). Served for /referee/<match id>.
+         The token sits in the URL fragment (#t=...&v=2): browsers never send it to this server, and
+         referee.js reads it in the browser only, then removes it from the address bar. Plain HTML first;
+         the only script is referee.js, which fills in the open button. No third-party resources. -->
+
+    <div id="ready" class="notice info" hidden>
+      <p>This code starts a match assignment in the <strong>VolleyRef</strong> referee app.</p>
+      <p><a class="button" id="open-app" href="volleyref://">Open VolleyRef</a></p>
+      <p lang="pl">Ten kod przypisuje sędziego do meczu w aplikacji sędziowskiej <strong>VolleyRef</strong>.
+        Otwórz VolleyRef, aby kontynuować.</p>
+    </div>
+
+    <div id="invalid" class="notice warn" hidden>
+      <p>This code is not valid or has expired. Ask the league owner to show a new referee code.</p>
+      <p lang="pl">Ten kod jest nieprawidłowy lub wygasł. Poproś organizatora ligi o nowy kod sędziego.</p>
+    </div>
+
+    <section lang="en">
+      <h2>Open the match in VolleyRef</h2>
+      <p>VolleyRef is the referee app for amateur volleyball leagues run with GameGrid. Scan the code with the
+        phone camera. If VolleyRef is installed, it opens directly. If not, install it first and scan the code again.</p>
+      <p>A referee code works once and expires at the time shown on the match page. If the owner shows a new code,
+        only the newest one works.</p>
+      <p class="note">This page does not send the code to any server. The part of the address after the # sign
+        stays on your device.</p>
+    </section>
+
+    <section lang="pl">
+      <h2>Otwórz mecz w VolleyRef</h2>
+      <p>VolleyRef to aplikacja sędziowska dla amatorskich lig siatkówki prowadzonych w GameGrid. Zeskanuj kod aparatem
+        telefonu. Jeśli VolleyRef jest zainstalowany, otworzy się od razu. Jeśli nie, zainstaluj go i zeskanuj kod
+        ponownie.</p>
+      <p>Kod sędziego działa jednorazowo i wygasa o godzinie podanej na stronie meczu. Jeśli organizator pokaże nowy
+        kod, działa tylko najnowszy.</p>
+      <p class="note">Ta strona nie wysyła kodu na żaden serwer. Część adresu po znaku # zostaje na Twoim urządzeniu.</p>
+    </section>
+
+    <section>
+      <h2>Get VolleyRef / Pobierz VolleyRef</h2>
+      <ul>
+        <li>
+          <!-- TODO(owner, hitl-todo.md): Google Play listing URL of the VolleyRef referee app. -->
+          <a href="TODO-PLAY-STORE-URL">Google Play</a>
+        </li>
+        <li>
+          <!-- TODO(owner, hitl-todo.md): App Store listing URL (iOS is not in scope until Q-S86-13 is answered). -->
+          <a href="TODO-APP-STORE-URL">App Store</a>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Follow the match / Obserwuj mecz</h2>
+      <p>To follow a match without the referee app, scan the other code on the match page (it opens the public match page).
+        Obserwowanie meczu nie wymaga konta ani aplikacji: użyj drugiego kodu ze strony meczu.</p>
+    </section>
+  </div>
+</main>
+<script src="/referee/referee.js"></script>
+</body>
+</html>

@@ -10,6 +10,11 @@ The app builds the targets in `lib/services/supabase/supabase_auth_service.dart`
 |---|---|---|
 | Sign-up confirmation | `<SITE_URL>/auth/callback` | `io.gamegrid.app://auth-callback` |
 | Password reset | `<SITE_URL>/auth/callback` | `io.gamegrid.app://auth-callback` |
+| Referee app sign-in (S86, VolleyRef) | not used by GameGrid; reserved | `volleyref://auth-callback` |
+
+The referee app (VolleyRef) signs in with the same Supabase Auth users (decision 0010). Its redirect scheme
+`volleyref` is listed for every environment below. Its universal link (`<SITE_URL>/referee/*`, the match QR code)
+is a web page, not an auth redirect target, so it has no entry here; the association files are in `web/.well-known/`.
 
 `<SITE_URL>` is the `SITE_URL` define of the environment (see `agent_docs/environment-setup.md`).
 
@@ -17,15 +22,15 @@ The app builds the targets in `lib/services/supabase/supabase_auth_service.dart`
 
 | Environment | Site URL | Redirect URLs to add |
 |---|---|---|
-| local | `http://127.0.0.1:3000` | `http://127.0.0.1:3000/auth/callback`, `io.gamegrid.app://auth-callback` |
-| integration | the integration `SITE_URL` (owner TODO) | `<SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback` |
-| prod | the production `SITE_URL` (owner TODO) | `<SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback` |
+| local | `http://127.0.0.1:3000` | `http://127.0.0.1:3000/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
+| integration | the integration `SITE_URL` (owner TODO) | `<SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
+| prod | the production `SITE_URL` (owner TODO) | `<SITE_URL>/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
 
 The Site URL of a hosted project is `<SITE_URL>` of that environment. The mobile scheme is the same
 in every environment because the app has one bundle per platform.
 
 Local: `supabase/config.toml` (`[auth] additional_redirect_urls`) already lists the two local
-entries and the older `https://127.0.0.1:3000`. Keep `site_url = "http://127.0.0.1:3000"`.
+entries, the older `https://127.0.0.1:3000` and `volleyref://auth-callback` (S86). Keep `site_url = "http://127.0.0.1:3000"`.
 
 ## Open checks (S53)
 

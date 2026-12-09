@@ -74,3 +74,7 @@ None for this repo. Open on the referee side (Backlog thread): how the referee a
 - [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Recorded during implementation (S86, slice A3, 2026-12-09): the contract document this spec describes is `docs/referee-app-contract.md`, written from the S86 migrations (the SQL wins over the document). Decision `docs/decisions/0015-referee-qr-v2-link-and-claim-token.md` changes what the match page shows (the referee code is the v2 URL with a claim token, not the v1 JSON). Identity is unchanged: the referee app signs in with Supabase Auth only (decision 0010).
