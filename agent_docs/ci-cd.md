@@ -1,12 +1,12 @@
 # CI/CD
 
-All workflows are in `.github/workflows/`. Third-party actions are pinned to major versions, every workflow has a `concurrency` group and least-privilege `permissions:`. Hosting is Netlify (decision `docs/decisions/0012-hosting-netlify-and-env-secrets.md`). Every external value is a `TODO` until the owner provides it; deploy jobs skip with a notice while secrets are TODO or unset, so CI is green on a fresh repository.
+All workflows are in `.github/workflows/`. Third-party actions are pinned to major versions (exception: `denoland/setup-deno` is pinned to an exact tag by S68), every workflow has a `concurrency` group and least-privilege `permissions:`. Hosting is Netlify (decision `docs/decisions/0012-hosting-netlify-and-env-secrets.md`). Every external value is a `TODO` until the owner provides it; deploy jobs skip with a notice while secrets are TODO or unset, so CI is green on a fresh repository.
 
 ## Workflows
 
 | File | Trigger | What |
 |---|---|---|
-| `ci.yml` | PR, push to dev/master | three jobs: `analyze` (gen-l10n drift check, `dart format --set-exit-if-changed`, `flutter analyze`, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh`); `test` (`flutter test --coverage`, incl. the EN/PL ARB sync test, coverage artifact); `build-web` (`flutter build web --release` with placeholder dart-defines and `APP_VERSION` from `scripts/version.sh`, checkout with `fetch-depth: 0`, no secrets). Status check names: `CI / analyze`, `CI / test`, `CI / build-web` |
+| `ci.yml` | PR, push to dev/master | three jobs: `analyze` (gen-l10n drift check, `dart format --set-exit-if-changed`, `flutter analyze`, `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `scripts/loc_check.sh`); `test` (`flutter test --coverage`, incl. the EN/PL ARB sync test, coverage artifact); `build-web` (`flutter build web --release` with placeholder dart-defines and `APP_VERSION` from `scripts/version.sh`, checkout with `fetch-depth: 0`, no secrets). The `test` job also runs `deno test netlify/edge-functions/` (S68, `denoland/setup-deno@v2.0.5`, Deno `2.9.8`), guarded by `hashFiles` so it is skipped while no TypeScript file exists. Status check names: `CI / analyze`, `CI / test`, `CI / build-web` |
 | `supabase.yml` | PR / push touching `supabase/**` | `supabase start`, `db reset` from zero, `db lint`, `supabase test db` (pgTAP in `supabase/tests/`) |
 | `build-web.yml` | PR, push to master | build Flutter web with `APP_VERSION` (`fetch-depth: 0`) (artifact `web-build`); deploy with the Netlify CLI: master -> `--prod`, PR -> preview with `--alias pr-<number>` and the URL posted as a PR comment. Skips deploy with a notice while `NETLIFY_*` secrets are TODO. |
 | `build-android.yml` | tags `v*`, not `v*-dev*` | appbundle + apk with `APP_VERSION` (`fetch-depth: 0`), signed when keystore secrets exist (debug signing with a warning otherwise), uploaded to the GitHub Release |
@@ -40,7 +40,7 @@ Environment `production` secrets (Settings -> Environments -> production):
 | `SUPABASE_PROJECT_REF` | production project ref |
 | `SUPABASE_DB_PASSWORD` | production database password |
 
-Netlify site environment variables (for the edge function of S68, TODO): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (anon key only, never the service-role key).
+Netlify site environment variables (TODO, owner): `SUPABASE_URL`, `SUPABASE_ANON_KEY` (anon key only, never the service-role key). The edge function `netlify/edge-functions/meta-injection.ts` (S68) reads them with `Deno.env.get` for bot requests to `/matches/*`, `/public/leagues/*` and `/leagues/*`; without them it passes every request through. Tests run locally and in CI with `deno test netlify/edge-functions/` (no secrets needed).
 
 ## TODO secrets checklist
 
@@ -51,7 +51,7 @@ Nothing below is set yet. Tick each item when the value is provided (and replace
 - [ ] `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`: add to Environment `production`.
 - [ ] `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`: create the Netlify site (no Git connection needed, deploys come from Actions), add as repository secrets.
 - [ ] `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`: create the upload keystore (only before the first Play release).
-- [ ] Netlify site env vars `SUPABASE_URL`, `SUPABASE_ANON_KEY` (needed when S68 lands).
+- [ ] Netlify site env vars `SUPABASE_URL`, `SUPABASE_ANON_KEY` (anon key only; the S68 edge function falls back to the plain app without them).
 - [ ] SMTP/email provider values (Backlog: provider not decided).
 - [ ] Referee app deep-link scheme for Supabase redirect URLs (S76).
 
@@ -65,7 +65,7 @@ Nothing below is set yet. Tick each item when the value is provided (and replace
 
 ## Netlify
 
-`build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about the host. `netlify.toml` (repo root) holds the SPA redirect `/* /index.html 200`, security headers (CSP is report-only until the e2e smoke tests pass), cache headers and the edge function declarations (commented until S68; static policy pages S67 are served before the SPA fallback). Previews are `https://pr-<number>--<site>.netlify.app`.
+`build-web.yml` is split into a `build` job (produces the `web-build` artifact) and a `deploy` job. Only the `deploy` job knows about the host. `netlify.toml` (repo root) holds the SPA redirect `/* /index.html 200`, security headers (CSP is report-only until the e2e smoke tests pass), cache headers and the `[[edge_functions]]` blocks for `meta-injection` (active since S68; static policy pages S67 are served before the SPA fallback). Previews are `https://pr-<number>--<site>.netlify.app`.
 
 ## Tags and versions
 

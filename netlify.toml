@@ -4,9 +4,8 @@
 
 [build]
   publish = "build/web"
-  # Edge functions directory: enabled by spec S68 (per-page meta for link previews), together with the
-  # [[edge_functions]] blocks below.
-  # edge_functions = "netlify/edge-functions"
+  # Edge functions directory: used by spec S68 (per-page meta for link previews), see the [[edge_functions]] blocks below.
+  edge_functions = "netlify/edge-functions"
 
 # ---- Static policy pages (spec S67, decision 0001): served before the SPA fallback, URLs unchanged
 # (status 200, no redirect). The files live in web/policies/ and are copied into build/web/.
@@ -42,15 +41,17 @@
   status = 200
 
 # ---- Edge function for link-preview meta (spec S68). Bots only; humans pass through untouched.
-# [[edge_functions]]
-#   path = "/matches/*"
-#   function = "meta-injection"
-# [[edge_functions]]
-#   path = "/public/leagues/*"
-#   function = "meta-injection"
-# [[edge_functions]]
-#   path = "/leagues/*"
-#   function = "meta-injection"
+# The paths are explicit: /referee/* and every other path never run this function. Requires the Netlify
+# site variables SUPABASE_URL and SUPABASE_ANON_KEY (anon key only; agent_docs/ci-cd.md, hitl-todo.md).
+[[edge_functions]]
+  path = "/matches/*"
+  function = "meta-injection"
+[[edge_functions]]
+  path = "/public/leagues/*"
+  function = "meta-injection"
+[[edge_functions]]
+  path = "/leagues/*"
+  function = "meta-injection"
 
 # ---- Security headers
 [[headers]]

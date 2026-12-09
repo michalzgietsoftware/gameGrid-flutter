@@ -20,6 +20,7 @@ flutter pub get
 scripts/run_dev.sh [-d chrome]                # flutter run with SUPABASE_URL/SUPABASE_ANON_KEY from .env (fails if TODO)
 flutter run --dart-define-from-file=config/env.local.json   # all four defines (copy config/env.example.json)
 flutter test                                  # all tests (add --coverage for lcov)
+deno test netlify/edge-functions/             # edge function tests (S68 link-preview meta, Deno 2.x; no secrets needed)
 flutter analyze                               # lint
 dart format .                                 # format (CI: --set-exit-if-changed)
 flutter gen-l10n                              # regenerate lib/l10n/generated (commit it)
@@ -57,6 +58,8 @@ lib/
   domain/        # pure Dart rules: standings, schedule, set validation
   l10n/          # app_en.arb, app_pl.arb (+ generated/)
 supabase/        # migrations, config.toml, edge functions, pgTAP tests
+netlify/edge-functions/  # Netlify edge function meta-injection.ts (S68, the only top-level file: Netlify treats every top-level .ts as an edge function)
+  lib/           # S68 helpers, no default export, no index.ts: meta_builder.ts (pure functions), meta_builder.test.ts (Deno tests)
 test/            # mirrors lib/
 integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix and standings parity against the local stack; run only by scripts/run_db_tests.sh, outside plain flutter test
 specification/   # specs, roadmap.md
@@ -65,7 +68,7 @@ agent_docs/      # task-specific guides
 scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
-netlify.toml     # web hosting config (Netlify): policy rewrites, SPA redirect, headers, edge function stubs
+netlify.toml     # web hosting config (Netlify): policy rewrites, /referee/* link fallback, SPA redirect, headers, edge functions (S68)
 web/policies/    # static policy pages (S67): volleyref/ (EN) and volleyref/pl/ (PL) index.html, policy.css; plain HTML, no JavaScript
 web/referee/       # S86 referee link fallback: index.html (EN + PL, plain HTML) and referee.js (reads the #t= fragment in the browser only)
 web/.well-known/  # S86 App Link / Universal Link association: assetlinks.json, apple-app-site-association (TODO values, hitl-todo.md)

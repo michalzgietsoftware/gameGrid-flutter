@@ -94,6 +94,19 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: warn
 
+      # Edge functions (spec S68, netlify/edge-functions/) are Deno code with their own tests. The steps
+      # are skipped while the directory holds no TypeScript file. Version pins: setup-deno v2.0.5 and Deno
+      # 2.9.8 are both older than two weeks.
+      - name: Setup Deno
+        if: ${{ hashFiles('netlify/edge-functions/*.ts') != '' }}
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: '2.9.8'
+
+      - name: Edge function tests
+        if: ${{ hashFiles('netlify/edge-functions/*.ts') != '' }}
+        run: deno test netlify/edge-functions/
+
   # Compile gate: the web build must succeed with placeholder defines, independent of secrets.
   # Deployment (Netlify) lives in build-web.yml, not here.
   build-web:
