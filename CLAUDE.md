@@ -25,6 +25,8 @@ dart format .                                 # format (CI: --set-exit-if-change
 flutter gen-l10n                              # regenerate lib/l10n/generated (commit it)
 supabase start                                # local backend (Docker)
 mise run db-start && mise run run-local -- -d chrome   # local backend, then the app against it (ENV_NAME=local, no keys copied)
+mise run test-db                             # DB integration tests (tag integration, integration_test_db/) against the RUNNING local stack; never hosted
+scripts/run_db_tests.sh                       # same as test-db; refuses non-local URLs, purges only s49-*@example.test users on exit
 scripts/run_local.sh [-d chrome]              # same as run-local without mise (needs supabase start)
 mise run run-referee -- -d <device>          # VolleyRef referee app ($REFEREE_APP_DIR, default ../refereeApp) against the local stack (S85)
 scripts/run_referee_local.sh [flutter args]   # same as run-referee without mise (starts the local stack if down)
@@ -56,16 +58,18 @@ lib/
   l10n/          # app_en.arb, app_pl.arb (+ generated/)
 supabase/        # migrations, config.toml, edge functions, pgTAP tests
 test/            # mirrors lib/
+integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix and standings parity against the local stack; run only by scripts/run_db_tests.sh, outside plain flutter test
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): policy rewrites, SPA redirect, headers, edge function stubs
 web/policies/    # static policy pages (S67): volleyref/ (EN) and volleyref/pl/ (PL) index.html, policy.css; plain HTML, no JavaScript
 web/referee/       # S86 referee link fallback: index.html (EN + PL, plain HTML) and referee.js (reads the #t= fragment in the browser only)
 web/.well-known/  # S86 App Link / Universal Link association: assetlinks.json, apple-app-site-association (TODO values, hitl-todo.md)
+dart_test.yaml  # test tags: `integration` (integration_test_db/, excluded from plain flutter test)
 docs/decisions/  # one short record per owner decision (index: README.md)
 docs/referee-app-contract.md  # S86 contract for the VolleyRef referee app (QR v2, RPCs, errors, lock); the SQL wins
 ```

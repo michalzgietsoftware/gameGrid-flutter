@@ -1,0 +1,9 @@
+# Dart test configuration (S49).
+#
+# Tag `integration` marks the DB integration tests in integration_test_db/. They need the local Supabase
+# stack and are NOT part of the default `flutter test` run: flutter test only collects test/, and the
+# integration tests live outside it. Run them with scripts/run_db_tests.sh (mise run test-db).
+tags:
+  integration:
+    # Each test signs users up and talks to the local stack; allow more than the default 30 s.
+    timeout: 2x

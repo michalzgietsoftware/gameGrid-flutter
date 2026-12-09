@@ -27,6 +27,10 @@ run = ["supabase db reset", "scripts/demo_data.sh"]
 description = "Run pgTAP tests in supabase/tests"
 run = "supabase test db"
 
+[tasks.test-db]
+description = "Run the Dart DB integration tests (tag integration) against the running local stack; needs db-start, never touches hosted projects (S49)"
+run = "scripts/run_db_tests.sh"
+
 [tasks.db-status]
 description = "Show local Supabase URLs and keys"
 run = "supabase status"

@@ -242,7 +242,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 |---|---|---|---|---|
 | S48 | End-to-end smoke tests on the web build | `2026-12-06_1255-e2e-smoke-web.md` | Draft | deps: S36, S40, S43 |
 | S68 | Netlify edge function: per-page meta for link previews | `2026-12-06_1255a-netlify-edge-meta-injection.md` | Draft | deps: S43, S45, S47; NEW (from S47) |
-| S49 | RLS and visibility integration tests against a real Supabase | `2026-12-06_1300-rls-visibility-integration-tests.md` | Draft | deps: S42, S31, S39 |
+| S49 | RLS and visibility integration tests against a real Supabase | `2026-12-06_1300-rls-visibility-integration-tests.md` | Approved | deps: S42, S31, S39 |
 | S50 | Parity checklist and data verification | `2026-12-06_1305-parity-checklist-and-data-verification.md` | Draft | deps: S48, S49 |
 | S51 | Responsive layout and accessibility polish | `2026-12-06_1310-responsive-accessibility-polish.md` | Draft | deps: S40, S36, S27 |
 | S52 | Error handling, offline and session-expiry behaviour | `2026-12-06_1315-error-handling-offline-session-expiry.md` | Draft | deps: S10, S07 |

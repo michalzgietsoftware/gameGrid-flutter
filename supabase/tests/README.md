@@ -1,6 +1,6 @@
 # pgTAP tests
 
-Put `*.test.sql` files here; `supabase test db` runs them. Every table with RLS needs tests for anon, a non-member, and each role. See `agent_docs/supabase-rls-rbac.md`.
+Put `*.test.sql` files here; `supabase test db` runs them. The same RLS behaviour as seen by the Flutter client (anon and signed-in non-owner, S86 referee RPCs, standings parity) is in `integration_test_db/` (S49, Dart, tag `integration`, run with `scripts/run_db_tests.sh`; after a direct `flutter test` run of that folder, call `scripts/db_test_users.sh purge` because the client cannot delete auth users). Every table with RLS needs tests for anon, a non-member, and each role. See `agent_docs/supabase-rls-rbac.md`.
 
 ## Files
 
