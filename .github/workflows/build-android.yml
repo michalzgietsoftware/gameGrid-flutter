@@ -53,7 +53,7 @@ jobs:
         if: ${{ env.KEYSTORE_B64 == '' }}
         run: echo "::warning::Built with debug signing (ANDROID_KEYSTORE_BASE64 not set). Not suitable for the Play Store."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-release
           path: |
