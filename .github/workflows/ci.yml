@@ -58,6 +58,9 @@ jobs:
       - name: Check specs (files, roadmap, graph, links)
         run: scripts/check_specs.sh
 
+      - name: Check parity checklist (inventory ids, status, test paths)
+        run: scripts/check_parity.sh
+
       - name: LOC check
         run: scripts/loc_check.sh
 

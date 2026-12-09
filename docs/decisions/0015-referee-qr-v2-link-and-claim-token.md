@@ -16,7 +16,8 @@ https://<SITE_URL>/referee/<match_uuid>#t=<token>&v=2
 - The path is an Android App Link and iOS Universal Link for VolleyRef. Without the app, the static page
   `web/referee/index.html` opens and offers the store links.
 - The v1 JSON (`matchQrPayloadV1`, golden test kept) is no longer rendered on the match page. The follow QR
-  (`<SITE_URL>/matches/<match_uuid>`) stays on every match page and contains no secret.
+  (`<SITE_URL>/matches/<match_uuid>`) stays on the owner's match page (S88: owner only, shown for every match
+  status) and contains no secret.
 
 ## Reasoning
 

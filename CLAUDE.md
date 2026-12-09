@@ -40,6 +40,8 @@ supabase db push                              # production only, via the supabas
 scripts/audit_claude_md.sh                    # CLAUDE.md vs file tree
 scripts/loc_check.sh                          # file size gate
 scripts/check_specs.sh                        # specs vs roadmap, dependency graph and links
+scripts/check_parity.sh                      # parity checklist vs the legacy inventory: every id once, status values, test paths exist (S50)
+scripts/data_sanity.sql                      # READ-ONLY counts for the cutover (psql -At -F '|' -f, against production via a read-only role, before and after; S50)
 scripts/check_policy_pages.sh                 # static policy pages (web/policies) vs the legacy Astro source (S67)
 scripts/version.sh                            # app version from git describe (APP_VERSION define; prints unknown without git)
 ```
@@ -65,7 +67,7 @@ integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix 
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parity.sh, data_sanity.sql, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): policy rewrites, /referee/* link fallback, SPA redirect, headers, edge functions (S68)
@@ -74,6 +76,9 @@ web/referee/       # S86 referee link fallback: index.html (EN + PL, plain HTML)
 web/.well-known/  # S86 App Link / Universal Link association: assetlinks.json, apple-app-site-association (TODO values, hitl-todo.md)
 dart_test.yaml  # test tags: `integration` (integration_test_db/, excluded from plain flutter test)
 docs/decisions/  # one short record per owner decision (index: README.md)
+docs/parity-checklist.md  # S50: every legacy inventory id (docs/legacy/behaviour-inventory.md) with spec, test file, status and notes; checked by scripts/check_parity.sh
+docs/cutover-signoff.md   # S50/S53: owner sign-off template (v0.7.0 exit criteria, staging sign-in, before/after counts from scripts/data_sanity.sql, rollback reference)
+docs/auth-redirect-urls.md  # redirect URLs for the hosted Supabase Auth allow-list (S15, S53)
 docs/referee-app-contract.md  # S86 contract for the VolleyRef referee app (QR v2, RPCs, errors, lock); the SQL wins
 ```
 
