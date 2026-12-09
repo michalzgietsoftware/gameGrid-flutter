@@ -13,6 +13,7 @@ import '../../models/league.dart';
 import '../../models/team.dart';
 import '../../design/tokens.dart';
 import 'schedule_generate_section.dart';
+import 'tab_scroll_view.dart';
 import 'team_card.dart';
 
 /// Teams tab of the league page (S26): the add button, then the schedule section (S32), the team
@@ -59,59 +60,69 @@ class TeamsTab extends StatelessWidget {
         : appErrorMessage(context, Conflict(blocker));
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: editable
-                ? FilledButton.icon(
-                    onPressed: onAdd,
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.teamsAdd),
-                  )
-                : Tooltip(
-                    message: frozenMessage ?? '',
-                    child: FilledButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.teamsAdd),
-                    ),
+      builder: (context, _) => TabScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: editable
+                      ? FilledButton.icon(
+                          onPressed: onAdd,
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.teamsAdd),
+                        )
+                      : Tooltip(
+                          message: frozenMessage ?? '',
+                          child: FilledButton.icon(
+                            onPressed: null,
+                            icon: const Icon(Icons.add),
+                            label: Text(l10n.teamsAdd),
+                          ),
+                        ),
+                ),
+                if (frozenMessage != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  // Visible reason for keyboard and screen reader users; the tooltip repeats it.
+                  Text(
+                    frozenMessage,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-          ),
-          if (frozenMessage != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            // Visible reason for keyboard and screen reader users; the tooltip repeats it.
-            Text(frozenMessage, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-          if (controller.refreshError case final refreshError?) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              appErrorMessage(context, refreshError),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+                ],
+                if (controller.refreshError case final refreshError?) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    appErrorMessage(context, refreshError),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.error),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                ScheduleGenerateSection(
+                  // Keyed by league: another league on the same route gets fresh messages and no
+                  // result of the previous league.
+                  key: ValueKey(league.id),
+                  league: league,
+                  teamCount: controller.teams.length,
+                  teamsReady: controller.state == ViewState.ready,
+                  rules: rules,
+                  schedule: schedule,
+                  onCreated: onScheduleCreated,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
             ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          ScheduleGenerateSection(
-            // Keyed by league: another league on the same route gets fresh messages and no
-            // result of the previous league.
-            key: ValueKey(league.id),
-            league: league,
-            teamCount: controller.teams.length,
-            teamsReady: controller.state == ViewState.ready,
-            rules: rules,
-            schedule: schedule,
-            onCreated: onScheduleCreated,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Expanded(child: _body(context, l10n, editable, frozenMessage)),
+          ..._body(context, l10n, editable, frozenMessage),
         ],
       ),
     );
   }
 
-  Widget _body(
+  /// The team list as slivers, or the loading, error and empty states filling the rest.
+  List<Widget> _body(
     BuildContext context,
     AppLocalizations l10n,
     bool editable,
@@ -119,35 +130,53 @@ class TeamsTab extends StatelessWidget {
   ) {
     final error = controller.error;
     if (controller.state == ViewState.error && error != null) {
-      return ErrorView(error: error, onRetry: controller.load);
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorView(error: error, onRetry: controller.load),
+        ),
+      ];
     }
     if (controller.state == ViewState.idle ||
         controller.state == ViewState.loading) {
-      return const LoadingView();
+      return const [
+        SliverFillRemaining(hasScrollBody: false, child: LoadingView()),
+      ];
     }
     final teams = controller.teams;
     if (teams.isEmpty) {
-      return Center(
-        child: Text(
-          l10n.teamsEmpty,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge,
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Text(
+              l10n.teamsEmpty,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
         ),
-      );
+      ];
     }
-    return ListView.separated(
-      itemCount: teams.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final team = teams[index];
-        return TeamCard(
-          team: team,
-          editable: editable,
-          frozenMessage: frozenMessage,
-          onEdit: editable ? () => onEdit(team) : null,
-          onDelete: editable ? () => onDelete(team) : null,
-        );
-      },
-    );
+    return [
+      SliverList.builder(
+        itemCount: teams.length,
+        itemBuilder: (context, index) {
+          final team = teams[index];
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index == teams.length - 1 ? 0 : AppSpacing.sm,
+            ),
+            child: TeamCard(
+              team: team,
+              editable: editable,
+              frozenMessage: frozenMessage,
+              onEdit: editable ? () => onEdit(team) : null,
+              onDelete: editable ? () => onDelete(team) : null,
+            ),
+          );
+        },
+      ),
+    ];
   }
 }

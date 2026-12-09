@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/pinned_tab_bar_delegate.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
@@ -89,45 +90,55 @@ class _PublicLeaguePageState extends State<PublicLeaguePage> {
         if (league == null) return const AppScaffold(body: LoadingView());
         return AppScaffold(
           title: league.name,
+          // The header scrolls away and the tabs stay pinned (S51), as on the league page.
           body: DefaultTabController(
             length: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: LeagueHeader(league: league, showLifecycle: false),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: _ReadOnlyNotice(
-                    isOwner: _controller.isOwner,
-                    adminLabel: l10n.publicLeagueOpenAdmin,
-                    leagueId: league.id,
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: LeagueHeader(league: league, showLifecycle: false),
                   ),
                 ),
-                TabBar(
-                  tabs: [
-                    Tab(text: l10n.leagueTabStandings),
-                    Tab(text: l10n.leagueTabSchedule),
-                  ],
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    child: _ReadOnlyNotice(
+                      isOwner: _controller.isOwner,
+                      adminLabel: l10n.publicLeagueOpenAdmin,
+                      leagueId: league.id,
+                    ),
+                  ),
                 ),
-                Expanded(
-                  child: TabBarView(
-                    children: [
-                      StandingsTab(controller: _controller.standings),
-                      ScheduleTab(
-                        controller: _controller.schedule,
-                        readOnly: true,
+                // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.
+                SliverOverlapAbsorber(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                  sliver: SliverPersistentHeader(
+                    pinned: true,
+                    delegate: PinnedTabBarDelegate(
+                      TabBar(
+                        tabs: [
+                          Tab(text: l10n.leagueTabStandings),
+                          Tab(text: l10n.leagueTabSchedule),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ],
+              body: TabBarView(
+                children: [
+                  StandingsTab(controller: _controller.standings),
+                  ScheduleTab(controller: _controller.schedule, readOnly: true),
+                ],
+              ),
             ),
           ),
         );

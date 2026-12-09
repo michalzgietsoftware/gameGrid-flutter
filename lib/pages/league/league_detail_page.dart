@@ -7,6 +7,7 @@ import '../../app_dependencies.dart';
 import '../../components/app_error_message.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/confirm_dialog.dart';
+import '../../components/pinned_tab_bar_delegate.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/snackbar_service.dart';
@@ -285,48 +286,57 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     final l10n = AppLocalizations.of(context);
     final deps = Dependencies.of(context);
     final lifecycle = deps.flags.lifecycle;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LeagueHeader(
-          league: league,
-          showLifecycle: lifecycle,
-          onVisibilityChanged: (value) => _setVisibility(league, value),
-          visibilityBusy: _visibility.busyIds.contains(league.id),
+    // The header scrolls away and the tab bar stays pinned (S51): at a large text scale on a
+    // phone the header and the tab bar alone used to fill the screen, leaving the tabs no height.
+    return NestedScrollView(
+      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+        SliverToBoxAdapter(
+          child: LeagueHeader(
+            league: league,
+            showLifecycle: lifecycle,
+            onVisibilityChanged: (value) => _setVisibility(league, value),
+            visibilityBusy: _visibility.busyIds.contains(league.id),
+          ),
         ),
-        TabBar(
-          controller: _tabs,
-          tabs: [
-            Tab(text: l10n.leagueTabTeams),
-            Tab(text: l10n.leagueTabSchedule),
-            Tab(text: l10n.leagueTabStandings),
-          ],
-        ),
-        Expanded(
-          child: TabBarView(
-            controller: _tabs,
-            children: [
-              TeamsTab(
-                controller: _teams,
-                league: league,
-                rules: LeagueRules(deps.flags),
-                schedule: _schedule,
-                onScheduleCreated: _onScheduleCreated,
-                onAdd: _addTeam,
-                onEdit: _editTeam,
-                onDelete: _deleteTeam,
+        // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.
+        SliverOverlapAbsorber(
+          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+          sliver: SliverPersistentHeader(
+            pinned: true,
+            delegate: PinnedTabBarDelegate(
+              TabBar(
+                controller: _tabs,
+                tabs: [
+                  Tab(text: l10n.leagueTabTeams),
+                  Tab(text: l10n.leagueTabSchedule),
+                  Tab(text: l10n.leagueTabStandings),
+                ],
               ),
-              ScheduleTab(
-                controller: _scheduleList,
-                canEnterResults: LeagueRules(deps.flags)
-                    .canEnterResults(league),
-                onResultSaved: _revision.bump,
-              ),
-              StandingsTab(controller: _standings),
-            ],
+            ),
           ),
         ),
       ],
+      body: TabBarView(
+        controller: _tabs,
+        children: [
+          TeamsTab(
+            controller: _teams,
+            league: league,
+            rules: LeagueRules(deps.flags),
+            schedule: _schedule,
+            onScheduleCreated: _onScheduleCreated,
+            onAdd: _addTeam,
+            onEdit: _editTeam,
+            onDelete: _deleteTeam,
+          ),
+          ScheduleTab(
+            controller: _scheduleList,
+            canEnterResults: LeagueRules(deps.flags).canEnterResults(league),
+            onResultSaved: _revision.bump,
+          ),
+          StandingsTab(controller: _standings),
+        ],
+      ),
     );
   }
 }

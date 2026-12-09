@@ -7,6 +7,7 @@ import '../../controllers/base_controller.dart';
 import '../../controllers/standings_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'tab_scroll_view.dart';
 
 /// Standings tab of the league page (S40): the table of [controller]'s rows, or its loading, error
 /// (with retry) and empty states.
@@ -15,7 +16,8 @@ import '../../l10n/generated/app_localizations.dart';
 /// silent refresh. A live region announces the result once per load (the loaded count, or the empty
 /// text), through a hidden node for the table and the visible text for the empty state. A muted
 /// notice tells the user when finished matches were left out because their final score is not legal
-/// (`skippedMatches`).
+/// (`skippedMatches`). The table and the notice are slivers of one [TabScrollView], so pull to
+/// refresh and the scroll of the page header work on the whole tab.
 class StandingsTab extends StatelessWidget {
   const StandingsTab({super.key, required this.controller});
 
@@ -53,27 +55,32 @@ class StandingsTab extends StatelessWidget {
           );
         }
         final skipped = controller.skippedMatches;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Hidden live region: announces the loaded count, nothing is drawn.
-            Semantics(
-              liveRegion: true,
-              label: l10n.standingsLoaded(rows.length),
-              excludeSemantics: true,
-              child: const SizedBox.shrink(),
-            ),
-            if (skipped > 0) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _SkippedNotice(count: skipped),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            // Pull to refresh reloads the table silently; the rows stay until the fetch lands.
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: controller.refresh,
-                child: StandingsTable(rows: rows),
+        // One scrollable for the whole tab: the table does not scroll on its own (S51), so every
+        // row is reached by dragging the tab and the header scrolls away with it.
+        return TabScrollView(
+          onRefresh: controller.refresh,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Hidden live region: announces the loaded count, nothing is drawn.
+                  Semantics(
+                    liveRegion: true,
+                    label: l10n.standingsLoaded(rows.length),
+                    excludeSemantics: true,
+                    child: const SizedBox.shrink(),
+                  ),
+                  if (skipped > 0) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    _SkippedNotice(count: skipped),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ),
+            ),
+            SliverToBoxAdapter(
+              child: StandingsTable(rows: rows, scrollVertically: false),
             ),
           ],
         );

@@ -53,9 +53,18 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           automaticallyImplyLeading: false,
           title: _Brand(title: title),
           actions: [
-            ...actions,
+            // Page actions take at most 40 % of the bar, so the brand keeps its tap target (S51).
+            for (final action in actions)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * _actionShare,
+                ),
+                child: action,
+              ),
             if (user != null)
               UserMenu(email: user.email)
+            else if (_isCompact(context))
+              _AuthMenu(showSignUp: deps.flags.registerAccount)
             else ...[
               TextButton(
                 style: _topBarButton,
@@ -72,6 +81,49 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Below this width, or at a large text scale, the signed-out Sign In and Sign Up buttons collapse
+/// into one menu button (S51): two text buttons leave the brand and the title no room at 320 dp.
+const double _compactWidth = 480;
+const double _compactTextScale = 1.3;
+
+/// Share of the bar width that the page actions may take.
+const double _actionShare = 0.4;
+
+bool _isCompact(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < _compactWidth ||
+    MediaQuery.textScalerOf(context).scale(1) > _compactTextScale;
+
+/// The signed-out menu of the compact top bar: one 48 dp button labelled with the account text,
+/// with Sign In and (when registration is on) Sign Up as items.
+class _AuthMenu extends StatelessWidget {
+  const _AuthMenu({required this.showSignUp});
+
+  final bool showSignUp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<String>(
+      tooltip: l10n.userMenuAccount,
+      // 48 dp in total: the icon (24) and the default 8 dp padding would give 40.
+      padding: const EdgeInsets.all(12),
+      icon: const Icon(Icons.account_circle_outlined),
+      onSelected: (path) => context.go(path),
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          value: Routes.login,
+          child: Text(l10n.topBarSignIn),
+        ),
+        if (showSignUp)
+          PopupMenuItem<String>(
+            value: Routes.register,
+            child: Text(l10n.topBarSignUp),
+          ),
+      ],
     );
   }
 }
@@ -96,34 +148,40 @@ class _Brand extends StatelessWidget {
         Flexible(
           child: InkWell(
             onTap: () => context.go(Routes.landing),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Flexible, not a plain child: at 320 dp and a large text scale the logo is the
-                // first thing that gives way; a non-flex logo overflowed the bar by a fraction.
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: ExcludeSemantics(child: AppLogo()),
-                  ),
-                ),
-                Flexible(
-                  child: Padding(
-                    // The gap before the separator sits inside the flexible region: a fixed
-                    // gap would not fit beside the actions at 320 dp.
-                    padding: EdgeInsets.only(
-                      left: AppSpacing.sm,
-                      right: title == null ? 0 : AppSpacing.sm,
-                    ),
-                    child: Text(
-                      l10n.appTitle,
-                      style: style,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            // The brand link is a tap target: at least 48 dp tall (S51), content stays centred.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: kMinInteractiveDimension,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Flexible, not a plain child: at 320 dp and a large text scale the logo is the
+                  // first thing that gives way; a non-flex logo overflowed the bar by a fraction.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ExcludeSemantics(child: AppLogo()),
                     ),
                   ),
-                ),
-              ],
+                  Flexible(
+                    child: Padding(
+                      // The gap before the separator sits inside the flexible region: a fixed
+                      // gap would not fit beside the actions at 320 dp.
+                      padding: EdgeInsets.only(
+                        left: AppSpacing.sm,
+                        right: title == null ? 0 : AppSpacing.sm,
+                      ),
+                      child: Text(
+                        l10n.appTitle,
+                        style: style,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

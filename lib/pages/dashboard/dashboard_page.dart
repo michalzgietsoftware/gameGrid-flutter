@@ -208,7 +208,11 @@ class _DashboardPageState extends State<DashboardPage> {
       actions: [
         TextButton(
           onPressed: _createLeague,
-          child: Text(l10n.dashboardCreateLeague),
+          child: Text(
+            l10n.dashboardCreateLeague,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
       body: ListenableBuilder(

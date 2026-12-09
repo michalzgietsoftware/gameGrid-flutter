@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/app_user.dart';
@@ -53,6 +54,7 @@ Future<FakeMatchLiveService> pumpMatchPage(
   String siteUrl = '',
   FakeMatchLiveService? matchLive,
   FakeMatchService? matches,
+  Locale locale = const Locale('en'),
 }) async {
   final fakeMatches = matches ?? FakeMatchService();
   fakeMatches.detailResult = Ok(detail ?? matchDetailFixture());
@@ -68,6 +70,7 @@ Future<FakeMatchLiveService> pumpMatchPage(
     tester,
     deps: deps,
     location: Routes.matchPath(matchPageId),
+    locale: locale,
     routes: [
       GoRoute(
         path: Routes.match,

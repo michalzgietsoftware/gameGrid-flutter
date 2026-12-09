@@ -11,6 +11,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 import 'add_result_dialog.dart';
 import 'match_row.dart';
+import 'tab_scroll_view.dart';
 
 /// Schedule tab of the league page (S33): date-range filters, the match rows and the legend.
 ///
@@ -125,61 +126,67 @@ class _Content extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final filter = controller.filter ?? fullRange;
     final visible = controller.visible;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: _DateField(
-                label: l10n.scheduleDateFrom,
-                value: filter.start,
-                onTap: () => _pick(
-                  context,
-                  initial: filter.start,
-                  first: fullRange.start,
-                  last: filter.end,
-                  onPicked: (day) => controller.setFilter(
-                    DateTimeRange(start: day, end: filter.end),
+    return TabScrollView(
+      // Pull to refresh reloads the matches silently; the filter stays.
+      onRefresh: controller.refresh,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DateField(
+                      label: l10n.scheduleDateFrom,
+                      value: filter.start,
+                      onTap: () => _pick(
+                        context,
+                        initial: filter.start,
+                        first: fullRange.start,
+                        last: filter.end,
+                        onPicked: (day) => controller.setFilter(
+                          DateTimeRange(start: day, end: filter.end),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _DateField(
+                      label: l10n.scheduleDateTo,
+                      value: filter.end,
+                      onTap: () => _pick(
+                        context,
+                        initial: filter.end,
+                        first: filter.start,
+                        last: fullRange.end,
+                        onPicked: (day) => controller.setFilter(
+                          DateTimeRange(start: filter.start, end: day),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _DateField(
-                label: l10n.scheduleDateTo,
-                value: filter.end,
-                onTap: () => _pick(
-                  context,
-                  initial: filter.end,
-                  first: filter.start,
-                  last: fullRange.end,
-                  onPicked: (day) => controller.setFilter(
-                    DateTimeRange(start: filter.start, end: day),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        const _Legend(),
-        const SizedBox(height: AppSpacing.sm),
-        Expanded(
-          // Pull to refresh reloads the matches silently; the filter stays.
-          child: RefreshIndicator(
-            onRefresh: controller.refresh,
-            child: visible.isEmpty
-                ? _NoMatchesInRange(text: l10n.scheduleNoMatchesInRange)
-                : _MatchList(
-                    matches: visible,
-                    onMatchTap: onMatchTap,
-                    readOnly: readOnly,
-                  ),
+              const SizedBox(height: AppSpacing.sm),
+              const _Legend(),
+              const SizedBox(height: AppSpacing.sm),
+            ],
           ),
         ),
+        if (visible.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _NoMatchesInRange(text: l10n.scheduleNoMatchesInRange),
+          )
+        else
+          _MatchSliver(
+            matches: visible,
+            onMatchTap: onMatchTap,
+            readOnly: readOnly,
+          ),
       ],
     );
   }
@@ -201,37 +208,28 @@ class _Content extends StatelessWidget {
   }
 }
 
-/// The filter hides every match. A scrollable fills the area, so pull to refresh still works.
+/// The filter hides every match: the text centred in the rest of the tab.
 class _NoMatchesInRange extends StatelessWidget {
   const _NoMatchesInRange({required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        SizedBox(
-          height: constraints.maxHeight,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ),
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyLarge,
+      ),
     ),
   );
 }
 
-class _MatchList extends StatelessWidget {
-  const _MatchList({
+/// The match rows as one sliver list, with a gap between rows and a bottom inset.
+class _MatchSliver extends StatelessWidget {
+  const _MatchSliver({
     required this.matches,
     required this.onMatchTap,
     required this.readOnly,
@@ -242,19 +240,24 @@ class _MatchList extends StatelessWidget {
   final bool readOnly;
 
   @override
-  Widget build(BuildContext context) => ListView.separated(
-    physics: const AlwaysScrollableScrollPhysics(),
+  Widget build(BuildContext context) => SliverPadding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    itemCount: matches.length,
-    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-    itemBuilder: (context, index) {
-      final match = matches[index];
-      return MatchRow(
-        match: match,
-        onTap: onMatchTap == null ? null : () => onMatchTap!(match),
-        readOnly: readOnly,
-      );
-    },
+    sliver: SliverList.builder(
+      itemCount: matches.length,
+      itemBuilder: (context, index) {
+        final match = matches[index];
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: index == matches.length - 1 ? 0 : AppSpacing.sm,
+          ),
+          child: MatchRow(
+            match: match,
+            onTap: onMatchTap == null ? null : () => onMatchTap!(match),
+            readOnly: readOnly,
+          ),
+        );
+      },
+    ),
   );
 }
 

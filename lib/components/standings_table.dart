@@ -9,7 +9,10 @@ import 'breakpoints.dart';
 /// The rank is the 1-based position in [rows] (ranks are unique, see S39).
 ///
 /// The rank and team cells are pinned on narrow screens: only the numeric columns scroll
-/// horizontally. The whole table scrolls vertically (always, so a parent RefreshIndicator works).
+/// horizontally. By default the whole table scrolls vertically (always, so a parent RefreshIndicator
+/// works). With [scrollVertically] false the table has no vertical scroll of its own, so a parent
+/// scroll view (the league tabs, S51) scrolls it: an inner vertical scrollable would take every drag
+/// and rows below the viewport could not be reached.
 /// On wide screens the team column takes the free width and nothing scrolls. Every row has one
 /// height that grows with the text scale (so a team name can wrap to two lines), and the pinned
 /// part and the numeric part use the same height, so they stay aligned.
@@ -18,9 +21,17 @@ import 'breakpoints.dart';
 /// (Matches, Wins, ...). No team logos. Numbers use tabular figures. Odd rows get the surface
 /// variant colour as zebra striping; both themes come from `AppColors`.
 class StandingsTable extends StatelessWidget {
-  const StandingsTable({super.key, required this.rows});
+  const StandingsTable({
+    super.key,
+    required this.rows,
+    this.scrollVertically = true,
+  });
 
   final List<StandingRow> rows;
+
+  /// Whether the table scrolls vertically itself (the default). False when a parent scroll view
+  /// scrolls it.
+  final bool scrollVertically;
 
   static const double _rankWidthNarrow = 40;
   static const double _teamWidthNarrow = 128;
@@ -170,13 +181,15 @@ class StandingsTable extends StatelessWidget {
             ),
           );
 
+    final body = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [pinnedColumn, numericPart],
+    );
+    if (!scrollVertically) return body;
     // Always scrollable: a short table still takes the overscroll that pull to refresh needs.
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [pinnedColumn, numericPart],
-      ),
+      child: body,
     );
   }
 
