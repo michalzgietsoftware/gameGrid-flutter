@@ -12,7 +12,7 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
                  20260101000200_rls.sql                       RLS enabled on every table + final policies
                  20260101000300_cron.sql                      pg_cron daily PLANNED -> STARTED
                  20260101000400_system_users_guard.sql        guarded, idempotent system/archive users (banned, no password)
-                 20260601000000_production_hardening_delta.sql S89: legacy-to-baseline delta for the hosted project (sorts before the S86 files); idempotent, no DML; owner applies it in cutover runbook step 11
+                 20260601000000_production_hardening_delta.sql S89: legacy-to-baseline delta (sorts before the S86 files); idempotent, no DML; a no-op after the baseline, kept although the hosted DB is recreated from zero (decision 0016)
                  20261208120000_lifecycle_edge_cases.sql     S71: lifecycle trigger in one pass, finished_at > start_date, day boundary start_date <= current_date
                  20261208130000_match_result_log.sql         S70: match_result_log table, AFTER UPDATE trigger on matches, owner-only select
                  20261208140000_referee_link_schema.sql      S86 A1a: match_referees, match_referee_invites, match_live, matches.started_at/started_by/stats_status, lock trigger guard_live_match, referee RLS
@@ -28,7 +28,7 @@ tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches
 ```
 
 Seed and guard notes:
-- `seed.sql` is wired through `config.toml` `[db.seed]`. Its header says it never runs on hosted projects; `supabase db push` does not execute it and no deploy workflow references it. It holds the only test credentials in the repo (`devpassword123`, local only).
+- `seed.sql` is wired through `config.toml` `[db.seed]`. Its header says it never runs on hosted projects; `supabase db push` does not execute it and no deploy workflow references it. `supabase db reset --remote` WOULD run it: always pass `--no-seed` on a hosted reset (`docs/cutover-runbook.md` step 2). It holds the only test credentials in the repo (`devpassword123`, local only).
 - Seed leagues are private (`is_public = false`). The pgTAP suite counts public rows globally, so a public seed league would break it.
 - `demo_data.sql` is NOT in `config.toml [db.seed]`. It is idempotent (fixed ids `d0000000`/`e0000000`/`f0000000`, `5eed0000-...-0201/0202`) and runs only through `scripts/demo_data.sh` on the local stack. Its public leagues break the pgTAP public-row counts: run `mise run db-reset` before `mise run db-test`. Never on hosted projects.
 - Statuses in demo data come from the lifecycle triggers (never set by hand): insert SCHEDULED matches before FINISHED ones for STARTED leagues.

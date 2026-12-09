@@ -44,7 +44,7 @@ scripts/audit_claude_md.sh                    # CLAUDE.md vs file tree
 scripts/loc_check.sh                          # file size gate
 scripts/check_specs.sh                        # specs vs roadmap, dependency graph and links
 scripts/check_parity.sh                      # parity checklist vs the legacy inventory: every id once, status values, test paths exist (S50)
-scripts/data_sanity.sql                      # READ-ONLY counts for the cutover (psql -At -F '|' -f, against production via a read-only role, before and after; S50)
+scripts/data_sanity.sql                      # READ-ONLY counts (psql -At -F '|' -f; S50); the production before/after use was dropped on 2026-12-09 (decision 0016)
 scripts/check_policy_pages.sh                 # static policy pages (web/policies) vs the legacy Astro source (S67)
 scripts/version.sh                            # app version from git describe (APP_VERSION define; prints unknown without git)
 ```
@@ -81,9 +81,9 @@ web/.well-known/  # S86 App Link / Universal Link association: assetlinks.json, 
 dart_test.yaml  # test tags: `integration` (integration_test_db/, excluded from plain flutter test)
 docs/decisions/  # one short record per owner decision (index: README.md)
 docs/parity-checklist.md  # S50: every legacy inventory id (docs/legacy/behaviour-inventory.md) with spec, test file, status and notes; checked by scripts/check_parity.sh
-docs/cutover-signoff.md   # S50/S53: owner sign-off template (v0.7.0 exit criteria, staging sign-in, before/after counts from scripts/data_sanity.sql, rollback reference)
+docs/cutover-signoff.md   # S50/S53: owner sign-off template (v0.7.0 exit criteria, owner gates, first deploy results)
 docs/auth-redirect-urls.md  # redirect URLs for the hosted Supabase Auth allow-list (S15, S53)
-docs/cutover-runbook.md  # S53: ordered cutover steps (freeze, migration history repair, staging, DNS switch, rollback, monitoring); OWNER-ONLY steps are marked
+docs/cutover-runbook.md  # S53: first production deploy (existing Netlify site, hosted DB recreated from zero, decision 0016); OWNER-ONLY steps are marked
 docs/referee-app-contract.md  # S86 contract for the VolleyRef referee app (QR v2, RPCs, errors, lock); the SQL wins
 ```
 

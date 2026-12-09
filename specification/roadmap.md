@@ -4,7 +4,7 @@ Current version: **v0.0.0** (scaffold: app shell, l10n pipeline, Supabase config
 
 > **Release labels:** the `v0.X.0` numbering in this roadmap is for the NEW project only. What we are doing now is the migration series (v0.1.0 - v0.7.0); v0.8.0 and v0.9.0 are the next phase. These numbers are unrelated to the referee app's own versions (decision `docs/decisions/0011-release-labels-migration-series.md`).
 
-> **Goal:** replace the Astro/React frontend of GameGrid with a Flutter app (mobile + web, `supabase_flutter`) hosted on Netlify. **The Supabase backend is kept** (project, squashed migrations, RLS, functions, cron) until v0.8.0, except the small approved backend specs marked "backend" (S70, S71, S72). The legacy mobile-API-key endpoint (`externalLogin`, `X-API-Key`, rate limit) is NOT ported.
+> **Goal:** replace the Astro/React frontend of GameGrid with a Flutter app (mobile + web, `supabase_flutter`) hosted on Netlify. **The Supabase backend is kept** (squashed migrations, RLS, functions, cron) until v0.8.0, except the small approved backend specs marked "backend" (S70, S71, S72). The hosted database is recreated from these migrations at the first production deploy (decision `docs/decisions/0016-greenfield-production-deploy.md`, 2026-12-09). The legacy mobile-API-key endpoint (`externalLogin`, `X-API-Key`, rate limit) is NOT ported.
 
 > **Contract:** `docs/legacy/behaviour-inventory.md` is the behaviour contract for v0.1.0 - v0.7.0. RBAC (v0.8.0) and referee integration (v0.9.0) are the next phase and not part of the migration.
 
@@ -21,7 +21,7 @@ v0.3.0  <- League management at parity: dashboard by status, create, detail shel
 v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (dates and weekdays).  (10 specs)
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
-v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend, hand the match QR to the referee app, and bring the production schema to the hardened baseline.  (10 specs)
+v0.7.0  <- Prove parity, polish, edge meta injection, hand the match QR to the referee app, and do the first production deploy (Flutter on the existing Netlify site, hosted database recreated from the migrations).  (10 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
@@ -238,7 +238,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 ## v0.7.0 Parity hardening (e2e, polish, cutover)
 
-**Theme:** Prove parity, polish, and switch the frontend (Netlify, edge meta injection). After this release the Astro app is retired.
+**Theme:** Prove parity, polish, and do the first production deploy (Netlify, edge meta injection). The Flutter build replaces the unused Astro site on `https://gamegrid-volley.netlify.app` and the unused hosted database is recreated from `supabase/migrations/`; only `prod` and `local` exist (decision 0016, 2026-12-09).
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
@@ -248,15 +248,15 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S50 | Parity checklist and data verification | `2026-12-06_1305-parity-checklist-and-data-verification.md` | Draft | deps: S48, S49 |
 | S51 | Responsive layout and accessibility polish | `2026-12-06_1310-responsive-accessibility-polish.md` | Draft | deps: S40, S36, S27 |
 | S52 | Error handling, offline and session-expiry behaviour | `2026-12-06_1315-error-handling-offline-session-expiry.md` | Draft | deps: S10, S07 |
-| S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15 |
+| S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15; 2026-12-09: greenfield first deploy, no DNS switch or Astro rollback (decision 0016, Backtrack 9) |
 | S85 | Referee app QR handoff and local run task | `2026-12-08_1000-referee-app-qr-handoff.md` | Draft | deps: S44, S86; NEW: owner request 2026-12-08 (cross-project with refereeApp); narrowed to local-run tooling, contract owned by S86 |
 | S86 | GameGrid to VolleyRef link: referee QR, assignment, live score and status | `2026-12-08_0950-referee-app-link-contract.md` | Approved | deps: S43, S44; NEW: owner request 2026-12-08 (cross-project with refereeApp); extends S66, pulls minimal S63/S65 forward |
-| S89 | Production hardening delta migration (legacy to squashed baseline) | `2026-12-09_1200-production-hardening-delta-migration.md` | Approved | deps: S53, S49; NEW 2026-12-09 (verifier finding on S53): production runs the legacy schema, the baseline carries decision 0007; one forward migration before the S86 files, baseline not edited |
+| S89 | Production hardening delta migration (legacy to squashed baseline) | `2026-12-09_1200-production-hardening-delta-migration.md` | Approved | deps: S53, S49; NEW 2026-12-09 (verifier finding on S53): production runs the legacy schema, the baseline carries decision 0007; one forward migration before the S86 files, baseline not edited; 2026-12-09: production purpose dropped (hosted DB recreated from zero, decision 0016), file stays as a harmless idempotent migration |
 
 **Exit criteria:**
 
-- [ ] E2E smoke green on the production build; RLS integration tests green; every inventory id covered in `docs/parity-checklist.md`.
-- [ ] Runbook rehearsed on staging; DNS switched; rollback available for 30 days; policy URLs verified; edge function (S68) live; Supabase migration history repaired and the production schema equals `supabase/migrations/` (S89 delta applied, runbook step 11).
+- [ ] E2E smoke green (first `e2e.yml` run on GitHub) and the production smoke passed (runbook step 13); RLS integration tests green; every inventory id covered in `docs/parity-checklist.md`.
+- [ ] ~~Runbook rehearsed on staging; DNS switched; rollback available for 30 days; Supabase migration history repaired (S89 delta applied).~~ Replaced 2026-12-09 (decision 0016) by: hosted database recreated from `supabase/migrations/` after the owner's written confirmation, with an empty `public` diff and the schema-qualified cron command (runbook steps 1 to 3); Flutter build live on `https://gamegrid-volley.netlify.app` with the Astro Git link and builds removed (runbook steps 7, 10, 11); policy URLs verified; edge function (S68) live.
 - [ ] Zero open `Q-*` items without an owner decision.
 
 ---
@@ -372,6 +372,8 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Item | Origin | Notes |
 |---|---|---|
 | **Owner to confirm: any further backlog threads** | owner message cut off after "SMTP," on 2026-12-06 | Ask the owner for the rest of the list. |
+| Tag-based production web deploy | owner 2026-12-09 (S53 G2.2, decision 0016) | The first production deploy keeps `build-web.yml` deploying on every `master` push. The next app version moves the production deploy to release tags `vX.Y.Z` (and manual dispatch), because the footer version comes from `git describe` (`scripts/version.sh`, S81) and should name a release. Needs a spec; no workflow change yet. |
+| Custom domain | owner 2026-12-09 (decision 0016) | Not before v1; development stays on `https://gamegrid-volley.netlify.app`. Decide the domain before any referee QR code is printed (QR codes and App Links carry the host; S86 risk). |
 | Transactional email provider and domain (SPF/DKIM/DMARC) | decision 0009, S60 | NOT decided. The S104 outbox (v0.8.0) holds the `EmailTransport` interface and the dev implementation (local Inbucket), so the release is not blocked. Production needs: provider choice, sender domain, DNS records, secrets (`TODO` in `.env`), Supabase Auth custom SMTP. |
 | Realtime standings | S41 (realtime part removed) | Needs `matches` in the `supabase_realtime` publication, RLS-aware filters, a Flutter channel service behind a flag. Revision-based refresh already ships in S41. |
 | Referee availability schedules (default always available; narrow by hours of the day, weekdays or dates) | owner requirement B, 2026-12-09 | Not in v0.9.0. Would filter or rank the S105 picker. |

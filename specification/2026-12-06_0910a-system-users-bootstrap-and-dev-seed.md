@@ -62,7 +62,7 @@ Decision (2026-12-06): system/archive users stay in migrations (required in prod
 
 ## Open questions
 
-- The production project recorded the 13 legacy migrations; reconciling history with the squashed baseline (`supabase migration repair`) is a cutover step in S53, not here.
+- The production project recorded the 13 legacy migrations; reconciling history with the squashed baseline (`supabase migration repair`) is a cutover step in S53, not here. *2026-12-09:* obsolete; the hosted database is recreated from zero from `supabase/migrations/`, so no legacy history is reconciled (decision `docs/decisions/0016-greenfield-production-deploy.md`, S53 Backtrack 9). The guard migration `20260101000400` creates the system users on the recreated database.
 
 ## Done when
 

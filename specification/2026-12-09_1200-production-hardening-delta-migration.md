@@ -18,7 +18,7 @@ After the cutover, the production schema equals the schema that `supabase/migrat
 - No data change: the delta contains no `insert`, `update` or `delete` on user tables. Existing rows stay as they are.
 - No change to `20260101000400_system_users_guard.sql` and no change to the S86 migrations.
 - No Dart code, no l10n, no app behaviour change.
-- Nothing runs against a hosted project from this spec. The owner runs the production steps in `docs/cutover-runbook.md` (steps 9 to 11).
+- Nothing runs against a hosted project from this spec. The owner runs the production steps in `docs/cutover-runbook.md` (steps 9 to 11 before 2026-12-09; since then steps 2 and 3 of the rewritten runbook, see Backtrack).
 - No change to decision 0007 (an owner decision; see Open questions).
 
 ## Legacy behaviour reference
@@ -67,8 +67,8 @@ None.
 - [x] Scratch gate B (idempotent): applying the delta a second time to scratch A and to a database where the baseline already ran (`supabase db reset` on the local stack) raises no error and changes no object (the schema diff before and after the second run is empty).
 - [x] pgTAP: `supabase db reset` then `supabase test db` (CI `supabase.yml`) is green with the new test file; the same test file is green on scratch A (run with `pg_prove` against `<SCRATCH_DB_URL>`, since `supabase test db` targets only local or `--remote`).
 - [x] `scripts/check_specs.sh` passes; this spec is in `roadmap.md` (v0.7.0 table) and in `dependency-graph.md` (node and edges from S53 and S49).
-- [ ] Owner, after the push (runbook step 11, not run by an agent): `supabase db diff --remote --schema public` prints nothing. The diff covers the `public` schema only, so the cron command is checked separately by the read-only query of runbook step 11.6: `select public.transition_planned_leagues_to_started();` (E4). The pgTAP cron check runs only on the scratch copy and locally, never on production.
-- [ ] Owner, before the push (runbook step 9.2, read-only): the same cron query shows the legacy command `select transition_planned_leagues_to_started();`. Any other text stops the cutover.
+- [ ] Owner, after the from-zero recreate (runbook step 3, not run by an agent; changed 2026-12-09, see Backtrack): `supabase db diff --remote --schema public` prints nothing and the cron job shows `select public.transition_planned_leagues_to_started();`. On a from-zero database this checks the whole migration set, not the delta's legacy upgrade.
+- [ ] ~~Owner, before the push (runbook step 9.2, read-only): the same cron query shows the legacy command `select transition_planned_leagues_to_started();`. Any other text stops the cutover.~~ Obsolete 2026-12-09: there is no legacy schema to check (Backtrack).
 
 ## Tests to write
 
@@ -80,8 +80,11 @@ None.
 - Extra statements (needed for gate A, since a dump includes comments): `comment on index/trigger ... is null` for 12 legacy-only objects. Verifier minor, not fixed: these raise an error if an object is missing in the production schema (the migration then rolls back cleanly); the owner checks this against the dump diff (runbook step 9).
 - pgTAP file counts policies (16) instead of comparing a set, because later migrations add more policies.
 - The owner items (diff on the real remote, cron query before and after) stay unticked.
+- **Production purpose dropped (2026-12-09, docs only; no hosted or production action).** Owner decision [0016](../docs/decisions/0016-greenfield-production-deploy.md): the hosted database is unused and is recreated from zero from `supabase/migrations/`. The delta's production purpose, upgrading a legacy-shaped database to the baseline, no longer applies. The migration file stays: it is in the repository, the applied-migration rule forbids editing or removing it (`supabase/CLAUDE.md`), and on a database built from the baseline it is idempotent and changes nothing (scratch gate B and every local `supabase db reset` prove it). The `comment on ... is null` statements of the second Backtrack item target objects that the baseline also creates, so they do not fail on a from-zero database (proven by every local reset and the CI `supabase.yml` job). Closed as obsolete, with no owner action: Open question 1 (production dump), Open question 2 (apply window), Open question 4 (decision 0007 amendment: 0007 is true again, because production is rebuilt from the repo), Open question 5 (audit body checked against the dump diff), the owner scratch gate on the real dump, and the pre-push cron query (acceptance, struck through). The post-push acceptance item is reworded to the from-zero check of runbook step 3. Open question 3 (timestamp) stays answered by its default. The hitl-todo items for S89 are removed.
 
 ## Open questions
+
+*Questions 1, 2, 4 and 5 are obsolete since 2026-12-09 (Backtrack, decision 0016); kept as history.*
 
 1. **Dump source (owner).** Default: a production dump taken by the owner with `supabase db dump --remote --schema public`, outside the repository. The legacy files are not copied into this repository. The dump, not the legacy files, is the "before" state.
 2. **Apply window (owner).** Default: apply the delta inside the freeze, in the same session as runbook steps 10 and 11, after the scratch gate passed. The history repair must not be left without the delta.
