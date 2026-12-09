@@ -56,6 +56,7 @@ None new (reuse existing keys; no hardcoded strings).
 ## Open questions
 
 - Referee app deep-link scheme and package ids: owner provides them when the referee-app thread starts (TODO).
+- 2026-12-09 (S104, S106): app emails (assignment requests, result approvals) link to GameGrid web pages (`<SITE_URL>/referee-assignments`, `/teams`), not to Auth redirects, so no new redirect URL is needed. If VolleyRef wants to open assignment mails in the app, add its App Link path then (Backlog).
 
 ## Done when
 

@@ -6,7 +6,7 @@
 
 ## TLDR
 
-Split from S66. RPC (or view) `my_assigned_matches()` returning the calling user's assigned, not-yet-finished matches with team names, league name and scheduled time, so the referee app can list its work after signing in with Supabase Auth (decision S66). SECURITY INVOKER; the caller sees only rows allowed by the RLS of S63.
+Split from S66. RPC (or view) `my_assigned_matches()` returning the calling user's pending and confirmed (S63, updated 2026-12-09), not-yet-finished matches with team names, league name, scheduled time and `referee_status`, so the referee app can list its work after signing in with Supabase Auth (decision S66). SECURITY INVOKER; the caller sees only rows allowed by the RLS of S63.
 
 ## Goal
 
@@ -27,7 +27,7 @@ See [`docs/legacy/behaviour-inventory.md`](../docs/legacy/behaviour-inventory.md
 
 | Path | Action | Purpose |
 |---|---|---|
-| `supabase/migrations/<ts>_my_assigned_matches.sql` | create | function returning `(match_id, league_id, league_name, home_team, away_team, scheduled_at, status)`; EXECUTE for authenticated only |
+| `supabase/migrations/<ts>_my_assigned_matches.sql` | create | function returning `(match_id, league_id, league_name, home_team, away_team, scheduled_at, status, referee_status)`; EXECUTE for authenticated only |
 | `supabase/tests/my_assigned_matches.test.sql` | create | pgTAP |
 
 ## Service API
@@ -46,6 +46,7 @@ None new (reuse existing keys; no hardcoded strings).
 
 - [ ] Returns only the caller's assignments; a user with none gets an empty set; anon is denied.
 - [ ] Finished matches are excluded; private-league matches are included when assigned.
+- [ ] Pending and confirmed assignments are returned with `referee_status`; declined, expired and revoked are not (so VolleyRef can offer confirm/decline through `respond_match_referee`).
 - [ ] Function is SECURITY INVOKER with pinned `search_path` and EXECUTE revoked from PUBLIC/anon.
 
 ## Tests to write
@@ -55,6 +56,10 @@ None new (reuse existing keys; no hardcoded strings).
 ## Open questions
 
 None.
+
+## Backtrack
+
+- 2026-12-09 (owner requirement E): the list includes pending assignments with `referee_status` so the referee can confirm in VolleyRef. Statistician matches are a separate RPC, `my_statistician_matches()` (S110).
 
 ## Done when
 

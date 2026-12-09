@@ -65,6 +65,7 @@ Record: `docs/decisions/0010-referee-app-identity-complete-switch.md`.
 ## Open questions
 
 None for this repo. Open on the referee side (Backlog thread): how the referee app's backends (verifyPurchase, share functions, Firestore rules) accept or replace identity; needs its own brainstorming.
+- 2026-12-09 (owner requirements C, D, E): the contract changes (confirmed referees only, result approval in GameGrid, statistics from statisticians, `my_match_access`, `respond_match_referee`) are listed in S111, which is the only spec that edits `docs/referee-app-contract.md`. The identity decision of this spec is unchanged.
 
 ## Done when
 

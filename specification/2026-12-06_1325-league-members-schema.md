@@ -56,6 +56,7 @@ None new (reuse existing keys; no hardcoded strings).
 
 - Role set for v0.8.0: owner, admin, viewer (viewer only matters for private leagues). 'team_manager' from the old plan is out of scope. Confirm.
 - Keep `leagues.user_id` forever or deprecate? Recommended: keep as creator, never use for authorization after S56.
+- 2026-12-09 (S90): team managers are NOT a league role. They live in the team-scoped table `team_managers` (S92, v0.10.0); the `league_role` enum stays `owner`, `admin`, `viewer` (decision 0008). No change to this spec.
 
 ## Done when
 

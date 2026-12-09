@@ -74,6 +74,8 @@ Add to BOTH `lib/l10n/app_en.arb` and `lib/l10n/app_pl.arb`, then `flutter gen-l
 
 None. Resolved 2026-12-06: deferred to the Backlog. Until then team logos use the URL field plus the default avatar from the VolleyRef logo (S73).
 
+- 2026-12-09 (S90, S103): S103 introduces the first Storage bucket (`team-person-photos`, private, signed URLs, client re-encode). When this spec is revived, reuse that pattern; team profiles (S92) also get a `logo_url` that this upload could fill.
+
 ## Done when
 
 - [ ] Acceptance criteria above all checked

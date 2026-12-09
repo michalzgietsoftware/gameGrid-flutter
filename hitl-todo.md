@@ -40,3 +40,33 @@ Items only the owner can do: external values, accounts, hosted-project steps. Im
 - [ ] S53 (owner): staging dry run of the switch (runbook step 5) and the staging smoke list (step 4). Record the result in `docs/cutover-signoff.md` section 1 ('Runbook rehearsed on staging'). The local part of step 4 (`scripts/run_e2e.sh`, 6 of 6 green on a freshly reset stack, 2026-12-09) is done; the hosted checklist (email links, legacy account, `/referee/...` fallback, SPA deep links on Netlify) is still the owner's.
 - [ ] S53 (owner): production web deploy trigger. `build-web.yml` deploys every `master` push (as `agent_docs/ci-cd.md` describes). S53 asks for release tags or manual dispatch. Decide which one applies; a change to the trigger is a separate PR (see the S53 Backtrack).
 - [ ] S53 (owner): communication to league admins before the freeze (runbook 'Communication note'), and the list of printed QR codes (follow and referee) that must keep working.
+
+## Teams and managers (S90 to S103, v0.10.0): owner and lawyer items
+
+The GDPR section of S90 (`specification/2026-12-09_1300-teams-and-managers-design-record.md`, section 8) is an engineering analysis, not legal advice. S102 (public team page) and S103 (player photos) must not move to Approved before the lawyer items below are answered.
+
+- [x] S90 (owner): the ten Open questions of S90 were decided on 2026-12-09 (D1 to D10, recorded in S90 section 0).
+- [ ] S90 (lawyer): confirm the controller model: GameGrid operator as controller and managers as users who attest consent, or joint controllership (art. 26 GDPR), or the club/manager as controller with GameGrid as processor (art. 28). The answer changes the policy text and possibly a data-processing clause in the terms for managers.
+- [ ] S90 (lawyer): confirm the legal basis per field (name, alias, number/position, height, gender, photo, minor flag) in the S90 table, and whether manager attestation is a valid way to record the consent of people without an account (and of parents for minors).
+- [ ] S90 (lawyer): minors (decision D5): confirm the default threshold `minor_age_threshold = 15` for Poland and which value applies in other countries the leagues may run in; confirm "minors never public by name or photo, no photos of minors" and whether storing a minor's name and birth year privately needs documented parental consent.
+- [ ] S90 / S103 (lawyer): image rights for player photos (Polish copyright law art. 81 and GDPR), and whether photos belong in v1 at all.
+- [ ] S90 (lawyer): retention periods (orphaned teams purged after 12 months, decision D8; consent record kept only on the row and deleted with it; email outbox: sent rows deleted after 30 days, dead rows after 90, links scrubbed after sending, S104) and whether a minimal consent log must outlive a withdrawal.
+- [ ] S90 / S110 (lawyer): match statistics sent by VolleyRef refer to players by jersey number (personal data once linked to a roster). Confirm the legal basis and the access model decided on 2026-12-09: never public, readable only by the team's statisticians, all managers of the team (owner and manager roles, implicit) and registered users put on the team's access list (`team_statistics_grants`) by a statistician or the team owner; league owners/admins have no automatic access.
+- [ ] S99 (lawyer, light): the claim token is kept in the signup metadata of an unconfirmed account until the email is confirmed (S99 D1 flow). Confirm no notice is needed beyond the privacy policy.
+- [ ] S101 (owner + lawyer): write the GameGrid privacy policy body (EN and PL) for `web/policies/gamegrid/`: controller identity and contact address, data categories, purposes, legal bases, public display rules, minors, processors (Supabase, Netlify), transfers, retention, rights and how to exercise them. Also the final wording of the manager declaration and the public-display consent (versioned constants, S101). Remove the draft banner only then.
+- [ ] S90 (owner): confirm the hosted Supabase project region (EU expected) and accept or sign the Supabase and Netlify data-processing agreements; record the region in the privacy policy.
+- [ ] S90 (owner): an abuse/takedown contact (email address) for impersonating teams and data-subject requests, and who answers them; deletion of a reported team is done by the operator in the Supabase dashboard until an admin tool exists.
+- [ ] S91 (owner): after the S91 migration is applied in production, check `select * from app_config` shows `max_teams_per_manager = 3`, or set the value you want in the Supabase dashboard (Table editor, `app_config`). Changes take effect on the next team creation, no release needed.
+- [ ] S103 (owner): when S103 ships, check in the Supabase dashboard that the bucket `team-person-photos` is private and the scheduled `purge-orphan-photos` function runs daily; the function uses the service role on the server only.
+
+## Email sending (S104 outbox, v0.8.0 onward): owner items
+
+Decision 0009 (provider not chosen) still applies; these items make the outbox deliver real mail. They complete the Backlog item "Transactional email provider and domain".
+
+- [ ] S104 (owner): choose the transactional email provider (Resend, Postmark, SES, Mailgun, or the SMTP of an existing host) and record it in a decision under `docs/decisions/` (it closes 0009).
+- [ ] S104 (owner): sender domain and address (for example `no-reply@mail.<domain>`), then the DNS records SPF, DKIM and DMARC as listed in `agent_docs/auth-and-email.md`; verify with a mail-tester and Gmail "show original" (all three `pass`).
+- [ ] S104 (owner): put the SMTP or API credentials into the hosted Supabase project as Edge Function secrets for `email-worker` (`EMAIL_TRANSPORT=smtp` plus the provider values) and the same provider into Authentication > SMTP for signup and reset mails. Never in the repository; local `.env` keeps `TODO` until then.
+- [ ] S104 (owner): create the Vault secret `EMAIL_WORKER_SECRET` in the hosted project (the cron job sends it; the worker refuses calls without it) and check after the first deploy that the `email-worker` cron job runs every minute (`cron.job_run_details`).
+- [ ] S104 (owner): sign or accept the email provider's data-processing agreement and add the provider to the GameGrid privacy policy processors list (S101).
+- [ ] S104 (owner): after go-live, send one invitation (S60), one referee assignment (S106) and one team link request (S94) to your own address in EN and PL and check the texts and links.
+

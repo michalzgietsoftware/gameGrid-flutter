@@ -54,6 +54,7 @@ None new (reuse existing keys; no hardcoded strings).
 ## Open questions
 
 - Must the invitee's auth email equal the invited email? Recommended yes.
+- 2026-12-09 (S90, S99): the team claim link for a league entry is a separate token table (`team_claim_links`, S99, S86 claim pattern, no email match), not a new row kind in `league_invitations`. No change to this spec.
 
 ## Done when
 

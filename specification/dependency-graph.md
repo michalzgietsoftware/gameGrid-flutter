@@ -104,14 +104,41 @@ flowchart LR
     S60["S60 Invite edge function and custom SMTP"]
     S61["S61 Members tab and role management UI"]
     S62["S62 Invitation acceptance flow"]
+    S104["S104 Transactional email: outbox queue and worker"]
+  end
+  subgraph v0_8_1["v0.8.1 Teams core"]
+    S90["S90 Teams and their managers: design record"]
+    S91["S91 Remote config values in an app_config table"]
+    S92["S92 Team profiles and team managers: schema, limit, RLS"]
+    S93["S93 Team roster and staff: schema, constraints, RLS"]
+    S94["S94 Team search RPC and league link requests"]
+    S96["S96 Flutter models and services for team profiles"]
+    S97["S97 My teams page and team editor"]
+    S98["S98 League side: add team with search, link requests"]
+    S101["S101 GameGrid privacy policy pages and consent texts"]
   end
   subgraph v0_9_0["v0.9.0 Referee integration"]
-    S63["S63 match_referees table, referee role and RLS"]
+    S63["S63 Referee role, assignment confirmation states and RLS"]
+    S105["S105 Favourite referees per league and referee search"]
     S64["S64 Assign referee to match (UI)"]
-    S65["S65 Result submission by the assigned referee"]
+    S65["S65 Referee result proposal and approval in GameGrid"]
+    S106["S106 Referee assignment notifications, My refereeing page"]
+    S107["S107 Result approval UI for referee proposals"]
     S75["S75 RPC my_assigned_matches for the referee app"]
     S76["S76 Supabase Auth configuration for the referee app clients"]
     S66["S66 Referee app integration contract and identity decision"]
+    S108["S108 Statistician role from a team staff declaration"]
+    S109["S109 Statistician link UI: declare, invite and accept"]
+    S110["S110 VolleyRef match access and statistics intake"]
+    S111["S111 VolleyRef contract update (assignments, approval, stats)"]
+    S112["S112 Statistics access list UI"]
+  end
+  subgraph v0_10_0["v0.10.0 Teams & managers"]
+    S95["S95 Team visibility, seen state, public projection"]
+    S99["S99 Claim link for a league entry: schema and RPCs"]
+    S100["S100 Claim link UI: share and accept"]
+    S102["S102 Public team page and the visibility notice"]
+    S103["S103 Player photos: private bucket, consent gate"]
   end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
@@ -287,6 +314,56 @@ flowchart LR
   S76 --> S66
   S53 --> S89
   S49 --> S89
+  S53 --> S91
+  S90 --> S91
+  S91 --> S92
+  S92 --> S93
+  S56 --> S94
+  S92 --> S94
+  S93 --> S95
+  S94 --> S95
+  S93 --> S96
+  S91 --> S96
+  S96 --> S97
+  S94 --> S98
+  S97 --> S98
+  S58 --> S98
+  S94 --> S99
+  S99 --> S100
+  S98 --> S100
+  S11 --> S100
+  S67 --> S101
+  S90 --> S101
+  S95 --> S102
+  S97 --> S102
+  S45 --> S102
+  S101 --> S102
+  S102 --> S103
+  S53 --> S104
+  S104 --> S60
+  S104 --> S94
+  S63 --> S105
+  S105 --> S64
+  S63 --> S106
+  S104 --> S106
+  S64 --> S106
+  S69 --> S65
+  S104 --> S65
+  S65 --> S107
+  S36 --> S107
+  S93 --> S108
+  S63 --> S108
+  S94 --> S108
+  S108 --> S109
+  S97 --> S109
+  S108 --> S110
+  S65 --> S110
+  S66 --> S111
+  S63 --> S111
+  S75 --> S111
+  S110 --> S111
+  S110 --> S112
+  S109 --> S112
 ```
 
 ## Waves (parallelisable groups)
@@ -295,10 +372,10 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 
 | Wave | Specs |
 |---|---|
-| 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0) |
+| 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0), S90 (v0.8.1) |
 | 1 | S02 (v0.1.0), S05 (v0.1.0), S06 (v0.1.0), S08 (v0.1.0), S30 (v0.4.0), S34 (v0.5.0), S73 (v0.1.0) |
 | 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1), S83 (v0.4.0) |
-| 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2) |
+| 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2), S101 (v0.8.1) |
 | 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0), S80 (v0.1.1) |
 | 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0) |
 | 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
@@ -307,13 +384,14 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
 | 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0) |
 | 11 | S53 (v0.7.0), S85 (v0.7.0) |
-| 12 | S54 (v0.8.0), S89 (v0.7.0) |
-| 13 | S55 (v0.8.0) |
-| 14 | S56 (v0.8.0) |
-| 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0) |
-| 16 | S60 (v0.8.0), S64 (v0.9.0), S65 (v0.9.0) |
-| 17 | S61 (v0.8.0), S62 (v0.8.0), S75 (v0.9.0), S76 (v0.9.0) |
-| 18 | S66 (v0.9.0) |
+| 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0) |
+| 13 | S55 (v0.8.0), S92 (v0.8.1) |
+| 14 | S56 (v0.8.0), S93 (v0.8.1) |
+| 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
+| 16 | S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
+| 17 | S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
+| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0) |
+| 19 | S111 (v0.9.0) |
 
 ## Critical path (migration)
 
@@ -328,4 +406,6 @@ S03 -> S05 -> S10 -> S18 -> S19 -> S21 -> S33 -> S35 -> S36 -> S48 -> S50 -> S53
 - S47 is the decision record for public pages (Flutter Web + Netlify edge meta + static policy pages): it spawned S67 (static policy pages, supersedes S46) and S68 (edge meta injection); S53 (cutover) needs both.
 - S29 (logo upload) is deferred to the Backlog; S73 provides the default team avatar meanwhile. S41 keeps only the revision-based refresh.
 - S24 (version handling) moved to v0.8.0; v0.8.0 and v0.9.0 start only after S53 (cutover).
+- v0.8.1 (S90-S94, S96-S98, S101, teams core) and v0.10.0 (S95, S99, S100, S102, S103): S91, S92, S93, S96, S97 and S101 do not touch league tables and can start right after the cutover, in parallel with v0.8.0; S94 and everything after it wait for S56 (`has_league_role`), S98 also for S58.
+- v0.9.0 additions of 2026-12-09: S104 (email outbox, v0.8.0) feeds S60, S65, S94 and S106. The statistician specs S108-S112 build on v0.8.1 (S93, S94, S97, S98), which comes before v0.9.0.
 - S66 (v0.9.0) records the identity decision (referee app uses Supabase Auth only); the referee-app side is a Backlog thread, not a spec here.

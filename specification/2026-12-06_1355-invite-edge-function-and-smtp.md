@@ -2,11 +2,11 @@
 
 **Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S60
 
-**Depends on:** `2026-12-06_1350-invitations-schema.md`
+**Depends on:** `2026-12-06_1350-invitations-schema.md`, `2026-12-06_1350a-email-outbox-queue.md`
 
 ## TLDR
 
-NEXT PHASE (after parity). Backend change: this is the first release allowed to change the schema. Supersedes the polymorphic `resource_objects`/`user_roles` design in `docs/legacy/planning/v0.4.0-rbac-monetization-plan.md`; the owner chose `league_members`. Edge Function `invite-member` (JWT verified, caller must be owner/admin) that creates the invitation, builds the link `SITE_URL/invitations/<token>` and sends the email through an `EmailTransport` interface. Implementations: `InbucketTransport` (dev: Supabase local Inbucket, no provider needed) and `SmtpTransport` (production, provider NOT decided, see Backlog "Transactional email provider and domain"). Rate limited per league.
+NEXT PHASE (after parity). Backend change: this is the first release allowed to change the schema. Supersedes the polymorphic `resource_objects`/`user_roles` design in `docs/legacy/planning/v0.4.0-rbac-monetization-plan.md`; the owner chose `league_members`. Edge Function `invite-member` (JWT verified, caller must be owner/admin) that creates the invitation, builds the link `SITE_URL/invitations/<token>` and enqueues the email in the S104 outbox (`enqueue_email`, template `league_invitation`); the S104 worker sends it through its `EmailTransport` (Inbucket in dev, SMTP in production, provider NOT decided). Rate limited per league. Narrowed on 2026-12-09, see Backtrack.
 
 ## Goal
 
@@ -27,11 +27,7 @@ See [`docs/legacy/behaviour-inventory.md`](../docs/legacy/behaviour-inventory.md
 | Path | Action | Purpose |
 |---|---|---|
 | `supabase/functions/invite-member/index.ts` | create | function |
-| `supabase/functions/invite-member/email_template.ts` | create | EN + PL template |
-| `supabase/functions/invite-member/email_transport.ts` | create | `interface EmailTransport { send(msg: EmailMessage): Promise<void> }`, `selectTransport(env)` (`EMAIL_TRANSPORT=inbucket\|smtp`, default inbucket) |
-| `supabase/functions/invite-member/inbucket_transport.ts` | create | dev implementation posting to local Inbucket SMTP (port 54324 web UI) |
-| `supabase/functions/invite-member/smtp_transport.ts` | create | production implementation; inactive until the provider is chosen |
-| `docs/smtp-setup.md` | create | SPF/DKIM/DMARC checklist; provider placeholders marked TODO |
+| `supabase/functions/email-worker/templates/league_invitation.ts` | create | EN + PL template, rendered by the S104 worker |
 
 ## Service API
 
@@ -50,13 +46,17 @@ None new (reuse existing keys; no hardcoded strings).
 - [ ] Returns 403 for non owner/admin, 409 for duplicate pending invite, 200 with invitation id.
 - [ ] Secrets read from function env only.
 - [ ] Email contains the link; token never logged.
-- [ ] Function covered by a Deno test with a stubbed mailer (`EmailTransport` fake).
+- [ ] Function covered by a Deno test; the invitation row and the `enqueue_email` call happen in one transaction (RPC), so a failed insert sends nothing.
 - [ ] With `EMAIL_TRANSPORT=inbucket` (default in local/CI) the whole invitation flow works with no external account; the message is visible in local Inbucket.
 - [ ] `SmtpTransport` fails closed with a clear error while the SMTP secrets are `TODO`/unset (never silently drops mail).
 
 ## Tests to write
 
 - `supabase/functions/invite-member/index.test.ts`: Deno tests
+
+## Backtrack
+
+- 2026-12-09 (owner request, S104): email delivery moved to the S104 outbox. This spec now creates the invitation and calls `enqueue_email('league_invitation', ...)` with idempotency key `league_invitation:<invitation id>`; it no longer sends mail itself. `email_transport.ts`, `inbucket_transport.ts`, `smtp_transport.ts` and `docs/smtp-setup.md` are created by S104, and the `EMAIL_TRANSPORT` switch lives in the worker. The 200/403/409 responses and the rate limit per league stay here.
 
 ## Open questions
 

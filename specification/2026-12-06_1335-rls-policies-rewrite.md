@@ -57,6 +57,7 @@ None new (reuse existing keys; no hardcoded strings).
 ## Open questions
 
 - Is archiving allowed for admins? Recommended: owner only.
+- 2026-12-09 (S90, S94): the DB-side lifecycle guard on team writes must allow a change of `teams.team_profile_id` alone in every league status (link and unlink are metadata; that column is written only by the S94/S99 RPCs behind the `app.team_link_rpc` flag). S94 calls `has_league_role` and therefore waits for this spec.
 
 ## Done when
 

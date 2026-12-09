@@ -22,12 +22,14 @@ v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (da
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
 v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend, hand the match QR to the referee app, and bring the production schema to the hardened baseline.  (10 specs)
-v0.8.0  <- NEXT PHASE: role-based access (league_members), invitations by email, role management UI, one-time results, version handling.  (11 specs)
-v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; contract with the referee app (Supabase Auth only).  (6 specs)
+v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
+v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
+v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
+v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos.  (5 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-86 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+109 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -273,35 +275,93 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S57 | pgTAP tests for RLS and role helpers | `2026-12-06_1340-pgtap-rls-tests.md` | Draft | deps: S56 |
 | S58 | Flutter model and service for league members | `2026-12-06_1345-league-members-flutter-service.md` | Draft | deps: S56, S18 |
 | S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Draft | deps: S56 |
-| S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Draft | deps: S59; Email transport interface + Inbucket dev impl; provider in Backlog |
+| S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Draft | deps: S59, S104; narrowed 2026-12-09: enqueues into the S104 outbox, transport moved to S104; provider in Backlog |
 | S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S58, S60, S21 |
 | S62 | Invitation acceptance flow | `2026-12-06_1405-invitation-accept-flow.md` | Draft | deps: S60, S59, S11 |
+| S104 | Transactional email: outbox queue and worker | `2026-12-06_1350a-email-outbox-queue.md` | Draft | deps: S53; NEW 2026-12-09 (owner request F): outbox table + pg_cron/Edge Function worker, retries, idempotency, rate limits, EN/PL templates; S60, S65, S94, S106 depend on it |
 
 **Exit criteria:**
 
 - [ ] pgTAP matrix green in CI (Q-06/Q-07 already closed by the squashed migrations); one-time result entry with owner-only correction (S69); version handling (S24).
 - [ ] Owner invites an admin by email; invitee accepts via link and sees the league; viewer cannot mutate.
+- [ ] Every app email goes through the S104 outbox: no loss when the transport fails (retries, dead after 5), no duplicates (idempotency keys), EN/PL templates, visible in local Inbucket.
 - [ ] Existing single-owner leagues behave exactly as before (backfill verified).
+
+---
+
+## v0.8.1 Teams core
+
+**Theme:** NEXT PHASE (owner request 2026-12-09, release placement amended the same day): everything v0.9.0 needs from the team feature, so v0.9.0 never waits on v0.10.0. Remote config (`app_config`), manager-owned team profiles with the database-enforced limit (default 3), rosters and staff with volleyball roles, the My teams page and editor, team search for league admins and league links (manager confirmation, or direct when the team has no manager), and the GameGrid privacy policy (roster personal data is stored from this release on). Design record S90. S94 and S98 need S56/S58 (v0.8.0); S91, S92, S93, S96, S97 and S101 can start right after the cutover (S53), in parallel with v0.8.0.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S90 | Teams and their managers: design record | `2026-12-09_1300-teams-and-managers-design-record.md` | Draft | deps: -; NEW: owner request 2026-12-09; options, GDPR engineering analysis; all 10 questions decided by the owner 2026-12-09 (D1-D10) |
+| S91 | Remote config values in an app_config table | `2026-12-09_1305-app-config-remote-values.md` | Draft | deps: S53, S90; NEW: backend; no RBAC needed; moved from v0.10.0 (2026-12-09) |
+| S92 | Team profiles and team managers: schema, limit and RLS | `2026-12-09_1310-team-profiles-and-managers-schema.md` | Draft | deps: S91; NEW: backend; no RBAC needed; moved from v0.10.0 (2026-12-09) |
+| S93 | Team roster and staff: schema, constraints and RLS | `2026-12-09_1315-team-roster-schema.md` | Draft | deps: S92; NEW: backend; personal data (S90 section 8) |
+| S94 | Team search RPC and league link requests | `2026-12-09_1320-team-search-and-league-links.md` | Draft | deps: S56, S104, S92; NEW: backend; pg_trgm; adds `teams.team_profile_id`; request email through S104 |
+| S96 | Flutter models and services for team profiles and roster | `2026-12-09_1330-team-profile-services.md` | Draft | deps: S93, S91; NEW |
+| S97 | My teams page and team editor (description, roster, staff) | `2026-12-09_1335-my-teams-and-team-editor-ui.md` | Draft | deps: S96; NEW |
+| S98 | League side: add team with search, and link requests | `2026-12-09_1340-league-team-search-and-link-requests-ui.md` | Draft | deps: S94, S97, S58; NEW |
+| S101 | GameGrid privacy policy pages and consent texts | `2026-12-09_1355-gamegrid-privacy-policy-and-consent-texts.md` | Draft | deps: S67, S90; NEW; legal text from the owner (hitl) |
+
+**Exit criteria:**
+
+- [ ] A manager creates teams up to `max_teams_per_manager` (database-enforced; changing the value in `app_config` takes effect without a release) and maintains description, players and staff; roster rules are database constraints (pgTAP).
+- [ ] A league admin finds any team (private ones too) after 3 typed characters and links it with a manager's confirmation, or directly when the team has no manager; unlinked entries, standings, schedule, QR and referee RPCs behave exactly as before.
+- [ ] GameGrid privacy policy published (S101, legal text from the owner) before this release ships.
 
 ---
 
 ## v0.9.0 Referee integration
 
-**Theme:** NEXT PHASE: referees (role scoped to a match) assigned to matches and submitting results; contract with the referee app, which will use Supabase Auth only (complete switch).
+**Theme:** NEXT PHASE: referees (system role by self-declaration, assignment scoped to a match) assigned by owners/admins with favourites, confirming their assignments; results from VolleyRef accepted only from the confirmed referee and approved in GameGrid; statistician role derived from team staff entries (v0.8.1) and statistics accepted only from statisticians of the two teams, readable only by the team's statisticians, the team owner and users they authorise; email notices through S104; contract with the referee app, which will use Supabase Auth only (complete switch). Owner requirements 2026-12-09 (A, C, D, E, F); referee availability (B) is Backlog.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S63 | match_referees table, referee role and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Draft | deps: S56 |
-| S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Draft | deps: S63, S58, S33 |
-| S65 | Result submission by the assigned referee | `2026-12-06_1420-referee-result-submission.md` | Draft | deps: S63, S34, S35 |
-| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Draft | deps: S63, S65; NEW (split from S66) |
+| S63 | Referee role, assignment confirmation states and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Draft | deps: S56; rescoped 2026-12-09 (table shipped early in S86): referee role, pending/confirmed/declined/expired/revoked |
+| S105 | Favourite referees per league and referee search | `2026-12-06_1410a-favourite-referees-and-picker.md` | Draft | deps: S63; NEW 2026-12-09 (requirement A) |
+| S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Draft | deps: S63, S105, S58, S33; updated 2026-12-09: favourites first, greyed avatar until confirmed, profile referee switch |
+| S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Draft | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |
+| S65 | Referee result proposal and approval in GameGrid | `2026-12-06_1420-referee-result-submission.md` | Draft | deps: S63, S34, S35, S69, S104; rescoped 2026-12-09 (requirement D): submission is a proposal, owner/admin approves |
+| S107 | Result approval UI for referee proposals | `2026-12-06_1420a-referee-result-approval-ui.md` | Draft | deps: S65, S36; NEW 2026-12-09 (requirement D) |
+| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Draft | deps: S63, S65; NEW (split from S66); 2026-12-09: pending assignments with status |
 | S76 | Supabase Auth configuration for the referee app clients | `2026-12-06_1423-auth-config-for-referee-app.md` | Draft | deps: S65; NEW (from S66 decision) |
 | S66 | Referee app integration contract and identity decision | `2026-12-06_1425-referee-app-integration-contract.md` | Approved | deps: S65, S44, S75, S76; Decision record: complete switch to Supabase Auth (2026-12-06) |
+| S108 | Statistician role from a team staff declaration: schema and RPCs | `2026-12-09_1410-statistician-role-schema.md` | Draft | deps: S93, S94, S63; NEW 2026-12-09 (requirement C); S93 and S94 are in v0.8.1 |
+| S109 | Statistician link UI: declare, invite and accept | `2026-12-09_1415-statistician-link-ui.md` | Draft | deps: S108, S97; NEW 2026-12-09 (requirement C); S97 is in v0.8.1 |
+| S110 | VolleyRef match access check and statistics from statisticians | `2026-12-09_1420-match-statistics-and-volleyref-access.md` | Draft | deps: S108, S65; NEW 2026-12-09 (requirement C); statistics access list `team_statistics_grants` (owner decision 2026-12-09) |
+| S111 | VolleyRef contract update for assignments, approval and statistics | `2026-12-09_1425-referee-app-contract-v3.md` | Draft | deps: S66, S63, S75, S110; NEW 2026-12-09: the only spec that edits `docs/referee-app-contract.md` for v0.9.0 |
+| S112 | Statistics access list UI | `2026-12-09_1430-statistics-access-grants-ui.md` | Draft | deps: S110, S109; NEW 2026-12-09 (owner decision: statistics readable only by users authorised by the statistician or team owner) |
 
 **Exit criteria:**
 
-- [ ] Assigned referee submits a result once via RPC; standings update.
+- [ ] Owner/admin assigns a referee (favourites first); the referee confirms or declines (email + in-app); pending shows a greyed avatar; only a confirmed referee can start, push or submit.
+- [ ] A VolleyRef result from the confirmed referee waits for approval in GameGrid; standings change only after approval; anyone else's submission is refused and stores nothing.
+- [ ] Referee role only from the profile declaration; a QR claim without it is refused with `referee_role_required` and never creates the role.
+- [ ] Statistician role exists only while a linked statistician staff entry exists; statistics are accepted only from statisticians of the two teams and readable only by the team's statisticians, its owner and users on the access list; `my_match_access` gates the VolleyRef tabs. No statistics display in GameGrid.
 - [ ] Contract document and golden QR test in place; identity decision recorded (complete switch to Supabase Auth, S66); `my_assigned_matches` (S75) and auth configuration (S76) done. The referee-app side is a Backlog thread.
+
+---
+
+## v0.10.0 Teams & managers
+
+**Theme:** NEXT PHASE (owner request 2026-12-09): the public and claim parts of the team feature built on v0.8.1: effective team visibility (forced public while in an ongoing public league, one-time notice), public team page, claim links for league entries (also to register, with the team assigned on email confirmation) and player photos. Design record S90.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S95 | Team visibility, seen state and the public team projection | `2026-12-09_1325-team-visibility-and-public-projection.md` | Draft | deps: S93, S94; NEW: backend |
+| S99 | Claim link for a league entry: schema and RPCs | `2026-12-09_1345-team-claim-link-schema.md` | Draft | deps: S94; NEW: backend; S86 claim pattern, no email needed |
+| S100 | Claim link UI: share from the league, accept as manager | `2026-12-09_1350-team-claim-link-ui.md` | Draft | deps: S99, S98, S11; NEW |
+| S102 | Public team page and the visibility notice | `2026-12-09_1400-public-team-page-and-visibility-notice.md` | Draft | deps: S95, S97, S45, S101; NEW; release only after the lawyer items |
+| S103 | Player photos: private bucket, consent gate and signed URLs | `2026-12-09_1405-player-photos-storage.md` | Draft | deps: S102; NEW; first Storage use; release only after the lawyer items |
+
+**Exit criteria:**
+
+- [ ] A league admin hands an entry to its manager with a claim link; a person without an account registers from it and owns the team after confirming the email (any device).
+- [ ] A team in an ongoing public league is public; when that league ends, is archived or goes private, or the team leaves, the owner's stored default applies unless another ongoing public league still forces it; each manager sees the notice once per change.
+- [ ] The public team page shows only the S95 projection: number and position without consent, no gender, nothing personal for minors (checkbox or age below `minor_age_threshold`).
+- [ ] The GDPR items of `hitl-todo.md` confirmed by the owner before S102/S103 ship.
 
 ---
 
@@ -312,8 +372,9 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Item | Origin | Notes |
 |---|---|---|
 | **Owner to confirm: any further backlog threads** | owner message cut off after "SMTP," on 2026-12-06 | Ask the owner for the rest of the list. |
-| Transactional email provider and domain (SPF/DKIM/DMARC) | decision 0009, S60 | NOT decided. S60 stays Draft in v0.8.0 with an `EmailTransport` interface and a dev implementation (local Inbucket) so the release is not blocked. Production needs: provider choice, sender domain, DNS records, secrets (`TODO` in `.env`), Supabase Auth custom SMTP. |
+| Transactional email provider and domain (SPF/DKIM/DMARC) | decision 0009, S60 | NOT decided. The S104 outbox (v0.8.0) holds the `EmailTransport` interface and the dev implementation (local Inbucket), so the release is not blocked. Production needs: provider choice, sender domain, DNS records, secrets (`TODO` in `.env`), Supabase Auth custom SMTP. |
 | Realtime standings | S41 (realtime part removed) | Needs `matches` in the `supabase_realtime` publication, RLS-aware filters, a Flutter channel service behind a flag. Revision-based refresh already ships in S41. |
+| Referee availability schedules (default always available; narrow by hours of the day, weekdays or dates) | owner requirement B, 2026-12-09 | Not in v0.9.0. Would filter or rank the S105 picker. |
 | Team logo upload to Storage | S29 (see Deferred specs below) | Needs bucket migration + picker dependency. Until then: URL field + default avatar (S73). |
 | Standings view returns NULL (not 0) points/wins for teams without points | squash open question | Client coalesces (S38 computes in Dart); a view fix is a small migration if another client needs it. |
 | **Referee app moves identity to Supabase Auth (GameGrid)** (CROSS-PROJECT thread) | decision 0010 | **Not started, needs its own brainstorming.** Section below. |
@@ -321,11 +382,16 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Cup + group-stage tournaments | old roadmap v1.0.0 | Needs a tournament model; revisit RBAC polymorphism then. |
 | Edit league name/season after creation | old roadmap v0.?.0 | Small spec once RBAC is in. |
 | Manual add and remove of matches | old roadmap v0.?.0 | Result correction itself is S69 (v0.8.0). |
-| Team roster (players with name and number) | old roadmap | New tables; backend change. |
+| Team roster (players with name and number) | old roadmap | Specified in v0.10.0 (S93, S97). |
 | Dark mode toggle (system mode already follows OS) | old roadmap | S01 gives the themes; add a setting. |
 | Additional languages beyond EN/PL | old roadmap v0.9.0 i18n | EN + PL ship from v0.1.0. |
 | Monetisation: subscription tiers, league limits, Stripe | `docs/legacy/planning/v0.4.0-rbac-monetization-plan.md` | Superseded parts: polymorphic RBAC. Tiers/limits idea still open. |
-| Public team pages (slug, social links, gallery) | same plan | BASIC+ tier idea. |
+| Public team pages (slug, social links, gallery) | same plan | BASIC+ tier idea. Basic public team page in v0.10.0 (S102); slug, social links and gallery stay here. |
+| Player profiles, player accounts, player self-consent link | S90 D9 | **Not planned** (owner decision 2026-12-09). |
+| Per-user team limit overrides | S90 section 4 | Together with the monetisation tiers idea. |
+| Name sync from a team profile to linked league entries | S90 section 1 | v1 copies the name at link time. |
+| Link-preview meta for public team pages | S102 non-goal | Extends S68. |
+| Co-manager invitations for a team | S92 non-goal | `team_manager_role` `manager` exists. |
 | Archived leagues view and restore | inventory SCR-DASHBOARD | Archive is currently one-way in UI. |
 | DB-side lifecycle enforcement for team writes | S22 open question | Folded into S56 unless dropped. |
 | Unique team name per league (DB constraint) | Q-08, squash open question | Uniqueness is enforced only in the app (S27 check); a DB unique index needs a data check on production first. |
