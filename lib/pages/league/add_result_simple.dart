@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../components/test_id.dart';
 import '../../controllers/simple_result_controller.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
@@ -75,12 +76,15 @@ class AddResultFinalScores extends StatelessWidget {
       runSpacing: AppSpacing.sm,
       children: [
         for (final score in FinalScore.values)
-          ChoiceChip(
-            key: ValueKey('final-${score.home}-${score.away}'),
-            label: Text('${score.home}:${score.away}'),
-            selected: selected == score,
-            materialTapTargetSize: MaterialTapTargetSize.padded,
-            onSelected: enabled ? (_) => onSelect(score) : null,
+          TestId(
+            'final-${score.home}-${score.away}',
+            child: ChoiceChip(
+              key: ValueKey('final-${score.home}-${score.away}'),
+              label: Text('${score.home}:${score.away}'),
+              selected: selected == score,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onSelected: enabled ? (_) => onSelect(score) : null,
+            ),
           ),
       ],
     );

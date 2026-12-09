@@ -24,6 +24,7 @@ confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm a
 pinned_tab_bar_delegate.dart - PinnedTabBarDelegate(tabBar) (S51): SliverPersistentHeader delegate that pins a TabBar in a NestedScrollView header on an opaque background; the league and public league pages use it so the header scrolls away and the tab content keeps its height
 app_logo.dart - AppLogo({size}): brand image (assets/images/volleyref_logo.png, brandLogoAsset), localised appLogoSemantics label
 match_qr_code.dart - MatchQrCode({data, semanticsLabel, caption}) (S44, S88): QrImageView 200 px, quiet zone 2 modules (padding computed from the module count), error correction M, black modules on white in every theme; optional caption under the code (labelLarge, 200 px wide, wraps); the match page builds it for the owner only
+test_id.dart - TestId(id, child) (S48): `Semantics(identifier:)` wrapper; on the web the id is the `flt-semantics-identifier` attribute the e2e tests (e2e/) locate by; no layout, no text; the ids are the legacy data-testid names (table in e2e/README.md)
 team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)
 ```
 

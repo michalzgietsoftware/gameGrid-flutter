@@ -8,6 +8,7 @@ import '../../components/empty_view.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/snackbar_service.dart';
+import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../controllers/league_actions_controller.dart';
@@ -209,12 +210,15 @@ class _DashboardPageState extends State<DashboardPage> {
     return AppScaffold(
       title: l10n.dashboardTitle,
       actions: [
-        TextButton(
-          onPressed: _createLeague,
-          child: Text(
-            l10n.dashboardCreateLeague,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        TestId(
+          'create-league-button',
+          child: TextButton(
+            onPressed: _createLeague,
+            child: Text(
+              l10n.dashboardCreateLeague,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ],

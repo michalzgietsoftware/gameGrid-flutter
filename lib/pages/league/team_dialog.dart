@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../components/app_error_message.dart';
 import '../../components/breakpoints.dart';
 import '../../components/snackbar_service.dart';
+import '../../components/test_id.dart';
 import '../../controllers/team_form_controller.dart';
 import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
@@ -156,13 +157,16 @@ class _TeamFormState extends State<_TeamForm> {
           AuthErrorBanner(text: appErrorMessage(context, banner)),
           const SizedBox(height: AppSpacing.md),
         ],
-        TextFormField(
-          controller: _name,
-          enabled: !saving,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            labelText: l10n.teamName,
-            errorText: _nameError(l10n, errors.name),
+        TestId(
+          'team-name-input',
+          child: TextFormField(
+            controller: _name,
+            enabled: !saving,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.teamName,
+              errorText: _nameError(l10n, errors.name),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -178,17 +182,20 @@ class _TeamFormState extends State<_TeamForm> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        FilledButton(
-          onPressed: saving ? null : _submit,
-          child: saving
-              ? SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: l10n.commonLoading,
-                  ),
-                )
-              : Text(l10n.commonSave),
+        TestId(
+          'add-team-submit',
+          child: FilledButton(
+            onPressed: saving ? null : _submit,
+            child: saving
+                ? SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: l10n.commonLoading,
+                    ),
+                  )
+                : Text(l10n.commonSave),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextButton(

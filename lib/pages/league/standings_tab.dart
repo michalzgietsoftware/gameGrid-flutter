@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/standings_table.dart';
+import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/standings_controller.dart';
 import '../../design/tokens.dart';
@@ -80,7 +81,10 @@ class StandingsTab extends StatelessWidget {
               ),
             ),
             SliverToBoxAdapter(
-              child: StandingsTable(rows: rows, scrollVertically: false),
+              child: TestId(
+                'standings-table',
+                child: StandingsTable(rows: rows, scrollVertically: false),
+              ),
             ),
           ],
         );

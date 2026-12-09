@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../components/test_id.dart';
 import '../../controllers/set_entry_controller.dart' show setRowCount;
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
@@ -84,22 +85,28 @@ class AddResultSetRow extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _ScoreField(
-                  fieldKey: ValueKey('set-$number-home'),
-                  controller: homeText,
-                  label: l10n.resultSetHomeScore(number),
-                  enabled: enabled,
-                  onChanged: onHomeChanged,
+                child: TestId(
+                  'set-$number-home',
+                  child: _ScoreField(
+                    fieldKey: ValueKey('set-$number-home'),
+                    controller: homeText,
+                    label: l10n.resultSetHomeScore(number),
+                    enabled: enabled,
+                    onChanged: onHomeChanged,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: _ScoreField(
-                  fieldKey: ValueKey('set-$number-away'),
-                  controller: awayText,
-                  label: l10n.resultSetAwayScore(number),
-                  enabled: enabled,
-                  onChanged: onAwayChanged,
+                child: TestId(
+                  'set-$number-away',
+                  child: _ScoreField(
+                    fieldKey: ValueKey('set-$number-away'),
+                    controller: awayText,
+                    label: l10n.resultSetAwayScore(number),
+                    enabled: enabled,
+                    onChanged: onAwayChanged,
+                  ),
                 ),
               ),
             ],

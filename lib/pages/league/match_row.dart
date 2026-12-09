@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/team_avatar.dart';
+import '../../components/test_id.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -111,21 +112,24 @@ class MatchRow extends StatelessWidget {
       ),
     );
     final tap = onTap;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: tap == null
-          ? content
-          : Semantics(
-              button: true,
-              label: hasResult ? l10n.resultActionEdit : l10n.resultActionAdd,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(
-                  AppComponentTokens.surfaceRadius,
+    return TestId(
+      'match-row',
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: tap == null
+            ? content
+            : Semantics(
+                button: true,
+                label: hasResult ? l10n.resultActionEdit : l10n.resultActionAdd,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(
+                    AppComponentTokens.surfaceRadius,
+                  ),
+                  onTap: tap,
+                  child: content,
                 ),
-                onTap: tap,
-                child: content,
               ),
-            ),
+      ),
     );
   }
 }

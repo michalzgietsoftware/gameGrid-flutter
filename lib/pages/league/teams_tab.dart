@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../components/app_error_message.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/teams_controller.dart';
@@ -69,10 +70,13 @@ class TeamsTab extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: editable
-                      ? FilledButton.icon(
-                          onPressed: onAdd,
-                          icon: const Icon(Icons.add),
-                          label: Text(l10n.teamsAdd),
+                      ? TestId(
+                          'add-team-button',
+                          child: FilledButton.icon(
+                            onPressed: onAdd,
+                            icon: const Icon(Icons.add),
+                            label: Text(l10n.teamsAdd),
+                          ),
                         )
                       : Tooltip(
                           message: frozenMessage ?? '',

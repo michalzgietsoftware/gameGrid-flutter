@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/app_error_message.dart';
+import '../../components/test_id.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_options_controller.dart';
 import '../../design/tokens.dart';
@@ -163,12 +164,15 @@ class _ScheduleOptionsDialogState extends State<ScheduleOptionsDialog> {
                                 : () => Navigator.of(context).pop(),
                             child: Text(materialL10n.cancelButtonLabel),
                           ),
-                          FilledButton(
-                            onPressed: canGenerate ? _generate : null,
-                            child: Text(
-                              busy
-                                  ? l10n.scheduleGenerating
-                                  : l10n.scheduleGenerate,
+                          TestId(
+                            'schedule-options-submit',
+                            child: FilledButton(
+                              onPressed: canGenerate ? _generate : null,
+                              child: Text(
+                                busy
+                                    ? l10n.scheduleGenerating
+                                    : l10n.scheduleGenerate,
+                              ),
                             ),
                           ),
                         ],

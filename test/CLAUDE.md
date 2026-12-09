@@ -10,6 +10,7 @@ app_bootstrap_test.dart - bootstrapApp: league service is the Supabase one (also
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 pages/landing_page_test.dart - LandingPage (S17): EN and PL texts, no top bar, Get Started to /register and Sign In to /login, Get Started hidden when registration is off, no overflow at 320 dp
 pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
+components/test_id_test.dart - TestId (S48): the identifier lands on the semantics node and the child stays
 a11y/semantics_test.dart - S51 guideline checks (androidTapTargetGuideline, labeledTapTargetGuideline, textContrastGuideline): login, dashboard with leagues, the three league tabs, the set-by-set result dialog, match page owner and public
 a11y/overflow_sweep_test.dart - S51 overflow sweep at 320 dp, text scale 2, EN and PL: login, register, forgot and update password, profile, 404, dashboard, league tabs, public league, match page (no exception from the layout); league tabs and public league with the header flung away: the TabBar is on screen and the first tab content is not under it
 a11y/dialog_keyboard_test.dart - S51 dialog keyboard: Escape closes the team, create-league and result dialogs, focus starts in the top route, Enter moves name to logo and submits the team dialog

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../app_dependencies.dart';
 import '../../components/app_error_message.dart';
 import '../../components/breakpoints.dart';
+import '../../components/test_id.dart';
 import '../../controllers/create_league_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/league_validators.dart';
@@ -176,27 +177,33 @@ class _CreateLeagueFormState extends State<_CreateLeagueForm> {
           AuthErrorBanner(text: appErrorMessage(context, banner)),
           const SizedBox(height: AppSpacing.md),
         ],
-        TextFormField(
-          controller: _name,
-          enabled: !saving,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            labelText: l10n.createLeagueName,
-            errorText: _fieldError(l10n, errors.name, l10n.createLeagueName),
+        TestId(
+          'create-league-name',
+          child: TextFormField(
+            controller: _name,
+            enabled: !saving,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.createLeagueName,
+              errorText: _fieldError(l10n, errors.name, l10n.createLeagueName),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        TextFormField(
-          controller: _season,
-          enabled: !saving,
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            labelText: l10n.createLeagueSeason,
-            errorText: _fieldError(
-              l10n,
-              errors.seasonName,
-              l10n.createLeagueSeason,
+        TestId(
+          'create-league-season',
+          child: TextFormField(
+            controller: _season,
+            enabled: !saving,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: l10n.createLeagueSeason,
+              errorText: _fieldError(
+                l10n,
+                errors.seasonName,
+                l10n.createLeagueSeason,
+              ),
             ),
           ),
         ),
@@ -228,17 +235,20 @@ class _CreateLeagueFormState extends State<_CreateLeagueForm> {
               : (value) => controller.setPublic(value ?? false),
         ),
         const SizedBox(height: AppSpacing.md),
-        FilledButton(
-          onPressed: saving ? null : _submit,
-          child: saving
-              ? SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: l10n.commonLoading,
-                  ),
-                )
-              : Text(l10n.createLeagueSubmit),
+        TestId(
+          'create-league-submit',
+          child: FilledButton(
+            onPressed: saving ? null : _submit,
+            child: saving
+                ? SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: l10n.commonLoading,
+                    ),
+                  )
+                : Text(l10n.createLeagueSubmit),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextButton(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/app_error_message.dart';
 import '../../components/snackbar_service.dart';
+import '../../components/test_id.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
@@ -128,10 +129,13 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
         // Why the disabled button is disabled: the state blocker first, then the team count.
         final hint = canGenerate ? null : (blockerText ?? minTeamsText);
 
-        final button = FilledButton.tonalIcon(
-          onPressed: canGenerate ? _generate : null,
-          icon: const Icon(Icons.event_note),
-          label: Text(busy ? l10n.scheduleGenerating : l10n.scheduleGenerate),
+        final button = TestId(
+          'generate-schedule-button',
+          child: FilledButton.tonalIcon(
+            onPressed: canGenerate ? _generate : null,
+            icon: const Icon(Icons.event_note),
+            label: Text(busy ? l10n.scheduleGenerating : l10n.scheduleGenerate),
+          ),
         );
 
         return Column(

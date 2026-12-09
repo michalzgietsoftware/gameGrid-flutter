@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../components/app_error_message.dart';
 import '../../components/breakpoints.dart';
 import '../../components/snackbar_service.dart';
+import '../../components/test_id.dart';
 import '../../controllers/set_entry_controller.dart';
 import '../../controllers/simple_result_controller.dart';
 import '../../design/tokens.dart';
@@ -369,17 +370,20 @@ class _AddResultDialogState extends State<AddResultDialog> {
           onPressed: busy ? null : () => Navigator.of(context).pop(false),
           child: Text(l10n.commonCancel),
         ),
-        FilledButton(
-          onPressed: _canSave && !busy ? _save : null,
-          child: busy
-              ? SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: l10n.commonLoading,
-                  ),
-                )
-              : Text(l10n.commonSave),
+        TestId(
+          'add-result-submit',
+          child: FilledButton(
+            onPressed: _canSave && !busy ? _save : null,
+            child: busy
+                ? SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: l10n.commonLoading,
+                    ),
+                  )
+                : Text(l10n.commonSave),
+          ),
         ),
       ],
     );

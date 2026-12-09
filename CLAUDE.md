@@ -28,6 +28,9 @@ supabase start                                # local backend (Docker)
 mise run db-start && mise run run-local -- -d chrome   # local backend, then the app against it (ENV_NAME=local, no keys copied)
 mise run test-db                             # DB integration tests (tag integration, integration_test_db/) against the RUNNING local stack; never hosted
 scripts/run_db_tests.sh                       # same as test-db; refuses non-local URLs, purges only s49-*@example.test users on exit
+mise run e2e                                 # browser e2e (S48, e2e/): Playwright against the Flutter web build and the RUNNING local stack; purges only e2e-*@example.test data
+scripts/run_e2e.sh                            # same as e2e; builds build/web with E2E=true, refuses non-local URLs, purges e2e-* users on exit
+scripts/e2e_test_users.sh confirm|purge       # restricted to e2e-*@example.test (S48); called by e2e/helpers
 scripts/run_local.sh [-d chrome]              # same as run-local without mise (needs supabase start)
 mise run run-referee -- -d <device>          # VolleyRef referee app ($REFEREE_APP_DIR, default ../refereeApp) against the local stack (S85)
 scripts/run_referee_local.sh [flutter args]   # same as run-referee without mise (starts the local stack if down)
@@ -63,11 +66,12 @@ supabase/        # migrations, config.toml, edge functions, pgTAP tests
 netlify/edge-functions/  # Netlify edge function meta-injection.ts (S68, the only top-level file: Netlify treats every top-level .ts as an edge function)
   lib/           # S68 helpers, no default export, no index.ts: meta_builder.ts (pure functions), meta_builder.test.ts (Deno tests)
 test/            # mirrors lib/
+e2e/             # browser e2e tests (S48): Playwright specs against the Flutter web build and the local stack; own package.json (exact pin, no browser download); see e2e/README.md
 integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix and standings parity against the local stack; run only by scripts/run_db_tests.sh, outside plain flutter test
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parity.sh, data_sanity.sql, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parity.sh, data_sanity.sql, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh, run_e2e.sh, e2e_test_users.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): policy rewrites, /referee/* link fallback, SPA redirect, headers, edge functions (S68)

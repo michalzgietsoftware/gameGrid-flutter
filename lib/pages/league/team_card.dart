@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/team_avatar.dart';
+import '../../components/test_id.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -48,11 +49,14 @@ class TeamCard extends StatelessWidget {
                 TeamAvatar(logoUrl: team.logoUrl, size: _avatarSize),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(
-                    team.name,
-                    style: theme.textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  child: TestId(
+                    'team-name',
+                    child: Text(
+                      team.name,
+                      style: theme.textTheme.titleMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

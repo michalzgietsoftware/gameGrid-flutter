@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/test_id.dart';
 import '../../controllers/login_controller.dart';
 import '../../controllers/session_controller.dart';
 import '../../design/tokens.dart';
@@ -142,43 +143,52 @@ class _LoginPageState extends State<LoginPage> {
               AuthErrorBanner(text: bannerText),
               const SizedBox(height: AppSpacing.md),
             ],
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autocorrect: false,
-              autofillHints: const [AutofillHints.email],
-              decoration: InputDecoration(
-                labelText: l10n.loginEmail,
-                errorText: _emailErrorText(l10n),
+            TestId(
+              'login-email',
+              child: TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
+                autofillHints: const [AutofillHints.email],
+                decoration: InputDecoration(
+                  labelText: l10n.loginEmail,
+                  errorText: _emailErrorText(l10n),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _password,
-              obscureText: true,
-              enableSuggestions: false,
-              autocorrect: false,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.password],
-              onFieldSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l10n.loginPassword,
-                errorText: _passwordErrorText(l10n),
+            TestId(
+              'login-password',
+              child: TextFormField(
+                controller: _password,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                onFieldSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l10n.loginPassword,
+                  errorText: _passwordErrorText(l10n),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: submitting ? null : _submit,
-              child: submitting
-                  ? SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        semanticsLabel: l10n.commonLoading,
-                      ),
-                    )
-                  : Text(l10n.loginSubmit),
+            TestId(
+              'login-submit',
+              child: FilledButton(
+                onPressed: submitting ? null : _submit,
+                child: submitting
+                    ? SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: l10n.commonLoading,
+                        ),
+                      )
+                    : Text(l10n.loginSubmit),
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(

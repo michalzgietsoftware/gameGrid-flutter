@@ -31,6 +31,10 @@ run = "supabase test db"
 description = "Run the Dart DB integration tests (tag integration) against the running local stack; needs db-start, never touches hosted projects (S49)"
 run = "scripts/run_db_tests.sh"
 
+[tasks.e2e]
+description = "Browser e2e tests (S48, e2e/): builds the web app with E2E=true, runs Playwright against the local stack, purges the e2e-* test data; needs db-start; extra args go to playwright test"
+run = "scripts/run_e2e.sh"
+
 [tasks.db-status]
 description = "Show local Supabase URLs and keys"
 run = "supabase status"

@@ -53,6 +53,8 @@ dev_gallery/ - sections of the gallery: gallery_section.dart (titled block), fee
 
 Planned: one sub-folder per feature (pages/league holds the league page so far; pages/teams, pages/matches, pages/public_match; pages/auth holds login, register, reset password, update password and the auth callback so far; pages/profile holds the profile page), each with its own `CLAUDE.md` once it has more than ~5 files.
 
+E2E identifiers (S48): the widgets the browser tests use are wrapped in `TestId` (lib/components/test_id.dart) with the legacy data-testid names: login-email, login-password, login-submit (auth/login_page.dart); create-league-button (dashboard/dashboard_page.dart); create-league-name, create-league-season, create-league-submit (dashboard/create_league_dialog.dart); add-team-button (league/teams_tab.dart); team-name-input, add-team-submit (league/team_dialog.dart, the Save button in edit mode too); team-name (league/team_card.dart); generate-schedule-button (league/schedule_generate_section.dart); schedule-options-submit (league/schedule_options_dialog.dart); match-row (league/match_row.dart); set-N-home, set-N-away (league/add_result_sets.dart); final-H-A (league/add_result_simple.dart); add-result-submit (league/add_result_dialog.dart); standings-table (league/standings_tab.dart). Full table: e2e/README.md. Identifiers only: no layout or behaviour change.
+
 ## Who calls whom
 
 `lib/router/app_router.dart` (go_router) -> pages -> controllers + lib/components. Controllers are injected via constructor (no global singletons, no `GlobalKey`).
