@@ -20,7 +20,8 @@ export default defineConfig({
   retries: 0,
   timeout: 180_000,
   expect: { timeout: 15_000 },
-  reporter: [["list"]],
+  // list for the console, html for the CI artifact (e2e/playwright-report, see .github/workflows/e2e.yml).
+  reporter: [["list"], ["html", { open: "never" }]],
   globalTeardown: "./helpers/teardown.ts",
   use: {
     baseURL: `http://127.0.0.1:${port}`,

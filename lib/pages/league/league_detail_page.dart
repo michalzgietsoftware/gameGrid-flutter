@@ -9,6 +9,7 @@ import '../../components/app_scaffold.dart';
 import '../../components/confirm_dialog.dart';
 import '../../components/pinned_tab_bar_delegate.dart';
 import '../../components/error_view.dart';
+import '../../components/test_id.dart';
 import '../../components/loading_view.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
@@ -281,7 +282,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   Widget _body(BuildContext context, League? league) {
     final error = _controller.error;
     if (_controller.state == ViewState.error && error != null) {
-      if (error is NotFound) return const _LeagueNotFoundView();
+      if (error is NotFound) {
+        return const TestId('league-not-found', child: _LeagueNotFoundView());
+      }
       return ErrorView(error: error, onRetry: _controller.load);
     }
     if (league == null) return const LoadingView();

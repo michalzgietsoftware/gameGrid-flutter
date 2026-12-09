@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../components/snackbar_service.dart';
+import '../../components/test_id.dart';
 import '../../controllers/change_password_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/auth_validators.dart';
@@ -115,57 +116,69 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
               AuthErrorBanner(text: banner),
               const SizedBox(height: AppSpacing.md),
             ],
-            TextFormField(
-              controller: _current,
-              obscureText: true,
-              enableSuggestions: false,
-              autocorrect: false,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.password],
-              decoration: InputDecoration(
-                labelText: l10n.profileCurrentPassword,
-                errorText: _currentErrorText(l10n),
+            TestId(
+              'change-password-current',
+              child: TextFormField(
+                controller: _current,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(
+                  labelText: l10n.profileCurrentPassword,
+                  errorText: _currentErrorText(l10n),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _password,
-              obscureText: true,
-              enableSuggestions: false,
-              autocorrect: false,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(
-                labelText: l10n.updatePasswordNew,
-                errorText: _passwordErrorText(l10n),
+            TestId(
+              'change-password-new',
+              child: TextFormField(
+                controller: _password,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.newPassword],
+                decoration: InputDecoration(
+                  labelText: l10n.updatePasswordNew,
+                  errorText: _passwordErrorText(l10n),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: _confirm,
-              obscureText: true,
-              enableSuggestions: false,
-              autocorrect: false,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
-              onFieldSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l10n.registerConfirmPassword,
-                errorText: _confirmErrorText(l10n),
+            TestId(
+              'change-password-confirm',
+              child: TextFormField(
+                controller: _confirm,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                onFieldSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l10n.registerConfirmPassword,
+                  errorText: _confirmErrorText(l10n),
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: submitting || controller.succeeded ? null : _submit,
-              child: submitting
-                  ? SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        semanticsLabel: l10n.commonLoading,
-                      ),
-                    )
-                  : Text(l10n.updatePasswordSubmit),
+            TestId(
+              'change-password-submit',
+              child: FilledButton(
+                onPressed: submitting || controller.succeeded ? null : _submit,
+                child: submitting
+                    ? SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: l10n.commonLoading,
+                        ),
+                      )
+                    : Text(l10n.updatePasswordSubmit),
+              ),
             ),
           ],
         ),

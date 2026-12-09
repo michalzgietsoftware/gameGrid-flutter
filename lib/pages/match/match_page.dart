@@ -5,6 +5,7 @@ import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/match_detail_controller.dart';
 import '../../controllers/match_live_controller.dart';
@@ -200,12 +201,22 @@ class _MatchBody extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: MatchTeamBlock(team: match.homeTeam)),
+              Expanded(
+                child: TestId(
+                  'match-home-team',
+                  child: MatchTeamBlock(team: match.homeTeam),
+                ),
+              ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 96, maxWidth: 144),
                 child: MatchCentre(match: match, live: live),
               ),
-              Expanded(child: MatchTeamBlock(team: match.awayTeam)),
+              Expanded(
+                child: TestId(
+                  'match-away-team',
+                  child: MatchTeamBlock(team: match.awayTeam),
+                ),
+              ),
             ],
           ),
           if (isOwner)

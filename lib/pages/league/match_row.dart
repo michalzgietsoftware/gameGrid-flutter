@@ -72,13 +72,16 @@ class MatchRow extends StatelessWidget {
                   ),
                 ),
               if (detailPages)
-                IconButton(
-                  tooltip: l10n.matchTitle(
-                    match.homeTeam.name,
-                    match.awayTeam.name,
+                TestId(
+                  'match-detail-button',
+                  child: IconButton(
+                    tooltip: l10n.matchTitle(
+                      match.homeTeam.name,
+                      match.awayTeam.name,
+                    ),
+                    icon: const Icon(Icons.arrow_forward),
+                    onPressed: () => context.go(Routes.matchPath(match.id)),
                   ),
-                  icon: const Icon(Icons.arrow_forward),
-                  onPressed: () => context.push(Routes.matchPath(match.id)),
                 ),
             ],
           ),

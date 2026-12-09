@@ -1,0 +1,91 @@
+name: E2E
+
+# Browser smoke tests (S48) against the Flutter web build and a local Supabase stack started in the job.
+# The job never touches a hosted project: scripts/run_e2e.sh refuses any host other than 127.0.0.1 or
+# localhost, and the users it creates are e2e-*@example.test (purged by the script on every exit path).
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'lib/**'
+      - 'e2e/**'
+      - 'supabase/**'
+      - 'pubspec*'
+      - 'web/**'
+      - 'scripts/run_e2e.sh'
+      - 'scripts/e2e_test_users.sh'
+      - '.github/workflows/e2e.yml'
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Same pins as ci.yml (FLUTTER_VERSION) and the Supabase CLI of the local stack (`supabase --version`).
+  FLUTTER_VERSION: '3.47.9'
+  SUPABASE_CLI_VERSION: '3.2.0'
+  NODE_VERSION: '20'
+
+jobs:
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # Full history and tags: scripts/version.sh (git describe) needs them for APP_VERSION.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - run: flutter pub get
+
+      # Local stack only: no inbucket (the test users are confirmed through scripts/e2e_test_users.sh).
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,inbucket,realtime,edge-runtime,logflare,vector
+
+      # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD is not set here: the browser is installed by the next step.
+      - name: Install e2e dependencies
+        working-directory: e2e
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      # Builds build/web with E2E=true and the local defines, then runs every spec (playwright.config.ts).
+      - name: Run e2e tests
+        run: scripts/run_e2e.sh
+
+      - name: Upload test results and report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            e2e/test-results/
+            e2e/playwright-report/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup

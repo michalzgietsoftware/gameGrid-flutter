@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../design/component_tokens.dart';
+import '../../components/test_id.dart';
 import '../../design/tokens.dart';
 import '../../domain/match_display_status.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -48,15 +49,18 @@ class _ResultCentre extends StatelessWidget {
       final sets = match.setScores?.sets ?? const <SetScore>[];
       return Column(
         children: [
-          Semantics(
-            label: l10n.matchScoreLabel('$home', '$away'),
-            excludeSemantics: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$home:$away',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+          TestId(
+            'match-score',
+            child: Semantics(
+              label: l10n.matchScoreLabel('$home', '$away'),
+              excludeSemantics: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$home:$away',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),

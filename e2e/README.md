@@ -42,8 +42,26 @@ helpers/paths.ts            repo root and the users script path
 helpers/users.ts            createE2eUser(): sign-up with the anon key, confirmation via the restricted script
 helpers/teardown.ts         purgeE2eData() and the globalTeardown
 helpers/flutter_web.ts      semantics locators (control, textField, fillField, tap, disabledIn, enableSemantics)
-specs/full_flow.spec.ts     login, league, 4 teams, 12 matches, 8 set-by-set results, standings; 3 teams keep schedule disabled
+helpers/flows.ts            shared UI steps: signIn, createLeague, addTeam, generateSchedule, enterSets, enterFinal, readRowTeams
+helpers/standings.ts        expected standings for the entered results (copy of the lib/domain points and sort rules)
+specs/full_flow.spec.ts     login, league, 4 teams, 12 matches, 8 results, exact standings; 3 teams keep schedule disabled
+specs/public_visibility.spec.ts  public match and league for anonymous; private match not-found for anonymous and another user; the other user cannot open the league
+specs/change_password.spec.ts    change password in the UI, app signs out, old password fails, new password works
+specs/delete_league.spec.ts      delete a PLANNED league from its card (confirm dialog); the dashboard no longer lists it
 ```
+
+Scenario coverage (S48): full flow (12 matches, 8 results, exact standings), 3 teams (generate disabled),
+delete a PLANNED league, change password then re-login, anonymous public and private match, other user's
+league. Each spec creates its own `e2e-*` users; leagues are named `e2e-<tag> ...`.
+
+## CI
+
+`.github/workflows/e2e.yml` runs the same `scripts/run_e2e.sh` on `workflow_dispatch` and on pull requests to
+`dev` (path filter: `lib/**`, `e2e/**`, `supabase/**`, `pubspec*`, `web/**`, the two e2e scripts and the workflow).
+It starts `supabase start` in the job, installs Chromium with `npx playwright install --with-deps chromium`
+(`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` is not set in CI), uploads `e2e/test-results` and `e2e/playwright-report` on
+failure, and always runs `supabase stop --no-backup`. The job is not in `ci.yml`, so it is not a branch-protection
+check yet (owner decision, see the S48 spec).
 
 ## Flutter web notes
 
@@ -91,5 +109,13 @@ Reuse the legacy `data-testid` names where they existed. Set in `lib/**` with `T
 | `final-H-A` | final score chips, for example `final-3-0` (league/add_result_simple.dart) | (new) |
 | `add-result-submit` | Save in the result dialog (league/add_result_dialog.dart) | `add-result-submit` |
 | `standings-table` | standings table (league/standings_tab.dart) | `standings-table` (new) |
+| `match-detail-button` | arrow to the match page in a schedule row (league/match_row.dart) | (new) |
+| `match-home-team`, `match-away-team` | team blocks of the match page (match/match_page.dart) | (new) |
+| `match-score` | finished score of the match page, label "H to A" (match/match_centre.dart) | (new) |
+| `not-found` | the 404 view of an unknown or hidden match (not_found_page.dart) | (new) |
+| `league-not-found` | the league page for an unknown or other user's league (league/league_detail_page.dart) | (new) |
+| `change-password-current`, `change-password-new`, `change-password-confirm`, `change-password-submit` | change password form (profile/change_password_form.dart) | (new) |
 
-Tabs (Teams, Schedule, Standings) are not identified: the tests use `getByRole("tab")`.
+Tabs (Teams, Schedule, Standings) are not identified: the tests use `getByRole("tab")`. The profile side
+navigation (wide screens) is a button named "Change password Tab 2 of 3". The card's delete button is found by its role and name "Delete league" (no identifier: the cards repeat it),
+the confirm dialog is an `alertdialog`, and the public-league checkbox is found by its name "Public League".
