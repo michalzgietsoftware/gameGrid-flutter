@@ -90,6 +90,7 @@ flowchart LR
     S53["S53 Cutover: deployment, DNS, auth redirect URLs, rollback"]
     S85["S85 Referee app QR handoff and local run task"]
     S86["S86 GameGrid to VolleyRef link: referee QR, assignment, live"]
+    S89["S89 Production hardening delta migration (legacy to baseline)"]
   end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
@@ -284,6 +285,8 @@ flowchart LR
   S72 --> S10
   S75 --> S66
   S76 --> S66
+  S53 --> S89
+  S49 --> S89
 ```
 
 ## Waves (parallelisable groups)
@@ -304,7 +307,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
 | 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0) |
 | 11 | S53 (v0.7.0), S85 (v0.7.0) |
-| 12 | S54 (v0.8.0) |
+| 12 | S54 (v0.8.0), S89 (v0.7.0) |
 | 13 | S55 (v0.8.0) |
 | 14 | S56 (v0.8.0) |
 | 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0) |

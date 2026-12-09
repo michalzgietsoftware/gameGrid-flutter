@@ -88,7 +88,8 @@
     Content-Type = "application/json"
 
 # ---- Caching: entry files are never cached so a deploy is picked up at once; unversioned
-# Flutter assets get a week with revalidation; icons are rarely changed.
+# Flutter assets get a week with revalidation. Only content-hashed files may be `immutable`; Flutter web emits
+# main.dart.js, flutter_bootstrap.js and the icons under fixed names, so none of them is immutable (S53).
 [[headers]]
   for = "/index.html"
   [headers.values]
@@ -114,6 +115,10 @@
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
 [[headers]]
+  for = "/main.dart.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
   for = "/icons/*"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=0, must-revalidate"

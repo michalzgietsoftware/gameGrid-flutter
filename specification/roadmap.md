@@ -21,13 +21,13 @@ v0.3.0  <- League management at parity: dashboard by status, create, detail shel
 v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (dates and weekdays).  (10 specs)
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
-v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend, hand the match QR to the referee app.  (9 specs)
+v0.7.0  <- Prove parity, polish, edge meta injection, and switch the frontend, hand the match QR to the referee app, and bring the production schema to the hardened baseline.  (10 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), invitations by email, role management UI, one-time results, version handling.  (11 specs)
 v0.9.0  <- NEXT PHASE: referees assigned to matches and submitting results; contract with the referee app (Supabase Auth only).  (6 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-85 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+86 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -249,11 +249,12 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15 |
 | S85 | Referee app QR handoff and local run task | `2026-12-08_1000-referee-app-qr-handoff.md` | Draft | deps: S44, S86; NEW: owner request 2026-12-08 (cross-project with refereeApp); narrowed to local-run tooling, contract owned by S86 |
 | S86 | GameGrid to VolleyRef link: referee QR, assignment, live score and status | `2026-12-08_0950-referee-app-link-contract.md` | Approved | deps: S43, S44; NEW: owner request 2026-12-08 (cross-project with refereeApp); extends S66, pulls minimal S63/S65 forward |
+| S89 | Production hardening delta migration (legacy to squashed baseline) | `2026-12-09_1200-production-hardening-delta-migration.md` | Draft | deps: S53, S49; NEW 2026-12-09 (verifier finding on S53): production runs the legacy schema, the baseline carries decision 0007; one forward migration before the S86 files, baseline not edited |
 
 **Exit criteria:**
 
 - [ ] E2E smoke green on the production build; RLS integration tests green; every inventory id covered in `docs/parity-checklist.md`.
-- [ ] Runbook rehearsed on staging; DNS switched; rollback available for 30 days; policy URLs verified; edge function (S68) live; Supabase migration history repaired.
+- [ ] Runbook rehearsed on staging; DNS switched; rollback available for 30 days; policy URLs verified; edge function (S68) live; Supabase migration history repaired and the production schema equals `supabase/migrations/` (S89 delta applied, runbook step 11).
 - [ ] Zero open `Q-*` items without an owner decision.
 
 ---

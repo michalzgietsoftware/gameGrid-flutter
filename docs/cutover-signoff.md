@@ -67,7 +67,7 @@ Goal: an account created in the legacy app, with its old password, signs in thro
 
 ## 5. Rollback
 
-Rollback is a DNS or host-alias change back to the last Astro deployment, which stays deployable for 30 days (S53 acceptance). No data rollback is needed: the backend schema and data are not changed by the frontend switch. The runbook with the exact steps is planned in `docs/cutover-runbook.md` (S53, not yet written). Do not switch without that runbook and a staging rehearsal.
+Rollback is a DNS or host-alias change back to the last Astro deployment, which stays deployable for 30 days (S53 acceptance). No data rollback is needed: the backend schema and data are not changed by the frontend switch. The runbook with the exact steps is [`cutover-runbook.md`](cutover-runbook.md) (S53, step 17 is the DNS switch, step 22 the 30-day retention). Do not switch without that runbook and a staging rehearsal.
 
 - [ ] Rollback steps read and understood by the owner.
 - [ ] Last Astro deployment identified and kept deployable: `[DEPLOY REFERENCE]`.

@@ -83,6 +83,7 @@ docs/decisions/  # one short record per owner decision (index: README.md)
 docs/parity-checklist.md  # S50: every legacy inventory id (docs/legacy/behaviour-inventory.md) with spec, test file, status and notes; checked by scripts/check_parity.sh
 docs/cutover-signoff.md   # S50/S53: owner sign-off template (v0.7.0 exit criteria, staging sign-in, before/after counts from scripts/data_sanity.sql, rollback reference)
 docs/auth-redirect-urls.md  # redirect URLs for the hosted Supabase Auth allow-list (S15, S53)
+docs/cutover-runbook.md  # S53: ordered cutover steps (freeze, migration history repair, staging, DNS switch, rollback, monitoring); OWNER-ONLY steps are marked
 docs/referee-app-contract.md  # S86 contract for the VolleyRef referee app (QR v2, RPCs, errors, lock); the SQL wins
 ```
 
