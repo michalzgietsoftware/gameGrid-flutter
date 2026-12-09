@@ -12,6 +12,7 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
                  20260101000200_rls.sql                       RLS enabled on every table + final policies
                  20260101000300_cron.sql                      pg_cron daily PLANNED -> STARTED
                  20260101000400_system_users_guard.sql        guarded, idempotent system/archive users (banned, no password)
+                 20260601000000_production_hardening_delta.sql S89: legacy-to-baseline delta for the hosted project (sorts before the S86 files); idempotent, no DML; owner applies it in cutover runbook step 11
                  20261208120000_lifecycle_edge_cases.sql     S71: lifecycle trigger in one pass, finished_at > start_date, day boundary start_date <= current_date
                  20261208130000_match_result_log.sql         S70: match_result_log table, AFTER UPDATE trigger on matches, owner-only select
                  20261208140000_referee_link_schema.sql      S86 A1a: match_referees, match_referee_invites, match_live, matches.started_at/started_by/stats_status, lock trigger guard_live_match, referee RLS
@@ -23,7 +24,7 @@ seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams,
 demo_data.sql - DEV ONLY demo data for UI review (S82): 2 users, 12 leagues in all statuses, teams, matches; applied only by scripts/demo_data.sh (mise run db-demo), never by db reset
 snippets/      - created empty by the Supabase CLI, untracked
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs, production_hardening_delta
 ```
 
 Seed and guard notes:

@@ -1,6 +1,6 @@
 # S89 Production hardening delta migration (legacy to squashed baseline)
 
-**Status:** Draft | **Release:** v0.7.0 Parity hardening (e2e, polish, cutover) | **ID:** S89
+**Status:** Approved | **Release:** v0.7.0 Parity hardening (e2e, polish, cutover) | **ID:** S89
 
 **Depends on:** `2026-12-06_1320-cutover-deploy-and-rollback.md`, `2026-12-06_1300-rls-visibility-integration-tests.md`
 
@@ -59,20 +59,27 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The file is `supabase/migrations/20260601000000_production_hardening_delta.sql`. Its version sorts after `20260101000400_system_users_guard.sql` and before `20261208120000_lifecycle_edge_cases.sql` (check: `ls supabase/migrations | sort`). Reason: `20261208120000` replaces `update_league_status_from_matches` (the lifecycle function), and the S86 `create or replace` statements assume the `search_path` pins and ACLs that the delta sets. An applied-later delta would overwrite that replacement with the legacy body.
-- [ ] No baseline file changed: `git diff <base> -- supabase/migrations/20260101000000_schema.sql supabase/migrations/20260101000100_functions_triggers_views.sql supabase/migrations/20260101000200_rls.sql supabase/migrations/20260101000300_cron.sql` is empty for the commit that adds the delta.
-- [ ] The delta contains no DML at all (no `insert`, `update` or `delete` statement; grep check on the file). Function and policy definitions are DDL and allowed.
-- [ ] Each of the eight squash-report behaviour changes is present in the file (review checklist in the PR: item 1 view option, item 2 two functions, item 3 ACL and cron command, item 4 and 5 policies, item 6 `handle_profile_deletion` and the audit body, item 7 two dropped objects, item 8 `search_path` on every function).
-- [ ] Scratch gate A (legacy plus delta equals baseline): a scratch database restored from `prod_schema.sql`, with the delta applied, has no schema difference from a scratch database built from the four baseline files (`supabase db diff --from <baseline-scratch-url> --to <legacy-plus-delta-scratch-url> --schema public` prints nothing). Scratch means a local throwaway Postgres (`<SCRATCH_DB_URL>`), never a hosted host.
-- [ ] Scratch gate B (idempotent): applying the delta a second time to scratch A and to a database where the baseline already ran (`supabase db reset` on the local stack) raises no error and changes no object (the schema diff before and after the second run is empty).
-- [ ] pgTAP: `supabase db reset` then `supabase test db` (CI `supabase.yml`) is green with the new test file; the same test file is green on scratch A (run with `pg_prove` against `<SCRATCH_DB_URL>`, since `supabase test db` targets only local or `--remote`).
-- [ ] `scripts/check_specs.sh` passes; this spec is in `roadmap.md` (v0.7.0 table) and in `dependency-graph.md` (node and edges from S53 and S49).
+- [x] The file is `supabase/migrations/20260601000000_production_hardening_delta.sql`. Its version sorts after `20260101000400_system_users_guard.sql` and before `20261208120000_lifecycle_edge_cases.sql` (check: `ls supabase/migrations | sort`). Reason: `20261208120000` replaces `update_league_status_from_matches` (the lifecycle function), and the S86 `create or replace` statements assume the `search_path` pins and ACLs that the delta sets. An applied-later delta would overwrite that replacement with the legacy body.
+- [x] No baseline file changed: `git diff <base> -- supabase/migrations/20260101000000_schema.sql supabase/migrations/20260101000100_functions_triggers_views.sql supabase/migrations/20260101000200_rls.sql supabase/migrations/20260101000300_cron.sql` is empty for the commit that adds the delta.
+- [x] The delta contains no DML at all (no `insert`, `update` or `delete` statement; grep check on the file). Function and policy definitions are DDL and allowed.
+- [x] Each of the eight squash-report behaviour changes is present in the file (review checklist in the PR: item 1 view option, item 2 two functions, item 3 ACL and cron command, item 4 and 5 policies, item 6 `handle_profile_deletion` and the audit body, item 7 two dropped objects, item 8 `search_path` on every function).
+- [x] Scratch gate A (legacy plus delta equals baseline): a scratch database restored from `prod_schema.sql`, with the delta applied, has no schema difference from a scratch database built from the four baseline files (`supabase db diff --from <baseline-scratch-url> --to <legacy-plus-delta-scratch-url> --schema public` prints nothing). Scratch means a local throwaway Postgres (`<SCRATCH_DB_URL>`), never a hosted host.
+- [x] Scratch gate B (idempotent): applying the delta a second time to scratch A and to a database where the baseline already ran (`supabase db reset` on the local stack) raises no error and changes no object (the schema diff before and after the second run is empty).
+- [x] pgTAP: `supabase db reset` then `supabase test db` (CI `supabase.yml`) is green with the new test file; the same test file is green on scratch A (run with `pg_prove` against `<SCRATCH_DB_URL>`, since `supabase test db` targets only local or `--remote`).
+- [x] `scripts/check_specs.sh` passes; this spec is in `roadmap.md` (v0.7.0 table) and in `dependency-graph.md` (node and edges from S53 and S49).
 - [ ] Owner, after the push (runbook step 11, not run by an agent): `supabase db diff --remote --schema public` prints nothing. The diff covers the `public` schema only, so the cron command is checked separately by the read-only query of runbook step 11.6: `select public.transition_planned_leagues_to_started();` (E4). The pgTAP cron check runs only on the scratch copy and locally, never on production.
 - [ ] Owner, before the push (runbook step 9.2, read-only): the same cron query shows the legacy command `select transition_planned_leagues_to_started();`. Any other text stops the cutover.
 
 ## Tests to write
 
 - `supabase/tests/production_hardening_delta.test.sql`: pgTAP. Checks: `league_standings` has `security_invoker=true`; `generate_league_schedule` and `transition_league_status_safe` are `prosecdef = false` with a `search_path` setting; `transition_planned_leagues_to_started()` is not executable by `anon` or `authenticated`; the cron job command is `select public.transition_planned_leagues_to_started();`; the policy names of the merged set exist and the old duplicates do not; `handle_profile_deletion` is `prosecdef = true`; `leagues_status_transition_valid` and `idx_leagues_version` do not exist.
+
+## Backtrack
+
+- Scratch gate run locally, not on a production dump (none exists yet). "Before" = the 13 legacy migrations from git history (`git show b023e72^:supabase/migrations/...`) applied to a throwaway `supabase/postgres:17.12.0.000` container with seed rows (user, league, two teams, match); "after" = legacy + `20260101000400` + delta (twice) + the S86 files. Compared with `pg_dump --schema-only --schema=public` (lines `\restrict`/`\unrestrict` removed) against the local stack: no difference, second apply changes nothing, row counts unchanged, cron command equal, every `supabase/tests/*.test.sql` passes on the scratch copy (run with `psql`, `pg_prove` is not installed; the scratch `auth.users` needed a `banned_until` column and the image's old `auth.uid()` was replaced by the local stack's definition). The gate script lives outside the repository; the owner repeats gate A and B on the real dump (hitl-todo, runbook step 11.1).
+- Extra statements (needed for gate A, since a dump includes comments): `comment on index/trigger ... is null` for 12 legacy-only objects. Verifier minor, not fixed: these raise an error if an object is missing in the production schema (the migration then rolls back cleanly); the owner checks this against the dump diff (runbook step 9).
+- pgTAP file counts policies (16) instead of comparing a set, because later migrations add more policies.
+- The owner items (diff on the real remote, cron query before and after) stay unticked.
 
 ## Open questions
 

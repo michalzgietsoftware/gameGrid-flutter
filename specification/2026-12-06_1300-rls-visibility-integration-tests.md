@@ -1,6 +1,6 @@
 # S49 RLS and visibility integration tests against a real Supabase
 
-**Status:** Approved | **Release:** v0.7.0 Parity hardening (e2e, polish, cutover) | **ID:** S49
+**Status:** Done | **Release:** v0.7.0 Parity hardening (e2e, polish, cutover) | **ID:** S49
 
 **Depends on:** `2026-12-06_1225-public-match-service-and-anon-access.md`, `2026-12-06_1130-schedule-generation-service-and-controller.md`, `2026-12-06_1210-standings-controller-and-data-source.md`
 
@@ -47,7 +47,7 @@ None new (reuse existing keys; no hardcoded strings).
 
 - [x] Anonymous: can read public league/teams/matches, cannot read private ones, cannot write anything. (run 2026-12-09, 17/17 pass)
 - [x] Authenticated user B: sees A's public league rows via PostgREST (documented), cannot update/delete them, cannot insert teams into them. (run 2026-12-09, 17/17 pass)
-- [ ] Q-06 and Q-07 are closed by the squashed migrations and proven in SQL by `supabase/tests/standings.test.sql`, `supabase/tests/schedule_generation.test.sql`, `supabase/tests/rls_leagues.test.sql` and `supabase/tests/rls_matches.test.sql`; this spec adds no duplicate tests for them, only a client-side smoke (anon `select` on `league_standings` of a private league returns no rows through the real client).
+- [x] Q-06 and Q-07 are closed by the squashed migrations and proven in SQL by `supabase/tests/standings.test.sql`, `supabase/tests/schedule_generation.test.sql`, `supabase/tests/rls_leagues.test.sql` and `supabase/tests/rls_matches.test.sql`; this spec adds no duplicate tests for them, only a client-side smoke (anon `select` on `league_standings` of a private league returns no rows through the real client).
 - [x] Dart standings equal view standings for the seeded league. (`standings_parity_test.dart`, run 2026-12-09)
 
 ## Tests to write
@@ -69,7 +69,8 @@ Deviations from the spec, recorded during implementation (iteration 1, 2026-12-0
 9. **No CI job.** The spec does not ask for one and no Docker job is added. `agent_docs/ci-cd.md` is unchanged. The tests run locally via `scripts/run_db_tests.sh` or `mise run test-db`.
 10. **Q-06 / Q-07 box not ticked.** The client smoke (anon `league_standings` of a private league returns no rows) is proven by a run. The SQL side (`supabase/tests/standings.test.sql`, `schedule_generation.test.sql`, `rls_leagues.test.sql`, `rls_matches.test.sql`) was not re-run in this iteration, so the bullet stays open. Status stays Approved until it is run.
 11. **S86 additions.** The referee RPC flow (non-owner refused, owner invite, user B claim, `start_match`, `match_live` visible to B and the owner, hidden from anon) is in the RLS matrix file, since the spec asked for it "where cheap".
-12. **File size.** `rls_matrix_test.dart` is 427 lines (soft target ~400, CI gate 500).
+12. **Q-06 / Q-07 box ticked (2026-12-09).** `supabase db reset` (no demo data) then `supabase test db`: 10 files, 301 assertions, PASS (standings, schedule_generation, rls_leagues, rls_matches included), and `scripts/run_db_tests.sh` 17 of 17 green on the same stack. Status is Done.
+13. **File size.** `rls_matrix_test.dart` is 427 lines (soft target ~400, CI gate 500).
 
 ## Open questions
 

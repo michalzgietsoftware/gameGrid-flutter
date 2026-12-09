@@ -242,14 +242,14 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 |---|---|---|---|---|
 | S48 | End-to-end smoke tests on the web build | `2026-12-06_1255-e2e-smoke-web.md` | Draft | deps: S36, S40, S43 |
 | S68 | Netlify edge function: per-page meta for link previews | `2026-12-06_1255a-netlify-edge-meta-injection.md` | Draft | deps: S43, S45, S47; NEW (from S47) |
-| S49 | RLS and visibility integration tests against a real Supabase | `2026-12-06_1300-rls-visibility-integration-tests.md` | Approved | deps: S42, S31, S39 |
+| S49 | RLS and visibility integration tests against a real Supabase | `2026-12-06_1300-rls-visibility-integration-tests.md` | Done | deps: S42, S31, S39 |
 | S50 | Parity checklist and data verification | `2026-12-06_1305-parity-checklist-and-data-verification.md` | Draft | deps: S48, S49 |
 | S51 | Responsive layout and accessibility polish | `2026-12-06_1310-responsive-accessibility-polish.md` | Draft | deps: S40, S36, S27 |
 | S52 | Error handling, offline and session-expiry behaviour | `2026-12-06_1315-error-handling-offline-session-expiry.md` | Draft | deps: S10, S07 |
 | S53 | Cutover: deployment, DNS, auth redirect URLs, rollback | `2026-12-06_1320-cutover-deploy-and-rollback.md` | Draft | deps: S67, S68, S50, S47, S15 |
 | S85 | Referee app QR handoff and local run task | `2026-12-08_1000-referee-app-qr-handoff.md` | Draft | deps: S44, S86; NEW: owner request 2026-12-08 (cross-project with refereeApp); narrowed to local-run tooling, contract owned by S86 |
 | S86 | GameGrid to VolleyRef link: referee QR, assignment, live score and status | `2026-12-08_0950-referee-app-link-contract.md` | Approved | deps: S43, S44; NEW: owner request 2026-12-08 (cross-project with refereeApp); extends S66, pulls minimal S63/S65 forward |
-| S89 | Production hardening delta migration (legacy to squashed baseline) | `2026-12-09_1200-production-hardening-delta-migration.md` | Draft | deps: S53, S49; NEW 2026-12-09 (verifier finding on S53): production runs the legacy schema, the baseline carries decision 0007; one forward migration before the S86 files, baseline not edited |
+| S89 | Production hardening delta migration (legacy to squashed baseline) | `2026-12-09_1200-production-hardening-delta-migration.md` | Approved | deps: S53, S49; NEW 2026-12-09 (verifier finding on S53): production runs the legacy schema, the baseline carries decision 0007; one forward migration before the S86 files, baseline not edited |
 
 **Exit criteria:**
 
