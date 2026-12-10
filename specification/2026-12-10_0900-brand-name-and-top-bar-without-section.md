@@ -29,7 +29,7 @@ A top bar that never changes while the page loads, and one product name used con
 - The brand text is the l10n value `appTitle`: `GameGrid-volley` in EN and PL.
 - Pages whose title was only in the bar (profile, dashboard, 404, league and match pages that relied on it) show their title as a heading at the top of the page body. A page that already has a heading in its body gets no duplicate.
 - The browser tab title never shows a placeholder: while data loads it is the plain brand.
-- Everywhere else the name appears: `web/index.html` `<title>`, the web manifest `name` and `short_name`, `MaterialApp.title`, the Netlify edge function `siteName` (S68) and its test, the policy pages footer text if any. The launcher label of the Android and iOS apps follows the same value if it is `GameGrid` today (open question 1).
+- Everywhere else the name appears: `web/index.html` `<title>`, the web manifest `name` and `short_name`, `MaterialApp.title`, the Netlify edge function `siteName` (S68) and its test, the policy pages footer text if any. The launcher label of the Android app and the display name of the iOS app are `GameGrid-volley` too (owner decision 2026-12-10, question 1).
 
 ## Files to create / change
 
@@ -39,6 +39,7 @@ A top bar that never changes while the page loads, and one product name used con
 | `lib/components/app_scaffold.dart` | change | `title` feeds `Title` and semantics only |
 | `lib/pages/**` | change | headings in the body where the bar was the only title |
 | `lib/l10n/app_en.arb`, `lib/l10n/app_pl.arb` | change | `appTitle` = `GameGrid-volley`; `flutter gen-l10n` |
+| `android/app/src/main/AndroidManifest.xml`, `ios/Runner/Info.plist` | change | launcher label and display name |
 | `web/index.html`, `web/manifest.json` | change | name and title |
 | `netlify/edge-functions/lib/meta_builder.ts` and its test | change | site name in link previews |
 | `lib/components/CLAUDE.md`, `lib/pages/CLAUDE.md` | change if files move | docs rule |
@@ -73,7 +74,7 @@ New heading keys only where a page has no heading in its body today; each in bot
 
 ## Open questions
 
-1. Launcher label and the store name. Default: change only what the web build shows; the Android `android:label` and iOS display name follow `appTitle` only if they already equal `GameGrid`; the owner confirms before any store listing text changes.
+1. DECIDED 2026-12-10 (owner): the Android launcher label and the iOS display name change to `GameGrid-volley` as well. Store listing texts are not part of this spec.
 2. Is the product written `GameGrid-volley` with a lowercase `v` exactly? Default: yes, as in the owner's request.
 3. Headings on pages that lose their bar title: default is one `Text` heading with the existing l10n key of the page.
 

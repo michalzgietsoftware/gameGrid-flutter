@@ -271,7 +271,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S113 | App name GameGrid-volley and a top bar without the page title | `2026-12-10_0900-brand-name-and-top-bar-without-section.md` | Draft | deps: S17, S51; NEW: owner request 2026-12-10 |
 | S114 | Policy pages in the look of the app | `2026-12-10_0905-policy-pages-app-look.md` | Draft | deps: S67, S73, S113; NEW: owner request 2026-12-10; text unchanged (decision 0017) |
 | S115 | Copy the public link of a league and of a match | `2026-12-10_0910-copy-public-links.md` | Draft | deps: S45, S87, S88; NEW: owner request 2026-12-10 |
-| S116 | Download and print the QR codes | `2026-12-10_0915-qr-download-and-print.md` | Draft | deps: S88, S115; NEW: owner request 2026-12-10; mobile packages need an owner decision (open question 1) |
+| S116 | Download and print the QR codes | `2026-12-10_0915-qr-download-and-print.md` | Draft | deps: S88, S115; NEW: owner request 2026-12-10; web only, no new packages (owner 2026-12-10) |
 
 **Exit criteria:**
 

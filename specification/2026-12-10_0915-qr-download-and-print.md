@@ -26,8 +26,8 @@ A printable, scannable QR code with a caption, in two taps, on web and mobile.
 
 - A `QrActions` row under a spectator or league QR code: **Download PNG** and **Print**. Shown to the owner only, for a public league (same rule as S115).
 - PNG: `MatchQrCode` content is rendered with `QrPainter` to a 1024 px image, white background, quiet zone 2 modules, with the caption (league or match name) drawn under the code. File name: `gamegrid-<kebab-name>-qr.png`.
-- Web: the PNG is handed to the browser as a download through a conditional import (`lib/services/file_download_web.dart`, `file_download_stub.dart`) using `package:web`; no `dart:html`. Mobile: saved through the platform share sheet only if a dependency is approved (open question 1); otherwise the download button is web-only and mobile shows the Print action only.
-- Print: web uses `window.print()` on a print-only layout (the code, the caption and the URL as text, no app chrome) through the same conditional import; mobile uses the `printing` package if approved.
+- Web only (owner decision 2026-12-10, question 2: no new packages): the PNG is handed to the browser as a download through a conditional import (`lib/services/file_download_web.dart`, `file_download_stub.dart`) using `dart:js_interop` from the SDK (no `dart:html`, no new package; `package:web` is not in `pubspec.lock` and is not added). Print uses `window.print()` on a print-only layout (the code, the caption and the URL as text, no app chrome) through the same conditional import.
+- Android and iOS builds: `QrActions` is not shown (the stub service returns false); the code stays on screen and S115 copies the link.
 - A `SITE_URL` that is empty hides both actions.
 
 ## Files to create / change
@@ -39,7 +39,6 @@ A printable, scannable QR code with a caption, in two taps, on web and mobile.
 | `lib/services/file_download.dart`, `file_download_web.dart`, `file_download_stub.dart` | create | save and print bytes behind an interface; web implementation |
 | `lib/pages/match/match_page.dart`, `lib/pages/league/**` | change | place `QrActions`; league QR code for the public page |
 | `lib/l10n/app_en.arb`, `lib/l10n/app_pl.arb` | change | keys below |
-| `pubspec.yaml` | change only if open question 1 is approved | |
 | `lib/components/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md` | change | docs rule |
 
 ## Service API
@@ -72,7 +71,7 @@ None; the actions are called from the page through the injected service (`Depend
 
 - [ ] The PNG decodes to exactly `<SITE_URL>/matches/<id>` or `<SITE_URL>/public/leagues/<id>` (test decodes with the same QR library or compares the module matrix).
 - [ ] The referee code has no download or print action in any state.
-- [ ] Actions only for the owner, only for a public league, hidden when `SITE_URL` is empty.
+- [ ] Actions only for the owner, only for a public league, only on web builds, hidden when `SITE_URL` is empty. `pubspec.yaml` has no new dependency.
 - [ ] A fake `FileDownloadService` is used in every test; failure paths show the snackbars above.
 - [ ] No overflow at 320 dp or text scale 2.
 
@@ -85,7 +84,7 @@ None; the actions are called from the page through the injected service (`Depend
 
 ## Open questions
 
-1. New dependencies for mobile (`share_plus`, `printing`)? Default: none; web download and print only, mobile shows Print through the browser build or nothing. This needs an owner decision before implementation.
+1. DECIDED 2026-12-10 (owner): no new dependencies (`share_plus`, `printing` not allowed). Download and print are web only; a mobile download or print is a Backlog thread if it is ever wanted.
 2. Should the downloaded PNG carry the league name as the caption? Default: yes, the league name, and the match title for a match.
 
 ## Done when

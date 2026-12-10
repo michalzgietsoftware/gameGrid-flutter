@@ -26,7 +26,7 @@ A visitor who goes from the app to a policy page, or the other way, sees the sam
 
 - `web/policies/policy.css` takes its colour, radius and spacing values from `lib/design/tokens.dart` and the light and dark themes. The values are copied by hand into CSS custom properties; a comment names the Dart file they mirror. Light and dark follow `prefers-color-scheme`, as today.
 - A header bar like the app top bar: logo (`assets/images/volleyref_logo.png` or the web icon already in `web/icons/`) and the text `GameGrid-volley`, linking to `/`. The language toggle stays on the page.
-- The type is the app's Roboto (the files bundled in `assets/`), self-hosted from `/policies/fonts/` with `font-display: swap`, or the system stack when the owner prefers no font files (open question 1).
+- The type is the system font stack, as today (owner decision 2026-12-10, question 1): no font files, no new folder.
 - The same `<h1>`, `<section>` and link structure, so `scripts/check_policy_pages.sh` keeps passing. The script gains a check for the header element.
 - Print stylesheet unchanged or better (no header bar in print).
 
@@ -36,10 +36,7 @@ A visitor who goes from the app to a policy page, or the other way, sees the sam
 |---|---|---|
 | `web/policies/policy.css` | change | tokens, header, typography |
 | `web/policies/volleyref/index.html`, `web/policies/volleyref/pl/index.html` | change | header markup only; text untouched |
-| `web/policies/fonts/` | create (if open question 1 = self-host) | Roboto files |
 | `scripts/check_policy_pages.sh` | change | header present, no `<script>`, EN and PL parity |
-| `web/CLAUDE.md` or the root `CLAUDE.md` file map | change | docs rule, new folder |
-| `netlify.toml` | change only if the font path needs a cache header | |
 
 ## Service API and Controller API
 
@@ -63,7 +60,7 @@ None (the static pages hold their own EN and PL text). The brand text is the lit
 
 ## Open questions
 
-1. Self-host Roboto (about 150 KB, identical look) or keep the system font stack (no files, slightly different look). Default: self-host the regular and bold weights only.
+1. DECIDED 2026-12-10 (owner): the system font stack; the look differs slightly from the app's Roboto and that is accepted.
 2. The header logo: the launcher logo or the wide wordmark if one exists (S73). Default: the launcher logo.
 
 ## Done when
