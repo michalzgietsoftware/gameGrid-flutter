@@ -1,9 +1,869 @@
 {
   "@@locale": "en",
   "appTitle": "GameGrid",
-  "@appTitle": {"description": "Application name shown in the title bar and app switcher."},
+  "@appTitle": {
+    "description": "Application name shown in the title bar and app switcher."
+  },
+  "loginTitle": "Sign in",
+  "@loginTitle": {
+    "description": "Title of the login page (app bar)."
+  },
+  "loginEmail": "Email",
+  "@loginEmail": {
+    "description": "Label of the email field on the login page; also the field name in the required-field message."
+  },
+  "loginPassword": "Password",
+  "@loginPassword": {
+    "description": "Label of the password field on the login page; also the field name in the required-field message."
+  },
+  "loginSubmit": "Sign in",
+  "@loginSubmit": {
+    "description": "Submit button of the login form."
+  },
+  "loginInvalidCredentials": "Invalid email or password",
+  "@loginInvalidCredentials": {
+    "description": "Banner after a rejected sign-in. Generic on purpose: it does not say which field was wrong."
+  },
+  "loginForgotPassword": "Forgot password?",
+  "@loginForgotPassword": {
+    "description": "Link from the login page to the reset password request screen."
+  },
+  "loginNoAccount": "No account? Sign up",
+  "@loginNoAccount": {
+    "description": "Link from the login page to the register screen."
+  },
+  "validationEmailInvalid": "Invalid email format",
+  "@validationEmailInvalid": {
+    "description": "Field error when the email does not match the email format (auth forms)."
+  },
   "placeholderWelcome": "League admin for amateur volleyball",
-  "@placeholderWelcome": {"description": "Subtitle on the placeholder home page."},
+  "@placeholderWelcome": {
+    "description": "Subtitle on the placeholder home page."
+  },
   "placeholderNotConfigured": "Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.",
-  "@placeholderNotConfigured": {"description": "Shown on the home page when Supabase dart-defines are missing."}
+  "@placeholderNotConfigured": {
+    "description": "Shown on the home page when Supabase dart-defines are missing."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Cancel button label."
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Save button label."
+  },
+  "commonSaving": "Saving...",
+  "@commonSaving": {
+    "description": "Label while a save is in progress."
+  },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Retry button after an error."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Delete button label."
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Edit button label."
+  },
+  "commonLoading": "Loading...",
+  "@commonLoading": {
+    "description": "Label while data is loading."
+  },
+  "commonRequired": "{field} is required",
+  "@commonRequired": {
+    "description": "Validation message for an empty required form field.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Name"
+      }
+    }
+  },
+  "commonLanguage": "Language",
+  "@commonLanguage": {
+    "description": "Label for the language setting."
+  },
+  "routerPlaceholderBody": "This screen is not built yet.",
+  "@routerPlaceholderBody": {
+    "description": "Shown on placeholder routes until their screen is built."
+  },
+  "notFoundTitle": "Page not found",
+  "@notFoundTitle": {
+    "description": "Title of the 404 page."
+  },
+  "notFoundBody": "The page you are looking for does not exist.",
+  "@notFoundBody": {
+    "description": "Body text of the 404 page."
+  },
+  "notFoundGoHome": "Go to home page",
+  "@notFoundGoHome": {
+    "description": "Button on the 404 page that opens the landing page."
+  },
+  "errorUnauthenticated": "Your session has expired. Please sign in again.",
+  "@errorUnauthenticated": {
+    "description": "Error shown when there is no valid session or it has expired."
+  },
+  "errorForbidden": "You do not have access to this.",
+  "@errorForbidden": {
+    "description": "Error shown when the server refuses the action (RLS or privileges)."
+  },
+  "errorNotFound": "Not found.",
+  "@errorNotFound": {
+    "description": "Error shown when the requested item does not exist or is not visible."
+  },
+  "errorNetwork": "Connection error. Check your internet connection.",
+  "@errorNetwork": {
+    "description": "Error shown when the request never reached the server or timed out."
+  },
+  "offlineBanner": "You are offline. Showing the last loaded data.",
+  "@offlineBanner": {
+    "description": "Strip above the whole app while the backend cannot be reached. Shown until the connection is back."
+  },
+  "errorUnknown": "Something went wrong. Please try again.",
+  "@errorUnknown": {
+    "description": "Generic fallback error for unexpected failures."
+  },
+  "errorConflict": "This change conflicts with the current data. Refresh and try again.",
+  "@errorConflict": {
+    "description": "Generic error for business-rule conflicts that have no specific message yet."
+  },
+  "conflictArchivePlanned": "Cannot archive a PLANNED league. Use delete instead.",
+  "@conflictArchivePlanned": {
+    "description": "Conflict shown when archiving a league still in PLANNED status (delete it instead)."
+  },
+  "conflictDeleteStarted": "Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.",
+  "@conflictDeleteStarted": {
+    "description": "Conflict shown when deleting a league that has started or finished (archive it instead)."
+  },
+  "conflictTeamsFrozen": "Teams are frozen. League has started.",
+  "@conflictTeamsFrozen": {
+    "description": "Conflict shown when adding, editing or deleting teams in a league that is no longer PLANNED."
+  },
+  "conflictNotEnoughTeams": "At least 4 teams are required.",
+  "@conflictNotEnoughTeams": {
+    "description": "Conflict shown when generating a schedule with fewer than 4 teams."
+  },
+  "conflictTooManyTeams": "At most 30 teams are supported.",
+  "@conflictTooManyTeams": {
+    "description": "Conflict shown when generating a schedule with more than 30 teams."
+  },
+  "conflictScheduleStarted": "Cannot regenerate schedule: league has finished matches.",
+  "@conflictScheduleStarted": {
+    "description": "Conflict shown when regenerating a schedule of a league that has finished matches."
+  },
+  "errorValidation": "Some of the data is invalid. Check the form and try again.",
+  "@errorValidation": {
+    "description": "Generic error when the server rejected the input."
+  },
+  "commonConfirm": "Confirm",
+  "@commonConfirm": {
+    "description": "Default confirm button label on confirmation dialogs."
+  },
+  "commonCannotUndo": "This operation cannot be undone.",
+  "@commonCannotUndo": {
+    "description": "Warning line shown on destructive confirmation dialogs."
+  },
+  "appLogoSemantics": "GameGrid logo",
+  "@appLogoSemantics": {
+    "description": "Screen reader label of the GameGrid brand logo."
+  },
+  "teamAvatarSemantics": "Team logo",
+  "@teamAvatarSemantics": {
+    "description": "Screen reader label of a team avatar image (logo or default)."
+  },
+  "versionFooterSemantics": "Build {version}, environment {env}",
+  "@versionFooterSemantics": {
+    "description": "Screen reader label of the footer that shows the build version and environment name.",
+    "placeholders": {
+      "version": {"type": "String"},
+      "env": {"type": "String"}
+    }
+  },
+  "registerTitle": "Create account",
+  "@registerTitle": {
+    "description": "Title of the register page (app bar)."
+  },
+  "registerConfirmPassword": "Confirm password",
+  "@registerConfirmPassword": {
+    "description": "Label of the confirm password field on the register page; also the field name in the required-field message."
+  },
+  "registerSubmit": "Sign up",
+  "@registerSubmit": {
+    "description": "Submit button of the register form."
+  },
+  "registerCheckInbox": "We sent a verification email to {email}. Click the link to activate your account.",
+  "@registerCheckInbox": {
+    "description": "Success state after sign-up: asks the user to confirm the email. {email} is the address the account was created for.",
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "registerGoToSignIn": "Go to sign in",
+  "@registerGoToSignIn": {
+    "description": "Button in the register success state, and link back to the login page."
+  },
+  "registerEmailExists": "A user with this email address already exists",
+  "@registerEmailExists": {
+    "description": "Banner when sign-up is rejected because the email already has an account."
+  },
+  "validationPasswordMin": "Password must be at least 8 characters",
+  "@validationPasswordMin": {
+    "description": "Field error when a new password is shorter than 8 characters (register and other auth forms that set a password)."
+  },
+  "validationPasswordsMismatch": "Passwords do not match",
+  "@validationPasswordsMismatch": {
+    "description": "Field error when the confirmation differs from the password."
+  },
+  "resetTitle": "Reset password",
+  "@resetTitle": {
+    "description": "Title of the reset password request page (app bar)."
+  },
+  "resetSubmit": "Send reset link",
+  "@resetSubmit": {
+    "description": "Submit button of the reset password request form."
+  },
+  "resetSent": "If an account with that email exists, we've sent a password reset link. The link will be active for 1 hour.",
+  "@resetSent": {
+    "description": "Success text after a reset request. Identical for known and unknown emails (anti-enumeration); mentions the 1-hour validity of the link."
+  },
+  "resetBackToSignIn": "Back to sign in",
+  "@resetBackToSignIn": {
+    "description": "Button in the reset success state and link back to the login page from the reset form."
+  },
+  "updatePasswordTitle": "Set a new password",
+  "@updatePasswordTitle": {
+    "description": "Page title of the update password page (recovery link)."
+  },
+  "updatePasswordNew": "New password",
+  "@updatePasswordNew": {
+    "description": "Label of the new password field on the update password page; also the field name in the required-field message."
+  },
+  "updatePasswordSubmit": "Update password",
+  "@updatePasswordSubmit": {
+    "description": "Submit button of the update password form."
+  },
+  "updatePasswordDone": "Password successfully updated",
+  "@updatePasswordDone": {
+    "description": "Success text on the update password page; the user is sent to the dashboard a few seconds later."
+  },
+  "updatePasswordExpired": "Reset link has expired or is invalid. Please request a new password reset.",
+  "@updatePasswordExpired": {
+    "description": "Shown on the update password page when the recovery session is missing or the link has expired. The text links to the reset password page."
+  },
+  "authCallbackFailed": "This link is invalid or has expired. Try signing in, or request a new link.",
+  "@authCallbackFailed": {
+    "description": "Shown on the login page when a verification or recovery link could not be used and the provider gave no error text."
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Title of the profile page (app bar)."
+  },
+  "profileAccountInfo": "Account information",
+  "@profileAccountInfo": {
+    "description": "Heading of the account section on the profile page; also its navigation label."
+  },
+  "profileUserId": "User ID",
+  "@profileUserId": {
+    "description": "Label of the user id line in the account section. The id itself is selectable text."
+  },
+  "profileChangePassword": "Change password",
+  "@profileChangePassword": {
+    "description": "Heading of the change password section on the profile page; also its navigation label."
+  },
+  "profileCurrentPassword": "Current password",
+  "@profileCurrentPassword": {
+    "description": "Label of the current password field on the profile page; also the field name in the required-field message."
+  },
+  "profilePasswordChangedLogout": "After changing your password, you will be logged out.",
+  "@profilePasswordChangedLogout": {
+    "description": "Note under the change password heading: the change signs the user out."
+  },
+  "profilePasswordChanged": "Password changed successfully!",
+  "@profilePasswordChanged": {
+    "description": "Success snackbar after the password was changed. The user is signed out and shown the login page."
+  },
+  "profileCurrentPasswordWrong": "Current password is incorrect",
+  "@profileCurrentPasswordWrong": {
+    "description": "Error on the current password field when the old password does not match. The field is cleared."
+  },
+  "languageSystem": "System",
+  "@languageSystem": {
+    "description": "Language choice: follow the system language."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language choice: English. Shown in English in both ARB files (language names are written in their own language)."
+  },
+  "languagePolish": "Polski",
+  "@languagePolish": {
+    "description": "Language choice: Polish. Shown as Polski in both ARB files (language names are written in their own language)."
+  },
+  "landingTagline": "The easiest way to manage your volleyball league.",
+  "landingGetStarted": "Get Started",
+  "backButtonTooltip": "Back",
+  "topBarSignIn": "Sign In",
+  "topBarSignUp": "Sign Up",
+  "userMenuAccount": "My Account",
+  "userMenuLogout": "Logout",
+  "userMenuLoggingOut": "Logging out...",
+  "@landingTagline": {"description": "Landing page: one line under the app title."},
+  "@landingGetStarted": {"description": "Landing page button: go to the sign-up page. Hidden when registration is off."},
+  "@backButtonTooltip": {"description": "Back button overlaid on the page content (shown when a page sets a back path): go to the page's parent location. Tooltip and accessible label."},
+  "@topBarSignIn": {"description": "Top bar button (signed out) and landing button: go to the sign-in page."},
+  "@topBarSignUp": {"description": "Top bar button (signed out): go to the sign-up page. Hidden when registration is off."},
+  "@userMenuAccount": {"description": "Accessible label of the user menu in the top bar (the visible label is the user's email)."},
+  "@userMenuLogout": {"description": "User menu item: sign out."},
+  "@userMenuLoggingOut": {"description": "User menu label while the sign-out runs; the menu is disabled meanwhile."},
+  "dashboardTitle": "Dashboard",
+  "@dashboardTitle": {
+    "description": "Dashboard page title (app bar)."
+  },
+  "dashboardCreateLeague": "Create New League",
+  "@dashboardCreateLeague": {
+    "description": "Dashboard header button that opens the create league form. Disabled until the form exists (S20)."
+  },
+  "dashboardPlanned": "Planned Leagues ({count})",
+  "@dashboardPlanned": {
+    "description": "Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "dashboardActive": "Active Leagues ({count})",
+  "@dashboardActive": {
+    "description": "Dashboard section title for started leagues (lifecycle flag on). Shown only when the section is not empty.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "dashboardFinished": "Finished Leagues ({count})",
+  "@dashboardFinished": {
+    "description": "Dashboard section title for finished leagues (lifecycle flag on). Shown only when the section is not empty.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardStarts": "Starts: {date}",
+  "@dashboardStarts": {
+    "description": "League card line with the scheduled start date (lifecycle flag on).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 7, 2026"
+      }
+    }
+  },
+  "dashboardEmptyTitle": "No leagues yet",
+  "@dashboardEmptyTitle": {
+    "description": "Dashboard empty state title."
+  },
+  "dashboardEmptyBody": "Create your first volleyball league. You will be able to add teams, generate schedules and track standings.",
+  "@dashboardEmptyBody": {
+    "description": "Dashboard empty state body text."
+  },
+  "dashboardEmptyCta": "Create Your First League",
+  "@dashboardEmptyCta": {
+    "description": "Dashboard empty state button. Disabled until the create league form exists (S20)."
+  },
+  "statusPlanned": "PLANNED",
+  "@statusPlanned": {
+    "description": "League status badge: planned league."
+  },
+  "statusStarted": "STARTED",
+  "@statusStarted": {
+    "description": "League status badge: started league."
+  },
+  "statusFinished": "FINISHED",
+  "@statusFinished": {
+    "description": "League status badge: finished league."
+  },
+  "createLeagueTitle": "Create New League",
+  "@createLeagueTitle": {
+    "description": "Title of the create league dialog or bottom sheet (S20)."
+  },
+  "createLeagueDescription": "Enter the details of your volleyball league. You can add teams after creating it.",
+  "@createLeagueDescription": {
+    "description": "Intro text under the title of the create league form (S20)."
+  },
+  "createLeagueName": "League Name",
+  "@createLeagueName": {
+    "description": "Label of the league name field; also the field name in the validation messages (S20)."
+  },
+  "createLeagueSeason": "Season Name",
+  "@createLeagueSeason": {
+    "description": "Label of the season name field; also the field name in the required-field message (S20)."
+  },
+  "createLeagueStartDate": "Start Date",
+  "@createLeagueStartDate": {
+    "description": "Label of the start date field; the value is the chosen date (S20)."
+  },
+  "createLeaguePublic": "Public League",
+  "@createLeaguePublic": {
+    "description": "Label of the public league checkbox (S20)."
+  },
+  "createLeaguePublicHint": "Public leagues can be viewed by anyone. Private leagues are only visible to you.",
+  "@createLeaguePublicHint": {
+    "description": "Hint under the public league checkbox (S20)."
+  },
+  "createLeagueSubmit": "Create League",
+  "@createLeagueSubmit": {
+    "description": "Submit button of the create league form (S20)."
+  },
+  "createLeagueSuccess": "League created",
+  "@createLeagueSuccess": {
+    "description": "Success snackbar after a league was created on the dashboard (S20)."
+  },
+  "validationStartDatePast": "Start date cannot be in the past",
+  "@validationStartDatePast": {
+    "description": "Field error when the chosen start date is before today (S20)."
+  },
+  "validationMaxLength100": "{field} cannot exceed 100 characters",
+  "@validationMaxLength100": {
+    "description": "Field error when a text field is longer than 100 characters after trimming (S20).",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "League Name"
+      }
+    }
+  },
+  "leagueTitle": "League",
+  "@leagueTitle": {
+    "description": "League detail page title (app bar) while the league is loading or unavailable."
+  },
+  "leagueTabTeams": "Teams",
+  "@leagueTabTeams": {
+    "description": "League page tab: teams (default tab)."
+  },
+  "leagueTabSchedule": "Schedule",
+  "@leagueTabSchedule": {
+    "description": "League page tab: match schedule."
+  },
+  "leagueTabStandings": "Standings",
+  "@leagueTabStandings": {
+    "description": "League page tab: standings table."
+  },
+  "leagueNotFound": "League not found.",
+  "@leagueNotFound": {
+    "description": "League page message when the league does not exist or belongs to another user. Never says which."
+  },
+  "leagueBackToDashboard": "Back to dashboard",
+  "@leagueBackToDashboard": {
+    "description": "Button on the league not-found view: go to the dashboard."
+  },
+  "leagueCreated": "Created: {date}",
+  "@leagueCreated": {
+    "description": "League header line with the creation date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 7, 2026"
+      }
+    }
+  },
+  "leagueStartDate": "Start Date: {date}",
+  "@leagueStartDate": {
+    "description": "League header line with the scheduled start date (lifecycle flag on).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Mar 1, 2027"
+      }
+    }
+  },
+  "leagueFinished": "Finished: {date}",
+  "@leagueFinished": {
+    "description": "League header line with the finish date (lifecycle flag on, only when the league is finished).",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jun 30, 2027"
+      }
+    }
+  },
+  "deleteLeagueTitle": "Delete league",
+  "@deleteLeagueTitle": {
+    "description": "Title of the delete league confirmation dialog (S23)."
+  },
+  "deleteLeagueQuestion": "Are you sure you want to delete league \"{name}\"?",
+  "@deleteLeagueQuestion": {
+    "description": "Delete league dialog question. {name} is the league name (S23).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteLeagueWarning": "All associated data (teams, matches, results) will be permanently deleted.",
+  "@deleteLeagueWarning": {
+    "description": "Delete league dialog warning about the cascade delete (S23)."
+  },
+  "deleteLeagueDone": "League \"{name}\" deleted successfully",
+  "@deleteLeagueDone": {
+    "description": "Success snackbar after deleting a league. {name} is the league name (S23).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteLeagueFailed": "Delete Failed",
+  "@deleteLeagueFailed": {
+    "description": "Title of the error snackbar when deleting a league fails (S23)."
+  },
+  "archiveLeagueTitle": "Archive League",
+  "@archiveLeagueTitle": {
+    "description": "Title of the archive league confirmation dialog (S23)."
+  },
+  "archiveLeagueBody": "Archiving hides the league from your dashboard but keeps all teams, matches and results.",
+  "@archiveLeagueBody": {
+    "description": "Body of the archive league confirmation dialog (S23)."
+  },
+  "archiveLeagueDone": "League \"{name}\" archived",
+  "@archiveLeagueDone": {
+    "description": "Success snackbar after archiving a league. {name} is the league name (S23).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonArchive": "Archive",
+  "@commonArchive": {
+    "description": "Generic archive action label, used as the archive confirm button (S23)."
+  },
+  "teamsAdd": "Add team",
+  "@teamsAdd": {
+    "description": "Teams tab: button that opens the add-team dialog (S27). Disabled with the frozen tooltip once the league has started."
+  },
+  "teamsEmpty": "No teams. Add the first team to start.",
+  "@teamsEmpty": {
+    "description": "Teams tab empty state: the league has no teams yet."
+  },
+  "teamDialogAddTitle": "Add new team",
+  "@teamDialogAddTitle": {
+    "description": "Title of the add team dialog or bottom sheet (S27)."
+  },
+  "teamDialogEditTitle": "Edit team",
+  "@teamDialogEditTitle": {
+    "description": "Title of the edit team dialog or bottom sheet (S27)."
+  },
+  "teamName": "Team Name",
+  "@teamName": {
+    "description": "Label of the team name field (S27)."
+  },
+  "teamLogoUrl": "Logo (URL)",
+  "@teamLogoUrl": {
+    "description": "Label of the optional team logo URL field (S27)."
+  },
+  "teamNameRequired": "Team name is required",
+  "@teamNameRequired": {
+    "description": "Field error when the team name is empty after trimming (S27)."
+  },
+  "teamNameTooLong": "Team name cannot exceed 100 characters",
+  "@teamNameTooLong": {
+    "description": "Field error when the team name is longer than 100 characters after trimming (S27)."
+  },
+  "teamAlreadyExists": "Team already exists",
+  "@teamAlreadyExists": {
+    "description": "Field error on the team name when another team of the league has the same name (S27)."
+  },
+  "teamAdded": "Team added successfully!",
+  "@teamAdded": {
+    "description": "Success snackbar after a team was added (S27)."
+  },
+  "teamUpdated": "Team updated successfully!",
+  "@teamUpdated": {
+    "description": "Success snackbar after a team was changed (S27)."
+  },
+  "validationLogoUrl": "Logo must be a valid URL",
+  "@validationLogoUrl": {
+    "description": "Field error when the logo is not an absolute http or https URL (S27)."
+  },
+  "teamDeleteTitle": "Delete team",
+  "@teamDeleteTitle": {
+    "description": "Title of the delete team confirmation dialog (S28)."
+  },
+  "teamDeleteQuestion": "Are you sure you want to delete team \"{name}\"?",
+  "@teamDeleteQuestion": {
+    "description": "Delete team dialog question. {name} is the team name (S28).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamDeleteNote": "The team will be permanently deleted.",
+  "@teamDeleteNote": {
+    "description": "Delete team dialog note: the team row is permanently deleted (S28, hard delete)."
+  },
+  "teamDeleted": "Team deleted successfully!",
+  "@teamDeleted": {
+    "description": "Success snackbar after a team was deleted (S28)."
+  },
+  "scheduleGenerate": "Generate schedule",
+  "@scheduleGenerate": {
+    "description": "Button on the Teams tab that generates the league schedule (S32)."
+  },
+  "scheduleGenerating": "Generating...",
+  "@scheduleGenerating": {
+    "description": "Generate schedule button label while the schedule is being generated (S32)."
+  },
+  "scheduleMinTeams": "At least 4 teams are required (currently: {count}/4 teams).",
+  "@scheduleMinTeams": {
+    "description": "Info box and disabled-button tooltip when the league has fewer than 4 teams (S32). {count} is the current number of teams.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scheduleGenerated": "Schedule generated! ({count} matches)",
+  "@scheduleGenerated": {
+    "description": "Success message after the schedule was generated (S32), as a snackbar and inline. {count} is the number of matches created.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scheduleInfoTitle": "Circle method",
+  "@scheduleInfoTitle": {
+    "description": "Title of the help dialog about how the schedule is generated, and the info button's label (S32)."
+  },
+  "scheduleInfoBody": "Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.",
+  "@scheduleInfoBody": {
+    "description": "Body of the help dialog about the circle method used for the schedule (S32)."
+  },
+  "scheduleEmpty": "Schedule will be available after generating the match calendar.",
+  "@scheduleEmpty": {
+    "description": "Schedule tab empty state: no matches exist yet (S33)."
+  },
+  "scheduleDateFrom": "Date from",
+  "@scheduleDateFrom": {
+    "description": "Schedule tab filter: first day of the date range."
+  },
+  "scheduleDateTo": "Date to",
+  "@scheduleDateTo": {
+    "description": "Schedule tab filter: last day of the date range."
+  },
+  "scheduleNoMatchesInRange": "No matches in the selected date range. Change the filters to display the schedule.",
+  "@scheduleNoMatchesInRange": {
+    "description": "Schedule tab: the date filter hides every match."
+  },
+  "matchPlanned": "Planned",
+  "@matchPlanned": {
+    "description": "Match status pill and legend: match not played yet."
+  },
+  "matchFinished": "Finished",
+  "@matchFinished": {
+    "description": "Match status pill and legend: result entered."
+  },
+  "matchVs": "vs",
+  "@matchVs": {
+    "description": "Match row: separator between the teams when the match has no result yet."
+  },
+  "matchTitle": "Match: {home} vs {away}",
+  "@matchTitle": {
+    "description": "Public match page title (app bar and browser tab).",
+    "placeholders": {"home": {"type": "String"}, "away": {"type": "String"}}
+  },
+  "matchStatusScheduled": "SCHEDULED",
+  "@matchStatusScheduled": {
+    "description": "Public match page: centre status of a match without a result."
+  },
+  "matchStatusFinished": "FINISHED",
+  "@matchStatusFinished": {
+    "description": "Public match page: centre status of a match with a result."
+  },
+  "matchLeagueLink": "{league} - {season}",
+  "@matchLeagueLink": {
+    "description": "Public match page: link to the league page, league name and season.",
+    "placeholders": {"league": {"type": "String"}, "season": {"type": "String"}}
+  },
+  "matchQrSpectatorLabel": "QR code to follow the match",
+  "@matchQrSpectatorLabel": {"description": "Public match page, owner only: the spectator QR code that opens the public match page (S88). Read by screen readers."},
+  "matchQrSpectatorCaption": "Follow the score",
+  "@matchQrSpectatorCaption": {"description": "Visible caption under the spectator QR code on the match page (S88)."},
+  "matchScoreLabel": "{home} to {away}",
+  "@matchScoreLabel": {
+    "description": "Public match page: screen reader label of a score (final score or one set), home then away.",
+    "placeholders": {"home": {"type": "String"}, "away": {"type": "String"}}
+  },
+  "scheduleOptionsTitle": "Schedule options",
+  "@scheduleOptionsTitle": {"description": "Title of the schedule options dialog opened by Generate schedule."},
+  "scheduleStartDate": "Start date",
+  "@scheduleStartDate": {"description": "Label of the start date field in the schedule options dialog."},
+  "scheduleEndDate": "End date (optional)",
+  "@scheduleEndDate": {"description": "Label of the end date field in the schedule options dialog."},
+  "scheduleEndDateOpen": "No end date (open)",
+  "@scheduleEndDateOpen": {"description": "Value of the end date field when the schedule has no end date."},
+  "scheduleEndDateClear": "Clear end date",
+  "@scheduleEndDateClear": {"description": "Button that removes the end date of the schedule window."},
+  "scheduleWeekdays": "Playing days",
+  "@scheduleWeekdays": {"description": "Label of the weekday chips in the schedule options dialog."},
+  "scheduleFirstMatchTime": "First match time",
+  "@scheduleFirstMatchTime": {"description": "Label of the first match time field in the schedule options dialog."},
+  "scheduleSlotMinutes": "Minutes between matches",
+  "@scheduleSlotMinutes": {"description": "Label of the slot length dropdown in the schedule options dialog."},
+  "scheduleSlotOption": "{minutes} min",
+  "@scheduleSlotOption": {"description": "One option of the slot length dropdown.", "placeholders": {"minutes": {"type": "int", "example": "60"}}},
+  "scheduleWindowPreview": "{matches, plural, one{1 match} other{{matches} matches}} on {days, plural, one{1 day} other{{days} days}}, up to {perDay} per day, {first} - {last}",
+  "@scheduleWindowPreview": {"description": "Preview of the schedule window: match and playing day counts, the busiest day and the first and last match.", "placeholders": {"matches": {"type": "int", "example": "12"}, "days": {"type": "int", "example": "3"}, "perDay": {"type": "int", "example": "4"}, "first": {"type": "String", "example": "Jan 2, 2027 18:00"}, "last": {"type": "String", "example": "Jan 30, 2027 18:00"}}},
+  "scheduleWindowNoWeekdays": "Select at least one playing day.",
+  "@scheduleWindowNoWeekdays": {"description": "Error when no playing day is selected."},
+  "scheduleWindowEndBeforeStart": "The end date is before the start date.",
+  "@scheduleWindowEndBeforeStart": {"description": "Error when the end date is before the start date."},
+  "scheduleWindowNoCandidateDays": "None of the selected playing days falls within these dates.",
+  "@scheduleWindowNoCandidateDays": {"description": "Error when no selected playing day falls within the window."},
+  "scheduleWindowSlotDoesNotFit": "The first match is too late for one match to fit on a day.",
+  "@scheduleWindowSlotDoesNotFit": {"description": "Error when the first match time leaves no room for a match on a day."},
+  "scheduleWindowTooManyMatches": "Not enough room: {maxPerDay, plural, one{up to 1 match fits} other{up to {maxPerDay} matches fit}} per day, but {requiredPerDay} are needed. At least {minDays} playing days are needed; this window has {windowDays}.",
+  "@scheduleWindowTooManyMatches": {"description": "Error when the window cannot hold all matches. minDays is the playing days needed, windowDays the playing days in the window.", "placeholders": {"maxPerDay": {"type": "int", "example": "4"}, "requiredPerDay": {"type": "int", "example": "5"}, "minDays": {"type": "int", "example": "218"}, "windowDays": {"type": "int", "example": "52"}}},
+  "scheduleWindowStartInPast": "The start date cannot be in the past.",
+  "@scheduleWindowStartInPast": {"description": "Error when the start date is before today."},
+  "conflictScheduleWindowInvalid": "The schedule window cannot hold all matches.",
+  "@conflictScheduleWindowInvalid": {"description": "Conflict shown when the server-side check rejects the chosen schedule window."},
+  "conflictResultAlreadySubmitted": "This match already has a final result and cannot be changed.",
+  "@conflictResultAlreadySubmitted": {"description": "Conflict shown when the owner tries to change the result of a match that is already finished (S35)."},
+  "setErrorEqual": "Scores must be different.",
+  "@setErrorEqual": {"description": "Set error: the two scores are equal."},
+  "setErrorBelowTarget": "Winner must score at least {target} points.",
+  "@setErrorBelowTarget": {"description": "Set error: the winner has fewer points than the target.", "placeholders": {"target": {"type": "int"}}},
+  "setErrorLead": "Winner must have at least a 2-point lead.",
+  "@setErrorLead": {"description": "Set error: the winner leads by less than 2 points."},
+  "setErrorDeuce": "When the winning score is above {limit}, the point difference must be exactly 2.",
+  "@setErrorDeuce": {"description": "Set error: above the target the margin must be exactly 2. The limit is the target minus one.", "placeholders": {"limit": {"type": "int"}}},
+  "setErrorGap": "Sets must be filled sequentially without gaps.",
+  "@setErrorGap": {"description": "Match error: a set is filled after an empty set."},
+  "setErrorBothRequired": "Both scores must be filled.",
+  "@setErrorBothRequired": {"description": "Set error: only one score of a started set is filled."},
+  "setErrorAfterFinished": "No score should be entered after the match is finished.",
+  "@setErrorAfterFinished": {"description": "Match error: a set is filled after one team has won 3 sets."},
+  "matchErrorTooFew": "At least 3 sets must be filled.",
+  "@matchErrorTooFew": {"description": "Form error: fewer than 3 sets are filled."},
+  "matchErrorNotFinished": "The match is not finished yet. One team must win 3 sets.",
+  "@matchErrorNotFinished": {"description": "Form error: no team has won 3 sets."},
+  "matchErrorCount": "The number of sets won does not match the number of sets played.",
+  "@matchErrorCount": {"description": "Form error: sets won do not add up to the sets played."},
+  "resultDialogTitle": "Add match result",
+  "@resultDialogTitle": {"description": "Title of the set-by-set result dialog (S36)."},
+  "resultSet": "Set {n}",
+  "@resultSet": {"description": "Label of set row {n} (1 to 5) in the result dialog.", "placeholders": {"n": {"type": "int"}}},
+  "resultSetsEntered": "{count} of 5 sets entered",
+  "@resultSetsEntered": {"description": "Live count of filled set rows in the result dialog.", "placeholders": {"count": {"type": "int"}}},
+  "resultScores": "Set Scores",
+  "@resultScores": {"description": "Heading above the five set rows of the result dialog."},
+  "resultSaved": "Match result saved successfully!",
+  "@resultSaved": {"description": "Snackbar after a match result was saved (S36)."},
+  "resultClearSet": "Clear set {n}",
+  "@resultClearSet": {"description": "Tooltip and label of the clear button of set {n} in the result dialog.", "placeholders": {"n": {"type": "int"}}},
+  "resultSetHomeScore": "Set {n} home score",
+  "@resultSetHomeScore": {"description": "Accessible label of the home score field of set {n}.", "placeholders": {"n": {"type": "int"}}},
+  "resultSetAwayScore": "Set {n} away score",
+  "@resultSetAwayScore": {"description": "Accessible label of the away score field of set {n}.", "placeholders": {"n": {"type": "int"}}},
+  "resultActionAdd": "Add result",
+  "@resultActionAdd": {"description": "Accessible label and tooltip of a schedule row without a result: opens the result dialog."},
+  "resultActionEdit": "Edit result",
+  "@resultActionEdit": {"description": "Accessible label and tooltip of a schedule row with a result: opens the result dialog."},
+  "resultLockedHint": "Clear a set to edit",
+  "@resultLockedHint": {"description": "Info line in the result dialog when a team has won 3 sets and all set fields are locked."},
+  "resultModeSets": "Set by set",
+  "@resultModeSets": {"description": "Segment of the result dialog that enters the set-by-set scores (S36, S37)."},
+  "resultModeFinal": "Final score only",
+  "@resultModeFinal": {"description": "Segment of the result dialog that enters only the final score (sets won), without set details (S37)."},
+  "resultModeLocked": "This match has set scores; edit them set by set.",
+  "@resultModeLocked": {"description": "Info line in the result dialog when the match already has set scores: the final-score mode is disabled (S37)."},
+  "resultFinalScoreHint": "Choose the final score.",
+  "@resultFinalScoreHint": {"description": "Heading above the six final score options in the result dialog (S37)."},
+  "standingsRank": "#",
+  "@standingsRank": {"description": "Standings table header: position column (S40)."},
+  "standingsRankFull": "Position",
+  "@standingsRankFull": {"description": "Tooltip and screen reader name of the # column of the standings table (S40)."},
+  "standingsTeam": "Team",
+  "@standingsTeam": {"description": "Standings table header: team column (S40)."},
+  "standingsPlayed": "M",
+  "@standingsPlayed": {"description": "Standings table header: matches played (S40). Keep it short."},
+  "standingsPlayedFull": "Matches",
+  "@standingsPlayedFull": {"description": "Tooltip and screen reader name of the M column (S40)."},
+  "standingsWins": "W",
+  "@standingsWins": {"description": "Standings table header: matches won (S40). Keep it short."},
+  "standingsWinsFull": "Wins",
+  "@standingsWinsFull": {"description": "Tooltip and screen reader name of the W column (S40)."},
+  "standingsLosses": "L",
+  "@standingsLosses": {"description": "Standings table header: matches lost (S40). Keep it short."},
+  "standingsLossesFull": "Losses",
+  "@standingsLossesFull": {"description": "Tooltip and screen reader name of the L column (S40)."},
+  "standingsPoints": "Pts",
+  "@standingsPoints": {"description": "Standings table header: points (S40). Keep it short."},
+  "standingsPointsFull": "Points",
+  "@standingsPointsFull": {"description": "Tooltip and screen reader name of the Pts column (S40)."},
+  "standingsSetsWon": "SW",
+  "@standingsSetsWon": {"description": "Standings table header: sets won (S40). Keep it short."},
+  "standingsSetsWonFull": "Sets won",
+  "@standingsSetsWonFull": {"description": "Tooltip and screen reader name of the SW column (S40)."},
+  "standingsSetsLost": "SL",
+  "@standingsSetsLost": {"description": "Standings table header: sets lost (S40). Keep it short."},
+  "standingsSetsLostFull": "Sets lost",
+  "@standingsSetsLostFull": {"description": "Tooltip and screen reader name of the SL column (S40)."},
+  "standingsLoaded": "{count, plural, one{Standings loaded. 1 team displayed.} other{Standings loaded. {count} teams displayed.}}",
+  "@standingsLoaded": {"description": "Screen reader announcement (live region) once the standings table has loaded (S40). {count} is the number of teams.", "placeholders": {"count": {"type": "int"}}},
+  "standingsEmpty": "No standings data available",
+  "@standingsEmpty": {"description": "Standings tab empty state, also announced to screen readers (S40): the league has no teams."},
+  "standingsSkippedNotice": "{count, plural, one{One result was ignored because its score is not valid.} other{{count} results were ignored because their scores are not valid.}}",
+  "@standingsSkippedNotice": {"description": "Muted notice above the standings table when finished matches were left out because their final score is not a legal result (S40). {count} is the number of skipped matches.", "placeholders": {"count": {"type": "int"}}},
+  "publicLeagueOpenAdmin": "Open in admin",
+  "@publicLeagueOpenAdmin": {"description": "Public league page (S45), shown to the league owner only: link to the league page in the admin area."},
+  "publicLeagueReadOnly": "Read-only view",
+  "@publicLeagueReadOnly": {"description": "Public league page (S45): label that says the page cannot be changed."},
+  "leagueVisibilityPublic": "Public",
+  "@leagueVisibilityPublic": {"description": "Visibility badge: league is public (S87)."},
+  "leagueVisibilityPrivate": "Private",
+  "@leagueVisibilityPrivate": {"description": "Visibility badge: league is private (S87)."},
+  "leagueVisibilityToggleLabel": "Public league (visible to everyone)",
+  "@leagueVisibilityToggleLabel": {"description": "Label of the public league switch on the dashboard card and the league page (S87)."},
+  "leagueVisibilityToggleHint": "Anyone with the link can see standings, schedule and matches.",
+  "@leagueVisibilityToggleHint": {"description": "Hint under the public league switch on the league page (S87)."},
+  "leagueVisibilityMadePublic": "League is now public.",
+  "@leagueVisibilityMadePublic": {"description": "Success snackbar after a league was made public (S87)."},
+  "leagueVisibilityMadePrivate": "League is now private.",
+  "@leagueVisibilityMadePrivate": {"description": "Success snackbar after a league was made private (S87)."},
+  "leagueVisibilityConfirmTitle": "Make this league public?",
+  "@leagueVisibilityConfirmTitle": {"description": "Title of the confirmation dialog before a league is made public (S87)."},
+  "leagueVisibilityConfirmBody": "Anyone with the link will be able to see the league, its standings, schedule and matches.",
+  "@leagueVisibilityConfirmBody": {"description": "Body of the confirmation dialog before a league is made public (S87)."},
+  "conflictMatchAlreadyStarted": "This match has already started.",
+  "@conflictMatchAlreadyStarted": {"description": "Conflict shown when a live match action is refused because of the match state (S86)."},
+  "conflictMatchNotStarted": "This match is not live.",
+  "@conflictMatchNotStarted": {"description": "Conflict shown when a live match action is refused because of the match state (S86)."},
+  "conflictMatchFinished": "This match has already finished.",
+  "@conflictMatchFinished": {"description": "Conflict shown when a live match action is refused because of the match state (S86)."},
+  "matchRefereeQrLabel": "QR code for the referee (VolleyRef)",
+  "@matchRefereeQrLabel": {"description": "Match page, owner: the referee QR code (S86) that VolleyRef scans. Read by screen readers and shown under the code."},
+  "matchRefereeQrShow": "Show referee QR",
+  "@matchRefereeQrShow": {"description": "Match page, owner, scheduled match: button that creates a one-time referee code (S86)."},
+  "matchRefereeQrExpires": "The code expires at {time}",
+  "@matchRefereeQrExpires": {"description": "Match page, owner: when the referee code stops working. {time} is a local clock time (S86).", "placeholders": {"time": {"type": "String", "example": "18:30"}}},
+  "matchRefereeQrStarted": "The match has started, the referee code is no longer needed",
+  "@matchRefereeQrStarted": {"description": "Match page, owner: shown in place of the referee code once the match has started (S86)."},
+  "matchStatusLive": "Live",
+  "@matchStatusLive": {"description": "Match page centre: status of a match that a referee started and has not finished (S86)."},
+  "matchLiveSet": "Set {number}",
+  "@matchLiveSet": {"description": "Match page, live match: the set in play (S86).", "placeholders": {"number": {"type": "int", "example": "2"}}},
+  "matchLiveRefereeAssigned": "Referee assigned",
+  "@matchLiveRefereeAssigned": {"description": "Match page, live match: a referee has started the match (S86)."},
+  "matchStatsAvailable": "Statistics available",
+  "@matchStatsAvailable": {"description": "Match page: the referee flagged statistics as available (S86)."},
+  "matchAbortLive": "Cancel live match",
+  "@matchAbortLive": {"description": "Match page, owner: button and dialog title that undo a mistaken start (S86)."},
+  "matchAbortLiveConfirm": "Return this match to scheduled? Live data is removed.",
+  "@matchAbortLiveConfirm": {"description": "Match page, owner: body of the confirmation dialog before a live match is cancelled (S86)."}
 }

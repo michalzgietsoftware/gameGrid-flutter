@@ -1,0 +1,62 @@
+/* Static policy pages (S67, decision 0001): plain HTML, no JavaScript, system fonts.
+   Light and dark follow the device setting (prefers-color-scheme). */
+:root {
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #4b5563;
+  --subtle: #6b7280;
+  --primary: #0b5fc9;
+  --border: #d1d5db;
+  --box: #f3f4f6;
+  --info-bg: #e8f1fc;
+  --warn-bg: #fefce8;
+  --warn-border: #ca8a04;
+  --on-primary: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #cbd5e1;
+    --subtle: #94a3b8;
+    --primary: #6fa8ff;
+    --border: #334155;
+    --box: #0f172a;
+    --info-bg: #172554;
+    --warn-bg: #422006;
+    --warn-border: #eab308;
+    --on-primary: #0f172a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.page { padding: 20px 16px; }
+.card { max-width: 48rem; margin: 0 auto; background: var(--card); border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+@media (min-width: 640px) { .card { padding: 40px; } }
+a { color: var(--primary); }
+.lang { text-align: right; margin-bottom: 20px; }
+.lang .sep { margin: 0 8px; color: var(--subtle); }
+h1 { font-size: 2rem; margin: 0 0 8px; }
+@media (min-width: 640px) { h1 { font-size: 2.5rem; } }
+h2 { font-size: 1.25rem; margin: 32px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
+h3 { font-size: 1.125rem; margin: 20px 0 12px; }
+p, ul, table { margin: 0 0 12px; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+.updated, .note { font-size: 0.875rem; color: var(--subtle); }
+.box, .notice { border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+.box { background: var(--box); }
+.notice.info { background: var(--info-bg); border-left: 4px solid var(--primary); }
+.notice.warn { background: var(--warn-bg); border-left: 4px solid var(--warn-border); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.button { display: inline-block; padding: 12px 20px; border-radius: 8px; background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 600; }
+th, td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; }

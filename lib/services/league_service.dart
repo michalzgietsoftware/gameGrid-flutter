@@ -1,0 +1,49 @@
+import '../domain/result.dart';
+import '../models/league.dart';
+import '../models/league_summary.dart';
+
+/// Input of [LeagueService.create]. The owner is the signed-in user, not an input.
+class CreateLeagueInput {
+  const CreateLeagueInput({
+    required this.name,
+    required this.seasonName,
+    required this.startDate,
+    this.isPublic = false,
+  });
+
+  final String name;
+  final String seasonName;
+  final DateTime startDate;
+  final bool isPublic;
+}
+
+/// League data for the signed-in owner: list, read, create, archive and delete.
+///
+/// Every method returns a [Result]; controllers never see a raw exception. Owner-scoped queries keep
+/// an explicit `user_id` filter because RLS also exposes other users' public leagues. Implemented by
+/// `supabase/supabase_league_service.dart`; tests use `test/fakes/fake_league_service.dart`.
+abstract class LeagueService {
+  /// The signed-in user's non-archived leagues, grouped by status.
+  Future<Result<GroupedLeagues>> listMine();
+
+  /// One league owned by the signed-in user. Other users' leagues (even public ones) are NotFound.
+  Future<Result<League>> getMine(String leagueId);
+
+  /// One public league for anyone, signed in or not (S45). Private and unknown leagues (and a malformed
+  /// id) are NotFound, never Forbidden. The row is read without a user filter; RLS and an explicit
+  /// `is_public` check both apply.
+  Future<Result<League>> getPublic(String leagueId);
+
+  Future<Result<League>> create(CreateLeagueInput input);
+
+  /// Sets `archived_at`. A PLANNED league is refused with `Conflict(leagueStateForbidsArchive)` (S23).
+  Future<Result<void>> archive(String leagueId);
+
+  /// Deletes the league and, through the database cascade, its teams and matches. Only a PLANNED
+  /// league may be deleted; any other status is refused with `Conflict(leagueStateForbidsDelete)` (S23).
+  Future<Result<void>> delete(String leagueId);
+
+  /// Sets `is_public` on a league the signed-in user owns (S87). Returns the updated league. A league
+  /// that is not the caller's, or does not exist, is NotFound.
+  Future<Result<League>> setPublic(String leagueId, bool isPublic);
+}

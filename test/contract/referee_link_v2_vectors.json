@@ -1,0 +1,27 @@
+{
+  "description": "Shared test vectors for the GameGrid to VolleyRef link (S86). The same file is committed in the referee repo. Changing an expected value is a breaking change of the contract (new payload version).",
+  "v1": [
+    {
+      "leagueId": "3f2b1c0e-0000-4000-8000-0000000000aa",
+      "matchId": "3f2b1c0e-0000-4000-8000-000000000003",
+      "homeTeamId": "3f2b1c0e-0000-4000-8000-000000000001",
+      "awayTeamId": "3f2b1c0e-0000-4000-8000-000000000002",
+      "expected": "{\"league_uuid\":\"3f2b1c0e-0000-4000-8000-0000000000aa\",\"match_uuid\":\"3f2b1c0e-0000-4000-8000-000000000003\",\"teams\":{\"home_team_id\":\"3f2b1c0e-0000-4000-8000-000000000001\",\"away_team_id\":\"3f2b1c0e-0000-4000-8000-000000000002\"}}"
+    }
+  ],
+  "v2": [
+    {
+      "siteUrl": "https://gamegrid.example",
+      "matchId": "3f2b1c0e-0000-4000-8000-000000000003",
+      "token": "abcDEF123_-xyzABC0987",
+      "expected": "https://gamegrid.example/referee/3f2b1c0e-0000-4000-8000-000000000003#t=abcDEF123_-xyzABC0987&v=2"
+    },
+    {
+      "siteUrl": "https://gamegrid.example/",
+      "matchId": "3f2b1c0e-0000-4000-8000-000000000003",
+      "token": "AAAAAAAAAAAAAAAAAAAAAA",
+      "expected": "https://gamegrid.example/referee/3f2b1c0e-0000-4000-8000-000000000003#t=AAAAAAAAAAAAAAAAAAAAAA&v=2"
+    }
+  ],
+  "invalidTokens": ["", "abc=", "a b", "abc+/", "abc/def", "abc?x"]
+}

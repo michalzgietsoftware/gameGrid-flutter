@@ -1,0 +1,106 @@
+# S92 Team profiles and team managers: schema, limit and RLS
+
+**Status:** Draft | **Release:** v0.8.1 Teams core | **ID:** S92
+
+**Depends on:** `2026-12-09_1305-app-config-remote-values.md`
+
+## TLDR
+
+Backend. New manager-owned team identity `team_profiles` (independent of leagues) and team-scoped membership `team_managers(team_profile_id, user_id, role)` with enum `team_manager_role ('owner','manager')`. Inserting a team profile adds the creator as `owner` in the same transaction; a trigger on `team_managers` enforces the per-user limit from `app_config` (S91). The creator's declaration ("I represent this team") is stored with its text version. Existing `teams` (league entries) are not touched. Design record S90 sections 1 to 4.
+
+## Goal
+
+Managers can own teams, and the database enforces who may change them and how many each user may manage.
+
+## Non-goals
+
+- No roster (S93), no league link or search (S94), no public read path (S95; until then only managers read their teams).
+- No co-manager invitations (Backlog; the `manager` role exists for them).
+- No change to `league_role` or to `teams`, `matches`, standings, referee RPCs.
+
+## Legacy behaviour reference
+
+NEW. Supersedes the `team_manager` league role sketch in `agent_docs/supabase-rls-rbac.md` (decision 0008).
+
+## Files to create / change
+
+| Path | Action | Purpose |
+|---|---|---|
+| `supabase/migrations/<ts>_team_profiles.sql` | create | see Design notes |
+| `supabase/tests/team_profiles.test.sql` | create | pgTAP |
+| `supabase/CLAUDE.md` | change | file map, invariant for team tables |
+| `agent_docs/supabase-rls-rbac.md` | change | replace the `team_manager` sketch by a pointer to `team_managers` |
+| `agent_docs/error-codes.md` | change | `team_limit_reached` row |
+
+## Design notes
+
+```
+team_profiles(
+  id uuid pk default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 2 and 80),
+  city text null check (city is null or char_length(btrim(city)) between 2 and 60),
+  description text null check (description is null or char_length(description) <= 2000),
+  logo_url text null,
+  is_public boolean not null default false,          -- owner's chosen default (D7); S95 computes the effective value
+  declaration_version text not null,                  -- e.g. 'team-declaration-2027-01'
+  declared_at timestamptz not null default now(),
+  created_by uuid not null references auth.users(id) default auth.uid(),
+  created_at, updated_at timestamptz not null default now()
+)
+team_managers(
+  team_profile_id uuid references team_profiles(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete cascade,
+  role team_manager_role not null,
+  acknowledged_public boolean not null default false,  -- seen state, used by S95
+  created_at timestamptz not null default now(),
+  primary key (team_profile_id, user_id)
+)
+```
+
+- `after insert` trigger on `team_profiles` inserts `(new.id, new.created_by, 'owner')`.
+- `before insert` trigger on `team_managers`: `pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0))`, then `count(*) >= app_config_int('max_teams_per_manager', 3)` raises `team_limit_reached` (`errcode 'P0001'`). The raise rolls back the profile insert too.
+- `created_by` must equal `auth.uid()` for client inserts (policy `with check`), and the caller's email must be confirmed: the policy calls the security definer helper `current_user_email_confirmed()`, which reads `auth.users.email_confirmed_at` (the JWT claims are not used for this).
+- Helper `is_team_manager(p_team uuid, p_roles team_manager_role[] default '{owner,manager}')`: `security definer`, `stable`, `set search_path = ''`, false for anon.
+- RLS `team_profiles`: select / update for managers; insert for authenticated with confirmed email and `created_by = auth.uid()`; delete for `owner` only. `declaration_version`, `declared_at`, `created_by` cannot change on update (`before update` trigger raises).
+- RLS `team_managers`: select for managers of the same team (a manager sees co-managers; user ids only); no client insert (the trigger and the S99 RPC insert); update only of `acknowledged_public` through the S95 RPC (no update policy); delete own row allowed except the last `owner` (trigger raises `last_team_owner`).
+- Last manager gone (account deleted, cascade): `after delete` trigger on `team_managers` sets `is_public = false` on a team with no managers left (S90 D8; it stays findable by search, D6).
+- `updated_at` trigger like the existing tables.
+
+## Service API
+
+None in this spec (S96).
+
+## Controller API
+
+None in this spec.
+
+## l10n keys
+
+None (no UI).
+
+## Acceptance criteria
+
+- [ ] Creating a team adds exactly one `owner` row for the creator (pgTAP).
+- [ ] With `max_teams_per_manager = 3`, the fourth create raises `team_limit_reached` and leaves no profile row; changing the value to 4 allows it without a migration.
+- [ ] Two concurrent creates at the limit cannot both succeed (advisory lock; pgTAP with two sessions or a documented manual test).
+- [ ] A user with an unconfirmed email cannot create a team.
+- [ ] Stranger and anon read nothing from both tables; a manager reads and updates their team; only the owner deletes it; the last owner cannot leave.
+- [ ] Account deletion cascades `team_managers`; a team left without managers becomes private.
+- [ ] Existing pgTAP files pass unchanged; no applied migration edited.
+
+## Tests to write
+
+- `supabase/tests/team_profiles.test.sql`: create, limit, unconfirmed email, RLS matrix (anon, stranger, manager, owner), last owner, cascade
+
+## Open questions
+
+None. Decided 2026-12-09 (S90 D1, D3): any registered user with a confirmed email; 3 teams, every managed team counts.
+
+## Done when
+
+- [ ] Acceptance criteria above all checked
+- [ ] `supabase db reset`, `supabase db lint`, `supabase test db` green; `flutter test` green
+- [ ] No new user-facing strings
+- [ ] `supabase/CLAUDE.md` and the agent docs updated
+- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [ ] One PR for this spec only

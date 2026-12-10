@@ -1,0 +1,89 @@
+/// URL contract of the app. Paths keep the legacy shapes so old shared links
+/// (for example `/matches/<uuid>`) and the QR codes keep working.
+abstract class Routes {
+  static const String landing = '/';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String resetPassword = '/reset-password';
+  static const String updatePassword = '/update-password';
+
+  /// Landing page of the verification and recovery links (S15). Web only: mobile uses the deep link.
+  static const String authCallback = '/auth/callback';
+  static const String profile = '/profile';
+  static const String dashboard = '/dashboard';
+
+  /// Dev-only redirect routes of the static policy pages (S67). Netlify serves the files before
+  /// the SPA fallback; the Flutter dev server does not, so these routes replace the document with
+  /// `/index.html` of the page (web only, see `PolicyRedirectPage`).
+  static const String policyVolleyref = '/policies/volleyref';
+  static const String policyVolleyrefPl = '/policies/volleyref/pl';
+
+  /// Shown while the session status is unknown (S11). Never a real destination.
+  static const String splash = '/splash';
+
+  /// Dev-only component gallery. Registered only when `enableDevGallery` is true (local env).
+  static const String devGallery = '/dev/gallery';
+
+  /// Route pattern with the `:leagueId` path parameter.
+  static const String league = '/leagues/:leagueId';
+
+  /// The league page location for [leagueId] (fills [league]).
+  static String leaguePath(String leagueId) =>
+      '/leagues/${Uri.encodeComponent(leagueId)}';
+
+  /// The league page location for [leagueId] with the `?tab=` query of [tab].
+  static String leagueTabPath(String leagueId, LeagueTab tab) => Uri(
+    path: leaguePath(leagueId),
+    queryParameters: {leagueTabQuery: tab.name},
+  ).toString();
+
+  /// Route pattern with the `:matchId` path parameter.
+  static const String match = '/matches/:matchId';
+
+  /// The match page location for [matchId] (fills [match]).
+  static String matchPath(String matchId) =>
+      '/matches/${Uri.encodeComponent(matchId)}';
+
+  /// Route pattern with the `:leagueId` path parameter of the public league page (S45).
+  static const String publicLeague = '/public/leagues/:leagueId';
+
+  /// The public league page location for [leagueId] (fills [publicLeague]).
+  static String publicLeaguePath(String leagueId) =>
+      '/public/leagues/${Uri.encodeComponent(leagueId)}';
+
+  /// The parent location of [location], or null when the route has none (the back button of the
+  /// content overlay is shown only for a non-null result). League pages return [dashboard]; the
+  /// query and the fragment are ignored.
+  static String? backPathFor(String location) {
+    final segments = Uri.parse(location).pathSegments
+        .where((segment) => segment.isNotEmpty)
+        .toList();
+    // `/leagues/<id>`: the league page and its tabs (the tab is a query, so it is ignored here).
+    if (segments.length == 2 && segments[0] == 'leagues') return dashboard;
+    return null;
+  }
+
+  /// Query parameter that selects a tab on the league page.
+  static const String leagueTabQuery = 'tab';
+
+  /// Query parameter that carries the requested in-app path through login and splash (S11, S12).
+  static const String redirectQuery = 'redirect';
+
+  /// Query parameter that carries a failure text to the login page (`?error=`, S12).
+  static const String errorQuery = 'error';
+}
+
+/// Tabs of the league page, selected with `?tab=teams|schedule|standings`.
+enum LeagueTab {
+  teams,
+  schedule,
+  standings;
+
+  /// Parses the `tab` query value. Missing or unknown values fall back to [teams].
+  static LeagueTab fromQuery(String? value) {
+    for (final tab in LeagueTab.values) {
+      if (tab.name == value) return tab;
+    }
+    return LeagueTab.teams;
+  }
+}

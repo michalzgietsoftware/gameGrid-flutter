@@ -1,0 +1,94 @@
+# Error codes
+
+How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/services/error_mapper.dart`. Keep this table and the mapper in sync: a new mapped code means a new row here and a case in `test/services/error_mapper_test.dart`.
+
+## Postgres / PostgREST (`PostgrestException.code`)
+
+| Code | Meaning | `AppError` | Where it comes from |
+|---|---|---|---|
+| `23505` | `unique_violation`: a unique or primary key already exists | `Conflict(duplicateTeamName)` | Only primary keys today, the schema has NO unique constraint on team name (see TODO below) |
+| `42501` | `insufficient_privilege`: RLS or grant rejected the statement | `Forbidden` | RLS policies, revoked grants |
+| `PGRST116` | PostgREST: a single-row request (`.single()`) matched 0 or many rows | `NotFound` | `select ... .single()` on a missing id |
+| `P0001` | `raise_exception`: PL/pgSQL `raise exception` with no custom SQLSTATE; the message is the text from the function | `Conflict(businessRuleViolation)` (server message dropped, never shown) | `validate_set_scores` (set score rules), `created_by`/`updated_by` audit triggers, other `raise exception` in migrations |
+| message contains `row-level security` | RLS `with check` failure reported without a code | `Forbidden` | RLS policies |
+| anything else | unexpected | `Unknown(cause)` | - |
+
+## Supabase Auth (`AuthException.statusCode`)
+
+| Status | `AppError` |
+|---|---|
+| 400, 422 | `Validation(message)` |
+| 401 | `Unauthenticated` |
+| PostgREST `PGRST301` or message `JWT expired` (S52) | `Unauthenticated`; the provider's `report` ends the session once (`SessionController.expire`) |
+| 403 | `Forbidden` |
+| other / missing | `Unknown(cause)` |
+
+### Match result (S35, `SupabaseMatchService.submitResult` only)
+
+Not mapped in `error_mapper.dart`: the service decides these before or around the write.
+
+| Signal | `AppError` |
+|---|---|
+| Input fails the S34 checks (final score, set rules, tally vs final score) | `Validation` with field keys `homeScore`, `awayScore`, `setN` or `setScores`; no request is sent |
+| Overwrite refused: `allowOverwrite` false and the stored match is FINISHED | `Conflict(resultAlreadySubmitted)` |
+| Update matched no row (other league, unknown id, or hidden by RLS) | `NotFound` |
+| `validate_set_scores` raises P0001 on the update | `Conflict(businessRuleViolation)` (mapper row above) |
+
+### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
+
+Mapped in the service, not in `error_mapper.dart`, because only sign-up has this meaning.
+
+| Signal | `AppError` |
+|---|---|
+| `AuthException.code == 'user_already_exists'`, or the message contains `already registered` (case-insensitive) | `Conflict(emailAlreadyRegistered)` |
+| Success response whose `user.identities` is an EMPTY list (not null): obfuscated success when email confirmation is on | `Conflict(emailAlreadyRegistered)` |
+
+The last row is unverified against the live project (S10 open question, see the S13 Backtrack).
+
+### Referee live guard (S86, migration `20261208140000_referee_link_schema.sql`)
+
+Raised by trigger `guard_live_match` on `matches` (client writes only; the referee RPCs set `app.referee_rpc = 'on'` transaction-locally and are exempt). Both use the default SQLSTATE `P0001`.
+
+| Signal | Meaning | `AppError` today |
+|---|---|---|
+| `P0001`, message `match_is_live` | owner writes `status`, `home_score`, `away_score` or `set_scores` of a LIVE match (`started_at` set and status not FINISHED), or moves a started FINISHED referee match to another status (reopen). A FINISHED referee match can still be corrected by the owner, keeping FINISHED (decision 0002) | `Conflict(businessRuleViolation)` (generic `P0001` row, the message is dropped) |
+| `P0001`, message `match_state_rpc_only` | client writes `started_at`, `started_by` or `stats_status`, at any time (also as an authenticated user calling `set_config('app.referee_rpc', 'on')`) | `Conflict(businessRuleViolation)` (same) |
+
+The mapper does not yet tell these apart (it drops the server message). When the referee app slice maps them, add a case in `lib/services/error_mapper.dart` and a test.
+
+### Referee RPCs (S86 A1b, migration `20261208150000_referee_link_rpcs.sql`)
+
+Mapped by `mapRefereeRpcError` in `lib/services/error_mapper.dart` (S86 A2): the service reads `PostgrestException.message` first, then falls back to `mapError`. The table below is the mapping as implemented. Every row is a `raise exception` (SQLSTATE `P0001`) unless the Signal column says otherwise.
+
+| Signal | Meaning | Proposed `AppError` |
+|---|---|---|
+| `42501`, message `not_authenticated` | RPC called without a user id (no session) | `Unauthenticated` (the mapper's `42501` row gives `Forbidden` today; the service checks the message first) |
+| `42501`, message `not_league_owner` | owner-only RPC (`create_referee_invite`, `abort_live_match`) called by someone else | `Forbidden` |
+| `42501`, message `not_match_referee` | referee RPC called by a user not assigned to the match | `Forbidden` |
+| `42501` with no message (anon, no `execute` privilege) | the RPC is not granted to anon | `Forbidden` |
+| JSON result `{"error":"invalid_or_expired_claim"}` (returned, NOT raised) | any invalid, expired, revoked, claimed or wrong token, or a match that does not exist | `Conflict(ConflictKind.claimInvalid)` (kind added in A2). GameGrid makes no claim call, so no GameGrid code reads this key yet; the referee app checks the `error` key |
+| `P0001`, message `claim_rate_limited` | 5 failed claims by one user on one match within 10 minutes | `Conflict(claimRateLimited)` |
+| `P0001`, message `match_already_has_referee` | a valid token, but another user is the active referee | `Conflict(matchAlreadyHasReferee)` |
+| `P0001`, message `match_already_started` | `create_referee_invite` or `start_match` on a live match | `Conflict(businessRuleViolation)` (`matchAlreadyStarted`) |
+| `P0001`, message `match_not_started` | `push_match_live`, `submit_match_result` or `abort_live_match` on a match that is not live | `Conflict(businessRuleViolation)` (`matchNotStarted`) |
+| `P0001`, message `match_finished` | any referee write, `start_match`, `create_referee_invite` or `abort_live_match` on a finished match | `Conflict(businessRuleViolation)` (`matchFinished`) |
+| `P0001`, message `invalid_live_payload` | `push_match_live` or `start_match` with an out-of-range, malformed or missing value, `completed_sets` whose length is neither `current_set - 1` nor (`current_set` when one side has 3 sets), or `p_rev` outside 0..1000000 (also a null `p_home_is_team_a`) | `Validation` (the app should never send it; treat as a bug report, `Unknown` is acceptable) |
+| `P0001`, message `invalid_result` | `submit_match_result` with a null score or a null `set_scores` | `Validation` (fields `homeScore`, `awayScore`, `setScores`) |
+| `P0001`, message `invalid_stats_status` | `set_match_stats_status` with a value other than `recording` or `available` | `Validation` |
+| `P0001`, message `stats_status_window_closed` | statistics flag outside the live window and the 24 hours after the finish | `Conflict(businessRuleViolation)` (`statsWindowClosed`) |
+| `P0001` from `validate_set_scores` | the final result breaks the set rules | `Conflict(businessRuleViolation)` (existing row) |
+| `P0001`, message `match_is_live` / `match_state_rpc_only` | owner direct writes while live (A1a guard) | see the referee live guard section above |
+
+All kinds above are in `lib/domain/app_error.dart`. Mapping is covered by `test/services/supabase_match_live_service_test.dart`.
+
+## Transport
+
+| Exception | `AppError` |
+|---|---|
+| `TimeoutException`, `SocketException`, `ClientException` (matched by `toString()` prefix, see mapper comment) | `Network` |
+| `http.RequestAbortedException` (S52: a request past the 15 s `requestTimeout` in `TimedHttpClient`) | `Network` |
+| `AuthRetryableFetchException` (S52: auth transport failure, timeout or 5xx) | `Network` |
+
+## TODO
+
+- `ConflictKind` has twenty values (incl. `businessRuleViolation` for `P0001` and `resultAlreadySubmitted` from S35) but `23505` maps to `duplicateTeamName` only. When a unique constraint is added (team name per league, invitation, ...), map by constraint name (`PostgrestException.details` / `message` contains it), not by code alone.

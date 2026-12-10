@@ -104,6 +104,54 @@ abstract class AppLocalizations {
   /// **'GameGrid'**
   String get appTitle;
 
+  /// Title of the login page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginTitle;
+
+  /// Label of the email field on the login page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmail;
+
+  /// Label of the password field on the login page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPassword;
+
+  /// Submit button of the login form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginSubmit;
+
+  /// Banner after a rejected sign-in. Generic on purpose: it does not say which field was wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password'**
+  String get loginInvalidCredentials;
+
+  /// Link from the login page to the reset password request screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get loginForgotPassword;
+
+  /// Link from the login page to the register screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No account? Sign up'**
+  String get loginNoAccount;
+
+  /// Field error when the email does not match the email format (auth forms).
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email format'**
+  String get validationEmailInvalid;
+
   /// Subtitle on the placeholder home page.
   ///
   /// In en, this message translates to:
@@ -115,6 +163,1397 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.'**
   String get placeholderNotConfigured;
+
+  /// Cancel button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Save button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// Label while a save is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get commonSaving;
+
+  /// Retry button after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// Delete button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// Edit button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// Label while data is loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get commonLoading;
+
+  /// Validation message for an empty required form field.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is required'**
+  String commonRequired(String field);
+
+  /// Label for the language setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get commonLanguage;
+
+  /// Shown on placeholder routes until their screen is built.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen is not built yet.'**
+  String get routerPlaceholderBody;
+
+  /// Title of the 404 page.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get notFoundTitle;
+
+  /// Body text of the 404 page.
+  ///
+  /// In en, this message translates to:
+  /// **'The page you are looking for does not exist.'**
+  String get notFoundBody;
+
+  /// Button on the 404 page that opens the landing page.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home page'**
+  String get notFoundGoHome;
+
+  /// Error shown when there is no valid session or it has expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorUnauthenticated;
+
+  /// Error shown when the server refuses the action (RLS or privileges).
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this.'**
+  String get errorForbidden;
+
+  /// Error shown when the requested item does not exist or is not visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found.'**
+  String get errorNotFound;
+
+  /// Error shown when the request never reached the server or timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error. Check your internet connection.'**
+  String get errorNetwork;
+
+  /// Strip above the whole app while the backend cannot be reached. Shown until the connection is back.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Showing the last loaded data.'**
+  String get offlineBanner;
+
+  /// Generic fallback error for unexpected failures.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorUnknown;
+
+  /// Generic error for business-rule conflicts that have no specific message yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This change conflicts with the current data. Refresh and try again.'**
+  String get errorConflict;
+
+  /// Conflict shown when archiving a league still in PLANNED status (delete it instead).
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot archive a PLANNED league. Use delete instead.'**
+  String get conflictArchivePlanned;
+
+  /// Conflict shown when deleting a league that has started or finished (archive it instead).
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.'**
+  String get conflictDeleteStarted;
+
+  /// Conflict shown when adding, editing or deleting teams in a league that is no longer PLANNED.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams are frozen. League has started.'**
+  String get conflictTeamsFrozen;
+
+  /// Conflict shown when generating a schedule with fewer than 4 teams.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 4 teams are required.'**
+  String get conflictNotEnoughTeams;
+
+  /// Conflict shown when generating a schedule with more than 30 teams.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 30 teams are supported.'**
+  String get conflictTooManyTeams;
+
+  /// Conflict shown when regenerating a schedule of a league that has finished matches.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot regenerate schedule: league has finished matches.'**
+  String get conflictScheduleStarted;
+
+  /// Generic error when the server rejected the input.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the data is invalid. Check the form and try again.'**
+  String get errorValidation;
+
+  /// Default confirm button label on confirmation dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
+  /// Warning line shown on destructive confirmation dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation cannot be undone.'**
+  String get commonCannotUndo;
+
+  /// Screen reader label of the GameGrid brand logo.
+  ///
+  /// In en, this message translates to:
+  /// **'GameGrid logo'**
+  String get appLogoSemantics;
+
+  /// Screen reader label of a team avatar image (logo or default).
+  ///
+  /// In en, this message translates to:
+  /// **'Team logo'**
+  String get teamAvatarSemantics;
+
+  /// Screen reader label of the footer that shows the build version and environment name.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {version}, environment {env}'**
+  String versionFooterSemantics(String version, String env);
+
+  /// Title of the register page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get registerTitle;
+
+  /// Label of the confirm password field on the register page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get registerConfirmPassword;
+
+  /// Submit button of the register form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get registerSubmit;
+
+  /// Success state after sign-up: asks the user to confirm the email. {email} is the address the account was created for.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification email to {email}. Click the link to activate your account.'**
+  String registerCheckInbox(String email);
+
+  /// Button in the register success state, and link back to the login page.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to sign in'**
+  String get registerGoToSignIn;
+
+  /// Banner when sign-up is rejected because the email already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'A user with this email address already exists'**
+  String get registerEmailExists;
+
+  /// Field error when a new password is shorter than 8 characters (register and other auth forms that set a password).
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get validationPasswordMin;
+
+  /// Field error when the confirmation differs from the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get validationPasswordsMismatch;
+
+  /// Title of the reset password request page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetTitle;
+
+  /// Submit button of the reset password request form.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get resetSubmit;
+
+  /// Success text after a reset request. Identical for known and unknown emails (anti-enumeration); mentions the 1-hour validity of the link.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account with that email exists, we\'ve sent a password reset link. The link will be active for 1 hour.'**
+  String get resetSent;
+
+  /// Button in the reset success state and link back to the login page from the reset form.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get resetBackToSignIn;
+
+  /// Page title of the update password page (recovery link).
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get updatePasswordTitle;
+
+  /// Label of the new password field on the update password page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get updatePasswordNew;
+
+  /// Submit button of the update password form.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get updatePasswordSubmit;
+
+  /// Success text on the update password page; the user is sent to the dashboard a few seconds later.
+  ///
+  /// In en, this message translates to:
+  /// **'Password successfully updated'**
+  String get updatePasswordDone;
+
+  /// Shown on the update password page when the recovery session is missing or the link has expired. The text links to the reset password page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link has expired or is invalid. Please request a new password reset.'**
+  String get updatePasswordExpired;
+
+  /// Shown on the login page when a verification or recovery link could not be used and the provider gave no error text.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid or has expired. Try signing in, or request a new link.'**
+  String get authCallbackFailed;
+
+  /// Title of the profile page (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// Heading of the account section on the profile page; also its navigation label.
+  ///
+  /// In en, this message translates to:
+  /// **'Account information'**
+  String get profileAccountInfo;
+
+  /// Label of the user id line in the account section. The id itself is selectable text.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID'**
+  String get profileUserId;
+
+  /// Heading of the change password section on the profile page; also its navigation label.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get profileChangePassword;
+
+  /// Label of the current password field on the profile page; also the field name in the required-field message.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get profileCurrentPassword;
+
+  /// Note under the change password heading: the change signs the user out.
+  ///
+  /// In en, this message translates to:
+  /// **'After changing your password, you will be logged out.'**
+  String get profilePasswordChangedLogout;
+
+  /// Success snackbar after the password was changed. The user is signed out and shown the login page.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully!'**
+  String get profilePasswordChanged;
+
+  /// Error on the current password field when the old password does not match. The field is cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect'**
+  String get profileCurrentPasswordWrong;
+
+  /// Language choice: follow the system language.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// Language choice: English. Shown in English in both ARB files (language names are written in their own language).
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Language choice: Polish. Shown as Polski in both ARB files (language names are written in their own language).
+  ///
+  /// In en, this message translates to:
+  /// **'Polski'**
+  String get languagePolish;
+
+  /// Landing page: one line under the app title.
+  ///
+  /// In en, this message translates to:
+  /// **'The easiest way to manage your volleyball league.'**
+  String get landingTagline;
+
+  /// Landing page button: go to the sign-up page. Hidden when registration is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get landingGetStarted;
+
+  /// Back button overlaid on the page content (shown when a page sets a back path): go to the page's parent location. Tooltip and accessible label.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backButtonTooltip;
+
+  /// Top bar button (signed out) and landing button: go to the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get topBarSignIn;
+
+  /// Top bar button (signed out): go to the sign-up page. Hidden when registration is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get topBarSignUp;
+
+  /// Accessible label of the user menu in the top bar (the visible label is the user's email).
+  ///
+  /// In en, this message translates to:
+  /// **'My Account'**
+  String get userMenuAccount;
+
+  /// User menu item: sign out.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get userMenuLogout;
+
+  /// User menu label while the sign-out runs; the menu is disabled meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out...'**
+  String get userMenuLoggingOut;
+
+  /// Dashboard page title (app bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboardTitle;
+
+  /// Dashboard header button that opens the create league form. Disabled until the form exists (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create New League'**
+  String get dashboardCreateLeague;
+
+  /// Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned Leagues ({count})'**
+  String dashboardPlanned(int count);
+
+  /// Dashboard section title for started leagues (lifecycle flag on). Shown only when the section is not empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Leagues ({count})'**
+  String dashboardActive(int count);
+
+  /// Dashboard section title for finished leagues (lifecycle flag on). Shown only when the section is not empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished Leagues ({count})'**
+  String dashboardFinished(int count);
+
+  /// League card line with the scheduled start date (lifecycle flag on).
+  ///
+  /// In en, this message translates to:
+  /// **'Starts: {date}'**
+  String dashboardStarts(String date);
+
+  /// Dashboard empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No leagues yet'**
+  String get dashboardEmptyTitle;
+
+  /// Dashboard empty state body text.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first volleyball league. You will be able to add teams, generate schedules and track standings.'**
+  String get dashboardEmptyBody;
+
+  /// Dashboard empty state button. Disabled until the create league form exists (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create Your First League'**
+  String get dashboardEmptyCta;
+
+  /// League status badge: planned league.
+  ///
+  /// In en, this message translates to:
+  /// **'PLANNED'**
+  String get statusPlanned;
+
+  /// League status badge: started league.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTED'**
+  String get statusStarted;
+
+  /// League status badge: finished league.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHED'**
+  String get statusFinished;
+
+  /// Title of the create league dialog or bottom sheet (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create New League'**
+  String get createLeagueTitle;
+
+  /// Intro text under the title of the create league form (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the details of your volleyball league. You can add teams after creating it.'**
+  String get createLeagueDescription;
+
+  /// Label of the league name field; also the field name in the validation messages (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'League Name'**
+  String get createLeagueName;
+
+  /// Label of the season name field; also the field name in the required-field message (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Season Name'**
+  String get createLeagueSeason;
+
+  /// Label of the start date field; the value is the chosen date (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get createLeagueStartDate;
+
+  /// Label of the public league checkbox (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Public League'**
+  String get createLeaguePublic;
+
+  /// Hint under the public league checkbox (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Public leagues can be viewed by anyone. Private leagues are only visible to you.'**
+  String get createLeaguePublicHint;
+
+  /// Submit button of the create league form (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Create League'**
+  String get createLeagueSubmit;
+
+  /// Success snackbar after a league was created on the dashboard (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'League created'**
+  String get createLeagueSuccess;
+
+  /// Field error when the chosen start date is before today (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'Start date cannot be in the past'**
+  String get validationStartDatePast;
+
+  /// Field error when a text field is longer than 100 characters after trimming (S20).
+  ///
+  /// In en, this message translates to:
+  /// **'{field} cannot exceed 100 characters'**
+  String validationMaxLength100(String field);
+
+  /// League detail page title (app bar) while the league is loading or unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'League'**
+  String get leagueTitle;
+
+  /// League page tab: teams (default tab).
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get leagueTabTeams;
+
+  /// League page tab: match schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get leagueTabSchedule;
+
+  /// League page tab: standings table.
+  ///
+  /// In en, this message translates to:
+  /// **'Standings'**
+  String get leagueTabStandings;
+
+  /// League page message when the league does not exist or belongs to another user. Never says which.
+  ///
+  /// In en, this message translates to:
+  /// **'League not found.'**
+  String get leagueNotFound;
+
+  /// Button on the league not-found view: go to the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get leagueBackToDashboard;
+
+  /// League header line with the creation date.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: {date}'**
+  String leagueCreated(String date);
+
+  /// League header line with the scheduled start date (lifecycle flag on).
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date: {date}'**
+  String leagueStartDate(String date);
+
+  /// League header line with the finish date (lifecycle flag on, only when the league is finished).
+  ///
+  /// In en, this message translates to:
+  /// **'Finished: {date}'**
+  String leagueFinished(String date);
+
+  /// Title of the delete league confirmation dialog (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete league'**
+  String get deleteLeagueTitle;
+
+  /// Delete league dialog question. {name} is the league name (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete league \"{name}\"?'**
+  String deleteLeagueQuestion(String name);
+
+  /// Delete league dialog warning about the cascade delete (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'All associated data (teams, matches, results) will be permanently deleted.'**
+  String get deleteLeagueWarning;
+
+  /// Success snackbar after deleting a league. {name} is the league name (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'League \"{name}\" deleted successfully'**
+  String deleteLeagueDone(String name);
+
+  /// Title of the error snackbar when deleting a league fails (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Failed'**
+  String get deleteLeagueFailed;
+
+  /// Title of the archive league confirmation dialog (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Archive League'**
+  String get archiveLeagueTitle;
+
+  /// Body of the archive league confirmation dialog (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving hides the league from your dashboard but keeps all teams, matches and results.'**
+  String get archiveLeagueBody;
+
+  /// Success snackbar after archiving a league. {name} is the league name (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'League \"{name}\" archived'**
+  String archiveLeagueDone(String name);
+
+  /// Generic archive action label, used as the archive confirm button (S23).
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get commonArchive;
+
+  /// Teams tab: button that opens the add-team dialog (S27). Disabled with the frozen tooltip once the league has started.
+  ///
+  /// In en, this message translates to:
+  /// **'Add team'**
+  String get teamsAdd;
+
+  /// Teams tab empty state: the league has no teams yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No teams. Add the first team to start.'**
+  String get teamsEmpty;
+
+  /// Title of the add team dialog or bottom sheet (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Add new team'**
+  String get teamDialogAddTitle;
+
+  /// Title of the edit team dialog or bottom sheet (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit team'**
+  String get teamDialogEditTitle;
+
+  /// Label of the team name field (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team Name'**
+  String get teamName;
+
+  /// Label of the optional team logo URL field (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Logo (URL)'**
+  String get teamLogoUrl;
+
+  /// Field error when the team name is empty after trimming (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team name is required'**
+  String get teamNameRequired;
+
+  /// Field error when the team name is longer than 100 characters after trimming (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team name cannot exceed 100 characters'**
+  String get teamNameTooLong;
+
+  /// Field error on the team name when another team of the league has the same name (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team already exists'**
+  String get teamAlreadyExists;
+
+  /// Success snackbar after a team was added (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team added successfully!'**
+  String get teamAdded;
+
+  /// Success snackbar after a team was changed (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Team updated successfully!'**
+  String get teamUpdated;
+
+  /// Field error when the logo is not an absolute http or https URL (S27).
+  ///
+  /// In en, this message translates to:
+  /// **'Logo must be a valid URL'**
+  String get validationLogoUrl;
+
+  /// Title of the delete team confirmation dialog (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete team'**
+  String get teamDeleteTitle;
+
+  /// Delete team dialog question. {name} is the team name (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete team \"{name}\"?'**
+  String teamDeleteQuestion(String name);
+
+  /// Delete team dialog note: the team row is permanently deleted (S28, hard delete).
+  ///
+  /// In en, this message translates to:
+  /// **'The team will be permanently deleted.'**
+  String get teamDeleteNote;
+
+  /// Success snackbar after a team was deleted (S28).
+  ///
+  /// In en, this message translates to:
+  /// **'Team deleted successfully!'**
+  String get teamDeleted;
+
+  /// Button on the Teams tab that generates the league schedule (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Generate schedule'**
+  String get scheduleGenerate;
+
+  /// Generate schedule button label while the schedule is being generated (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Generating...'**
+  String get scheduleGenerating;
+
+  /// Info box and disabled-button tooltip when the league has fewer than 4 teams (S32). {count} is the current number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 4 teams are required (currently: {count}/4 teams).'**
+  String scheduleMinTeams(int count);
+
+  /// Success message after the schedule was generated (S32), as a snackbar and inline. {count} is the number of matches created.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule generated! ({count} matches)'**
+  String scheduleGenerated(int count);
+
+  /// Title of the help dialog about how the schedule is generated, and the info button's label (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Circle method'**
+  String get scheduleInfoTitle;
+
+  /// Body of the help dialog about the circle method used for the schedule (S32).
+  ///
+  /// In en, this message translates to:
+  /// **'Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.'**
+  String get scheduleInfoBody;
+
+  /// Schedule tab empty state: no matches exist yet (S33).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule will be available after generating the match calendar.'**
+  String get scheduleEmpty;
+
+  /// Schedule tab filter: first day of the date range.
+  ///
+  /// In en, this message translates to:
+  /// **'Date from'**
+  String get scheduleDateFrom;
+
+  /// Schedule tab filter: last day of the date range.
+  ///
+  /// In en, this message translates to:
+  /// **'Date to'**
+  String get scheduleDateTo;
+
+  /// Schedule tab: the date filter hides every match.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches in the selected date range. Change the filters to display the schedule.'**
+  String get scheduleNoMatchesInRange;
+
+  /// Match status pill and legend: match not played yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get matchPlanned;
+
+  /// Match status pill and legend: result entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get matchFinished;
+
+  /// Match row: separator between the teams when the match has no result yet.
+  ///
+  /// In en, this message translates to:
+  /// **'vs'**
+  String get matchVs;
+
+  /// Public match page title (app bar and browser tab).
+  ///
+  /// In en, this message translates to:
+  /// **'Match: {home} vs {away}'**
+  String matchTitle(String home, String away);
+
+  /// Public match page: centre status of a match without a result.
+  ///
+  /// In en, this message translates to:
+  /// **'SCHEDULED'**
+  String get matchStatusScheduled;
+
+  /// Public match page: centre status of a match with a result.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHED'**
+  String get matchStatusFinished;
+
+  /// Public match page: link to the league page, league name and season.
+  ///
+  /// In en, this message translates to:
+  /// **'{league} - {season}'**
+  String matchLeagueLink(String league, String season);
+
+  /// Public match page, owner only: the spectator QR code that opens the public match page (S88). Read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code to follow the match'**
+  String get matchQrSpectatorLabel;
+
+  /// Visible caption under the spectator QR code on the match page (S88).
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the score'**
+  String get matchQrSpectatorCaption;
+
+  /// Public match page: screen reader label of a score (final score or one set), home then away.
+  ///
+  /// In en, this message translates to:
+  /// **'{home} to {away}'**
+  String matchScoreLabel(String home, String away);
+
+  /// Title of the schedule options dialog opened by Generate schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule options'**
+  String get scheduleOptionsTitle;
+
+  /// Label of the start date field in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get scheduleStartDate;
+
+  /// Label of the end date field in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'End date (optional)'**
+  String get scheduleEndDate;
+
+  /// Value of the end date field when the schedule has no end date.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date (open)'**
+  String get scheduleEndDateOpen;
+
+  /// Button that removes the end date of the schedule window.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear end date'**
+  String get scheduleEndDateClear;
+
+  /// Label of the weekday chips in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing days'**
+  String get scheduleWeekdays;
+
+  /// Label of the first match time field in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'First match time'**
+  String get scheduleFirstMatchTime;
+
+  /// Label of the slot length dropdown in the schedule options dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes between matches'**
+  String get scheduleSlotMinutes;
+
+  /// One option of the slot length dropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String scheduleSlotOption(int minutes);
+
+  /// Preview of the schedule window: match and playing day counts, the busiest day and the first and last match.
+  ///
+  /// In en, this message translates to:
+  /// **'{matches, plural, one{1 match} other{{matches} matches}} on {days, plural, one{1 day} other{{days} days}}, up to {perDay} per day, {first} - {last}'**
+  String scheduleWindowPreview(
+    int matches,
+    int days,
+    int perDay,
+    String first,
+    String last,
+  );
+
+  /// Error when no playing day is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one playing day.'**
+  String get scheduleWindowNoWeekdays;
+
+  /// Error when the end date is before the start date.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start date.'**
+  String get scheduleWindowEndBeforeStart;
+
+  /// Error when no selected playing day falls within the window.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected playing days falls within these dates.'**
+  String get scheduleWindowNoCandidateDays;
+
+  /// Error when the first match time leaves no room for a match on a day.
+  ///
+  /// In en, this message translates to:
+  /// **'The first match is too late for one match to fit on a day.'**
+  String get scheduleWindowSlotDoesNotFit;
+
+  /// Error when the window cannot hold all matches. minDays is the playing days needed, windowDays the playing days in the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough room: {maxPerDay, plural, one{up to 1 match fits} other{up to {maxPerDay} matches fit}} per day, but {requiredPerDay} are needed. At least {minDays} playing days are needed; this window has {windowDays}.'**
+  String scheduleWindowTooManyMatches(
+    int maxPerDay,
+    int requiredPerDay,
+    int minDays,
+    int windowDays,
+  );
+
+  /// Error when the start date is before today.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date cannot be in the past.'**
+  String get scheduleWindowStartInPast;
+
+  /// Conflict shown when the server-side check rejects the chosen schedule window.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule window cannot hold all matches.'**
+  String get conflictScheduleWindowInvalid;
+
+  /// Conflict shown when the owner tries to change the result of a match that is already finished (S35).
+  ///
+  /// In en, this message translates to:
+  /// **'This match already has a final result and cannot be changed.'**
+  String get conflictResultAlreadySubmitted;
+
+  /// Set error: the two scores are equal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores must be different.'**
+  String get setErrorEqual;
+
+  /// Set error: the winner has fewer points than the target.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner must score at least {target} points.'**
+  String setErrorBelowTarget(int target);
+
+  /// Set error: the winner leads by less than 2 points.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner must have at least a 2-point lead.'**
+  String get setErrorLead;
+
+  /// Set error: above the target the margin must be exactly 2. The limit is the target minus one.
+  ///
+  /// In en, this message translates to:
+  /// **'When the winning score is above {limit}, the point difference must be exactly 2.'**
+  String setErrorDeuce(int limit);
+
+  /// Match error: a set is filled after an empty set.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets must be filled sequentially without gaps.'**
+  String get setErrorGap;
+
+  /// Set error: only one score of a started set is filled.
+  ///
+  /// In en, this message translates to:
+  /// **'Both scores must be filled.'**
+  String get setErrorBothRequired;
+
+  /// Match error: a set is filled after one team has won 3 sets.
+  ///
+  /// In en, this message translates to:
+  /// **'No score should be entered after the match is finished.'**
+  String get setErrorAfterFinished;
+
+  /// Form error: fewer than 3 sets are filled.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 3 sets must be filled.'**
+  String get matchErrorTooFew;
+
+  /// Form error: no team has won 3 sets.
+  ///
+  /// In en, this message translates to:
+  /// **'The match is not finished yet. One team must win 3 sets.'**
+  String get matchErrorNotFinished;
+
+  /// Form error: sets won do not add up to the sets played.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of sets won does not match the number of sets played.'**
+  String get matchErrorCount;
+
+  /// Title of the set-by-set result dialog (S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Add match result'**
+  String get resultDialogTitle;
+
+  /// Label of set row {n} (1 to 5) in the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n}'**
+  String resultSet(int n);
+
+  /// Live count of filled set rows in the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 5 sets entered'**
+  String resultSetsEntered(int count);
+
+  /// Heading above the five set rows of the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Scores'**
+  String get resultScores;
+
+  /// Snackbar after a match result was saved (S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Match result saved successfully!'**
+  String get resultSaved;
+
+  /// Tooltip and label of the clear button of set {n} in the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear set {n}'**
+  String resultClearSet(int n);
+
+  /// Accessible label of the home score field of set {n}.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} home score'**
+  String resultSetHomeScore(int n);
+
+  /// Accessible label of the away score field of set {n}.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} away score'**
+  String resultSetAwayScore(int n);
+
+  /// Accessible label and tooltip of a schedule row without a result: opens the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Add result'**
+  String get resultActionAdd;
+
+  /// Accessible label and tooltip of a schedule row with a result: opens the result dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit result'**
+  String get resultActionEdit;
+
+  /// Info line in the result dialog when a team has won 3 sets and all set fields are locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear a set to edit'**
+  String get resultLockedHint;
+
+  /// Segment of the result dialog that enters the set-by-set scores (S36, S37).
+  ///
+  /// In en, this message translates to:
+  /// **'Set by set'**
+  String get resultModeSets;
+
+  /// Segment of the result dialog that enters only the final score (sets won), without set details (S37).
+  ///
+  /// In en, this message translates to:
+  /// **'Final score only'**
+  String get resultModeFinal;
+
+  /// Info line in the result dialog when the match already has set scores: the final-score mode is disabled (S37).
+  ///
+  /// In en, this message translates to:
+  /// **'This match has set scores; edit them set by set.'**
+  String get resultModeLocked;
+
+  /// Heading above the six final score options in the result dialog (S37).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the final score.'**
+  String get resultFinalScoreHint;
+
+  /// Standings table header: position column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'#'**
+  String get standingsRank;
+
+  /// Tooltip and screen reader name of the # column of the standings table (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get standingsRankFull;
+
+  /// Standings table header: team column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get standingsTeam;
+
+  /// Standings table header: matches played (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get standingsPlayed;
+
+  /// Tooltip and screen reader name of the M column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Matches'**
+  String get standingsPlayedFull;
+
+  /// Standings table header: matches won (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get standingsWins;
+
+  /// Tooltip and screen reader name of the W column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get standingsWinsFull;
+
+  /// Standings table header: matches lost (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get standingsLosses;
+
+  /// Tooltip and screen reader name of the L column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Losses'**
+  String get standingsLossesFull;
+
+  /// Standings table header: points (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Pts'**
+  String get standingsPoints;
+
+  /// Tooltip and screen reader name of the Pts column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get standingsPointsFull;
+
+  /// Standings table header: sets won (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'SW'**
+  String get standingsSetsWon;
+
+  /// Tooltip and screen reader name of the SW column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Sets won'**
+  String get standingsSetsWonFull;
+
+  /// Standings table header: sets lost (S40). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'SL'**
+  String get standingsSetsLost;
+
+  /// Tooltip and screen reader name of the SL column (S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Sets lost'**
+  String get standingsSetsLostFull;
+
+  /// Screen reader announcement (live region) once the standings table has loaded (S40). {count} is the number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Standings loaded. 1 team displayed.} other{Standings loaded. {count} teams displayed.}}'**
+  String standingsLoaded(int count);
+
+  /// Standings tab empty state, also announced to screen readers (S40): the league has no teams.
+  ///
+  /// In en, this message translates to:
+  /// **'No standings data available'**
+  String get standingsEmpty;
+
+  /// Muted notice above the standings table when finished matches were left out because their final score is not a legal result (S40). {count} is the number of skipped matches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One result was ignored because its score is not valid.} other{{count} results were ignored because their scores are not valid.}}'**
+  String standingsSkippedNotice(int count);
+
+  /// Public league page (S45), shown to the league owner only: link to the league page in the admin area.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in admin'**
+  String get publicLeagueOpenAdmin;
+
+  /// Public league page (S45): label that says the page cannot be changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only view'**
+  String get publicLeagueReadOnly;
+
+  /// Visibility badge: league is public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get leagueVisibilityPublic;
+
+  /// Visibility badge: league is private (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get leagueVisibilityPrivate;
+
+  /// Label of the public league switch on the dashboard card and the league page (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Public league (visible to everyone)'**
+  String get leagueVisibilityToggleLabel;
+
+  /// Hint under the public league switch on the league page (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link can see standings, schedule and matches.'**
+  String get leagueVisibilityToggleHint;
+
+  /// Success snackbar after a league was made public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'League is now public.'**
+  String get leagueVisibilityMadePublic;
+
+  /// Success snackbar after a league was made private (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'League is now private.'**
+  String get leagueVisibilityMadePrivate;
+
+  /// Title of the confirmation dialog before a league is made public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Make this league public?'**
+  String get leagueVisibilityConfirmTitle;
+
+  /// Body of the confirmation dialog before a league is made public (S87).
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link will be able to see the league, its standings, schedule and matches.'**
+  String get leagueVisibilityConfirmBody;
+
+  /// Conflict shown when a live match action is refused because of the match state (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'This match has already started.'**
+  String get conflictMatchAlreadyStarted;
+
+  /// Conflict shown when a live match action is refused because of the match state (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'This match is not live.'**
+  String get conflictMatchNotStarted;
+
+  /// Conflict shown when a live match action is refused because of the match state (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'This match has already finished.'**
+  String get conflictMatchFinished;
+
+  /// Match page, owner: the referee QR code (S86) that VolleyRef scans. Read by screen readers and shown under the code.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for the referee (VolleyRef)'**
+  String get matchRefereeQrLabel;
+
+  /// Match page, owner, scheduled match: button that creates a one-time referee code (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Show referee QR'**
+  String get matchRefereeQrShow;
+
+  /// Match page, owner: when the referee code stops working. {time} is a local clock time (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'The code expires at {time}'**
+  String matchRefereeQrExpires(String time);
+
+  /// Match page, owner: shown in place of the referee code once the match has started (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'The match has started, the referee code is no longer needed'**
+  String get matchRefereeQrStarted;
+
+  /// Match page centre: status of a match that a referee started and has not finished (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get matchStatusLive;
+
+  /// Match page, live match: the set in play (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Set {number}'**
+  String matchLiveSet(int number);
+
+  /// Match page, live match: a referee has started the match (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Referee assigned'**
+  String get matchLiveRefereeAssigned;
+
+  /// Match page: the referee flagged statistics as available (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics available'**
+  String get matchStatsAvailable;
+
+  /// Match page, owner: button and dialog title that undo a mistaken start (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel live match'**
+  String get matchAbortLive;
+
+  /// Match page, owner: body of the confirmation dialog before a live match is cancelled (S86).
+  ///
+  /// In en, this message translates to:
+  /// **'Return this match to scheduled? Live data is removed.'**
+  String get matchAbortLiveConfirm;
 }
 
 class _AppLocalizationsDelegate

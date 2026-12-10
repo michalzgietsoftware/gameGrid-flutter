@@ -1,14 +1,42 @@
 # lib/domain/ - pure Dart rules
 
-**Responsibility:** business rules with no Flutter, no Supabase, no I/O: standings calculation, round-robin schedule generation, set / match score validation.
+**Responsibility:** business rules with no Flutter, no Supabase, no I/O: standings calculation (standings/), round-robin schedule generation, set / match score validation (scoring/).
 
 ## File map
 
-Currently empty. Planned: standings.dart, schedule_generator.dart, set_score_validator.dart (the TypeScript originals live in the legacy project under `docs/legacy/`).
+```
+result.dart    - sealed Result<T>: Ok<T> / Err<T>; when, map, valueOrNull
+app_error.dart - sealed AppError: Unauthenticated, Forbidden, NotFound, Conflict(ConflictKind), Validation, Network, Unknown; enum ConflictKind
+app_env.dart  - enum AppEnv { local, integration, prod } (parsed from ENV_NAME by services/app_config.dart)
+feature_flags.dart - FeatureFlags: four compile-time flags; FeatureFlags.forEnv(AppEnv?) (null = unknown env = all off)
+league_rules.dart - LeagueRules(flags) (S22, S23): pure, read-only lifecycle gating: canModifyTeams, canGenerateSchedule(league, teamCount), canDelete (PLANNED and deleteLeague), canArchive (STARTED/FINISHED and lifecycle); canEnterResults (S36: not archived); deleteBlocker / archiveBlocker / teamChangeBlocker return the ConflictKind for a state conflict or null (flags never produce a conflict); the *Status overloads (canDeleteStatus, canArchiveStatus, deleteBlockerForStatus, archiveBlockerForStatus) take a LeagueStatus for list rows (S23)
+validators/league_validators.dart - LeagueValidators (S20): createLeague(CreateLeagueDraft, {now}) -> CreateLeagueErrors (name/season required after trim and <= 100 chars, start date required and not before today by calendar day; LeagueFieldCode {required, tooLong, startDatePast}); leagueStartInstant(day) = that day at 18:00 local (Q-04, sent as UTC ISO)
+validators/team_validators.dart - TeamFieldCode {required, tooLong, duplicate, invalidUrl} (S27); validateTeamName(value) (trimmed, required, <= maxTeamNameLength = 100) and validateLogoUrl(value) (blank is valid, else an absolute http or https URI with a host); both return the code or null, duplicate is set by the server conflict, not here
+validators/auth_validators.dart - AuthFieldError {emailRequired, emailInvalid, passwordRequired, currentPasswordRequired, passwordTooShort, confirmRequired, passwordsMismatch} and AuthValidators: email (zod email() rule), loginPassword (required, no min length, decision 0005), currentPassword (required, S16), password (register: required, then min 8), confirmPassword(password, confirm) (required, then equal); typed errors, pages map them to l10n
+schedule/match_pair.dart - MatchPair {homeTeamId, awayTeamId}: immutable value object (S30)
+schedule/round_robin.dart - generateDoubleRoundRobin, generateSingleRoundRobin (S30): circle method with a bye for odd counts, home/away flip by round parity, second leg swapped (legacy RULE-SCHEDULE); ArgumentError with the legacy messages
+schedule/schedule_dates.dart - assignScheduledDates(matchCount, {startDate, required now}) (S30): UTC instants at 18:00 UTC, +7 days per match; future start = its UTC day, past start = next same UTC weekday (today allowed), no start = next Saturday (legacy RULE-DATES, Q-04)
+schedule/schedule_window.dart - ScheduleWindow (S83): start/end day, playing weekdays, first match time, slot minutes; validateScheduleWindow -> sealed ScheduleWindowError (no weekdays, end before start, no candidate days, slot does not fit, too many matches with playing-day counts); planScheduleWindow -> ScheduleWindowPlan (dayCount, peak maxPerDay); assignMatchDates spreads the S30 order over playing days, local wall-clock times (Q-04 in UTC is replaced here)
+schedule/schedule_options_window.dart - scheduleWindowOf(ScheduleOptions) (S84): the S83 window of the owner's options; pure
+scoring/set_rules.dart - SetErrorCode (equalScores, belowTarget, leadTooSmall, deuceMustBeTwo, gap, bothRequired, afterFinished); validateSet(home, away, {isFifthSet}) -> SetErrorCode? (null = valid; 25 points, 15 in set 5, 2-point lead, deuce rule) (S34, legacy RULE-SETS)
+scoring/set_draft.dart - SetDraft {home, away} (int?, null = empty field); fromText and parseScore (legacy parseInt: surrounding spaces, leading integer) (S34)
+scoring/autofill.dart - autofill(SetDraft, setIndex) -> SetDraft: the empty side of a set with one side typed (target 25, 15 in set 5; typed >= target unchanged, < target-1 gets target, else typed + 2 capped at 99); maxSetScore = 99 (S36, legacy DLG-ADD-RESULT)
+scoring/match_validation.dart - validateMatch(List<SetDraft>) -> MatchValidation {setErrors (first error per set index), formError (MatchFormError: tooFewSets, notFinished, countMismatch; only when there are no set errors), homeWins, awayWins, isValid} (S34, gaps, half-filled sets, afterFinished)
+scoring/match_points.dart - isValidFinalScore(home, away) (3:0 to 0:3, RULE-SCORE); matchPoints({setsWon, setsLost}) (RULE-POINTS, ArgumentError with the legacy messages) (S34)
+standings/standing_row.dart - StandingRow {teamId, teamName, played, wins, losses, points, setsWon, setsLost} (S38): setRatio (infinity when no set lost and some won, 0 when no sets, else the quotient), value equality, toString; no rank field (the rank is the position in the sorted list)
+standings/compute_standings.dart - computeStandings(teams, matches) (S38, RULE-POINTS, API-STANDINGS without the view): FINISHED matches with both scores only, every team gets a row (left join), rows in team order; a side with an unknown team id gets no row; counted matches with an invalid final score are skipped and passed to the optional onInvalid callback (never thrown)
+standings/sort_standings.dart - sortStandings(rows) (S38, RULE-SORT): points desc, setRatio desc, name asc case-insensitive (plain code-unit compare, Q-13); stable, returns a new list
+match_display_status.dart - MatchDisplayStatus {scheduled, live, finished} and matchDisplayStatus(Match) (S86): FINISHED wins, SCHEDULED with startedAt is live; pure
+match_public_url.dart - matchPublicUrl(siteUrl, matchId) (S88): `<siteUrl>/matches/<id>` via Routes.matchPath, trailing slashes trimmed; siteBaseUrl(siteUrl) (S86, shared trim); imports router/routes.dart (constants only), the one exception to the domain import rule
+match_qr_payload.dart - matchQrPayloadV1(MatchDetail) (S44, renamed S86, no longer shown): compact JSON, legacy key order, golden test kept; matchQrPayloadV2(siteUrl, matchId, token) (S86): `<siteUrl>/referee/<id>#t=<token>&v=2`, token base64url only else ArgumentError; refereeLinkPath constant
+match_visibility.dart - canView(LeagueInfo, viewerId) (public league, or the owner) and isOwner(LeagueInfo, viewerId) (S42): a signed-out viewer (null) is never the owner; a private league for others is NotFound in the service, never Forbidden
+result_policy.dart - kAllowResultOverwrite = true (decision 0002, Q-05 option b; S69 flips it to false in v0.8.0); the default of MatchService.submitResult reads it (S35)
+build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
+```
 
 ## Who calls whom
 
-Controllers -> domain. Domain imports only `dart:*` and `lib/models/`. Nothing in domain imports `package:flutter` or `package:supabase_flutter`.
+Controllers -> domain. Domain imports only `dart:*`, `lib/models/` and sibling domain files. `Result` and `AppError` are the shared vocabulary; services and controllers import them from here. `league_rules.dart` depends on `lib/models/league.dart` and `feature_flags.dart`. Nothing in domain imports `package:flutter` or `package:supabase_flutter`.
 
 ## Invariants
 

@@ -13,9 +13,868 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'GameGrid';
 
   @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginEmail => 'Email';
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginSubmit => 'Sign in';
+
+  @override
+  String get loginInvalidCredentials => 'Invalid email or password';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get loginNoAccount => 'No account? Sign up';
+
+  @override
+  String get validationEmailInvalid => 'Invalid email format';
+
+  @override
   String get placeholderWelcome => 'League admin for amateur volleyball';
 
   @override
   String get placeholderNotConfigured =>
       'Supabase is not configured. Pass SUPABASE_URL and SUPABASE_ANON_KEY with --dart-define.';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonSaving => 'Saving...';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonLoading => 'Loading...';
+
+  @override
+  String commonRequired(String field) {
+    return '$field is required';
+  }
+
+  @override
+  String get commonLanguage => 'Language';
+
+  @override
+  String get routerPlaceholderBody => 'This screen is not built yet.';
+
+  @override
+  String get notFoundTitle => 'Page not found';
+
+  @override
+  String get notFoundBody => 'The page you are looking for does not exist.';
+
+  @override
+  String get notFoundGoHome => 'Go to home page';
+
+  @override
+  String get errorUnauthenticated =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorForbidden => 'You do not have access to this.';
+
+  @override
+  String get errorNotFound => 'Not found.';
+
+  @override
+  String get errorNetwork =>
+      'Connection error. Check your internet connection.';
+
+  @override
+  String get offlineBanner => 'You are offline. Showing the last loaded data.';
+
+  @override
+  String get errorUnknown => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorConflict =>
+      'This change conflicts with the current data. Refresh and try again.';
+
+  @override
+  String get conflictArchivePlanned =>
+      'Cannot archive a PLANNED league. Use delete instead.';
+
+  @override
+  String get conflictDeleteStarted =>
+      'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.';
+
+  @override
+  String get conflictTeamsFrozen => 'Teams are frozen. League has started.';
+
+  @override
+  String get conflictNotEnoughTeams => 'At least 4 teams are required.';
+
+  @override
+  String get conflictTooManyTeams => 'At most 30 teams are supported.';
+
+  @override
+  String get conflictScheduleStarted =>
+      'Cannot regenerate schedule: league has finished matches.';
+
+  @override
+  String get errorValidation =>
+      'Some of the data is invalid. Check the form and try again.';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonCannotUndo => 'This operation cannot be undone.';
+
+  @override
+  String get appLogoSemantics => 'GameGrid logo';
+
+  @override
+  String get teamAvatarSemantics => 'Team logo';
+
+  @override
+  String versionFooterSemantics(String version, String env) {
+    return 'Build $version, environment $env';
+  }
+
+  @override
+  String get registerTitle => 'Create account';
+
+  @override
+  String get registerConfirmPassword => 'Confirm password';
+
+  @override
+  String get registerSubmit => 'Sign up';
+
+  @override
+  String registerCheckInbox(String email) {
+    return 'We sent a verification email to $email. Click the link to activate your account.';
+  }
+
+  @override
+  String get registerGoToSignIn => 'Go to sign in';
+
+  @override
+  String get registerEmailExists =>
+      'A user with this email address already exists';
+
+  @override
+  String get validationPasswordMin => 'Password must be at least 8 characters';
+
+  @override
+  String get validationPasswordsMismatch => 'Passwords do not match';
+
+  @override
+  String get resetTitle => 'Reset password';
+
+  @override
+  String get resetSubmit => 'Send reset link';
+
+  @override
+  String get resetSent =>
+      'If an account with that email exists, we\'ve sent a password reset link. The link will be active for 1 hour.';
+
+  @override
+  String get resetBackToSignIn => 'Back to sign in';
+
+  @override
+  String get updatePasswordTitle => 'Set a new password';
+
+  @override
+  String get updatePasswordNew => 'New password';
+
+  @override
+  String get updatePasswordSubmit => 'Update password';
+
+  @override
+  String get updatePasswordDone => 'Password successfully updated';
+
+  @override
+  String get updatePasswordExpired =>
+      'Reset link has expired or is invalid. Please request a new password reset.';
+
+  @override
+  String get authCallbackFailed =>
+      'This link is invalid or has expired. Try signing in, or request a new link.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileAccountInfo => 'Account information';
+
+  @override
+  String get profileUserId => 'User ID';
+
+  @override
+  String get profileChangePassword => 'Change password';
+
+  @override
+  String get profileCurrentPassword => 'Current password';
+
+  @override
+  String get profilePasswordChangedLogout =>
+      'After changing your password, you will be logged out.';
+
+  @override
+  String get profilePasswordChanged => 'Password changed successfully!';
+
+  @override
+  String get profileCurrentPasswordWrong => 'Current password is incorrect';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languagePolish => 'Polski';
+
+  @override
+  String get landingTagline =>
+      'The easiest way to manage your volleyball league.';
+
+  @override
+  String get landingGetStarted => 'Get Started';
+
+  @override
+  String get backButtonTooltip => 'Back';
+
+  @override
+  String get topBarSignIn => 'Sign In';
+
+  @override
+  String get topBarSignUp => 'Sign Up';
+
+  @override
+  String get userMenuAccount => 'My Account';
+
+  @override
+  String get userMenuLogout => 'Logout';
+
+  @override
+  String get userMenuLoggingOut => 'Logging out...';
+
+  @override
+  String get dashboardTitle => 'Dashboard';
+
+  @override
+  String get dashboardCreateLeague => 'Create New League';
+
+  @override
+  String dashboardPlanned(int count) {
+    return 'Planned Leagues ($count)';
+  }
+
+  @override
+  String dashboardActive(int count) {
+    return 'Active Leagues ($count)';
+  }
+
+  @override
+  String dashboardFinished(int count) {
+    return 'Finished Leagues ($count)';
+  }
+
+  @override
+  String dashboardStarts(String date) {
+    return 'Starts: $date';
+  }
+
+  @override
+  String get dashboardEmptyTitle => 'No leagues yet';
+
+  @override
+  String get dashboardEmptyBody =>
+      'Create your first volleyball league. You will be able to add teams, generate schedules and track standings.';
+
+  @override
+  String get dashboardEmptyCta => 'Create Your First League';
+
+  @override
+  String get statusPlanned => 'PLANNED';
+
+  @override
+  String get statusStarted => 'STARTED';
+
+  @override
+  String get statusFinished => 'FINISHED';
+
+  @override
+  String get createLeagueTitle => 'Create New League';
+
+  @override
+  String get createLeagueDescription =>
+      'Enter the details of your volleyball league. You can add teams after creating it.';
+
+  @override
+  String get createLeagueName => 'League Name';
+
+  @override
+  String get createLeagueSeason => 'Season Name';
+
+  @override
+  String get createLeagueStartDate => 'Start Date';
+
+  @override
+  String get createLeaguePublic => 'Public League';
+
+  @override
+  String get createLeaguePublicHint =>
+      'Public leagues can be viewed by anyone. Private leagues are only visible to you.';
+
+  @override
+  String get createLeagueSubmit => 'Create League';
+
+  @override
+  String get createLeagueSuccess => 'League created';
+
+  @override
+  String get validationStartDatePast => 'Start date cannot be in the past';
+
+  @override
+  String validationMaxLength100(String field) {
+    return '$field cannot exceed 100 characters';
+  }
+
+  @override
+  String get leagueTitle => 'League';
+
+  @override
+  String get leagueTabTeams => 'Teams';
+
+  @override
+  String get leagueTabSchedule => 'Schedule';
+
+  @override
+  String get leagueTabStandings => 'Standings';
+
+  @override
+  String get leagueNotFound => 'League not found.';
+
+  @override
+  String get leagueBackToDashboard => 'Back to dashboard';
+
+  @override
+  String leagueCreated(String date) {
+    return 'Created: $date';
+  }
+
+  @override
+  String leagueStartDate(String date) {
+    return 'Start Date: $date';
+  }
+
+  @override
+  String leagueFinished(String date) {
+    return 'Finished: $date';
+  }
+
+  @override
+  String get deleteLeagueTitle => 'Delete league';
+
+  @override
+  String deleteLeagueQuestion(String name) {
+    return 'Are you sure you want to delete league \"$name\"?';
+  }
+
+  @override
+  String get deleteLeagueWarning =>
+      'All associated data (teams, matches, results) will be permanently deleted.';
+
+  @override
+  String deleteLeagueDone(String name) {
+    return 'League \"$name\" deleted successfully';
+  }
+
+  @override
+  String get deleteLeagueFailed => 'Delete Failed';
+
+  @override
+  String get archiveLeagueTitle => 'Archive League';
+
+  @override
+  String get archiveLeagueBody =>
+      'Archiving hides the league from your dashboard but keeps all teams, matches and results.';
+
+  @override
+  String archiveLeagueDone(String name) {
+    return 'League \"$name\" archived';
+  }
+
+  @override
+  String get commonArchive => 'Archive';
+
+  @override
+  String get teamsAdd => 'Add team';
+
+  @override
+  String get teamsEmpty => 'No teams. Add the first team to start.';
+
+  @override
+  String get teamDialogAddTitle => 'Add new team';
+
+  @override
+  String get teamDialogEditTitle => 'Edit team';
+
+  @override
+  String get teamName => 'Team Name';
+
+  @override
+  String get teamLogoUrl => 'Logo (URL)';
+
+  @override
+  String get teamNameRequired => 'Team name is required';
+
+  @override
+  String get teamNameTooLong => 'Team name cannot exceed 100 characters';
+
+  @override
+  String get teamAlreadyExists => 'Team already exists';
+
+  @override
+  String get teamAdded => 'Team added successfully!';
+
+  @override
+  String get teamUpdated => 'Team updated successfully!';
+
+  @override
+  String get validationLogoUrl => 'Logo must be a valid URL';
+
+  @override
+  String get teamDeleteTitle => 'Delete team';
+
+  @override
+  String teamDeleteQuestion(String name) {
+    return 'Are you sure you want to delete team \"$name\"?';
+  }
+
+  @override
+  String get teamDeleteNote => 'The team will be permanently deleted.';
+
+  @override
+  String get teamDeleted => 'Team deleted successfully!';
+
+  @override
+  String get scheduleGenerate => 'Generate schedule';
+
+  @override
+  String get scheduleGenerating => 'Generating...';
+
+  @override
+  String scheduleMinTeams(int count) {
+    return 'At least 4 teams are required (currently: $count/4 teams).';
+  }
+
+  @override
+  String scheduleGenerated(int count) {
+    return 'Schedule generated! ($count matches)';
+  }
+
+  @override
+  String get scheduleInfoTitle => 'Circle method';
+
+  @override
+  String get scheduleInfoBody =>
+      'Each team plays every other team twice (home and away). Teams rotate in a circle so home/away is balanced across rounds.';
+
+  @override
+  String get scheduleEmpty =>
+      'Schedule will be available after generating the match calendar.';
+
+  @override
+  String get scheduleDateFrom => 'Date from';
+
+  @override
+  String get scheduleDateTo => 'Date to';
+
+  @override
+  String get scheduleNoMatchesInRange =>
+      'No matches in the selected date range. Change the filters to display the schedule.';
+
+  @override
+  String get matchPlanned => 'Planned';
+
+  @override
+  String get matchFinished => 'Finished';
+
+  @override
+  String get matchVs => 'vs';
+
+  @override
+  String matchTitle(String home, String away) {
+    return 'Match: $home vs $away';
+  }
+
+  @override
+  String get matchStatusScheduled => 'SCHEDULED';
+
+  @override
+  String get matchStatusFinished => 'FINISHED';
+
+  @override
+  String matchLeagueLink(String league, String season) {
+    return '$league - $season';
+  }
+
+  @override
+  String get matchQrSpectatorLabel => 'QR code to follow the match';
+
+  @override
+  String get matchQrSpectatorCaption => 'Follow the score';
+
+  @override
+  String matchScoreLabel(String home, String away) {
+    return '$home to $away';
+  }
+
+  @override
+  String get scheduleOptionsTitle => 'Schedule options';
+
+  @override
+  String get scheduleStartDate => 'Start date';
+
+  @override
+  String get scheduleEndDate => 'End date (optional)';
+
+  @override
+  String get scheduleEndDateOpen => 'No end date (open)';
+
+  @override
+  String get scheduleEndDateClear => 'Clear end date';
+
+  @override
+  String get scheduleWeekdays => 'Playing days';
+
+  @override
+  String get scheduleFirstMatchTime => 'First match time';
+
+  @override
+  String get scheduleSlotMinutes => 'Minutes between matches';
+
+  @override
+  String scheduleSlotOption(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String scheduleWindowPreview(
+    int matches,
+    int days,
+    int perDay,
+    String first,
+    String last,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      matches,
+      locale: localeName,
+      other: '$matches matches',
+      one: '1 match',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0 on $_temp1, up to $perDay per day, $first - $last';
+  }
+
+  @override
+  String get scheduleWindowNoWeekdays => 'Select at least one playing day.';
+
+  @override
+  String get scheduleWindowEndBeforeStart =>
+      'The end date is before the start date.';
+
+  @override
+  String get scheduleWindowNoCandidateDays =>
+      'None of the selected playing days falls within these dates.';
+
+  @override
+  String get scheduleWindowSlotDoesNotFit =>
+      'The first match is too late for one match to fit on a day.';
+
+  @override
+  String scheduleWindowTooManyMatches(
+    int maxPerDay,
+    int requiredPerDay,
+    int minDays,
+    int windowDays,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      maxPerDay,
+      locale: localeName,
+      other: 'up to $maxPerDay matches fit',
+      one: 'up to 1 match fits',
+    );
+    return 'Not enough room: $_temp0 per day, but $requiredPerDay are needed. At least $minDays playing days are needed; this window has $windowDays.';
+  }
+
+  @override
+  String get scheduleWindowStartInPast =>
+      'The start date cannot be in the past.';
+
+  @override
+  String get conflictScheduleWindowInvalid =>
+      'The schedule window cannot hold all matches.';
+
+  @override
+  String get conflictResultAlreadySubmitted =>
+      'This match already has a final result and cannot be changed.';
+
+  @override
+  String get setErrorEqual => 'Scores must be different.';
+
+  @override
+  String setErrorBelowTarget(int target) {
+    return 'Winner must score at least $target points.';
+  }
+
+  @override
+  String get setErrorLead => 'Winner must have at least a 2-point lead.';
+
+  @override
+  String setErrorDeuce(int limit) {
+    return 'When the winning score is above $limit, the point difference must be exactly 2.';
+  }
+
+  @override
+  String get setErrorGap => 'Sets must be filled sequentially without gaps.';
+
+  @override
+  String get setErrorBothRequired => 'Both scores must be filled.';
+
+  @override
+  String get setErrorAfterFinished =>
+      'No score should be entered after the match is finished.';
+
+  @override
+  String get matchErrorTooFew => 'At least 3 sets must be filled.';
+
+  @override
+  String get matchErrorNotFinished =>
+      'The match is not finished yet. One team must win 3 sets.';
+
+  @override
+  String get matchErrorCount =>
+      'The number of sets won does not match the number of sets played.';
+
+  @override
+  String get resultDialogTitle => 'Add match result';
+
+  @override
+  String resultSet(int n) {
+    return 'Set $n';
+  }
+
+  @override
+  String resultSetsEntered(int count) {
+    return '$count of 5 sets entered';
+  }
+
+  @override
+  String get resultScores => 'Set Scores';
+
+  @override
+  String get resultSaved => 'Match result saved successfully!';
+
+  @override
+  String resultClearSet(int n) {
+    return 'Clear set $n';
+  }
+
+  @override
+  String resultSetHomeScore(int n) {
+    return 'Set $n home score';
+  }
+
+  @override
+  String resultSetAwayScore(int n) {
+    return 'Set $n away score';
+  }
+
+  @override
+  String get resultActionAdd => 'Add result';
+
+  @override
+  String get resultActionEdit => 'Edit result';
+
+  @override
+  String get resultLockedHint => 'Clear a set to edit';
+
+  @override
+  String get resultModeSets => 'Set by set';
+
+  @override
+  String get resultModeFinal => 'Final score only';
+
+  @override
+  String get resultModeLocked =>
+      'This match has set scores; edit them set by set.';
+
+  @override
+  String get resultFinalScoreHint => 'Choose the final score.';
+
+  @override
+  String get standingsRank => '#';
+
+  @override
+  String get standingsRankFull => 'Position';
+
+  @override
+  String get standingsTeam => 'Team';
+
+  @override
+  String get standingsPlayed => 'M';
+
+  @override
+  String get standingsPlayedFull => 'Matches';
+
+  @override
+  String get standingsWins => 'W';
+
+  @override
+  String get standingsWinsFull => 'Wins';
+
+  @override
+  String get standingsLosses => 'L';
+
+  @override
+  String get standingsLossesFull => 'Losses';
+
+  @override
+  String get standingsPoints => 'Pts';
+
+  @override
+  String get standingsPointsFull => 'Points';
+
+  @override
+  String get standingsSetsWon => 'SW';
+
+  @override
+  String get standingsSetsWonFull => 'Sets won';
+
+  @override
+  String get standingsSetsLost => 'SL';
+
+  @override
+  String get standingsSetsLostFull => 'Sets lost';
+
+  @override
+  String standingsLoaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Standings loaded. $count teams displayed.',
+      one: 'Standings loaded. 1 team displayed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get standingsEmpty => 'No standings data available';
+
+  @override
+  String standingsSkippedNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results were ignored because their scores are not valid.',
+      one: 'One result was ignored because its score is not valid.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get publicLeagueOpenAdmin => 'Open in admin';
+
+  @override
+  String get publicLeagueReadOnly => 'Read-only view';
+
+  @override
+  String get leagueVisibilityPublic => 'Public';
+
+  @override
+  String get leagueVisibilityPrivate => 'Private';
+
+  @override
+  String get leagueVisibilityToggleLabel =>
+      'Public league (visible to everyone)';
+
+  @override
+  String get leagueVisibilityToggleHint =>
+      'Anyone with the link can see standings, schedule and matches.';
+
+  @override
+  String get leagueVisibilityMadePublic => 'League is now public.';
+
+  @override
+  String get leagueVisibilityMadePrivate => 'League is now private.';
+
+  @override
+  String get leagueVisibilityConfirmTitle => 'Make this league public?';
+
+  @override
+  String get leagueVisibilityConfirmBody =>
+      'Anyone with the link will be able to see the league, its standings, schedule and matches.';
+
+  @override
+  String get conflictMatchAlreadyStarted => 'This match has already started.';
+
+  @override
+  String get conflictMatchNotStarted => 'This match is not live.';
+
+  @override
+  String get conflictMatchFinished => 'This match has already finished.';
+
+  @override
+  String get matchRefereeQrLabel => 'QR code for the referee (VolleyRef)';
+
+  @override
+  String get matchRefereeQrShow => 'Show referee QR';
+
+  @override
+  String matchRefereeQrExpires(String time) {
+    return 'The code expires at $time';
+  }
+
+  @override
+  String get matchRefereeQrStarted =>
+      'The match has started, the referee code is no longer needed';
+
+  @override
+  String get matchStatusLive => 'Live';
+
+  @override
+  String matchLiveSet(int number) {
+    return 'Set $number';
+  }
+
+  @override
+  String get matchLiveRefereeAssigned => 'Referee assigned';
+
+  @override
+  String get matchStatsAvailable => 'Statistics available';
+
+  @override
+  String get matchAbortLive => 'Cancel live match';
+
+  @override
+  String get matchAbortLiveConfirm =>
+      'Return this match to scheduled? Live data is removed.';
 }

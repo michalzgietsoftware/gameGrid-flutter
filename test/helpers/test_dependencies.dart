@@ -1,0 +1,65 @@
+import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/controllers/session_controller.dart';
+import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/services/preferences_service.dart';
+
+import '../fakes/fake_auth_service.dart';
+import '../fakes/fake_match_live_service.dart';
+import '../fakes/fake_league_service.dart';
+import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_match_service.dart';
+import '../fakes/fake_schedule_service.dart';
+import '../fakes/fake_team_service.dart';
+
+/// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
+/// [FakeLeagueService], [FakeTeamService], [FakeScheduleService], [FakeMatchService] and
+/// [FakeMatchLiveService] (pass them to inspect or preload).
+AppDependencies fakeDependencies({
+  required PreferencesService preferences,
+  required FeatureFlags flags,
+  required BuildInfo buildInfo,
+  FakeLeagueService? leagues,
+  FakeTeamService? teams,
+  FakeScheduleService? schedule,
+  FakeMatchService? matches,
+  FakeMatchLiveService? matchLive,
+  String siteUrl = '',
+}) {
+  final auth = FakeAuthService();
+  return AppDependencies(
+    preferences: preferences,
+    siteUrl: siteUrl,
+    flags: flags,
+    buildInfo: buildInfo,
+    auth: auth,
+    session: SessionController(auth),
+    leagues: leagues ?? FakeLeagueService(),
+    teams: teams ?? FakeTeamService(),
+    schedule: schedule ?? FakeScheduleService(),
+    matches: matches ?? FakeMatchService(),
+    matchLive: matchLive ?? FakeMatchLiveService(),
+  );
+}
+
+/// Dependencies for widget tests that mount the whole app tree (as `main.dart` does).
+AppDependencies testAppDependencies({
+  String version = 'v0.1.2',
+  String envName = 'local',
+  FakeLeagueService? leagues,
+  FakeTeamService? teams,
+  FakeScheduleService? schedule,
+  FakeMatchService? matches,
+  FakeMatchLiveService? matchLive,
+  String siteUrl = '',
+}) => fakeDependencies(
+  preferences: FakePreferencesService(),
+  siteUrl: siteUrl,
+  flags: const FeatureFlags.allOn(),
+  buildInfo: BuildInfo(version: version, envName: envName),
+  leagues: leagues,
+  teams: teams,
+  schedule: schedule,
+  matches: matches,
+  matchLive: matchLive,
+);

@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+
+import '../../app_dependencies.dart';
+import '../../components/app_scaffold.dart';
+import '../../components/breakpoints.dart';
+import '../../controllers/change_password_controller.dart';
+import '../../controllers/locale_controller.dart';
+import '../../design/tokens.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'account_section.dart';
+import 'change_password_form.dart';
+import 'language_section.dart';
+
+/// One section of the profile page: its navigation entry and its content.
+class _SectionEntry {
+  const _SectionEntry({
+    required this.icon,
+    required this.label,
+    required this.child,
+  });
+
+  final IconData icon;
+  final String label;
+  final Widget child;
+}
+
+/// Profile page (S16, SCR-PROFILE): account information, change password and the language choice.
+///
+/// Wide screens show the sections in a side navigation rail, one at a time. Narrow screens stack
+/// them. [localeController] is null when no language choice is wired; the language section is then
+/// left out. The change password state lives here, so it survives a switch between sections.
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key, this.localeController});
+
+  final LocaleController? localeController;
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  bool _initialised = false;
+  late ChangePasswordController _password;
+  int _selected = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialised) return;
+    _initialised = true;
+    _password = ChangePasswordController(Dependencies.of(context).auth);
+  }
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final session = Dependencies.of(context).session;
+    final localeController = widget.localeController;
+    final sections = [
+      _SectionEntry(
+        icon: Icons.person_outline,
+        label: l10n.profileAccountInfo,
+        child: AccountSection(session: session),
+      ),
+      _SectionEntry(
+        icon: Icons.lock_outline,
+        label: l10n.profileChangePassword,
+        child: ChangePasswordForm(controller: _password),
+      ),
+      if (localeController != null)
+        _SectionEntry(
+          icon: Icons.language,
+          label: l10n.commonLanguage,
+          child: LanguageSection(controller: localeController),
+        ),
+    ];
+    return AppScaffold(
+      title: l10n.profileTitle,
+      body: isWide(context) ? _wide(sections) : _narrow(sections),
+    );
+  }
+
+  Widget _wide(List<_SectionEntry> sections) {
+    final selected = _selected.clamp(0, sections.length - 1);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NavigationRail(
+          selectedIndex: selected,
+          labelType: NavigationRailLabelType.all,
+          onDestinationSelected: (index) => setState(() => _selected = index),
+          destinations: [
+            for (final section in sections)
+              NavigationRailDestination(
+                icon: Icon(section.icon),
+                label: Text(section.label),
+              ),
+          ],
+        ),
+        const VerticalDivider(width: AppSpacing.lg),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: sections[selected].child,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _narrow(List<_SectionEntry> sections) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final section in sections) ...[
+            section.child,
+            const SizedBox(height: AppSpacing.xl),
+          ],
+        ],
+      ),
+    );
+  }
+}

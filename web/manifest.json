@@ -1,11 +1,11 @@
 {
-    "name": "game_grid",
-    "short_name": "game_grid",
+    "name": "GameGrid",
+    "short_name": "GameGrid",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#ECEFF4",
+    "theme_color": "#0B5FC9",
+    "description": "GameGrid: league admin app for amateur volleyball leagues.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

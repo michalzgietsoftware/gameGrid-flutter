@@ -1,0 +1,116 @@
+import 'app_dependencies.dart';
+import 'controllers/connectivity_controller.dart';
+import 'controllers/locale_controller.dart';
+import 'controllers/session_controller.dart';
+import 'domain/app_env.dart';
+import 'domain/build_info.dart';
+import 'domain/feature_flags.dart';
+import 'services/app_config.dart';
+import 'services/supabase/supabase_connectivity_probe.dart';
+import 'services/preferences_service.dart';
+import 'services/supabase/supabase_auth_service.dart';
+import 'services/supabase/supabase_league_service.dart';
+import 'services/supabase/supabase_match_live_service.dart';
+import 'services/supabase/supabase_match_service.dart';
+import 'services/supabase/supabase_schedule_service.dart';
+import 'services/supabase/supabase_team_service.dart';
+import 'services/supabase_provider.dart';
+
+/// Everything `main()` hands to the widget tree, built by [bootstrapApp].
+class AppBootstrap {
+  const AppBootstrap({
+    required this.config,
+    required this.dependencies,
+    required this.localeController,
+    required this.supabase,
+    required this.enableDevGallery,
+  });
+
+  final AppConfig config;
+
+  /// Services and flags, exposed to the tree through `Dependencies`.
+  final AppDependencies dependencies;
+
+  /// Already loaded with the persisted language override.
+  final LocaleController localeController;
+
+  /// Null while the configuration is invalid (Supabase is then not initialised).
+  final SupabaseProvider? supabase;
+
+  /// Whether `/dev/gallery` is registered (see [isDevGalleryEnabled]).
+  final bool enableDevGallery;
+}
+
+/// The dev gallery exists only in the `local` environment (S79).
+bool isDevGalleryEnabled(AppConfig config) => config.env == AppEnv.local;
+
+/// Initialises Supabase from a validated config. Tests pass a fake.
+typedef SupabaseInitializer = Future<SupabaseProvider> Function(
+  AppConfig config,
+);
+
+/// Builds the app's dependencies and loads the stored locale. Pure wiring, no widgets.
+///
+/// Supabase is initialised only when [config] validates; otherwise the app shows
+/// `ConfigErrorPage`. Feature flags follow `config.env` (unknown or missing: all off).
+Future<AppBootstrap> bootstrapApp({
+  required AppConfig config,
+  required PreferencesService preferences,
+  SupabaseInitializer initializeSupabase = SupabaseProvider.initialize,
+}) async {
+  final supabase = config.validate().isEmpty
+      ? await initializeSupabase(config)
+      : null;
+  final localeController = LocaleController(preferences);
+  await localeController.load();
+  // Without Supabase the provider is never read: the auth service then reports no session.
+  final provider = supabase ?? SupabaseProvider();
+  final auth = SupabaseAuthService(provider: provider, siteUrl: config.siteUrl);
+  final session = SessionController(auth);
+  // The league service reads the owner through the auth service and the client on every call.
+  final leagues = SupabaseLeagueService(
+    provider: provider,
+    currentUserId: () => auth.currentUser?.id,
+  );
+  final teams = SupabaseTeamService(provider: provider);
+  final schedule = SupabaseScheduleService(provider: provider);
+  final matches = SupabaseMatchService(
+    provider: provider,
+    currentUserId: () => auth.currentUser?.id,
+  );
+  final matchLive = SupabaseMatchLiveService(provider: provider);
+  // A service's Unauthenticated ends the session once (S52).
+  provider.onUnauthenticated = session.expire;
+  final connectivity = ConnectivityController(
+    SupabaseConnectivityProbe(
+      supabaseUrl: config.supabaseUrl,
+      anonKey: config.supabaseAnonKey,
+    ),
+  );
+  // A request that failed with Network triggers a probe at once (S52).
+  provider.onNetworkFailure = connectivity.onNetworkFailure;
+  if (supabase != null) {
+    session.start();
+    connectivity.start();
+  }
+  return AppBootstrap(
+    config: config,
+    dependencies: AppDependencies(
+      preferences: preferences,
+      siteUrl: config.siteUrl,
+      flags: FeatureFlags.forEnv(config.env),
+      buildInfo: BuildInfo(version: config.appVersion, envName: config.envName),
+      auth: auth,
+      session: session,
+      leagues: leagues,
+      teams: teams,
+      schedule: schedule,
+      matches: matches,
+      matchLive: matchLive,
+      connectivity: connectivity,
+    ),
+    localeController: localeController,
+    supabase: supabase,
+    enableDevGallery: isDevGalleryEnabled(config),
+  );
+}

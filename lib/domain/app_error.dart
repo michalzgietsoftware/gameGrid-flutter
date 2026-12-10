@@ -1,0 +1,113 @@
+/// Typed failure vocabulary shared by services, controllers and pages.
+///
+/// Services translate Supabase errors into these (see `lib/services/error_mapper.dart`).
+/// Pages switch on the sealed hierarchy and show localized text; they never show raw server messages.
+sealed class AppError {
+  const AppError();
+}
+
+/// No valid session, or the auth server rejected the credentials.
+final class Unauthenticated extends AppError {
+  const Unauthenticated();
+}
+
+/// The session is valid but the action is not allowed (RLS rejection or insufficient privileges).
+final class Forbidden extends AppError {
+  const Forbidden();
+}
+
+/// The row does not exist or is not visible to the caller.
+final class NotFound extends AppError {
+  const NotFound();
+}
+
+/// The request clashes with the current state or data; [kind] says which rule was hit.
+final class Conflict extends AppError {
+  const Conflict(this.kind);
+
+  final ConflictKind kind;
+}
+
+/// The input was rejected. [fieldErrors] maps a field name to a message; [message] is a general message, or null.
+final class Validation extends AppError {
+  const Validation(this.fieldErrors, this.message);
+
+  final Map<String, String> fieldErrors;
+  final String? message;
+}
+
+/// The request never got a usable response (no connection, timeout).
+final class Network extends AppError {
+  const Network();
+}
+
+/// Anything the mapper does not recognise. [cause] is kept for logging and debugging only.
+final class Unknown extends AppError {
+  const Unknown(this.cause);
+
+  final Object cause;
+}
+
+/// Business-rule conflicts the app distinguishes. Mirrors the legacy `errors.ts` classes.
+enum ConflictKind {
+  /// A team with the same name already exists in the league.
+  duplicateTeamName,
+
+  /// The league state (for example STARTED) does not allow changing teams.
+  leagueStateForbidsTeamChange,
+
+  /// The league state does not allow deleting it.
+  leagueStateForbidsDelete,
+
+  /// The league state does not allow archiving it.
+  leagueStateForbidsArchive,
+
+  /// Too few teams to generate a schedule (minimum 4).
+  notEnoughTeams,
+
+  /// Too many teams to generate a schedule (maximum 30).
+  tooManyTeams,
+
+  /// The schedule cannot be regenerated because matches have already started or finished.
+  scheduleAlreadyStarted,
+
+  /// The chosen schedule window (dates, playing days, first match, slot) cannot hold all matches (S84).
+  scheduleWindowInvalid,
+
+  /// The row changed since the client read it.
+  versionMismatch,
+
+  /// Sign-up with an email that already has an account (S13). Reported by the auth service only.
+  emailAlreadyRegistered,
+
+  /// The requested status change is not a valid transition.
+  invalidStatusTransition,
+
+  /// A rule enforced by a database trigger or function was violated; details are in the server message, which is never shown to users.
+  businessRuleViolation,
+
+  /// The match already has a final result and the policy forbids overwriting it (S35, decision 0002).
+  resultAlreadySubmitted,
+
+  /// The referee claim token is invalid, expired, revoked, used or for another match (S86). The app
+  /// never shows the reason: every cause gives the same value. GameGrid makes no claim call today.
+  claimInvalid,
+
+  /// Too many failed claims by one user on one match (S86, 5 in 10 minutes).
+  claimRateLimited,
+
+  /// Another user is already the active referee of the match (S86, one referee per match).
+  matchAlreadyHasReferee,
+
+  /// The match has already started (S86): an invite or a start was refused.
+  matchAlreadyStarted,
+
+  /// The match is not live (S86): a live-only action (push, submit, abort) was refused.
+  matchNotStarted,
+
+  /// The match is FINISHED (S86): no live write is possible any more.
+  matchFinished,
+
+  /// The statistics flag may only change while live or in the 24 hours after the finish (S86).
+  statsWindowClosed,
+}

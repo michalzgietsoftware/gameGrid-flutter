@@ -1,0 +1,124 @@
+# Netlify configuration. Hosting decision: docs/decisions/0001-... and 0012-...
+# Flutter Web is built in GitHub Actions (.github/workflows/build-web.yml) and only build/web is deployed
+# with the Netlify CLI. Secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID: TODO (see agent_docs/ci-cd.md).
+
+[build]
+  publish = "build/web"
+  # Edge functions directory: used by spec S68 (per-page meta for link previews), see the [[edge_functions]] blocks below.
+  edge_functions = "netlify/edge-functions"
+
+# ---- Static policy pages (spec S67, decision 0001): served before the SPA fallback, URLs unchanged
+# (status 200, no redirect). The files live in web/policies/ and are copied into build/web/.
+[[redirects]]
+  from = "/policies/volleyref"
+  to = "/policies/volleyref/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/volleyref/"
+  to = "/policies/volleyref/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/volleyref/pl"
+  to = "/policies/volleyref/pl/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/volleyref/pl/"
+  to = "/policies/volleyref/pl/index.html"
+  status = 200
+
+# ---- Referee link fallback (S86 A3, decision 0015): /referee/<match uuid>#t=<token>&v=2 is an App Link /
+# Universal Link for VolleyRef. Without the app the static page web/referee/index.html is shown. The URL
+# stays unchanged (status 200). It must stay BEFORE the SPA fallback below (Netlify applies the first match).
+[[redirects]]
+  from = "/referee/*"
+  to = "/referee/index.html"
+  status = 200
+
+# ---- SPA fallback: every other path is handled by go_router.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# ---- Edge function for link-preview meta (spec S68). Bots only; humans pass through untouched.
+# The paths are explicit: /referee/* and every other path never run this function. Requires the Netlify
+# site variables SUPABASE_URL and SUPABASE_ANON_KEY (anon key only; agent_docs/ci-cd.md, hitl-todo.md).
+[[edge_functions]]
+  path = "/matches/*"
+  function = "meta-injection"
+[[edge_functions]]
+  path = "/public/leagues/*"
+  function = "meta-injection"
+[[edge_functions]]
+  path = "/leagues/*"
+  function = "meta-injection"
+
+# ---- Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # CSP NOTE: report-only until the e2e smoke tests (S48) pass on the production build, then rename the key to
+    # Content-Security-Policy. Flutter Web needs: inline bootstrap script, wasm (CanvasKit), CanvasKit and fonts from
+    # gstatic unless self-hosted, and Supabase REST/Auth/Realtime. Replace https://*.supabase.co by the exact
+    # project host once SUPABASE_URL is known (TODO) and drop 'unsafe-inline' if the bootstrap is moved to a file.
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://www.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+# ---- Referee link (S86 A3): the token is in the URL fragment, so it never reaches a server. No referrer is sent
+# from this page (its store links and the volleyref:// open button leave the page). Overrides the /* value above.
+[[headers]]
+  for = "/referee/*"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+
+# ---- Link association files (S86 A3, decision 0015). Android and iOS fetch them without redirects. Both are
+# served as application/json; the Apple file has no extension, so its type is set explicitly.
+# Values marked TODO are owner-only (hitl-todo.md). Netlify does not rewrite these paths: static files win.
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+[[headers]]
+  for = "/.well-known/apple-app-site-association"
+  [headers.values]
+    Content-Type = "application/json"
+
+# ---- Caching: entry files are never cached so a deploy is picked up at once; unversioned
+# Flutter assets get a week with revalidation. Only content-hashed files may be `immutable`; Flutter web emits
+# main.dart.js, flutter_bootstrap.js and the icons under fixed names, so none of them is immutable (S53).
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/flutter_bootstrap.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/flutter_service_worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+[[headers]]
+  for = "/canvaskit/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+[[headers]]
+  for = "/main.dart.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

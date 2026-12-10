@@ -27,19 +27,35 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
+      # Skips with a notice while the secrets are TODO/unset (TODO: agent_docs/ci-cd.md checklist).
+      - name: Check Supabase secrets
+        id: cfg
+        run: |
+          ok=true
+          for v in "$SUPABASE_ACCESS_TOKEN" "$SUPABASE_DB_PASSWORD" "$SUPABASE_PROJECT_REF"; do
+            if [ -z "$v" ] || [ "$v" = "TODO" ]; then ok=false; fi
+          done
+          echo "configured=$ok" >> "$GITHUB_OUTPUT"
+          if [ "$ok" != "true" ]; then echo "::notice::SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD / SUPABASE_PROJECT_REF not set (TODO); production deploy skipped."; fi
+
       - uses: actions/checkout@v4
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
       - uses: supabase/setup-cli@v1
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
         with:
           version: latest
 
       - name: Link production project
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
 
       - name: Push migrations
-        run: supabase db push
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        run: supabase db push --remote
 
       - name: Deploy edge functions
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
         run: supabase functions deploy

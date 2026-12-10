@@ -1,0 +1,92 @@
+import 'package:flutter/widgets.dart';
+
+import 'controllers/connectivity_controller.dart';
+import 'controllers/session_controller.dart';
+import 'domain/build_info.dart';
+import 'domain/feature_flags.dart';
+import 'services/auth_service.dart';
+import 'services/league_service.dart';
+import 'services/match_live_service.dart';
+import 'services/match_service.dart';
+import 'services/preferences_service.dart';
+import 'services/schedule_service.dart';
+import 'services/team_service.dart';
+
+/// Every service the UI may reach, built once in `main.dart` and passed down.
+///
+/// Holds abstract service interfaces only, so tests substitute fakes. Feature specs add their
+/// service interfaces here. There is no service locator: nothing reads this from a global.
+class AppDependencies {
+  const AppDependencies({
+    required this.preferences,
+    required this.flags,
+    required this.buildInfo,
+    required this.auth,
+    required this.session,
+    required this.leagues,
+    required this.teams,
+    required this.schedule,
+    required this.matches,
+    required this.matchLive,
+    this.connectivity,
+    this.siteUrl = '',
+  });
+
+  /// Offline banner state and the reconnect hook (S52). Null in tests that do not start it.
+  final ConnectivityController? connectivity;
+
+  final PreferencesService preferences;
+
+  /// Public site URL (`SITE_URL`, empty when unset). The match page builds the spectator QR from it
+  /// (S88); empty means no spectator code.
+  final String siteUrl;
+
+  /// Sign-in, registration and password operations (see `AuthService`, S10).
+  final AuthService auth;
+
+  /// Who is signed in; started once by `bootstrapApp` when Supabase is configured.
+  final SessionController session;
+
+  /// League data for the signed-in owner (see `LeagueService`, S18).
+  final LeagueService leagues;
+
+  /// Team data for a league (see `TeamService`, S25).
+  final TeamService teams;
+
+  /// Schedule generation for a league (see `ScheduleService`, S31).
+  final ScheduleService schedule;
+
+  /// Match data for a league (see `MatchService`, S33).
+  final MatchService matches;
+
+  /// Live state and the owner's referee actions (see `MatchLiveService`, S86).
+  final MatchLiveService matchLive;
+
+  /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
+  final FeatureFlags flags;
+
+  /// Version and environment shown in the footer (see `BuildInfo`, S81).
+  final BuildInfo buildInfo;
+}
+
+/// Exposes [AppDependencies] to the widget tree. Read it with [Dependencies.of].
+class Dependencies extends InheritedWidget {
+  const Dependencies({
+    super.key,
+    required this.dependencies,
+    required super.child,
+  });
+
+  final AppDependencies dependencies;
+
+  /// The [AppDependencies] of the nearest [Dependencies] ancestor. Throws if there is none.
+  static AppDependencies of(BuildContext context) {
+    final result = context.dependOnInheritedWidgetOfExactType<Dependencies>();
+    assert(result != null, 'No Dependencies ancestor found in the widget tree');
+    return result!.dependencies;
+  }
+
+  @override
+  bool updateShouldNotify(Dependencies oldWidget) =>
+      dependencies != oldWidget.dependencies;
+}

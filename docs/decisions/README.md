@@ -1,0 +1,23 @@
+# Decision records
+
+One short file per owner decision. Specs cite these records; a spec states the decision in its own Design notes. All decisions below date from 2026-12-06 unless the record says otherwise.
+
+| # | Decision | Specs |
+|---|---|---|
+| 0001 | [Public pages hosting and SEO](0001-public-pages-hosting-and-seo.md) | S47, S67, S68 |
+| 0002 | [Match results overwrite policy (Q-05)](0002-results-overwrite-policy.md) | S35, S70, S69 |
+| 0003 | [Lifecycle UI and match detail pages ON everywhere](0003-feature-flags-default-on.md) | S08, S19, S50 |
+| 0004 | [Public league page is in scope](0004-public-league-page-in-scope.md) | S45 |
+| 0005 | [Login rules and unauthenticated redirects](0005-auth-login-and-redirects.md) | S11, S12, S13, S14, S15, S16 |
+| 0006 | [Optional extras: what is in, deferred or backlog](0006-optional-extras-scope.md) | S24, S29, S37, S41, S73 |
+| 0007 | [Q-06 / Q-07 closed by the squashed migrations](0007-security-gaps-closed-by-squashed-migrations.md) | S31, S38, S45, S49 |
+| 0008 | [Role set](0008-roles.md) | S54, S56, S63 |
+| 0009 | [Transactional email provider: NOT decided](0009-transactional-email-provider-open.md) | S60, Backlog |
+| 0010 | [Referee app identity: complete switch to Supabase Auth](0010-referee-app-identity-complete-switch.md) | S66, S75, S76, Backlog thread |
+| 0011 | [Release labels](0011-release-labels-migration-series.md) | roadmap, README |
+| 0012 | [Hosting on Netlify; external values as TODO in .env](0012-hosting-netlify-and-env-secrets.md) | CI, S09, S53, S68 |
+| 0013 | [No Claude code-review workflows in CI (2026-12-07)](0013-no-claude-code-review-workflows.md) | S09 |
+| 0014 | [VolleyRef logo as launcher icon and favicon (2026-12-07)](0014-logo-as-launcher-icon-and-favicon.md) | S77 |
+| 0015 | [Referee QR v2: universal link with a claim token (2026-12-08)](0015-referee-qr-v2-link-and-claim-token.md) | S86, S44, S66 |
+| 0016 | [Greenfield production deploy: existing Netlify site, recreated database (2026-12-09)](0016-greenfield-production-deploy.md) | S53, S50, S89 |
+| 0017 | [VolleyRef policy content update (2026-12-10)](0017-volleyref-policy-content-update.md) | S67 |

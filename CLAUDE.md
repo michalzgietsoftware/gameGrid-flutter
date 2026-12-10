@@ -17,17 +17,36 @@ This is a Flutter (mobile + web) rewrite of the frontend only. The Supabase back
 
 ```bash
 flutter pub get
-flutter run --dart-define-from-file=.env     # or --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+scripts/run_dev.sh [-d chrome]                # flutter run with SUPABASE_URL/SUPABASE_ANON_KEY from .env (fails if TODO)
+flutter run --dart-define-from-file=config/env.local.json   # all four defines (copy config/env.example.json)
 flutter test                                  # all tests (add --coverage for lcov)
+deno test netlify/edge-functions/             # edge function tests (S68 link-preview meta, Deno 2.x; no secrets needed)
 flutter analyze                               # lint
 dart format .                                 # format (CI: --set-exit-if-changed)
 flutter gen-l10n                              # regenerate lib/l10n/generated (commit it)
 supabase start                                # local backend (Docker)
+mise run db-start && mise run run-local -- -d chrome   # local backend, then the app against it (ENV_NAME=local, no keys copied)
+mise run test-db                             # DB integration tests (tag integration, integration_test_db/) against the RUNNING local stack; never hosted
+scripts/run_db_tests.sh                       # same as test-db; refuses non-local URLs, purges only s49-*@example.test users on exit
+mise run e2e                                 # browser e2e (S48, e2e/): Playwright against the Flutter web build and the RUNNING local stack; purges only e2e-*@example.test data
+scripts/run_e2e.sh                            # same as e2e; builds build/web with E2E=true, refuses non-local URLs, purges e2e-* users on exit
+scripts/e2e_test_users.sh confirm|purge       # restricted to e2e-*@example.test (S48); called by e2e/helpers
+scripts/run_local.sh [-d chrome]              # same as run-local without mise (needs supabase start)
+mise run run-referee -- -d <device>          # VolleyRef referee app ($REFEREE_APP_DIR, default ../refereeApp) against the local stack (S85)
+scripts/run_referee_local.sh [flutter args]   # same as run-referee without mise (starts the local stack if down)
+mise run db-demo                              # DEV ONLY: demo users and leagues (supabase/demo_data.sql) into the running local stack
+mise run db-reset-demo                        # DEV ONLY: supabase db reset, then db-demo
+scripts/demo_data.sh                          # what db-demo runs (docker exec psql; needs the local stack up)
 supabase db reset                             # re-apply all migrations from zero
 supabase test db                              # pgTAP tests in supabase/tests/
 supabase db push                              # production only, via the supabase-deploy workflow
 scripts/audit_claude_md.sh                    # CLAUDE.md vs file tree
 scripts/loc_check.sh                          # file size gate
+scripts/check_specs.sh                        # specs vs roadmap, dependency graph and links
+scripts/check_parity.sh                      # parity checklist vs the legacy inventory: every id once, status values, test paths exist (S50)
+scripts/data_sanity.sql                      # READ-ONLY counts (psql -At -F '|' -f; S50); the production before/after use was dropped on 2026-12-09 (decision 0016)
+scripts/check_policy_pages.sh                 # static policy pages (web/policies): structure and EN/PL parity (S67, decision 0017)
+scripts/version.sh                            # app version from git describe (APP_VERSION define; prints unknown without git)
 ```
 
 ## Project Structure
@@ -37,16 +56,35 @@ lib/
   controllers/   # ChangeNotifier controllers: all screen logic
   models/        # plain data classes (fromJson / toJson)
   pages/         # thin screens (views)
+  router/        # go_router route table (URL contract), 404 handling
   components/    # shared presentation widgets
+  design/        # tokens (colours, spacing, radii, layout) and light/dark themes
   services/      # Supabase access wrappers (only place that imports supabase_flutter)
   domain/        # pure Dart rules: standings, schedule, set validation
   l10n/          # app_en.arb, app_pl.arb (+ generated/)
 supabase/        # migrations, config.toml, edge functions, pgTAP tests
+netlify/edge-functions/  # Netlify edge function meta-injection.ts (S68, the only top-level file: Netlify treats every top-level .ts as an edge function)
+  lib/           # S68 helpers, no default export, no index.ts: meta_builder.ts (pure functions), meta_builder.test.ts (Deno tests)
 test/            # mirrors lib/
+e2e/             # browser e2e tests (S48): Playwright specs against the Flutter web build and the local stack; own package.json (exact pin, no browser download); see e2e/README.md; CI: .github/workflows/e2e.yml (workflow_dispatch and PRs to dev, not part of ci.yml)
+integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix and standings parity against the local stack; run only by scripts/run_db_tests.sh, outside plain flutter test
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parity.sh, data_sanity.sql, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh, run_e2e.sh, e2e_test_users.sh
+assets/          # images (VolleyRef logo); registered in pubspec by spec S73
+config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
+netlify.toml     # web hosting config (Netlify): policy rewrites, /referee/* link fallback, SPA redirect, headers, edge functions (S68)
+web/policies/    # static policy pages (S67): volleyref/ (EN) and volleyref/pl/ (PL) index.html, policy.css; plain HTML, no JavaScript
+web/referee/       # S86 referee link fallback: index.html (EN + PL, plain HTML) and referee.js (reads the #t= fragment in the browser only)
+web/.well-known/  # S86 App Link / Universal Link association: assetlinks.json, apple-app-site-association (TODO values, hitl-todo.md)
+dart_test.yaml  # test tags: `integration` (integration_test_db/, excluded from plain flutter test)
+docs/decisions/  # one short record per owner decision (index: README.md)
+docs/parity-checklist.md  # S50: every legacy inventory id (docs/legacy/behaviour-inventory.md) with spec, test file, status and notes; checked by scripts/check_parity.sh
+docs/cutover-signoff.md   # S50/S53: owner sign-off template (v0.7.0 exit criteria, owner gates, first deploy results)
+docs/auth-redirect-urls.md  # redirect URLs for the hosted Supabase Auth allow-list (S15, S53)
+docs/cutover-runbook.md  # S53: first production deploy (existing Netlify site, hosted DB recreated from zero, decision 0016); OWNER-ONLY steps are marked
+docs/referee-app-contract.md  # S86 contract for the VolleyRef referee app (QR v2, RPCs, errors, lock); the SQL wins
 ```
 
 ## Architecture
@@ -56,6 +94,7 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 ## Key Notes
 
 - RLS is the security boundary. Never trust the client: hiding a button is not authorization. Every table has RLS and a pgTAP test.
+- Secrets live only in GitHub Secrets. The local `.env` holds only the four non-secret app values; never put tokens, passwords or keystores in it, and never read `.env` or any git-ignored file (also enforced by `deny` rules in the owner's Claude Code settings).
 - Never use the service-role key in the app. Only the anon (publishable) key is shipped.
 - Never edit an applied migration; add a new timestamped one.
 - No hardcoded user-facing strings: use l10n keys in BOTH ARB files, then `flutter gen-l10n`.
@@ -67,7 +106,9 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - Before any non-trivial work (several files, schema/RLS change, l10n, new screen) write a spec in `specification/` first; register it in `specification/roadmap.md`.
 - One small PR per spec step; link the spec in the PR. Tests and l10n ship with the change.
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`); scope optional.
-- Branches: `dev` is the working branch, `master` holds releases. Feature branches `feat/<topic>` / `fix/<topic>` off `dev`, PR into `dev`. Tags `vX.Y.Z` on `master` trigger release builds.
+- **Backtrack rule:** if implementation deviates from a spec (different signature, extra file, changed criterion, skipped item), record it in that spec under `## Backtrack` in the same commit.
+- Branches: `dev` is the integration branch, `master` holds releases. **Never commit or push directly to `dev` or `master`** (GitHub rulesets `protect-dev` and `protect-master` require green `analyze`, `test` and `build-web`, so a direct push is rejected). All work, including docs, specs and `hitl-todo.md` edits, goes on a branch off `dev` named `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>` or `test/<topic>` and reaches `dev` only through a PR; the owner merges. `master` receives only the release PR `dev` -> `master`. Tags `vX.Y.Z` on `master` trigger release builds.
+- **Tagging:** every spec commit gets an annotated tag `vX.Y.Z-dev.N` (numbering restarts after each release); the release commit gets the plain `vX.Y.Z`. `-dev` tags never trigger `release.yml` or `build-android.yml`. Do not push tags in bulk (owner TODO in `hitl-todo.md`). The version shown in the app footer comes from `git describe` (`scripts/version.sh`, S81).
 - **Docs rule:** any change that adds, removes or renames files in a folder MUST update that folder's `CLAUDE.md` in the same change. Run `scripts/audit_claude_md.sh` (or the `claude-md-audit` skill) before opening a PR.
 - Before a PR: `dart format .`, `flutter analyze`, `flutter test`, both ARB files, audit script.
 
@@ -76,9 +117,14 @@ MVC: controllers hold all logic, views are thin. Dependencies are injected throu
 - `agent_docs/architecture.md` - MVC, DI, error handling, data flow
 - `agent_docs/supabase-rls-rbac.md` - RLS model, planned `league_members` roles, `has_league_role`
 - `agent_docs/auth-and-email.md` - Supabase Auth, custom SMTP, SPF/DKIM/DMARC, invitations
-- `agent_docs/ci-cd.md` - workflows, required secrets/variables, branch protection, hosting swap
+- `agent_docs/ci-cd.md` - workflows, Netlify hosting, TODO secrets checklist, branch protection
 - `agent_docs/localization.md` - ARB conventions, gen-l10n, drift check
-- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
+- `agent_docs/error-codes.md` - backend error codes (Postgres, PostgREST, Auth) and their `AppError` mapping
+- `agent_docs/environment-setup.md` - dart-define values (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, ENV_NAME, APP_VERSION), config/ files
+- `agent_docs/referee-app-handoff.md` - VolleyRef hand-off: local run of both apps (`run-referee`), claim flow test with demo data (links `docs/referee-app-contract.md`, S85)
+- `lib/controllers/CLAUDE.md`, `lib/services/CLAUDE.md`, `lib/domain/CLAUDE.md`, `lib/pages/CLAUDE.md`, `lib/router/CLAUDE.md`, `lib/components/CLAUDE.md`, `lib/design/CLAUDE.md`, `lib/l10n/CLAUDE.md` - micro maps per folder
 - `supabase/CLAUDE.md` - migration and RLS rules
 - `test/CLAUDE.md` - test layout and fakes
 - Skill `.claude/skills/claude-md-audit/SKILL.md` - audits all CLAUDE.md files
+- Skill `.claude/skills/implement/SKILL.md` - generator (haiku) / verifier (sonnet) loop that implements specs by id
+- `hitl-todo.md` - owner-only TODOs (external values, CI variables, hosted-project steps)

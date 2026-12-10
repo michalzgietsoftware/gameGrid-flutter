@@ -4,11 +4,33 @@
 
 ## File map
 
-Currently empty (only this guide).
+```
+app_scaffold.dart - AppScaffold: app bar (AppTopBar, S17; `showTopBar: false` gives the plain AppBar with the title, or none without a title), AppBackdrop (painted by default, `flat: true` for the plain page colour; transparent scaffold when painted), SafeArea, content capped at 1100 dp, 16 dp gutter, VersionFooter under the body on every page; `backPath` overlays BackOverlayButton at the viewport's top-left (8 dp inset, in the side margin left of the column; not in the app bar); when the body's left edge is inside the button's column (narrow viewports, < 56 dp), the body gets a 64 dp top inset (`backButtonClearance`) so no content intersects the button; with zero clearance the body layout is unchanged
+back_overlay_button.dart - BackOverlayButton(path) (S17 backtrack 15): IconButton arrow_back (48 dp, tooltip backButtonTooltip) on a semi-opaque surface circle; context.go(path); focusable and labelled; geometry constants backButtonInset / backButtonExtent / backButtonRight / backButtonClearance (used by AppScaffold)
+app_top_bar.dart - AppTopBar (S17; S51: the brand link is at least 48 dp tall): PreferredSizeWidget AppBar replacement; never a back button, not even on a pushed route (`automaticallyImplyLeading: false`, no leading; owner rule 2026-12-08; the back button is BackOverlayButton on the content); logo + app name (link to /), a 1 dp separator and the page title on the left; actions, then UserMenu when signed in or Sign In / Sign Up (hidden when registerAccount is off) when not; rebuilds on SessionController; compact text buttons; S51: below 480 dp or at a text scale above 1.3 the signed-out Sign In / Sign Up collapse into one 48 dp menu (`_AuthMenu`, tooltip userMenuAccount), and each page action takes at most 40 % of the bar width
+user_menu.dart - UserMenu(email) (S17): PopupMenuButton labelled with the email (semantics: userMenuAccount); disabled email header, Profile (/profile) and Logout; Logout calls SessionController.signOut, shows Logging out... and disables the button meanwhile, then goes to /; a failed sign-out shows the error text
+version_footer.dart - VersionFooter: one selectable line `<version> · <env>` (Dependencies.of(context).buildInfo, AppColors.textSecondary), one semantics label (versionFooterSemantics)
+breakpoints.dart  - isWide(context): true at >= 840 dp
+standings_table.dart - StandingsTable(rows, scrollVertically = true) (S40, also for S45; S51 scrollVertically false: the league tabs' TabScrollView scrolls it, no inner vertical scroll): columns #, Team, M, W, L, SW, SL, Pts (bold) in the order given (rank = position); narrow (< 840 dp) pins the rank and team columns and scrolls the numeric ones horizontally, wide shows the team column at full width; one row height that grows with the text scale; header cells show the abbreviation with a Tooltip and a Semantics label with the full name; zebra rows from AppColors; no logos
+app_error_message.dart - appErrorMessage(context, AppError): exhaustive AppError -> l10n text (never server text); Conflict is an exhaustive switch over ConflictKind: the three lifecycle kinds (S22), the four schedule kinds (S31, S84) and the three live-match kinds (S86: matchAlreadyStarted, matchNotStarted, matchFinished) have their own text, the other kinds (referee claim and stats kinds included) explicitly fall back to errorConflict
+offline_banner.dart - OfflineBanner(connectivity) (S52): strip above the whole app while offline (Semantics live region, wraps at 320 dp, text scale 2); nothing while online. ConnectivityFrame(connectivity, child) (S52): the root column (banner, then the navigator with its top padding removed while offline), pauses the connectivity probes when the app is not resumed and resumes them; mounted once by GameGridApp
+error_view.dart  - ErrorView(error, onRetry?): localised message + Retry button
+loading_view.dart - LoadingView(skeleton?, rowCount?): centred spinner or skeleton rows, labelled commonLoading
+empty_view.dart  - EmptyView(icon, title, body, actionLabel?, onAction?): empty state; a non-null actionLabel always shows the button, disabled when onAction is null (S19)
+status_badge.dart - StatusBadge(LeagueStatus) (S19): pill with the status label (statusPlanned/Started/Finished); status colour (AppColors.planned/started/finished) as a dot, label in primary text; one semantics node with the label
+visibility_badge.dart - VisibilityBadge(isPublic) (S87): pill with the Public (globe) or Private (lock) label, one semantics node with the label
+snackbar_service.dart - SnackbarService(showSuccess / showError(context, message), showSuccessOn(messenger, message)): 4 s floating snackbar via ScaffoldMessenger; showSuccessOn takes a captured messenger for messages shown across a redirect (S16)
+confirm_dialog.dart - showConfirmDialog(context, ...): Future<bool>; onConfirm awaited, buttons disabled while pending, Err keeps the dialog open
+pinned_tab_bar_delegate.dart - PinnedTabBarDelegate(tabBar) (S51): SliverPersistentHeader delegate that pins a TabBar in a NestedScrollView header on an opaque background; the league and public league pages use it so the header scrolls away and the tab content keeps its height
+app_logo.dart - AppLogo({size}): brand image (assets/images/volleyref_logo.png, brandLogoAsset), localised appLogoSemantics label
+match_qr_code.dart - MatchQrCode({data, semanticsLabel, caption}) (S44, S88): QrImageView 200 px, quiet zone 2 modules (padding computed from the module count), error correction M, black modules on white in every theme; optional caption under the code (labelLarge, 200 px wide, wraps); the match page builds it for the owner only
+test_id.dart - TestId(id, child) (S48): `Semantics(identifier:)` wrapper; on the web the id is the `flt-semantics-identifier` attribute the e2e tests (e2e/) locate by; no layout, no text; the ids are the legacy data-testid names (table in e2e/README.md)
+team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)
+```
 
 ## Who calls whom
 
-Pages -> components. Components depend on Flutter and `AppLocalizations` only; they receive data and callbacks as parameters.
+Pages -> components. Components depend on Flutter, `AppLocalizations`, `lib/domain/` (AppError, Result) and `lib/design/` only; they receive data and callbacks as parameters.
 
 ## Invariants
 

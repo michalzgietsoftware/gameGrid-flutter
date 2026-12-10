@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TODO-APPLE-TEAM-ID.io.github.aboshii.referee"],
+        "components": [
+          {
+            "/": "/referee/*",
+            "comment": "VolleyRef referee link (S86). Bundle id assumed; iOS is not in scope until Q-S86-13 is answered."
+          }
+        ]
+      }
+    ]
+  }
+}

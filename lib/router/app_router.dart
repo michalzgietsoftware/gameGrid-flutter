@@ -1,0 +1,136 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+import '../controllers/locale_controller.dart';
+import '../pages/auth/auth_callback_page.dart';
+import '../pages/auth/login_page.dart';
+import '../pages/auth/register_page.dart';
+import '../pages/auth/reset_password_page.dart';
+import '../pages/auth/update_password_page.dart';
+import '../pages/dashboard/dashboard_page.dart';
+import '../pages/dev_gallery_page.dart';
+import '../pages/landing_page.dart';
+import '../pages/league/league_detail_page.dart';
+import '../pages/match/match_page.dart';
+import '../pages/not_found_page.dart';
+import '../pages/policy/policy_redirect_page.dart';
+import '../pages/public/public_league_page.dart';
+import '../pages/profile/profile_page.dart';
+import '../pages/splash_page.dart';
+import 'routes.dart';
+
+/// Same shape as go_router's redirect callback. The auth guard (S11) supplies one.
+typedef RedirectFn = FutureOr<String?> Function(
+  BuildContext context,
+  GoRouterState state,
+);
+
+/// Builds the app router with the full legacy route table.
+///
+/// Every route has a screen. The policy pages (`/policies/volleyref*`) are static HTML files in
+/// `web/policies/` served before the app (S67); the routes here only redirect the Flutter dev web
+/// server to the files (`PolicyRedirectPage`, web only, 404 elsewhere). [refresh] re-runs
+/// [redirect] when it notifies (the auth session in S11). Unknown paths show [NotFoundPage].
+///
+/// [redirect] is the auth guard (`authRedirect`, S11), wired in `lib/app.dart`.
+///
+/// [enableDevGallery] registers `/dev/gallery` (S79). It is false in every
+/// environment except `local`, where the route does not exist at all (404).
+GoRouter createRouter({
+  Listenable? refresh,
+  RedirectFn? redirect,
+  bool enableDevGallery = false,
+  LocaleController? localeController,
+}) {
+  assert(
+    !enableDevGallery || localeController != null,
+    'The dev gallery needs the LocaleController for its language toggle',
+  );
+  return GoRouter(
+    refreshListenable: refresh,
+    redirect: redirect,
+    errorBuilder: (context, state) => const NotFoundPage(),
+    routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      if (enableDevGallery)
+        GoRoute(
+          path: Routes.devGallery,
+          builder: (context, state) =>
+              DevGalleryPage(localeController: localeController!),
+        ),
+      // Only reachable when the configuration is valid: the app shows
+      // ConfigErrorPage for every route otherwise (see GameGridApp).
+      GoRoute(
+        path: Routes.landing,
+        builder: (context, state) => const LandingPage(),
+      ),
+      GoRoute(
+        path: Routes.policyVolleyref,
+        builder: (context, state) =>
+            const PolicyRedirectPage(target: '/policies/volleyref/index.html'),
+      ),
+      GoRoute(
+        path: Routes.policyVolleyrefPl,
+        builder: (context, state) => const PolicyRedirectPage(
+          target: '/policies/volleyref/pl/index.html',
+        ),
+      ),
+      GoRoute(
+        path: Routes.login,
+        builder: (context, state) => LoginPage(
+          redirect: state.uri.queryParameters[Routes.redirectQuery],
+          error: state.uri.queryParameters[Routes.errorQuery],
+        ),
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (context, state) => const ResetPasswordPage(),
+      ),
+      GoRoute(
+        path: Routes.updatePassword,
+        builder: (context, state) => const UpdatePasswordPage(),
+      ),
+      GoRoute(
+        path: Routes.authCallback,
+        builder: (context, state) => AuthCallbackPage(uri: state.uri),
+      ),
+      GoRoute(
+        path: Routes.profile,
+        builder: (context, state) =>
+            ProfilePage(localeController: localeController),
+      ),
+      GoRoute(
+        path: Routes.dashboard,
+        builder: (context, state) => const DashboardPage(),
+      ),
+      GoRoute(
+        path: Routes.league,
+        builder: (context, state) => LeagueDetailPage(
+          leagueId: state.pathParameters['leagueId']!,
+          tab: LeagueTab.fromQuery(
+            state.uri.queryParameters[Routes.leagueTabQuery],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.match,
+        builder: (context, state) =>
+            MatchPage(matchId: state.pathParameters['matchId']!),
+      ),
+      GoRoute(
+        path: Routes.publicLeague,
+        builder: (context, state) =>
+            PublicLeaguePage(leagueId: state.pathParameters['leagueId']!),
+      ),
+    ],
+  );
+}

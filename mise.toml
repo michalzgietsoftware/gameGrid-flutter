@@ -1,0 +1,71 @@
+# Dev tasks for gameGrid-flutter. Run `mise tasks` to list them.
+# Flutter SDK and Docker are expected on PATH (not managed here); the Supabase CLI is installed per machine.
+[env]
+_.file = { path = ".env", redact = true }
+
+[tasks.db-start]
+description = "Start local Supabase (Docker) and apply migrations"
+run = "supabase start"
+
+[tasks.db-stop]
+description = "Stop local Supabase"
+run = "supabase stop"
+
+[tasks.db-reset]
+description = "Recreate the local database from migrations (and seed.sql if present)"
+run = "supabase db reset"
+
+[tasks.db-demo]
+description = "Load DEV ONLY demo data (supabase/demo_data.sql, idempotent) into the running local stack; needs db-start"
+run = "scripts/demo_data.sh"
+
+[tasks.db-reset-demo]
+description = "Recreate the local database from migrations, then load the demo data (DEV ONLY)"
+run = ["supabase db reset", "scripts/demo_data.sh"]
+
+[tasks.db-test]
+description = "Run pgTAP tests in supabase/tests"
+run = "supabase test db"
+
+[tasks.test-db]
+description = "Run the Dart DB integration tests (tag integration) against the running local stack; needs db-start, never touches hosted projects (S49)"
+run = "scripts/run_db_tests.sh"
+
+[tasks.e2e]
+description = "Browser e2e tests (S48, e2e/): builds the web app with E2E=true, runs Playwright against the local stack, purges the e2e-* test data; needs db-start; extra args go to playwright test"
+run = "scripts/run_e2e.sh"
+
+[tasks.db-status]
+description = "Show local Supabase URLs and keys"
+run = "supabase status"
+
+[tasks.run]
+description = "Run the app with values from .env (extra args go to flutter run)"
+run = "scripts/run_dev.sh"
+
+[tasks.run-local]
+description = "Run the app against the local Supabase stack (needs db-start); extra args go to flutter run"
+run = "scripts/run_local.sh"
+raw = true # attach stdin/TTY so flutter run gets r (hot reload) and R (hot restart)
+
+[tasks.run-referee]
+description = "Run the VolleyRef referee app ($REFEREE_APP_DIR, default ../refereeApp) against the local Supabase stack; extra args go to flutter run (S85)"
+run = "scripts/run_referee_local.sh"
+raw = true # attach stdin/TTY so flutter run gets r (hot reload) and R (hot restart)
+
+[tasks.analyze]
+run = "flutter analyze"
+
+[tasks.test]
+run = "flutter test"
+
+[tasks.format]
+run = "dart format ."
+
+[tasks.audit]
+description = "Repo hygiene checks (CLAUDE.md maps, file sizes, specs)"
+run = ["scripts/audit_claude_md.sh", "scripts/loc_check.sh", "scripts/check_specs.sh"]
+
+[tasks.check]
+description = "Everything CI runs, locally"
+depends = ["format", "analyze", "test", "audit", "db-test"]

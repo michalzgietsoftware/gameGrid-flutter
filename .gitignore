@@ -51,6 +51,9 @@ app.*.map.json
 .env
 .env.*
 !.env.example
+# Per-environment --dart-define-from-file values (only the example is committed)
+config/env.*.json
+!config/env.example.json
 *.jks
 *.keystore
 key.properties
@@ -70,5 +73,17 @@ build/
 .dart_tool/
 .flutter-plugins-dependencies
 .firebase/
-.wrangler/
+.netlify/
 node_modules/
+
+# Android Studio / Kotlin caches (S80)
+android/.kotlin/
+
+# Written by Dart & Flutter DevTools on first open (local tool settings)
+devtools_options.yaml
+
+# Browser e2e tests (S48, e2e/): dependencies and run artefacts
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/

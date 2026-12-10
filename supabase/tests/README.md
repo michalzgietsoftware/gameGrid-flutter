@@ -1,3 +1,11 @@
 # pgTAP tests
 
-Put `*.test.sql` files here; `supabase test db` runs them. Every table with RLS needs tests for anon, a non-member, and each role. See `agent_docs/supabase-rls-rbac.md`.
+Put `*.test.sql` files here; `supabase test db` runs them. The same RLS behaviour as seen by the Flutter client (anon and signed-in non-owner, S86 referee RPCs, standings parity) is in `integration_test_db/` (S49, Dart, tag `integration`, run with `scripts/run_db_tests.sh`; after a direct `flutter test` run of that folder, call `scripts/db_test_users.sh purge` because the client cannot delete auth users). Every table with RLS needs tests for anon, a non-member, and each role. See `agent_docs/supabase-rls-rbac.md`.
+
+## Files
+
+- `rls_leagues`, `rls_matches`, `match_result_log`: RLS and audit of the baseline and S70 tables
+- `schedule_generation`, `standings`, `lifecycle`, `system_users`: RPCs, views and triggers
+- `referee_link_schema` (S86 A1a): match_referees, match_referee_invites, match_live, the lock trigger on matches, referee read of a private match, cascades
+- `referee_link_rpcs` (S86 A1b): the seven referee RPCs (anon refused, grants, definer settings), the happy path to league standings and the result log, token lifecycle (single use, expired, revoked, wrong, newer invite, one referee per match, rate limit), live payload validation, stale rev, finish and abort rules, cross-match and stranger refusals, no client read of invites and attempts
+- `production_hardening_delta` (S89): the eight hardening changes of the delta migration `20260601000000` on the migrated schema (view option, function security and search_path, ACL, cron command, merged policy set, `handle_profile_deletion`, dropped constraint and index)

@@ -1,0 +1,110 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/app_error.dart';
+import '../domain/result.dart';
+import '../models/team.dart';
+import '../services/team_service.dart';
+import 'base_controller.dart';
+
+/// Teams tab (S26): the teams of one league, and the mutations S27 and S28 use.
+///
+/// [load] is the first fetch and the retry after an error; it shows [ViewState.loading]. A successful
+/// add, update or remove refreshes the list in the background, so [teams] reflects the server. A
+/// failed mutation returns its [Err] and leaves [teams] and the state as they were: the caller shows
+/// the message. A failed background refresh after a successful mutation keeps the last list on screen
+/// (the state stays ready) and sets [refreshError]; it never replaces the list with the error view.
+/// The controller does not check the league status; the page consults `LeagueRules`.
+class TeamsController extends ChangeNotifier with LoadableController {
+  TeamsController(this._service, this.leagueId);
+
+  final TeamService _service;
+  final String leagueId;
+
+  List<Team> _teamList = const [];
+  AppError? _refreshError;
+
+  /// Team ids with a delete in flight (duplicate calls are refused).
+  final Set<String> _removing = {};
+
+  /// The teams of the last successful fetch, ordered by name (the service orders them).
+  List<Team> get teams => List.unmodifiable(_teamList);
+
+  /// The error of the last background refresh that failed, or null. Cleared by the next successful
+  /// fetch. The list stays on screen while this is set.
+  AppError? get refreshError => _refreshError;
+
+  /// First fetch, or retry after an error. Shows [ViewState.loading].
+  Future<void> load() => run(_fetch);
+
+  /// Adds a team, then refreshes the list. A [Conflict] (duplicate name) is returned as is.
+  Future<Result<Team>> add(String name, String? logoUrl) async {
+    final result = await _service.add(leagueId, name: name, logoUrl: logoUrl);
+    if (result is Ok<Team>) await _refresh();
+    return result;
+  }
+
+  /// Changes the name and/or logo of [team], then refreshes the list. [clearLogo] removes the logo
+  /// and wins over [logoUrl].
+  Future<Result<Team>> update(
+    Team team, {
+    String? name,
+    String? logoUrl,
+    bool clearLogo = false,
+  }) async {
+    final result = await _service.update(
+      team.id,
+      name: name,
+      logoUrl: logoUrl,
+      clearLogo: clearLogo,
+    );
+    if (result is Ok<Team>) await _refresh();
+    return result;
+  }
+
+  /// Hard-deletes [team] (S28: SQL DELETE), then refreshes the list. The league status is not checked
+  /// here: a frozen league returns the service's `Conflict(leagueStateForbidsTeamChange)` and the list
+  /// stays as it was. A team with matches fails at the database and is returned as the service's
+  /// error. A second call for a team whose request is still in flight returns at once without a
+  /// service call.
+  Future<Result<void>> remove(Team team) async {
+    if (!_removing.add(team.id)) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    try {
+      final result = await _service.delete(team);
+      if (result is Ok<void>) await _refresh();
+      return result;
+    } finally {
+      _removing.remove(team.id);
+    }
+  }
+
+  /// Background refresh after a mutation. Never enters [ViewState.loading]. On failure the list and
+  /// the state stay as they were and [refreshError] is set.
+  Future<void> _refresh() async {
+    final result = await _service.list(leagueId);
+    switch (result) {
+      case Ok<List<Team>>(:final value):
+        await run(() async => _apply(value), showLoading: false);
+      case Err<List<Team>>(:final error):
+        _refreshError = error;
+        notifyListeners();
+    }
+  }
+
+  Future<Result<void>> _fetch() async {
+    final result = await _service.list(leagueId);
+    return switch (result) {
+      Ok<List<Team>>(:final value) => _apply(value),
+      Err<List<Team>>(:final error) => _fail(error),
+    };
+  }
+
+  Result<void> _apply(List<Team> value) {
+    _teamList = value;
+    _refreshError = null;
+    return const Ok<void>(null);
+  }
+
+  Result<void> _fail(AppError error) => Err<void>(error);
+}
