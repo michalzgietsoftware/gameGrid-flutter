@@ -92,6 +92,12 @@ flowchart LR
     S86["S86 GameGrid to VolleyRef link: referee QR, assignment, live"]
     S89["S89 Production hardening delta migration (legacy to baseline)"]
   end
+  subgraph v0_7_1["v0.7.1 Branding and sharing"]
+    S113["S113 App name GameGrid-volley and a top bar without the page title"]
+    S114["S114 Policy pages in the look of the app"]
+    S115["S115 Copy the public link of a league and of a match"]
+    S116["S116 Download and print the QR codes"]
+  end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
     S54["S54 league_members table, enum and backfill"]
@@ -364,6 +370,16 @@ flowchart LR
   S110 --> S111
   S110 --> S112
   S109 --> S112
+  S17 --> S113
+  S51 --> S113
+  S67 --> S114
+  S73 --> S114
+  S113 --> S114
+  S45 --> S115
+  S87 --> S115
+  S88 --> S115
+  S88 --> S116
+  S115 --> S116
 ```
 
 ## Waves (parallelisable groups)
@@ -382,9 +398,9 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
-| 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0) |
-| 11 | S53 (v0.7.0), S85 (v0.7.0) |
-| 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0) |
+| 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1) |
+| 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1) |
+| 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0), S116 (v0.7.1) |
 | 13 | S55 (v0.8.0), S92 (v0.8.1) |
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
 | 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
