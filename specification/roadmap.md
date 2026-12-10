@@ -22,6 +22,7 @@ v0.4.0  <- Teams and schedule at parity, plus a configurable schedule window (da
 v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, revision-based refresh).  (10 specs)
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
 v0.7.0  <- Prove parity, polish, edge meta injection, hand the match QR to the referee app, and do the first production deploy (Flutter on the existing Netlify site, hosted database recreated from the migrations).  (10 specs)
+v0.7.1  <- Branding and sharing: the name GameGrid-volley with a stable top bar, policy pages in the look of the app, copy-link for leagues and matches, QR download and print.  (4 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
@@ -29,7 +30,7 @@ v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-109 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+113 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -261,6 +262,25 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 ---
 
+## v0.7.1 Branding and sharing
+
+**Theme:** Owner requests of 2026-12-10, after the first production deploy: one product name (`GameGrid-volley`) and a top bar that does not jump, the VolleyRef policy pages in the look of the app, and sharing: copy the public link of a league and of a match, download and print QR codes. Closes the Backlog row "QR download/print, shareable public links". Starts after the production smoke test (v0.7.0 sign-off) and before v0.8.0.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S113 | App name GameGrid-volley and a top bar without the page title | `2026-12-10_0900-brand-name-and-top-bar-without-section.md` | Draft | deps: S17, S51; NEW: owner request 2026-12-10 |
+| S114 | Policy pages in the look of the app | `2026-12-10_0905-policy-pages-app-look.md` | Draft | deps: S67, S73, S113; NEW: owner request 2026-12-10; text unchanged (decision 0017) |
+| S115 | Copy the public link of a league and of a match | `2026-12-10_0910-copy-public-links.md` | Draft | deps: S45, S87, S88; NEW: owner request 2026-12-10 |
+| S116 | Download and print the QR codes | `2026-12-10_0915-qr-download-and-print.md` | Draft | deps: S88, S115; NEW: owner request 2026-12-10; mobile packages need an owner decision (open question 1) |
+
+**Exit criteria:**
+
+- [ ] The top bar shows only the brand, the actions and the account control; the name `GameGrid-volley` is used in the app, the web manifest, the tab title and link previews.
+- [ ] The policy pages share the app colours, type and header; the legal text is byte-identical.
+- [ ] The owner copies the link of a public league and of a match, opens it in a private window, and downloads and prints a QR code that scans.
+
+---
+
 ## v0.8.0 RBAC & invitations
 
 **Theme:** NEXT PHASE: role-based access (owner/admin/viewer in league_members), invitations by email (transport interface, provider TBD), role management UI, one-time results, version handling. First release allowed to change the schema.
@@ -400,7 +420,6 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | One round per week scheduling / smarter dates | Q-04 | Parity first (S30). |
 | Head-to-head and point-ratio tie-breakers | RULE-SORT | Current rule: points, set ratio, name. |
 | Ownership transfer | S61 non-goal |  |
-| QR download/print, shareable public links | SCR-MATCH |  |
 | Monitoring/crash reporting (old project: none; Sentry mentioned in TODO) | README | Add Crashlytics/Sentry decision. |
 | Live scoring from the referee app | old roadmap v1.0.0 | Builds on v0.9.0 contract. |
 
