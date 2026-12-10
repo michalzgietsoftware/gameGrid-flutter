@@ -46,7 +46,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: ${{ steps.cfg.outputs.configured == 'true' }}
         with:
-          version: latest
+          version: '3.2.0'
 
       - name: Link production project
         if: ${{ steps.cfg.outputs.configured == 'true' }}
@@ -54,8 +54,8 @@ jobs:
 
       - name: Push migrations
         if: ${{ steps.cfg.outputs.configured == 'true' }}
-        run: supabase db push --remote
+        run: supabase db push --remote --yes
 
       - name: Deploy edge functions
         if: ${{ steps.cfg.outputs.configured == 'true' }}
-        run: supabase functions deploy
+        run: supabase functions deploy --yes
