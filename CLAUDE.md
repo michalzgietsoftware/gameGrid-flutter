@@ -45,7 +45,7 @@ scripts/loc_check.sh                          # file size gate
 scripts/check_specs.sh                        # specs vs roadmap, dependency graph and links
 scripts/check_parity.sh                      # parity checklist vs the legacy inventory: every id once, status values, test paths exist (S50)
 scripts/data_sanity.sql                      # READ-ONLY counts (psql -At -F '|' -f; S50); the production before/after use was dropped on 2026-12-09 (decision 0016)
-scripts/check_policy_pages.sh                 # static policy pages (web/policies) vs the legacy Astro source (S67)
+scripts/check_policy_pages.sh                 # static policy pages (web/policies): structure and EN/PL parity (S67, decision 0017)
 scripts/version.sh                            # app version from git describe (APP_VERSION define; prints unknown without git)
 ```
 
