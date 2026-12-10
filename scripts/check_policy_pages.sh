@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
-# Diff guard for the static policy pages (S67): web/policies/volleyref{,/pl}/index.html must keep the
-# content of the legacy Astro pages (docs/legacy/reference-code/policies-astro/volleyref/).
-# Per language it compares:
-#   - the h1-h3 headings (text, in order) and the number of <section> elements
-#   - the href values of all links, in order
-#   - the visible text of <main> as a word sequence (tags and comments removed; markup is not compared)
-# Also checks that each page has <html lang>, <title>, a viewport meta, the stylesheet link and no <script>.
+# Structure guard for the static policy pages (S67, decision 0017): web/policies/volleyref{,/pl}/index.html.
+# The HTML is the source of truth for the text (the legacy Astro pages in docs/legacy are history only and
+# are NOT compared any more). The script checks:
+#   - EN <-> PL parity: same number of <section> elements, same number of h1-h3 headings, same list of href values
+#     (except the language-toggle link)
+#   - each page has <html lang>, <title>, a viewport meta, a charset meta, the stylesheet link, one h1, no <script>
+# It cannot check that the text is true: every legal text change needs an owner review (decision 0017).
 # Exit code 1 when anything is reported.
 set -u
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0"/..)" || exit 2
 exec python3 - <<'PY'
-import difflib, os, re, sys
+import os, re, sys
 
-PAIRS = [
-    ('docs/legacy/reference-code/policies-astro/volleyref/index.astro', 'web/policies/volleyref/index.html', 'en'),
-    ('docs/legacy/reference-code/policies-astro/volleyref/pl.astro', 'web/policies/volleyref/pl/index.html', 'pl'),
+PAGES = [
+    ('web/policies/volleyref/index.html', 'en'),
+    ('web/policies/volleyref/pl/index.html', 'pl'),
 ]
 errors = []
+data = {}
 
 
 def read(path):
@@ -29,64 +30,48 @@ def read(path):
 
 def main_block(text):
     m = re.search(r'<main\b.*?</main>', text, re.S)
-    if not m:
-        return None
-    return re.sub(r'<!--.*?-->', ' ', m.group(0), flags=re.S)
+    return re.sub(r'<!--.*?-->', ' ', m.group(0), flags=re.S) if m else None
 
 
-def words(block):
-    return re.sub(r'<[^>]+>', ' ', block).split()
-
-
-def headings(block):
-    return [' '.join(re.sub(r'<[^>]+>', ' ', h).split())
-            for h in re.findall(r'<h[1-3]\b[^>]*>(.*?)</h[1-3]>', block, re.S)]
-
-
-for src_path, html_path, lang in PAIRS:
-    src = read(src_path)
-    html = read(html_path)
-    if src is None or html is None:
+for path, lang in PAGES:
+    html = read(path)
+    if html is None:
         continue
-    src_main = main_block(src)
-    html_main = main_block(html)
-    if src_main is None or html_main is None:
-        errors.append(f'{html_path}: no <main> block to compare')
+    block = main_block(html)
+    if block is None:
+        errors.append(f'{path}: no <main> block')
         continue
-
-    src_h, html_h = headings(src_main), headings(html_main)
-    if src_h != html_h:
-        diff = '\n'.join(difflib.unified_diff(src_h, html_h, 'astro', 'html', lineterm=''))
-        errors.append(f'{html_path}: headings differ from {src_path}:\n{diff}')
-
-    src_s, html_s = len(re.findall(r'<section\b', src_main)), len(re.findall(r'<section\b', html_main))
-    if src_s != html_s:
-        errors.append(f'{html_path}: {html_s} sections, Astro source has {src_s}')
-
-    src_links = re.findall(r'href="([^"]*)"', src_main)
-    html_links = re.findall(r'href="([^"]*)"', html_main)
-    if src_links != html_links:
-        diff = '\n'.join(difflib.unified_diff(src_links, html_links, 'astro', 'html', lineterm=''))
-        errors.append(f'{html_path}: links differ from {src_path}:\n{diff}')
-
-    src_w, html_w = words(src_main), words(html_main)
-    if src_w != html_w:
-        diff = [d for d in difflib.unified_diff(src_w, html_w, 'astro', 'html', lineterm='', n=3)]
-        errors.append(f'{html_path}: text differs from {src_path} ({len(diff)} diff lines):\n'
-                      + '\n'.join(diff[:60]))
+    links = [h for h in re.findall(r'href="([^"]*)"', block) if not h.startswith('/policies/volleyref')]
+    data[lang] = {
+        'sections': len(re.findall(r'<section\b', block)),
+        'h1': len(re.findall(r'<h1\b', block)),
+        'h2': len(re.findall(r'<h2\b', block)),
+        'h3': len(re.findall(r'<h3\b', block)),
+        'links': links,
+    }
+    if data[lang]['h1'] != 1:
+        errors.append(f'{path}: expected exactly one <h1>, found {data[lang]["h1"]}')
 
     if not re.search(r'<html\b[^>]*\blang="%s"' % lang, html):
-        errors.append(f'{html_path}: <html lang="{lang}"> missing')
+        errors.append(f'{path}: <html lang="{lang}"> missing')
     if not re.search(r'<title>[^<]+</title>', html):
-        errors.append(f'{html_path}: <title> missing')
+        errors.append(f'{path}: <title> missing')
     if not re.search(r'<meta\s+name="viewport"', html):
-        errors.append(f'{html_path}: viewport meta missing')
+        errors.append(f'{path}: viewport meta missing')
     if not re.search(r'<meta\s+charset=', html, re.I):
-        errors.append(f'{html_path}: charset meta missing')
+        errors.append(f'{path}: charset meta missing')
     if '<link rel="stylesheet" href="/policies/policy.css">' not in html:
-        errors.append(f'{html_path}: stylesheet link to /policies/policy.css missing')
+        errors.append(f'{path}: stylesheet link to /policies/policy.css missing')
     if re.search(r'<script\b', html, re.I):
-        errors.append(f'{html_path}: contains <script> (pages must work without JavaScript)')
+        errors.append(f'{path}: contains <script> (pages must work without JavaScript)')
+
+if 'en' in data and 'pl' in data:
+    en, pl = data['en'], data['pl']
+    for key in ('sections', 'h2', 'h3'):
+        if en[key] != pl[key]:
+            errors.append(f'EN/PL parity: {key} differ (EN {en[key]}, PL {pl[key]})')
+    if en['links'] != pl['links']:
+        errors.append('EN/PL parity: href lists differ\n  EN: %s\n  PL: %s' % (en['links'], pl['links']))
 
 if not os.path.exists('web/policies/policy.css'):
     errors.append('web/policies/policy.css: missing')
@@ -94,5 +79,6 @@ if not os.path.exists('web/policies/policy.css'):
 if errors:
     print('\n\n'.join(errors))
     sys.exit(1)
-print(f'policy pages match the Astro source ({len(PAIRS)} pages)')
+print(f'policy pages: structure and EN/PL parity OK ({len(PAGES)} pages). '
+      'Text truth is NOT checked: legal text changes need an owner review (decision 0017).')
 PY

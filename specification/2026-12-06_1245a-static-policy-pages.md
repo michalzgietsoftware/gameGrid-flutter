@@ -1,6 +1,6 @@
 # S67 Static policy pages (HTML) for VolleyRef
 
-**Status:** Done | **Release:** v0.6.0 Public pages | **ID:** S67
+**Status:** Done (text superseded by decision 0017, 2026-12-10) | **Release:** v0.6.0 Public pages | **ID:** S67
 
 **Depends on:** `2026-12-06_0925-router-skeleton-and-route-table.md`
 
@@ -16,7 +16,7 @@ Keep the published privacy-policy URLs alive and robust for store reviewers and 
 
 - No Flutter widget, no ARB keys (policy text is content, not UI).
 - No edit UI or CMS.
-- No content changes (legal text is owned by the referee app; any change is a separate decision).
+- No content changes (legal text is owned by the referee app; any change is a separate decision). **Superseded by decision 0017 (2026-12-10):** the text was updated for live match sharing; the legacy Astro files are history only, the HTML pages are the source of truth, and `scripts/check_policy_pages.sh` now checks structure and EN/PL parity instead of comparing with the Astro text.
 
 ## Legacy behaviour reference
 

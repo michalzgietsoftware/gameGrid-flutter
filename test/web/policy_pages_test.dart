@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Structural checks for the static policy pages (S67, decision 0001): `web/policies/**` must be
 /// plain HTML that works without JavaScript, and `netlify.toml` must serve the URLs before the SPA
-/// fallback. The text itself is compared with the Astro source by `scripts/check_policy_pages.sh`.
+/// fallback. The HTML is the source of truth for the text (decision 0017); `scripts/check_policy_pages.sh` checks structure and EN/PL parity.
 class _PolicyPage {
   const _PolicyPage({
     required this.path,
@@ -14,6 +14,7 @@ class _PolicyPage {
     required this.updated,
     required this.otherHref,
     required this.otherLabel,
+    required this.sharingHeading,
   });
 
   final String path;
@@ -23,6 +24,7 @@ class _PolicyPage {
   final String updated;
   final String otherHref;
   final String otherLabel;
+  final String sharingHeading;
 }
 
 const _pages = [
@@ -31,23 +33,35 @@ const _pages = [
     lang: 'en',
     title: 'Privacy Policy - VolleyRef',
     heading: 'Privacy Policy',
-    updated: 'Last updated: December 6, 2026',
+    updated: 'Last updated: December 10, 2026',
     otherHref: '/policies/volleyref/pl',
     otherLabel: 'Polski',
+    sharingHeading: 'Live Match Sharing',
   ),
   _PolicyPage(
     path: 'web/policies/volleyref/pl/index.html',
     lang: 'pl',
     title: 'Polityka Prywatności - VolleyRef',
     heading: 'Polityka Prywatności',
-    updated: 'Ostatnia aktualizacja: 6 grudnia 2026',
+    updated: 'Ostatnia aktualizacja: 10 grudnia 2026',
     otherHref: '/policies/volleyref',
     otherLabel: 'English',
+    sharingHeading: 'Udostępnianie meczów na żywo',
   ),
 ];
 
-/// Section count of the legacy Astro sources (sections 1 to 13 in both languages).
-const _sectionCount = 13;
+/// Section count of both pages (sections 1 to 16 in both languages).
+const _sectionCount = 16;
+
+const _falseClaims = [
+  'Clear Local Data',
+  'we do not operate our own servers',
+  'No server-side storage',
+  'Wyczyść dane lokalne',
+  'nie prowadzimy własnych serwerów',
+];
+
+int _count(String html, RegExp re) => re.allMatches(html).length;
 
 String _read(String path) => File(path).readAsStringSync();
 
@@ -95,6 +109,35 @@ void main() {
           expect(RegExp(r'<section\b').allMatches(html).length, _sectionCount);
         });
 
+        test('describes live sharing and has no known false claims', () {
+          expect(html, contains(page.sharingHeading));
+          expect(html, contains('europe-west1'));
+          expect(html, isNot(contains('OWNER CHECK')));
+          expect(
+            html,
+            isNot(contains(page.lang == 'en' ? '14 months' : '14 miesi')),
+          );
+          expect(
+            html,
+            contains(
+              page.lang == 'en'
+                  ? 'Event-level data: 2 months'
+                  : 'Dane na poziomie zdarzeń: 2 miesiące',
+            ),
+          );
+          expect(
+            html,
+            contains(
+              page.lang == 'en'
+                  ? 'Cloud Functions logs: 30 days'
+                  : 'Logi Cloud Functions: 30 dni',
+            ),
+          );
+          for (final claim in _falseClaims) {
+            expect(html, isNot(contains(claim)));
+          }
+        });
+
         test('links to the other language', () {
           expect(
             html,
@@ -114,6 +157,30 @@ void main() {
         });
       });
     }
+  });
+
+  group('EN and PL parity', () {
+    final en = _read(_pages[0].path);
+    final pl = _read(_pages[1].path);
+
+    test('same number of sections and of h2/h3 headings', () {
+      expect(
+        _count(en, RegExp(r'<section\b')),
+        _count(pl, RegExp(r'<section\b')),
+      );
+      expect(_count(en, RegExp(r'<h2>')), _count(pl, RegExp(r'<h2>')));
+      expect(_count(en, RegExp(r'<h3>')), _count(pl, RegExp(r'<h3>')));
+    });
+
+    test('same list of links', () {
+      final re = RegExp(r'href="([^"]*)"');
+      List<String> hrefs(String h) => re
+          .allMatches(h)
+          .map((m) => m.group(1)!)
+          .where((u) => !u.startsWith('/policies/volleyref'))
+          .toList();
+      expect(hrefs(pl), hrefs(en));
+    });
   });
 
   group('web/policies/policy.css', () {
