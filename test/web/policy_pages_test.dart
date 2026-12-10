@@ -112,7 +112,27 @@ void main() {
         test('describes live sharing and has no known false claims', () {
           expect(html, contains(page.sharingHeading));
           expect(html, contains('europe-west1'));
-          expect(html, contains('OWNER CHECK: confirm GA4 retention'));
+          expect(html, isNot(contains('OWNER CHECK')));
+          expect(
+            html,
+            isNot(contains(page.lang == 'en' ? '14 months' : '14 miesi')),
+          );
+          expect(
+            html,
+            contains(
+              page.lang == 'en'
+                  ? 'Event-level data: 2 months'
+                  : 'Dane na poziomie zdarzeń: 2 miesiące',
+            ),
+          );
+          expect(
+            html,
+            contains(
+              page.lang == 'en'
+                  ? 'Cloud Functions logs: 30 days'
+                  : 'Logi Cloud Functions: 30 dni',
+            ),
+          );
           for (final claim in _falseClaims) {
             expect(html, isNot(contains(claim)));
           }
@@ -144,15 +164,21 @@ void main() {
     final pl = _read(_pages[1].path);
 
     test('same number of sections and of h2/h3 headings', () {
-      expect(_count(en, RegExp(r'<section\b')), _count(pl, RegExp(r'<section\b')));
+      expect(
+        _count(en, RegExp(r'<section\b')),
+        _count(pl, RegExp(r'<section\b')),
+      );
       expect(_count(en, RegExp(r'<h2>')), _count(pl, RegExp(r'<h2>')));
       expect(_count(en, RegExp(r'<h3>')), _count(pl, RegExp(r'<h3>')));
     });
 
     test('same list of links', () {
       final re = RegExp(r'href="([^"]*)"');
-      List<String> hrefs(String h) =>
-          re.allMatches(h).map((m) => m.group(1)!).where((u) => !u.startsWith('/policies/volleyref')).toList();
+      List<String> hrefs(String h) => re
+          .allMatches(h)
+          .map((m) => m.group(1)!)
+          .where((u) => !u.startsWith('/policies/volleyref'))
+          .toList();
       expect(hrefs(pl), hrefs(en));
     });
   });

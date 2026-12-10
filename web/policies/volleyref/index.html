@@ -269,10 +269,9 @@
               <td>Quota records (hashes)</td>
               <td>End of the billing period or calendar month + 7 days</td>
             </tr>
-            <!-- OWNER CHECK: confirm GA4 retention is set to 14 months in the Firebase console -->
             <tr>
               <td>Firebase Analytics data</td>
-              <td>Configured retention of 14 months</td>
+              <td>Event-level data: 2 months (Google Analytics retention setting). Aggregated reports without personal identifiers may be kept longer</td>
             </tr>
             <tr>
               <td>Crashlytics data</td>
@@ -284,7 +283,7 @@
             </tr>
             <tr>
               <td>Operational logs of Firebase and Google Cloud</td>
-              <td>According to Google's settings and policies; we do not export them</td>
+              <td>Cloud Functions logs: 30 days (Google Cloud Logging default setting). Other Google logs: according to Google's settings and policies. We do not export them</td>
             </tr>
             <tr>
               <td>AdMob data</td>
