@@ -264,13 +264,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: Listenable.merge([_controller, _visibility]),
       builder: (context, _) {
         final league = _controller.league;
         return AppScaffold(
-          title: league?.name ?? l10n.leagueTitle,
+          title: league?.name,
           // The parent route comes from the route table, the one source for back targets.
           backPath: Routes.backPathFor(Routes.leaguePath(widget.leagueId)),
           body: _body(context, league),

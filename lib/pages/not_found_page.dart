@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../components/app_scaffold.dart';
+import '../components/page_heading.dart';
 import '../components/test_id.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -23,6 +24,8 @@ class NotFoundPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              PageHeading(l10n.notFoundTitle),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.notFoundBody,
                 textAlign: TextAlign.center,

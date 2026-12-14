@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/page_heading.dart';
 import '../../controllers/register_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/auth_validators.dart';
@@ -58,19 +59,24 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
-      title: l10n.registerTitle,
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _formMaxWidth),
-            child: ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) => _controller.succeeded
-                  ? _buildCheckInbox(l10n)
-                  : _buildForm(l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PageHeading(l10n.registerTitle),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+                child: ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) => _controller.succeeded
+                      ? _buildCheckInbox(l10n)
+                      : _buildForm(l10n),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

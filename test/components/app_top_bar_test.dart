@@ -131,7 +131,7 @@ void main() {
       await _pumpBar(tester, _deps());
 
       expect(find.byType(AppLogo), findsOneWidget);
-      expect(find.text('GameGrid'), findsOneWidget);
+      expect(find.text('GameGrid-volley'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
       expect(find.text('Sign Up'), findsOneWidget);
       expect(find.byType(UserMenu), findsNothing);
@@ -165,7 +165,7 @@ void main() {
     ) async {
       final router = await _pumpBar(tester, _deps());
 
-      await tester.tap(find.text('GameGrid'));
+      await tester.tap(find.text('GameGrid-volley'));
       await tester.pumpAndSettle();
 
       expect(currentLocation(router), '/');
@@ -212,7 +212,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Account information'), findsOneWidget);
+      expect(find.text('Account information'), findsNothing);
       expect(
         tester.getCenter(find.byKey(const Key('extra-action'))).dx,
         lessThan(tester.getCenter(find.byType(UserMenu)).dx),
@@ -277,7 +277,6 @@ void main() {
       await _pumpBar(tester, _deps(), backPath: '/login');
 
       expect(find.byTooltip('Back'), findsOneWidget);
-      expect(find.byKey(const Key('topBarSeparator')), findsNothing);
     });
   });
 
@@ -351,10 +350,7 @@ void main() {
     ) async {
       await pumpPushed(
         tester,
-        () => Scaffold(
-          appBar: const AppTopBar(title: 'Dashboard'),
-          body: const SizedBox(),
-        ),
+        () => Scaffold(appBar: const AppTopBar(), body: const SizedBox()),
       );
 
       expectNoLeadingBack(tester);
@@ -388,24 +384,39 @@ void main() {
     });
   });
 
-  group('title separator', () {
-    testWidgets('shown between the app name and the title', (tester) async {
+  group('brand only (S113)', () {
+    testWidgets('the page title is not in the bar and no separator is drawn', (
+      tester,
+    ) async {
       await _pumpBar(tester, _deps(), title: 'Dashboard');
 
-      expect(find.byKey(const Key('topBarSeparator')), findsOneWidget);
       expect(
-        tester.getCenter(find.byKey(const Key('topBarSeparator'))).dx,
-        allOf(
-          greaterThan(tester.getCenter(find.text('GameGrid')).dx),
-          lessThan(tester.getCenter(find.text('Dashboard')).dx),
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Dashboard'),
         ),
+        findsNothing,
       );
+      expect(find.byKey(const Key('topBarSeparator')), findsNothing);
     });
 
-    testWidgets('absent without a title', (tester) async {
-      await _pumpBar(tester, _deps());
+    testWidgets('the bar has the same texts with and without a title', (
+      tester,
+    ) async {
+      List<String?> barTexts() => [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(of: find.byType(AppBar), matching: find.byType(Text)),
+        ))
+          text.data,
+      ];
 
-      expect(find.byKey(const Key('topBarSeparator')), findsNothing);
+      await _pumpBar(tester, _deps());
+      final loading = barTexts();
+      await _pumpBar(tester, _deps(), title: 'Dashboard');
+      final loaded = barTexts();
+
+      expect(loaded, loading);
+      expect(loaded, ['GameGrid-volley', 'Sign In', 'Sign Up']);
     });
   });
 

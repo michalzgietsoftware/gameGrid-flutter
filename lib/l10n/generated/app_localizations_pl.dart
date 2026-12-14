@@ -10,7 +10,7 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
-  String get appTitle => 'GameGrid';
+  String get appTitle => 'GameGrid-volley';
 
   @override
   String get loginTitle => 'Zaloguj się';

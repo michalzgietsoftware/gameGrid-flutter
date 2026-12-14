@@ -38,7 +38,7 @@ export interface MetaTarget {
 
 export const TITLE_MAX = 70;
 export const DESCRIPTION_MAX = 200;
-export const SITE_NAME = "GameGrid";
+export const SITE_NAME = "GameGrid-volley";
 
 /** Substrings (matched case-insensitively) of the user agents that receive the meta. */
 const BOT_TOKENS = [

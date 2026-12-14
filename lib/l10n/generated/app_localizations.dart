@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name shown in the title bar and app switcher.
   ///
   /// In en, this message translates to:
-  /// **'GameGrid'**
+  /// **'GameGrid-volley'**
   String get appTitle;
 
   /// Title of the login page (app bar).

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../components/app_scaffold.dart';
+import '../components/page_heading.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 
@@ -21,6 +22,8 @@ class ConfigErrorPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            PageHeading(l10n.appTitle),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.placeholderNotConfigured, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.md),
             for (final name in problems)
