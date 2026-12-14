@@ -1,6 +1,6 @@
 # S117 Team logo from any HTTPS host (web)
 
-**Status:** Draft | **Release:** v0.7.1 Branding and sharing | **ID:** S117
+**Status:** Done | **Release:** v0.7.1 Branding and sharing | **ID:** S117
 
 **Depends on:** `2026-12-06_0900a-app-branding-and-default-team-logo.md`, `2026-12-06_1105-team-list-tab.md`, `2026-12-06_1110-team-create-edit-dialogs.md`
 
