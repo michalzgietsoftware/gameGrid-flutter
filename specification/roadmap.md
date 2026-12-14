@@ -289,7 +289,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S24 | League version (optimistic concurrency) handling | `2026-12-06_1055-league-version-concurrency.md` | Draft | deps: S18, S23; Moved from v0.3.0 (decision 2026-12-06): co-editors |
-| S54 | league_members table, enum and backfill | `2026-12-06_1325-league-members-schema.md` | Draft | deps: S53 |
+| S54 | league_members table, enum and backfill | `2026-12-06_1325-league-members-schema.md` | Done | deps: S53 |
 | S55 | Role helper SQL functions | `2026-12-06_1330-role-helper-functions.md` | Draft | deps: S54 |
 | S56 | RLS policies rewrite on league_members | `2026-12-06_1335-rls-policies-rewrite.md` | Draft | deps: S55 |
 | S69 | One-time result entry and owner-only correction | `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md` | Draft | deps: S56, S35, S70; NEW (from S35 decision) |

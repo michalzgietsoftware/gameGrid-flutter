@@ -1,0 +1,61 @@
+# RBAC: league roles and permission matrix (DRAFT)
+
+**Status: DRAFT.** Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). Until S56 ships, RLS still decides by `leagues.user_id`; `league_members` only stores the roles.
+
+Sources: `specification/2026-12-06_1325-league-members-schema.md` (S54), `docs/decisions/0008-roles.md`, `agent_docs/supabase-rls-rbac.md`.
+
+## Role definitions
+
+| Role | Scope | Stored in | Meaning |
+|---|---|---|---|
+| `owner` | one league | `league_members` (role `owner`) | Creator of the league. Exactly one per league. Mirrors `leagues.user_id`. |
+| `admin` | one league | `league_members` (role `admin`) | Runs the league with the owner (members added by the owner, S55/S56). |
+| `viewer` | one league | `league_members` (role `viewer`) | Reads a league that is not public (private leagues). Public leagues are readable by everyone. |
+| `referee` | one match | `match_referees` (S63, not a league role) | Enters live data and results of one assigned match. Never a row in `league_members`. |
+| team manager | one team | `team_managers` (S92, not a league role) | Edits own team, proposes results for own matches. Decision 0008. |
+
+The `league_role` enum holds only `owner`, `admin` and `viewer`. Referees and team managers are scoped to a match or a team, so a league-wide row for them would grant too much.
+
+## Permission matrix (draft)
+
+Legend: **Y** allowed, **N** denied, **own** only for rows the user owns or is assigned to, **pub** what anyone (including anon) sees of a public league.
+
+| Area | Operation | anon | viewer | admin | owner | referee (own match) | team manager (own team) |
+|---|---|---|---|---|---|---|---|
+| League | read public league | pub | pub | pub | pub | pub | pub |
+| League | read private league | N | Y | Y | Y | N (only the assigned match, S63) | N (proposed: read own team's league) |
+| League | create | N | N | N | Y (creates, becomes owner) | N | N |
+| League | edit settings (name, season, dates, visibility) | N | N | Y (proposed) | Y | N | N |
+| League | change status (PLANNED/STARTED/FINISHED) | N | N | Y (proposed) | Y | N | N |
+| League | archive | N | N | N | Y | N | N |
+| League | delete | N | N | N | Y | N | N |
+| Teams | read (follows league visibility) | pub | Y | Y | Y | N | Y |
+| Teams | create / rename / delete | N | N | Y (proposed) | Y | N | rename own team (proposed) |
+| Matches | read (follows league visibility) | pub | Y | Y | Y | own match | Y |
+| Matches | generate schedule | N | N | Y (proposed) | Y | N | N |
+| Matches | edit fixture (teams, time) | N | N | Y (proposed) | Y | N | N |
+| Results | enter / correct score | N | N | Y (proposed) | Y | Y, own match, during the live lock (S86) | propose only (proposed) |
+| Results | read result log (`match_result_log`) | N | N | Y (proposed) | Y | N | N |
+| Members | read own membership rows | N | Y | Y | Y | Y | Y |
+| Members | read all members of a league | N | N | Y (proposed) | Y | N | N |
+| Members | add / change role / remove | N | N | N (proposed: owner only) | Y | N | N |
+| Members | change owner | N | N | N | N (ownership transfer not in v0.8.0, proposed) | N | N |
+| Invitations | create | N | N | Y (proposed: viewer and admin only) | Y | N | N |
+| Invitations | accept (own invitation) | N | Y | Y | Y | Y | Y |
+| Referee links | create referee invite (QR) | N | N | Y (proposed) | Y | N | N |
+| Visibility | toggle `is_public` | N | N | Y (proposed) | Y | N | N |
+
+Notes:
+
+- **Owner-only is the safe default.** Where the draft says "proposed", S55/S56 decide. Rows marked N for admin are the conservative reading until the owner confirms.
+- **The database is the boundary.** Hiding a button is not authorization; each row above must have a pgTAP test (anon, non-member, each role) when S56 lands.
+- **Public data stays public.** Public leagues, their teams and matches are readable by anon, as today.
+- **Referee and team manager columns** describe the planned scope only. Their policies come with S63 and S92.
+
+## Open points for S55/S56
+
+1. Whether `admin` may change league settings, status and visibility, or only the owner may.
+2. Whether `admin` may create invitations and which roles they may invite.
+3. Whether a team manager may rename its team, and whether they may read a private league.
+4. Ownership transfer (not in v0.8.0 as drafted).
+5. Whether `leagues.user_id` is kept as creator forever (current recommendation: keep, never use for authorization after S56).

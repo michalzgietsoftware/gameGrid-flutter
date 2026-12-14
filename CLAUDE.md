@@ -85,6 +85,7 @@ docs/cutover-signoff.md   # S50/S53: owner sign-off template (v0.7.0 exit criter
 docs/auth-redirect-urls.md  # redirect URLs for the hosted Supabase Auth allow-list (S15, S53)
 docs/cutover-runbook.md  # S53: first production deploy (existing Netlify site, hosted DB recreated from zero, decision 0016); OWNER-ONLY steps are marked
 docs/referee-app-contract.md  # S86 contract for the VolleyRef referee app (QR v2, RPCs, errors, lock); the SQL wins
+docs/rbac.md  # S54 DRAFT: league roles (owner, admin, viewer) and the permission matrix, finalised by S55/S56
 ```
 
 ## Architecture
