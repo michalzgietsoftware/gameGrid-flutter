@@ -131,6 +131,14 @@
     "description": "Generic error for business-rule conflicts that have no specific message yet."
   },
   "conflictArchivePlanned": "Cannot archive a PLANNED league. Use delete instead.",
+  "conflictVersionMismatch": "This league was changed elsewhere. The list was refreshed, please try again.",
+  "@conflictVersionMismatch": {
+    "description": "Conflict shown when a league changed since the screen read it (S24, optimistic locking). The list is reloaded."
+  },
+  "conflictInvalidStatusTransition": "This status change is not allowed.",
+  "@conflictInvalidStatusTransition": {
+    "description": "Conflict shown when a league status change is not a valid transition (S24)."
+  },
   "@conflictArchivePlanned": {
     "description": "Conflict shown when archiving a league still in PLANNED status (delete it instead)."
   },

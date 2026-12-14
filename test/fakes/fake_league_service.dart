@@ -38,6 +38,7 @@ class FakeLeagueService implements LeagueService {
   AppError? getPublicError;
   AppError? createError;
   AppError? archiveError;
+  AppError? transitionError;
   AppError? deleteError;
   AppError? setPublicError;
 
@@ -64,6 +65,7 @@ class FakeLeagueService implements LeagueService {
             status: l.status,
             startDate: l.startDate,
             isPublic: l.isPublic,
+            version: l.version,
           ),
         ),
       ),
@@ -109,17 +111,55 @@ class FakeLeagueService implements LeagueService {
     return Ok(league);
   }
 
+  /// Compare-and-set on [expectedVersion] (S24): a stale version is refused and nothing is written.
+  /// A write bumps the version, as the database trigger does.
   @override
-  Future<Result<void>> archive(String leagueId) async {
-    recorder.record('archive', [leagueId]);
+  Future<Result<void>> archive(String leagueId, int expectedVersion) async {
+    recorder.record('archive', [leagueId, expectedVersion]);
     if (archiveError != null) return Err(archiveError!);
     final index = _indexOwned(leagueId);
     if (index == null) return const Err(NotFound());
-    if (leagues[index].status == LeagueStatus.planned) {
+    final league = leagues[index];
+    if (league.version != expectedVersion) {
+      return const Err(Conflict(ConflictKind.versionMismatch));
+    }
+    if (league.status == LeagueStatus.planned) {
       return const Err(Conflict(ConflictKind.leagueStateForbidsArchive));
     }
-    leagues[index] = leagues[index].copyWith(archivedAt: _now());
+    leagues[index] = league.copyWith(
+      archivedAt: _now(),
+      version: league.version + 1,
+    );
     return const Ok<void>(null);
+  }
+
+  /// Mirrors `transition_league_status_safe` (S24): stale version, same status and backward moves are
+  /// refused; otherwise the status changes, the version is bumped and the new version is returned.
+  @override
+  Future<Result<int>> transitionStatus(
+    String leagueId,
+    int expectedVersion,
+    LeagueStatus to,
+  ) async {
+    recorder.record('transitionStatus', [leagueId, expectedVersion, to]);
+    if (transitionError != null) return Err(transitionError!);
+    final index = _indexOwned(leagueId);
+    if (index == null) return const Err(NotFound());
+    final league = leagues[index];
+    if (league.version != expectedVersion) {
+      return const Err(Conflict(ConflictKind.versionMismatch));
+    }
+    if (league.status == to) {
+      return const Err(Conflict(ConflictKind.invalidStatusTransition));
+    }
+    if ((league.status == LeagueStatus.started && to == LeagueStatus.planned) ||
+        (league.status == LeagueStatus.finished &&
+            (to == LeagueStatus.planned || to == LeagueStatus.started))) {
+      return const Err(Conflict(ConflictKind.invalidStatusTransition));
+    }
+    final next = league.version + 1;
+    leagues[index] = league.copyWith(status: to, version: next);
+    return Ok(next);
   }
 
   @override

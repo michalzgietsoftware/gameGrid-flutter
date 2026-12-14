@@ -46,8 +46,11 @@ class _GatedLeagueService extends FakeLeagueService {
       _gated('delete', leagueId, () => super.delete(leagueId));
 
   @override
-  Future<Result<void>> archive(String leagueId) =>
-      _gated('archive', leagueId, () => super.archive(leagueId));
+  Future<Result<void>> archive(String leagueId, int expectedVersion) => _gated(
+    'archive',
+    leagueId,
+    () => super.archive(leagueId, expectedVersion),
+  );
 }
 
 void main() {
@@ -125,7 +128,11 @@ void main() {
       );
       final controller = LeagueActionsController(leagues, rules);
 
-      final result = await controller.archive('league-1', LeagueStatus.started);
+      final result = await controller.archive(
+        'league-1',
+        LeagueStatus.started,
+        1,
+      );
 
       expect(result, isA<Ok<void>>());
       expect(leagues.recorder.countOf('archive'), 1);
@@ -138,7 +145,11 @@ void main() {
       );
       final controller = LeagueActionsController(leagues, rules);
 
-      final result = await controller.archive('league-1', LeagueStatus.planned);
+      final result = await controller.archive(
+        'league-1',
+        LeagueStatus.planned,
+        1,
+      );
 
       expect(
         (result as Err<void>).error,
@@ -155,7 +166,11 @@ void main() {
       final leagues = FakeLeagueService()..archiveError = const Forbidden();
       final controller = LeagueActionsController(leagues, rules);
 
-      final result = await controller.archive('league-1', LeagueStatus.started);
+      final result = await controller.archive(
+        'league-1',
+        LeagueStatus.started,
+        1,
+      );
 
       expect((result as Err<void>).error, isA<Forbidden>());
       expect(controller.busyIds, isEmpty);
@@ -197,6 +212,7 @@ void main() {
         final second = await controller.archive(
           'league-1',
           LeagueStatus.planned,
+          1,
         );
         final third = await controller.delete('league-1', LeagueStatus.planned);
 
@@ -221,8 +237,8 @@ void main() {
       leagues.gates['league-2'] = Completer<Result<void>>();
       final controller = LeagueActionsController(leagues, rules);
 
-      final one = controller.archive('league-1', LeagueStatus.started);
-      final two = controller.archive('league-2', LeagueStatus.finished);
+      final one = controller.archive('league-1', LeagueStatus.started, 1);
+      final two = controller.archive('league-2', LeagueStatus.finished, 1);
 
       expect(controller.busyIds, {'league-1', 'league-2'});
       expect(leagues.recorder.countOf('archive'), 2);

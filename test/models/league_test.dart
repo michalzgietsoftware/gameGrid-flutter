@@ -141,9 +141,11 @@ void main() {
         'status': 'STARTED',
         'start_date': '2027-01-10T18:00:00+00:00',
         'is_public': false,
+        'version': 5,
       });
 
       expect(summary.status, LeagueStatus.started);
+      expect(summary.version, 5);
       expect(summary.seasonName, '2026/27');
       expect(summary.createdAt, DateTime.utc(2026, 12, 6, 10));
       expect(summary.isPublic, isFalse);
@@ -160,6 +162,7 @@ void main() {
       status: status,
       startDate: DateTime.utc(2027),
       isPublic: false,
+      version: 1,
     );
 
     test('groups by status and keeps the order inside each group', () {

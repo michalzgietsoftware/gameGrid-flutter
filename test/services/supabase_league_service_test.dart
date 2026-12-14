@@ -45,7 +45,7 @@ void main() {
       expect(request.path, '/rest/v1/leagues');
       expect(
         request.query['select'],
-        'id,name,season_name,created_at,status,start_date,is_public,league_members!inner(user_id)',
+        'id,name,season_name,created_at,status,start_date,is_public,version,league_members!inner(user_id)',
       );
       // Membership (S58), not ownership: the filter applies to the embedded membership row.
       expect(request.query['league_members.user_id'], 'eq.user-1');
@@ -209,7 +209,7 @@ void main() {
           ]),
         ]);
 
-        final result = await service.archive('league-1');
+        final result = await service.archive('league-1', 1);
 
         expect(server.requests, hasLength(2));
         final read = server.requests.first;
@@ -241,7 +241,7 @@ void main() {
         ]),
       ]);
 
-      expect(await service.archive('league-1'), isA<Ok<void>>());
+      expect(await service.archive('league-1', 1), isA<Ok<void>>());
       expect(server.requests.last.method, 'PATCH');
     });
 
@@ -250,7 +250,7 @@ void main() {
         {'status': 'PLANNED'},
       ]);
 
-      final error = _errorOf(await service.archive('league-1'));
+      final error = _errorOf(await service.archive('league-1', 1));
 
       expect(error, isA<Conflict>());
       expect((error as Conflict).kind, ConflictKind.leagueStateForbidsArchive);
@@ -262,7 +262,7 @@ void main() {
       () async {
         server.reply = const StubReply(200, []);
 
-        expect(_errorOf(await service.archive('league-1')), isA<NotFound>());
+        expect(_errorOf(await service.archive('league-1', 1)), isA<NotFound>());
         expect(server.requests.map((r) => r.method), ['GET']);
       },
     );
@@ -270,14 +270,14 @@ void main() {
     test('malformed uuid (22P02) is NotFound, not Unknown', () async {
       server.reply = const StubReply(400, _pgrstBadUuid);
 
-      expect(_errorOf(await service.archive('abc')), isA<NotFound>());
+      expect(_errorOf(await service.archive('abc', 1)), isA<NotFound>());
     });
 
     test('no user gives Unauthenticated and sends no request', () async {
       currentUser = null;
 
       expect(
-        _errorOf(await service.archive('league-1')),
+        _errorOf(await service.archive('league-1', 1)),
         isA<Unauthenticated>(),
       );
       expect(server.requests, isEmpty);
@@ -400,7 +400,7 @@ void main() {
       test(name, () async {
         server.reply = StubReply(status, body);
 
-        expect(_errorOf(await service.archive('league-1')), matcher);
+        expect(_errorOf(await service.archive('league-1', 1)), matcher);
       });
     }
   });
@@ -436,6 +436,7 @@ Map<String, dynamic> _summaryRow({
   'status': status,
   'start_date': '2027-01-10T18:00:00+00:00',
   'is_public': false,
+  'version': 1,
 };
 
 Map<String, dynamic> _leagueRow({required String id}) => {

@@ -113,6 +113,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot archive a PLANNED league. Use delete instead.';
 
   @override
+  String get conflictVersionMismatch =>
+      'This league was changed elsewhere. The list was refreshed, please try again.';
+
+  @override
+  String get conflictInvalidStatusTransition =>
+      'This status change is not allowed.';
+
+  @override
   String get conflictDeleteStarted =>
       'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.';
 
