@@ -97,6 +97,7 @@ flowchart LR
     S114["S114 Policy pages in the look of the app"]
     S115["S115 Copy the public link of a league and of a match"]
     S116["S116 Download and print the QR codes"]
+    S117["S117 Team logo from any HTTPS host (web)"]
   end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
@@ -380,6 +381,9 @@ flowchart LR
   S88 --> S115
   S88 --> S116
   S115 --> S116
+  S73 --> S117
+  S26 --> S117
+  S27 --> S117
 ```
 
 ## Waves (parallelisable groups)
@@ -396,7 +400,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0) |
 | 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
-| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0) |
+| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0), S117 (v0.7.1) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
 | 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1) |
 | 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1) |
