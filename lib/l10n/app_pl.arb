@@ -32,6 +32,8 @@
   "errorUnknown": "Coś poszło nie tak. Spróbuj ponownie.",
   "errorConflict": "Ta zmiana koliduje z aktualnymi danymi. Odśwież i spróbuj ponownie.",
   "conflictArchivePlanned": "Nie można zarchiwizować planowanej ligi. Użyj usuwania.",
+  "conflictVersionMismatch": "Liga została zmieniona gdzie indziej. Odświeżyliśmy listę, spróbuj ponownie.",
+  "conflictInvalidStatusTransition": "Tej zmiany statusu nie można wykonać.",
   "conflictDeleteStarted": "Nie można usunąć trwającej lub zakończonej ligi. Zarchiwizuj ją, aby zachować historię meczów.",
   "conflictTeamsFrozen": "Drużyny są zablokowane. Liga już wystartowała.",
   "conflictNotEnoughTeams": "Wymagane są co najmniej 4 drużyny.",

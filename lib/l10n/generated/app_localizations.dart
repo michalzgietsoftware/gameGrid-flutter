@@ -290,6 +290,18 @@ abstract class AppLocalizations {
   /// **'Cannot archive a PLANNED league. Use delete instead.'**
   String get conflictArchivePlanned;
 
+  /// Conflict shown when a league changed since the screen read it (S24, optimistic locking). The list is reloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'This league was changed elsewhere. The list was refreshed, please try again.'**
+  String get conflictVersionMismatch;
+
+  /// Conflict shown when a league status change is not a valid transition (S24).
+  ///
+  /// In en, this message translates to:
+  /// **'This status change is not allowed.'**
+  String get conflictInvalidStatusTransition;
+
   /// Conflict shown when deleting a league that has started or finished (archive it instead).
   ///
   /// In en, this message translates to:

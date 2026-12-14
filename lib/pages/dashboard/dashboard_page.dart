@@ -57,7 +57,11 @@ class _DashboardPageState extends State<DashboardPage> {
       deps.leagues,
       connectivity: deps.connectivity,
     )..load();
-    _actions = LeagueActionsController(deps.leagues, _rules);
+    _actions = LeagueActionsController(
+      deps.leagues,
+      _rules,
+      onVersionMismatch: () => _controller.refresh(),
+    );
     _visibility = LeagueVisibilityController(deps.leagues);
   }
 
@@ -102,8 +106,9 @@ class _DashboardPageState extends State<DashboardPage> {
       title: l10n.archiveLeagueTitle,
       message: l10n.archiveLeagueBody,
       confirmLabel: l10n.commonArchive,
-      onConfirm: () =>
-          _runAction(() => _actions.archive(league.id, league.status)),
+      onConfirm: () => _runAction(
+        () => _actions.archive(league.id, league.status, league.version),
+      ),
     );
     if (!done || !mounted) return;
     const SnackbarService().showSuccess(

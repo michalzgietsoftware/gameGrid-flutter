@@ -28,9 +28,12 @@ class SupabaseLeagueService implements LeagueService {
 
   /// Columns of the list projection; must match the fields of [LeagueSummary.fromJson].
   static const String _summaryColumns =
-      'id,name,season_name,created_at,status,start_date,is_public';
+      'id,name,season_name,created_at,status,start_date,is_public,version';
 
   static const String _membershipTable = 'league_members';
+
+  /// Status change RPC (S24); the owner or an admin only (42501 otherwise, mapped to Forbidden).
+  static const String _transitionRpc = 'transition_league_status_safe';
 
   /// Inner join to the caller's membership row (embedded resource, S58). Only the user id is selected:
   /// the list projection has no role field.
@@ -122,7 +125,7 @@ class SupabaseLeagueService implements LeagueService {
   }
 
   @override
-  Future<Result<void>> archive(String leagueId) async {
+  Future<Result<void>> archive(String leagueId, int expectedVersion) async {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
@@ -132,19 +135,91 @@ class SupabaseLeagueService implements LeagueService {
       if ((status as Ok<LeagueStatus>).value == LeagueStatus.planned) {
         return const Err(Conflict(ConflictKind.leagueStateForbidsArchive));
       }
-      // The status filter repeats the check in the same statement, so a concurrent change cannot slip through.
+      // Compare-and-set (S24): the version and status filters sit in the same statement as the write,
+      // so a concurrent change cannot slip through. Zero rows means the row is gone, changed or refused.
       final rows = await provider.client
           .from(_table)
           .update({'archived_at': DateTime.now().toUtc().toIso8601String()})
           .eq('id', leagueId)
           .eq('user_id', me)
+          .eq('version', expectedVersion)
           .neq('status', LeagueStatus.planned.value)
           .select('id');
-      return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
+      if (rows.isNotEmpty) return const Ok<void>(null);
+      return await _explainZeroRows(leagueId, me, expectedVersion);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(provider.report(mapError(e, st)));
     }
+  }
+
+  @override
+  Future<Result<int>> transitionStatus(
+    String leagueId,
+    int expectedVersion,
+    LeagueStatus to,
+  ) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      // p_finished_at is left to the function default (now()). See the Backtrack of S24 for FINISHED.
+      final data = await provider.client.rpc(
+        _transitionRpc,
+        params: {
+          'p_league_id': leagueId,
+          'p_expected_version': expectedVersion,
+          'p_new_status': to.toJson(),
+        },
+      );
+      return _mapTransition(data);
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  /// Tells apart the causes of a compare-and-set that wrote nothing (S24). The row is read by id and
+  /// owner: no row is NotFound (gone or not the caller's); a different version is versionMismatch; the
+  /// same version means the status refused the archive.
+  Future<Result<void>> _explainZeroRows(
+    String leagueId,
+    String me,
+    int expectedVersion,
+  ) async {
+    final rows = await provider.client
+        .from(_table)
+        .select('version')
+        .eq('id', leagueId)
+        .eq('user_id', me);
+    if (rows.isEmpty) return const Err(NotFound());
+    final current = rows.first['version'] as int;
+    if (current != expectedVersion) {
+      return const Err(Conflict(ConflictKind.versionMismatch));
+    }
+    return const Err(Conflict(ConflictKind.leagueStateForbidsArchive));
+  }
+
+  /// Maps the one-row result of `transition_league_status_safe` (success, new_version, error_message).
+  /// The messages are the function's own texts; a missing or unknown one is Unknown (logged, not shown).
+  static Result<int> _mapTransition(Object? data) {
+    if (data is! List || data.length != 1 || data.single is! Map) {
+      throw FormatException(
+        'Unexpected transition_league_status_safe result',
+        data,
+      );
+    }
+    final row = data.single as Map<String, dynamic>;
+    if (row['success'] == true) return Ok(row['new_version'] as int);
+    final message = row['error_message'] as String? ?? '';
+    if (message.startsWith('Version mismatch')) {
+      return const Err(Conflict(ConflictKind.versionMismatch));
+    }
+    if (message.contains('already in target status') ||
+        message.startsWith('Invalid status transition')) {
+      return const Err(Conflict(ConflictKind.invalidStatusTransition));
+    }
+    if (message == 'League not found') return const Err(NotFound());
+    return Err(Unknown(message));
   }
 
   @override

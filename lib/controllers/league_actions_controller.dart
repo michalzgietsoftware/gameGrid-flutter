@@ -17,11 +17,17 @@ import '../services/league_service.dart';
 ///
 /// [busyIds] holds the ids with a request in flight. A second call for a busy id returns at once
 /// without a service call; different ids run in parallel. Notifications after [dispose] are dropped.
+///
+/// An archive with a stale version (S24) returns `Conflict(versionMismatch)` and calls
+/// [onVersionMismatch] once, so the owner can reload the list the stale row came from.
 class LeagueActionsController extends ChangeNotifier {
-  LeagueActionsController(this._leagues, this._rules);
+  LeagueActionsController(this._leagues, this._rules, {this.onVersionMismatch});
 
   final LeagueService _leagues;
   final LeagueRules _rules;
+
+  /// Called after an archive is refused with `Conflict(versionMismatch)`; the dashboard refreshes its list.
+  final VoidCallback? onVersionMismatch;
 
   final Set<String> _busy = {};
   bool _disposed = false;
@@ -36,12 +42,25 @@ class LeagueActionsController extends ChangeNotifier {
     () => _leagues.delete(leagueId),
   );
 
-  /// Archives the league. PLANNED is refused with `Conflict(leagueStateForbidsArchive)`.
-  Future<Result<void>> archive(String leagueId, LeagueStatus status) => _run(
-    leagueId,
-    _rules.archiveBlockerForStatus(status),
-    () => _leagues.archive(leagueId),
-  );
+  /// Archives the league as of [version] (the version of the row the caller shows, S24). PLANNED is
+  /// refused with `Conflict(leagueStateForbidsArchive)`; a changed league with `Conflict(versionMismatch)`.
+  Future<Result<void>> archive(
+    String leagueId,
+    LeagueStatus status,
+    int version,
+  ) async {
+    final result = await _run(
+      leagueId,
+      _rules.archiveBlockerForStatus(status),
+      () => _leagues.archive(leagueId, version),
+    );
+    if (result case Err<void>(
+      error: Conflict(kind: ConflictKind.versionMismatch),
+    )) {
+      onVersionMismatch?.call();
+    }
+    return result;
+  }
 
   Future<Result<void>> _run(
     String leagueId,

@@ -112,6 +112,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie można zarchiwizować planowanej ligi. Użyj usuwania.';
 
   @override
+  String get conflictVersionMismatch =>
+      'Liga została zmieniona gdzie indziej. Odświeżyliśmy listę, spróbuj ponownie.';
+
+  @override
+  String get conflictInvalidStatusTransition =>
+      'Tej zmiany statusu nie można wykonać.';
+
+  @override
   String get conflictDeleteStarted =>
       'Nie można usunąć trwającej lub zakończonej ligi. Zarchiwizuj ją, aby zachować historię meczów.';
 

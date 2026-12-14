@@ -10,6 +10,7 @@ class LeagueSummary {
     required this.status,
     required this.startDate,
     required this.isPublic,
+    required this.version,
   });
 
   factory LeagueSummary.fromJson(Map<String, dynamic> json) => LeagueSummary(
@@ -20,6 +21,7 @@ class LeagueSummary {
     status: LeagueStatus.fromJson(json['status'] as String),
     startDate: DateTime.parse(json['start_date'] as String),
     isPublic: json['is_public'] as bool,
+    version: json['version'] as int,
   );
 
   final String id;
@@ -30,6 +32,9 @@ class LeagueSummary {
   final DateTime startDate;
   final bool isPublic;
 
+  /// Optimistic-locking counter of the league (S24). Passed back to `archive` so a stale list is refused.
+  final int version;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -38,6 +43,7 @@ class LeagueSummary {
     'status': status.toJson(),
     'start_date': startDate.toUtc().toIso8601String(),
     'is_public': isPublic,
+    'version': version,
   };
 
   @override
@@ -49,11 +55,20 @@ class LeagueSummary {
       other.createdAt == createdAt &&
       other.status == status &&
       other.startDate == startDate &&
-      other.isPublic == isPublic;
+      other.isPublic == isPublic &&
+      other.version == version;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, seasonName, createdAt, status, startDate, isPublic);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    seasonName,
+    createdAt,
+    status,
+    startDate,
+    isPublic,
+    version,
+  );
 
   @override
   String toString() => 'LeagueSummary($id, $name, ${status.value})';

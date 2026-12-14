@@ -49,6 +49,14 @@ void main() {
           (l) => l.conflictDeleteStarted,
           (l) => l.conflictDeleteStarted,
         ),
+        ConflictKind.versionMismatch: (
+          (l) => l.conflictVersionMismatch,
+          (l) => l.conflictVersionMismatch,
+        ),
+        ConflictKind.invalidStatusTransition: (
+          (l) => l.conflictInvalidStatusTransition,
+          (l) => l.conflictInvalidStatusTransition,
+        ),
         ConflictKind.leagueStateForbidsTeamChange: (
           (l) => l.conflictTeamsFrozen,
           (l) => l.conflictTeamsFrozen,
@@ -101,7 +109,7 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      const ErrorView(error: Conflict(ConflictKind.versionMismatch)),
+      const ErrorView(error: Conflict(ConflictKind.emailAlreadyRegistered)),
       deps: _deps,
     );
 

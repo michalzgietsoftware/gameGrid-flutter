@@ -7,7 +7,7 @@ import '../l10n/generated/app_localizations.dart';
 ///
 /// Never returns server text: `Validation.message` and `Unknown.cause` are for logging only.
 /// The switch is exhaustive over the sealed hierarchy, so a new subtype fails to compile here.
-/// Conflicts get a per-kind text for the lifecycle rules (S22), the schedule rules (S31, S84) and the result rule (S35); the other kinds are
+/// Conflicts get a per-kind text for the lifecycle rules (S22, S24), the schedule rules (S31, S84) and the result rule (S35); the other kinds are
 /// listed explicitly with the generic text, so a new [ConflictKind] also fails to compile here.
 String appErrorMessage(BuildContext context, AppError error) {
   final l10n = AppLocalizations.of(context);
@@ -25,6 +25,9 @@ String appErrorMessage(BuildContext context, AppError error) {
 String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
   return switch (kind) {
     ConflictKind.leagueStateForbidsArchive => l10n.conflictArchivePlanned,
+    ConflictKind.versionMismatch => l10n.conflictVersionMismatch,
+    ConflictKind.invalidStatusTransition =>
+      l10n.conflictInvalidStatusTransition,
     ConflictKind.leagueStateForbidsDelete => l10n.conflictDeleteStarted,
     ConflictKind.leagueStateForbidsTeamChange => l10n.conflictTeamsFrozen,
     ConflictKind.notEnoughTeams => l10n.conflictNotEnoughTeams,
@@ -36,9 +39,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.matchNotStarted => l10n.conflictMatchNotStarted,
     ConflictKind.matchFinished => l10n.conflictMatchFinished,
     ConflictKind.duplicateTeamName ||
-    ConflictKind.versionMismatch ||
     ConflictKind.emailAlreadyRegistered ||
-    ConflictKind.invalidStatusTransition ||
     ConflictKind.businessRuleViolation ||
     ConflictKind.claimInvalid ||
     ConflictKind.claimRateLimited ||
