@@ -1,6 +1,6 @@
 # S55 Role helper SQL functions
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S55
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S55
 
 **Depends on:** `2026-12-06_1325-league-members-schema.md`
 
@@ -42,9 +42,9 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] Functions return null/false for unauthenticated callers and never raise.
-- [ ] Called inside policies they do not recurse into `league_members` RLS.
-- [ ] Execute granted only to `authenticated` and `anon` as needed; `public` revoked.
+- [x] Functions return null/false for unauthenticated callers and never raise.
+- [x] Called inside policies they do not recurse into `league_members` RLS.
+- [x] Execute granted only to `authenticated` and `anon` as needed; `public` revoked.
 
 ## Tests to write
 
@@ -56,9 +56,16 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [x] One PR for this spec only
+
+## Backtrack
+
+- Migration `20261214130000_role_helpers.sql`; test `supabase/tests/role_helpers.test.sql` (29 assertions). The functions are `language sql`, `stable`, `security definer`, `set search_path = ''`.
+- `has_league_role` returns false (never null) for a null league id, a null or empty role array and unauthenticated callers; `league_role` returns null in those cases.
+- Gotcha for S56: the function `league_role(uuid)` shares its name with the enum type, so `league_role('<literal>')` is parsed as a cast and fails. Pass a uuid column or `'<id>'::uuid`.
+- Open from S54 for S57: pgTAP gaps (archive user missing in profile deletion; replacement of the archive user's stale non-owner row).

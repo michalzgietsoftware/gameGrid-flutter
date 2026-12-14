@@ -19,7 +19,9 @@ Implemented in S54 (`20261214120000_league_members.sql`):
 - RLS on, one minimal policy `league_members_select_own` (`user_id = auth.uid()`), no anon privilege. This is a placeholder; S56 replaces it.
 - `handle_profile_deletion` also moves owner rows to the archive user and deletes the other memberships of the deleted user.
 
-Not yet implemented: helper functions (S55), league policies that use `league_members` (S56). The draft permission matrix is in `docs/rbac.md`.
+Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
+
+Not yet implemented: league policies that use `league_members` (S56). The draft permission matrix is in `docs/rbac.md`.
 
 ## Planned model: `league_members` (schema implemented in S54)
 
