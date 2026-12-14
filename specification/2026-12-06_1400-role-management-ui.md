@@ -2,11 +2,13 @@
 
 **Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S61
 
-**Depends on:** `2026-12-06_1345-league-members-flutter-service.md`, `2026-12-06_1355-invite-edge-function-and-smtp.md`, `2026-12-06_1040-league-detail-shell-and-tabs.md`
+**Depends on:** `2026-12-06_1358-members-tab-without-invitations.md`, `2026-12-06_1355-invite-edge-function-and-smtp.md`, `2026-12-06_1345-league-members-flutter-service.md`, `2026-12-06_1040-league-detail-shell-and-tabs.md`
 
 ## TLDR
 
 NEXT PHASE (after parity). Backend change: this is the first release allowed to change the schema. Supersedes the polymorphic `resource_objects`/`user_roles` design in `docs/legacy/planning/v0.4.0-rbac-monetization-plan.md`; the owner chose `league_members`. New 'Members' tab (owner/admin only): list members and pending invitations, invite by email with role, change role, remove member, revoke invitation.
+
+**Narrowed 2026-12-14:** the Members tab itself (list, add an existing user by e-mail, change role, remove, leave) is built by S123 on top of the S122 RPCs. This spec now adds only what needs invitations: invite by e-mail for a person without an account (role picker), the pending invitations list and revoking one, on top of the S123 tab. Where the text below says the tab, the list, change role or remove, S123 delivers it.
 
 ## Goal
 
