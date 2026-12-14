@@ -99,6 +99,10 @@ flowchart LR
     S116["S116 Download and print the QR codes"]
     S117["S117 Team logo from any HTTPS host (web)"]
   end
+  subgraph v0_7_2["v0.7.2 UI polish"]
+    S118["S118 League share toolbar and QR dialog"]
+    S119["S119 Top bar brand without a hover or press effect"]
+  end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
     S54["S54 league_members table, enum and backfill"]
@@ -381,6 +385,9 @@ flowchart LR
   S88 --> S115
   S88 --> S116
   S115 --> S116
+  S115 --> S118
+  S116 --> S118
+  S113 --> S119
   S73 --> S117
   S26 --> S117
   S27 --> S117
@@ -403,9 +410,9 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0), S117 (v0.7.1) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
 | 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1) |
-| 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1) |
+| 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1), S119 (v0.7.2) |
 | 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0), S116 (v0.7.1) |
-| 13 | S55 (v0.8.0), S92 (v0.8.1) |
+| 13 | S55 (v0.8.0), S92 (v0.8.1), S118 (v0.7.2) |
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
 | 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
 | 16 | S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |

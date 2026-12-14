@@ -23,6 +23,7 @@ v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, rev
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
 v0.7.0  <- Prove parity, polish, edge meta injection, hand the match QR to the referee app, and do the first production deploy (Flutter on the existing Netlify site, hosted database recreated from the migrations).  (10 specs)
 v0.7.1  <- Branding and sharing: the name GameGrid-volley with a stable top bar, policy pages in the look of the app, copy-link for leagues and matches, QR download and print, team logos from any HTTPS host.  (5 specs)
+v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolbar with a QR dialog, and a top bar brand without hover effect.  (2 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
@@ -30,7 +31,7 @@ v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-114 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+116 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -279,6 +280,22 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [ ] The top bar shows only the brand, the actions and the account control; the name `GameGrid-volley` is used in the app, the web manifest, the tab title and link previews.
 - [ ] The policy pages share the app colours, type and header; the legal text is byte-identical.
 - [ ] The owner copies the link of a public league and of a match, opens it in a private window, downloads and prints a QR code that scans, and sees a team logo set by a URL of a host without CORS.
+
+---
+
+## v0.7.2 UI polish
+
+**Theme:** Owner requests of 2026-12-14 after the first use of v0.7.1: the league share block is too tall (one row of four actions and a QR dialog instead), and the top bar brand must not show a hover or press effect. Starts right after v0.7.1 and before v0.8.0.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S118 | League share toolbar and QR dialog | `2026-12-14_1000-league-share-toolbar-qr-dialog.md` | Draft | deps: S115, S116; NEW: owner request 2026-12-14; button labels become "Download QR" and "Print QR" |
+| S119 | Top bar brand without a hover or press effect | `2026-12-14_1005-top-bar-brand-no-hover-effect.md` | Draft | deps: S113; NEW: owner request 2026-12-14; keyboard focus ring kept |
+
+**Exit criteria:**
+
+- [ ] The owner league page shows Copy link, Display QR, Download QR and Print QR in one row; Display QR opens a dialog with the code and Download QR and Print QR.
+- [ ] The top bar brand shows no overlay on hover or press; keyboard focus still shows.
 
 ---
 
