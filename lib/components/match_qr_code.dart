@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../design/tokens.dart';
+import '../domain/qr_png.dart';
 
 /// QR code of a match page (S86 referee, S88 spectator): 200 px, quiet zone 2 modules, error
 /// correction M. Dark modules on a white square in every theme, so the code stays scannable in
@@ -25,13 +26,13 @@ class MatchQrCode extends StatelessWidget {
   final String? caption;
 
   static const double size = 200;
-  static const int quietZoneModules = 2;
+  static const int quietZoneModules = qrQuietZoneModules;
 
   @override
   Widget build(BuildContext context) {
     final qr = QrCode.fromData(
       data: data,
-      errorCorrectLevel: QrErrorCorrectLevel.M,
+      errorCorrectLevel: qrErrorCorrectLevel,
     );
     // The padding is in logical pixels: one module is size / (modules + 2 * quiet zone).
     final module = size / (qr.moduleCount + 2 * quietZoneModules);

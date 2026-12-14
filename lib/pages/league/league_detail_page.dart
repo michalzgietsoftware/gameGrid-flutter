@@ -7,7 +7,6 @@ import '../../app_dependencies.dart';
 import '../../components/app_error_message.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/confirm_dialog.dart';
-import '../../components/copy_link_button.dart';
 import '../../components/pinned_tab_bar_delegate.dart';
 import '../../components/error_view.dart';
 import '../../components/test_id.dart';
@@ -24,7 +23,6 @@ import '../../controllers/teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/league_rules.dart';
-import '../../domain/public_league_url.dart';
 import '../../domain/result.dart';
 import '../../models/league.dart';
 import '../../models/team.dart';
@@ -32,6 +30,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
+import 'league_share_section.dart';
 import 'schedule_tab.dart';
 import 'standings_tab.dart';
 import 'team_dialog.dart';
@@ -264,28 +263,6 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     super.dispose();
   }
 
-  /// The owner's share control under the visibility switch (S115). Archived: nothing. Private: a hint
-  /// that points to the switch above it. Public: the copy link button, unless `SITE_URL` is empty.
-  Widget? _shareSection(BuildContext context, League league) {
-    if (league.archivedAt != null) return null;
-    final l10n = AppLocalizations.of(context);
-    if (!league.isPublic) {
-      return Text(
-        l10n.leagueShareHintPrivate,
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
-    }
-    final siteUrl = Dependencies.of(context).siteUrl;
-    if (siteUrl.isEmpty) return null;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: CopyLinkButton(
-        url: publicLeagueUrl(siteUrl, league.id),
-        label: l10n.shareCopyLink,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -324,7 +301,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             showLifecycle: lifecycle,
             onVisibilityChanged: (value) => _setVisibility(league, value),
             visibilityBusy: _visibility.busyIds.contains(league.id),
-            shareSection: _shareSection(context, league),
+            shareSection: leagueShareSection(context, league),
           ),
         ),
         // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.
