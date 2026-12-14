@@ -317,6 +317,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S58, S60, S21 |
 | S62 | Invitation acceptance flow | `2026-12-06_1405-invitation-accept-flow.md` | Draft | deps: S60, S59, S11 |
 | S104 | Transactional email: outbox queue and worker | `2026-12-06_1350a-email-outbox-queue.md` | Draft | deps: S53; NEW 2026-12-09 (owner request F): outbox table + pg_cron/Edge Function worker, retries, idempotency, rate limits, EN/PL templates; S60, S65, S94, S106 depend on it |
+| S120 | Revoke TRUNCATE from the API roles | `2026-12-14_1100-revoke-truncate-from-api-roles.md` | Draft | deps: S57; NEW 2026-12-14 (finding of S57): anon and authenticated hold TRUNCATE, which bypasses RLS |
 
 **Exit criteria:**
 

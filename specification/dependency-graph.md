@@ -116,6 +116,7 @@ flowchart LR
     S61["S61 Members tab and role management UI"]
     S62["S62 Invitation acceptance flow"]
     S104["S104 Transactional email: outbox queue and worker"]
+    S120["S120 Revoke TRUNCATE from the API roles"]
   end
   subgraph v0_8_1["v0.8.1 Teams core"]
     S90["S90 Teams and their managers: design record"]
@@ -299,6 +300,7 @@ flowchart LR
   S54 --> S55
   S55 --> S56
   S56 --> S57
+  S57 --> S120
   S56 --> S58
   S56 --> S59
   S56 --> S63
@@ -415,7 +417,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 13 | S55 (v0.8.0), S92 (v0.8.1), S118 (v0.7.2) |
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
 | 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
-| 16 | S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
+| 16 | S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
 | 17 | S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
 | 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0) |
 | 19 | S111 (v0.9.0) |
