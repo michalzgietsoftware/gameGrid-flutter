@@ -15,6 +15,7 @@ Future<GoRouter> pumpTestRouter(
   required String location,
   required List<RouteBase> routes,
   Locale locale = const Locale('en'),
+  ThemeMode themeMode = ThemeMode.light,
 }) async {
   final router = GoRouter(initialLocation: location, routes: routes);
   await tester.pumpWidget(
@@ -23,6 +24,7 @@ Future<GoRouter> pumpTestRouter(
       child: MaterialApp.router(
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
+        themeMode: themeMode,
         locale: locale,
         localizationsDelegates: const [
           AppLocalizations.delegate,
