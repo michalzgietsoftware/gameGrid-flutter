@@ -1,11 +1,11 @@
 {
-    "name": "GameGrid-volley",
-    "short_name": "GameGrid-volley",
+    "name": "SMYLE-volley",
+    "short_name": "SMYLE-volley",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#ECEFF4",
     "theme_color": "#0B5FC9",
-    "description": "GameGrid: league admin app for amateur volleyball leagues.",
+    "description": "SMYLE: league admin app for amateur volleyball leagues.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

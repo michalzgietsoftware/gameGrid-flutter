@@ -2,7 +2,7 @@ import '../domain/result.dart';
 import '../models/match_live.dart';
 import '../models/referee_invite.dart';
 
-/// Live state of a match and the owner's referee actions (S86 GameGrid side).
+/// Live state of a match and the owner's referee actions (S86 SMYLE side).
 ///
 /// [getLive] reads the `match_live` row: anyone the RLS lets see the match, signed in or not. The
 /// referee RPCs (`start_match`, `push_match_live`, `claim_match_referee`, `submit_match_result`) are

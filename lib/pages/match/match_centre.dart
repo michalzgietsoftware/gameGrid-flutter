@@ -96,7 +96,7 @@ class _ResultCentre extends StatelessWidget {
 }
 
 /// The LIVE look (S86). The big score is the sets won; under it the set in play and its points, then
-/// the sets already finished. Both sides are GameGrid home and away.
+/// the sets already finished. Both sides are SMYLE home and away.
 class _LiveCentre extends StatelessWidget {
   const _LiveCentre({required this.match, required this.live});
 

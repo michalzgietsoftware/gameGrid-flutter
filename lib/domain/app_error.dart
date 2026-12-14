@@ -90,7 +90,7 @@ enum ConflictKind {
   resultAlreadySubmitted,
 
   /// The referee claim token is invalid, expired, revoked, used or for another match (S86). The app
-  /// never shows the reason: every cause gives the same value. GameGrid makes no claim call today.
+  /// never shows the reason: every cause gives the same value. SMYLE makes no claim call today.
   claimInvalid,
 
   /// Too many failed claims by one user on one match (S86, 5 in 10 minutes).

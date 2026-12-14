@@ -5,7 +5,7 @@
 #   - EN <-> PL parity: same number of <section> elements, same number of h1-h3 headings, same list of href values
 #     (except the language-toggle link)
 #   - each page has <html lang>, <title>, a viewport meta, a charset meta, the stylesheet link, one h1, no <script>
-#   - each page has one <header class="app-header"> (S114) with a link to / and the GameGrid-volley text, and a logo
+#   - each page has one <header class="app-header"> (S114) with a link to / and the SMYLE-volley text, and a logo
 #     image that exists under web/
 # It cannot check that the text is true: every legal text change needs an owner review (decision 0017).
 # Exit code 1 when anything is reported.
@@ -76,8 +76,8 @@ for path, lang in PAGES:
         header = headers[0]
         if not re.search(r'<a\b[^>]*\bhref="/"', header):
             errors.append(f'{path}: header has no link to /')
-        if 'GameGrid-volley' not in header:
-            errors.append(f'{path}: header has no GameGrid-volley brand text')
+        if 'SMYLE-volley' not in header:
+            errors.append(f'{path}: header has no SMYLE-volley brand text')
         img = re.search(r'<img\b[^>]*\bsrc="([^"]+)"', header)
         if not img:
             errors.append(f'{path}: header has no logo <img>')

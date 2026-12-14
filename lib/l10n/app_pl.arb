@@ -1,6 +1,6 @@
 {
   "@@locale": "pl",
-  "appTitle": "GameGrid-volley",
+  "appTitle": "SMYLE-volley",
   "loginTitle": "Zaloguj się",
   "loginEmail": "E-mail",
   "loginPassword": "Hasło",
@@ -40,7 +40,7 @@
   "errorValidation": "Część danych jest nieprawidłowa. Sprawdź formularz i spróbuj ponownie.",
   "commonConfirm": "Potwierdź",
   "commonCannotUndo": "Tej operacji nie można cofnąć.",
-  "appLogoSemantics": "Logo GameGrid",
+  "appLogoSemantics": "Logo SMYLE",
   "teamAvatarSemantics": "Logo drużyny",
   "versionFooterSemantics": "Wersja {version}, środowisko {env}",
   "registerTitle": "Utwórz konto",

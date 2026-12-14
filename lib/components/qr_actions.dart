@@ -31,7 +31,7 @@ class QrActions extends StatefulWidget {
   /// Text drawn under the code in the PNG and in the print layout (league or match name).
   final String caption;
 
-  /// Source of the download file name (`gamegrid-<kebab>-qr.png`); the league or match name.
+  /// Source of the download file name (`smyle-<kebab>-qr.png`); the league or match name.
   final String fileBaseName;
 
   @override
@@ -75,7 +75,7 @@ class _QrActionsState extends State<QrActions> {
 /// The download and print logic of a QR code, with one busy flag (S118).
 ///
 /// [download] renders the code to a PNG ([renderQrPng]) with [caption] under it and saves
-/// `gamegrid-<kebab>-qr.png` from [fileBaseName]; [print] hands the PNG, [caption] and [url] to the
+/// `smyle-<kebab>-qr.png` from [fileBaseName]; [print] hands the PNG, [caption] and [url] to the
 /// print layout. A failure shows a snackbar. A second action while one is in flight does nothing.
 class QrActionRunner {
   final ValueNotifier<bool> busy = ValueNotifier<bool>(false);

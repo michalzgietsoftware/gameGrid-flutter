@@ -20,7 +20,7 @@ import '../fakes/fake_team_service.dart';
 import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_router.dart';
 
-const _brandText = 'GameGrid-volley';
+const _brandText = 'SMYLE-volley';
 
 /// Signed-out dependencies for the brand tests (the brand does not depend on the session).
 AppDependencies _deps() {
