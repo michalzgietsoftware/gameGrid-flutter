@@ -899,4 +899,22 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get matchShareHintPrivate =>
       'Liga jest prywatna, więc strony meczu nie można udostępnić.';
+
+  @override
+  String get qrDownload => 'Pobierz PNG';
+
+  @override
+  String get qrPrint => 'Drukuj';
+
+  @override
+  String get qrDownloadFailed => 'Nie udało się zapisać pliku.';
+
+  @override
+  String get qrPrintUnavailable => 'Drukowanie nie jest tu dostępne.';
+
+  @override
+  String get leagueQrLabel => 'Kod QR strony ligi';
+
+  @override
+  String get leagueQrCaption => 'Śledź ligę';
 }

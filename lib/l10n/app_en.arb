@@ -875,5 +875,17 @@
   "leagueShareHintPrivate": "This league is private. Make it public to share a link.",
   "@leagueShareHintPrivate": {"description": "League page, owner, private league: hint in place of the copy link button; points to the visibility switch (S115)."},
   "matchShareHintPrivate": "The league is private, so the match page cannot be shared.",
-  "@matchShareHintPrivate": {"description": "Match page, owner, private league: hint in place of the copy link button (S115)."}
+  "@matchShareHintPrivate": {"description": "Match page, owner, private league: hint in place of the copy link button (S115)."},
+  "qrDownload": "Download PNG",
+  "@qrDownload": {"description": "QR code actions (S116), owner only, web: saves the code as a PNG file."},
+  "qrPrint": "Print",
+  "@qrPrint": {"description": "QR code actions (S116), owner only, web: opens the print dialog for a print-only layout of the code."},
+  "qrDownloadFailed": "Could not save the file.",
+  "@qrDownloadFailed": {"description": "Snackbar when the PNG could not be saved (S116)."},
+  "qrPrintUnavailable": "Printing is not available here.",
+  "@qrPrintUnavailable": {"description": "Snackbar when the print layout could not be opened (S116)."},
+  "leagueQrLabel": "QR code of the league page",
+  "@leagueQrLabel": {"description": "League page, owner, public league: the league QR code that opens the public league page (S116). Read by screen readers."},
+  "leagueQrCaption": "Follow the league",
+  "@leagueQrCaption": {"description": "League page, owner: caption under the league QR code and on the printed or downloaded PNG (S116)."}
 }

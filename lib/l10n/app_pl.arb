@@ -294,5 +294,11 @@
   "linkCopied": "Skopiowano link",
   "linkCopyFailed": "Nie udało się skopiować. Zaznacz link poniżej.",
   "leagueShareHintPrivate": "Ta liga jest prywatna. Ustaw ją jako publiczną, aby udostępnić link.",
-  "matchShareHintPrivate": "Liga jest prywatna, więc strony meczu nie można udostępnić."
+  "matchShareHintPrivate": "Liga jest prywatna, więc strony meczu nie można udostępnić.",
+  "qrDownload": "Pobierz PNG",
+  "qrPrint": "Drukuj",
+  "qrDownloadFailed": "Nie udało się zapisać pliku.",
+  "qrPrintUnavailable": "Drukowanie nie jest tu dostępne.",
+  "leagueQrLabel": "Kod QR strony ligi",
+  "leagueQrCaption": "Śledź ligę"
 }
