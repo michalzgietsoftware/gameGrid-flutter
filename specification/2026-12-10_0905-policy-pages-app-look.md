@@ -1,6 +1,6 @@
 # S114 Policy pages in the look of the app
 
-**Status:** Draft | **Release:** v0.7.1 Branding and sharing | **ID:** S114
+**Status:** Done | **Release:** v0.7.1 Branding and sharing | **ID:** S114
 
 **Depends on:** `2026-12-06_1245a-static-policy-pages.md`, `2026-12-06_0900a-app-branding-and-default-team-logo.md`, `2026-12-10_0900-brand-name-and-top-bar-without-section.md`
 
