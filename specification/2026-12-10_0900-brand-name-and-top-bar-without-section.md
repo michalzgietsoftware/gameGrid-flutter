@@ -1,6 +1,6 @@
 # S113 App name GameGrid-volley and a top bar without the page title
 
-**Status:** Draft | **Release:** v0.7.1 Branding and sharing | **ID:** S113
+**Status:** Done | **Release:** v0.7.1 Branding and sharing | **ID:** S113
 
 **Depends on:** `2026-12-06_1020-landing-and-top-bar-user-menu.md`, `2026-12-06_1310-responsive-accessibility-polish.md`
 
@@ -81,3 +81,19 @@ New heading keys only where a page has no heading in its body today; each in bot
 ## Done when
 
 The standard checklist: `dart format`, `flutter analyze`, `flutter test`, `deno test netlify/edge-functions/`, both ARB files in sync, `scripts/audit_claude_md.sh`, Backtrack filled in this spec.
+
+## Backtrack
+
+Implemented in the S113 iteration 1 (feature branch `feat/s113-brand-top-bar`):
+
+- `topBarSeparator` was a widget `Key`, not an l10n key: there was no ARB entry to remove. The key is gone from `lib/components/app_top_bar.dart` and its tests.
+- `AppTopBar` lost its `title` parameter (not only its use). `AppScaffold` with `showTopBar: false` gives a plain AppBar with the actions only, or none; the title is no longer shown there either.
+- New file `lib/components/page_heading.dart` (`PageHeading`): the heading widget used by the pages below, with a 16 dp top gap (the heading otherwise sat on the bar's bottom edge and failed the S51 text contrast check on the dashboard).
+- Headings added to the body (once each): login, register, reset password, update password, profile, dashboard, match (`matchTitle`), 404 (`notFoundTitle`), config error (`appTitle`), placeholder (route name), dev gallery (`'Dev gallery'`, hardcoded dev text as before). League and public league pages get no extra heading: `LeagueHeader` already shows the league name as a header.
+- `AppScaffold` now builds the `Title` widget itself (`<appTitle> - <title>` with a literal ` - ` separator, the plain brand when `title` is null) and wraps the page in `Semantics(label: title, scopesRoute, namesRoute, explicitChildNodes)`. The match page's own `Title` wrapper was removed.
+- League detail: the loading title is `league?.name` (no `leagueTitle` placeholder while loading).
+- Dev gallery, placeholder and config error pages were not in the spec's list; they got a heading so no page lost its title.
+- Android launcher label changed from `game_grid` (not `GameGrid`) to `GameGrid-volley`; iOS `CFBundleDisplayName` changed from `Game Grid` to `GameGrid-volley`.
+- Tests updated: top bar, scaffold, smoke, landing, config error, profile (scroll to the submit button, the heading moves it down), dashboard (taller view for the lazy section list). The `topBarSeparator` tests became "the page title is not in the bar" and "same texts with and without a title".
+
+- S113 e2e regression (iteration 2, CI `public_visibility.spec.ts` `control(page, "not-found")` not found): `NotFoundPage` wrapped the whole column, including the new `PageHeading` (`Semantics(header: true)`), in `TestId('not-found')`. The heading and the body text merged into the identifier's node, which the web tree then exposed as a banner without the `flt-semantics-identifier`. Fix: the heading sits outside the `TestId`, which now wraps only the body text and the button (`lib/pages/not_found_page.dart`). Test added: `test/pages/not_found_page_test.dart` (identifier on its own node, heading is the one header). The league not-found identifier is also asserted in `test/pages/league/league_detail_page_test.dart`. Rule for later pages: never put a `PageHeading` inside a `TestId` subtree.

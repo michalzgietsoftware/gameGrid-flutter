@@ -5,6 +5,8 @@
 #   - EN <-> PL parity: same number of <section> elements, same number of h1-h3 headings, same list of href values
 #     (except the language-toggle link)
 #   - each page has <html lang>, <title>, a viewport meta, a charset meta, the stylesheet link, one h1, no <script>
+#   - each page has one <header class="app-header"> (S114) with a link to / and the GameGrid-volley text, and a logo
+#     image that exists under web/
 # It cannot check that the text is true: every legal text change needs an owner review (decision 0017).
 # Exit code 1 when anything is reported.
 set -u
@@ -64,6 +66,23 @@ for path, lang in PAGES:
         errors.append(f'{path}: stylesheet link to /policies/policy.css missing')
     if re.search(r'<script\b', html, re.I):
         errors.append(f'{path}: contains <script> (pages must work without JavaScript)')
+
+    # Header bar (S114): one <header class="app-header"> with a link to / and the brand text, and a logo
+    # image that exists in web/ (the deployed site root).
+    headers = re.findall(r'<header class="app-header">(.*?)</header>', html, re.S)
+    if len(headers) != 1:
+        errors.append(f'{path}: expected exactly one <header class="app-header">, found {len(headers)}')
+    else:
+        header = headers[0]
+        if not re.search(r'<a\b[^>]*\bhref="/"', header):
+            errors.append(f'{path}: header has no link to /')
+        if 'GameGrid-volley' not in header:
+            errors.append(f'{path}: header has no GameGrid-volley brand text')
+        img = re.search(r'<img\b[^>]*\bsrc="([^"]+)"', header)
+        if not img:
+            errors.append(f'{path}: header has no logo <img>')
+        elif not os.path.exists(os.path.join('web', img.group(1).lstrip('/'))):
+            errors.append(f'{path}: header logo {img.group(1)} not found under web/')
 
 if 'en' in data and 'pl' in data:
     en, pl = data['en'], data['pl']

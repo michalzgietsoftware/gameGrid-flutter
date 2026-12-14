@@ -30,6 +30,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
+import 'league_share_section.dart';
 import 'schedule_tab.dart';
 import 'standings_tab.dart';
 import 'team_dialog.dart';
@@ -264,13 +265,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return ListenableBuilder(
       listenable: Listenable.merge([_controller, _visibility]),
       builder: (context, _) {
         final league = _controller.league;
         return AppScaffold(
-          title: league?.name ?? l10n.leagueTitle,
+          title: league?.name,
           // The parent route comes from the route table, the one source for back targets.
           backPath: Routes.backPathFor(Routes.leaguePath(widget.leagueId)),
           body: _body(context, league),
@@ -301,6 +301,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             showLifecycle: lifecycle,
             onVisibilityChanged: (value) => _setVisibility(league, value),
             visibilityBusy: _visibility.busyIds.contains(league.id),
+            shareSection: leagueShareSection(context, league),
           ),
         ),
         // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.

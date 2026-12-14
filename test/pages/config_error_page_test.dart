@@ -20,7 +20,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('GameGrid'), findsOneWidget);
+    expect(find.text('GameGrid-volley'), findsOneWidget);
     expect(find.text('SITE_URL'), findsOneWidget);
     expect(find.text('ENV_NAME'), findsOneWidget);
   });

@@ -9,6 +9,7 @@ import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_auth_service.dart';
+import '../../fakes/fake_file_download_service.dart';
 import '../../fakes/fake_match_live_service.dart';
 import '../../fakes/fake_match_service.dart';
 import '../../helpers/pump_router.dart';
@@ -26,6 +27,7 @@ MatchDetail matchDetailFixture({
   MatchStatus status = MatchStatus.scheduled,
   DateTime? startedAt,
   MatchStatsStatus statsStatus = MatchStatsStatus.none,
+  bool isArchived = false,
 }) => MatchDetail(
   match: Match(
     id: matchPageId,
@@ -42,6 +44,7 @@ MatchDetail matchDetailFixture({
     seasonName: 'Season 2027',
     ownerId: matchOwner.id,
     isPublic: isPublic,
+    archivedAt: isArchived ? DateTime.utc(2026, 12, 1) : null,
   ),
 );
 
@@ -54,6 +57,7 @@ Future<FakeMatchLiveService> pumpMatchPage(
   String siteUrl = '',
   FakeMatchLiveService? matchLive,
   FakeMatchService? matches,
+  FakeFileDownloadService? fileDownload,
   Locale locale = const Locale('en'),
 }) async {
   final fakeMatches = matches ?? FakeMatchService();
@@ -62,6 +66,7 @@ Future<FakeMatchLiveService> pumpMatchPage(
   final deps = testAppDependencies(
     matches: fakeMatches,
     matchLive: live,
+    fileDownload: fileDownload,
     siteUrl: siteUrl,
   );
   (deps.auth as FakeAuthService).currentUser = signedIn;

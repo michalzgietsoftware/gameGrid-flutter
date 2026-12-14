@@ -253,6 +253,20 @@ void main() {
       expect(find.byType(TeamsTab), findsNothing);
     });
 
+    testWidgets('the league not-found view keeps its semantics identifier', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        location: '/leagues/nope',
+        leagues: FakeLeagueService(leagues: [_league()]),
+      );
+
+      expect(find.bySemanticsIdentifier('league-not-found'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets("another user's league shows the same not-found text", (
       tester,
     ) async {

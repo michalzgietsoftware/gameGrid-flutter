@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'GameGrid';
+  String get appTitle => 'GameGrid-volley';
 
   @override
   String get loginTitle => 'Sign in';
@@ -877,4 +877,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get matchAbortLiveConfirm =>
       'Return this match to scheduled? Live data is removed.';
+
+  @override
+  String get shareCopyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy. Select the link below.';
+
+  @override
+  String get leagueShareHintPrivate =>
+      'This league is private. Make it public to share a link.';
+
+  @override
+  String get matchShareHintPrivate =>
+      'The league is private, so the match page cannot be shared.';
+
+  @override
+  String get qrDownload => 'Download PNG';
+
+  @override
+  String get qrPrint => 'Print';
+
+  @override
+  String get qrDownloadFailed => 'Could not save the file.';
+
+  @override
+  String get qrPrintUnavailable => 'Printing is not available here.';
+
+  @override
+  String get leagueQrLabel => 'QR code of the league page';
+
+  @override
+  String get leagueQrCaption => 'Follow the league';
 }

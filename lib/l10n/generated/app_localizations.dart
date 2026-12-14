@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name shown in the title bar and app switcher.
   ///
   /// In en, this message translates to:
-  /// **'GameGrid'**
+  /// **'GameGrid-volley'**
   String get appTitle;
 
   /// Title of the login page (app bar).
@@ -1554,6 +1554,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return this match to scheduled? Live data is removed.'**
   String get matchAbortLiveConfirm;
+
+  /// Owner, public league page and match page: button that copies the public link to the clipboard (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get shareCopyLink;
+
+  /// Snackbar after the public link was copied to the clipboard (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// Snackbar and dialog text when the clipboard write failed; the dialog shows the link selectable (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy. Select the link below.'**
+  String get linkCopyFailed;
+
+  /// League page, owner, private league: hint in place of the copy link button; points to the visibility switch (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'This league is private. Make it public to share a link.'**
+  String get leagueShareHintPrivate;
+
+  /// Match page, owner, private league: hint in place of the copy link button (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'The league is private, so the match page cannot be shared.'**
+  String get matchShareHintPrivate;
+
+  /// QR code actions (S116), owner only, web: saves the code as a PNG file.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PNG'**
+  String get qrDownload;
+
+  /// QR code actions (S116), owner only, web: opens the print dialog for a print-only layout of the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get qrPrint;
+
+  /// Snackbar when the PNG could not be saved (S116).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file.'**
+  String get qrDownloadFailed;
+
+  /// Snackbar when the print layout could not be opened (S116).
+  ///
+  /// In en, this message translates to:
+  /// **'Printing is not available here.'**
+  String get qrPrintUnavailable;
+
+  /// League page, owner, public league: the league QR code that opens the public league page (S116). Read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of the league page'**
+  String get leagueQrLabel;
+
+  /// League page, owner: caption under the league QR code and on the printed or downloaded PNG (S116).
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the league'**
+  String get leagueQrCaption;
 }
 
 class _AppLocalizationsDelegate

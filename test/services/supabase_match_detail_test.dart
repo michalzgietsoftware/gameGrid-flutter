@@ -52,7 +52,7 @@ void main() {
           'started_at,stats_status,'
           'home_team:home_team_id(id,name,logo_url),'
           'away_team:away_team_id(id,name,logo_url),'
-          'league:league_id(id,name,season_name,user_id,is_public)',
+          'league:league_id(id,name,season_name,user_id,is_public,archived_at)',
         );
       },
     );

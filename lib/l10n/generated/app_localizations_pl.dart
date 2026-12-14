@@ -10,7 +10,7 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
-  String get appTitle => 'GameGrid';
+  String get appTitle => 'GameGrid-volley';
 
   @override
   String get loginTitle => 'Zaloguj się';
@@ -882,4 +882,39 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get matchAbortLiveConfirm =>
       'Przywrócić mecz do zaplanowanych? Dane na żywo zostaną usunięte.';
+
+  @override
+  String get shareCopyLink => 'Kopiuj link';
+
+  @override
+  String get linkCopied => 'Skopiowano link';
+
+  @override
+  String get linkCopyFailed => 'Nie udało się skopiować. Zaznacz link poniżej.';
+
+  @override
+  String get leagueShareHintPrivate =>
+      'Ta liga jest prywatna. Ustaw ją jako publiczną, aby udostępnić link.';
+
+  @override
+  String get matchShareHintPrivate =>
+      'Liga jest prywatna, więc strony meczu nie można udostępnić.';
+
+  @override
+  String get qrDownload => 'Pobierz PNG';
+
+  @override
+  String get qrPrint => 'Drukuj';
+
+  @override
+  String get qrDownloadFailed => 'Nie udało się zapisać pliku.';
+
+  @override
+  String get qrPrintUnavailable => 'Drukowanie nie jest tu dostępne.';
+
+  @override
+  String get leagueQrLabel => 'Kod QR strony ligi';
+
+  @override
+  String get leagueQrCaption => 'Śledź ligę';
 }

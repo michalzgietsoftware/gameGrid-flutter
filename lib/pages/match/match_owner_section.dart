@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../../components/app_error_message.dart';
 import '../../components/confirm_dialog.dart';
+import '../../components/copy_link_button.dart';
 import '../../components/match_qr_code.dart';
+import '../../components/qr_actions.dart';
 import '../../controllers/match_live_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/match_display_status.dart';
@@ -13,15 +15,19 @@ import '../../models/match.dart';
 
 /// The owner's block under the teams (S44, S86, S88). Built only for the league owner.
 ///
-/// Order: the follow code (S88, any status, not built without a `SITE_URL`), then the referee block:
-/// the button while the match is scheduled, the referee code once it is shown, and a hint after the
-/// start. A live match also gets the cancel button, which asks for confirmation first.
+/// Order: the follow code (S88, any status, not built without a `SITE_URL`), beside it the share
+/// control (S115: the copy link button for a public league, a hint for a private one, nothing for an
+/// archived league), then the
+/// referee block: the button while the match is scheduled, the referee code once it is shown, and a
+/// hint after the start. A live match also gets the cancel button, which asks for confirmation first.
 class MatchOwnerSection extends StatelessWidget {
   const MatchOwnerSection({
     super.key,
     required this.match,
     required this.controller,
     required this.siteUrl,
+    required this.leagueIsPublic,
+    required this.leagueIsArchived,
   });
 
   final Match match;
@@ -29,6 +35,12 @@ class MatchOwnerSection extends StatelessWidget {
 
   /// `SITE_URL`; empty means no follow code and no referee code.
   final String siteUrl;
+
+  /// The league's `is_public`: a public league gets the copy link button, a private one the hint.
+  final bool leagueIsPublic;
+
+  /// An archived league shows no share control and no hint (S115).
+  final bool leagueIsArchived;
 
   @override
   Widget build(BuildContext context) {
@@ -62,11 +74,17 @@ class MatchOwnerSection extends StatelessWidget {
                 runSpacing: AppSpacing.lg,
                 children: [
                   if (spectatorUrl != null)
-                    MatchQrCode(
-                      data: spectatorUrl,
-                      semanticsLabel: l10n.matchQrSpectatorLabel,
-                      caption: l10n.matchQrSpectatorCaption,
+                    _SpectatorCode(
+                      url: spectatorUrl,
+                      title: l10n.matchTitle(
+                        match.homeTeam.name,
+                        match.awayTeam.name,
+                      ),
+                      // Download and print only for a public, non-archived league (S116).
+                      showActions: leagueIsPublic && !leagueIsArchived,
                     ),
+                  if (spectatorUrl != null && !leagueIsArchived)
+                    _ShareLink(url: spectatorUrl, isPublic: leagueIsPublic),
                   if (refereeData != null)
                     _RefereeCode(
                       data: refereeData,
@@ -96,6 +114,68 @@ class MatchOwnerSection extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// The spectator QR code (S88) with the download and print actions under it (S116). The referee
+/// code never gets them: its link is a one-time credential.
+class _SpectatorCode extends StatelessWidget {
+  const _SpectatorCode({
+    required this.url,
+    required this.title,
+    required this.showActions,
+  });
+
+  final String url;
+
+  /// The match title: the caption of the code and the base of the PNG file name.
+  final String title;
+  final bool showActions;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final code = MatchQrCode(
+      data: url,
+      semanticsLabel: l10n.matchQrSpectatorLabel,
+      caption: l10n.matchQrSpectatorCaption,
+    );
+    if (!showActions) return code;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        code,
+        const SizedBox(height: AppSpacing.sm),
+        SizedBox(
+          width: MatchQrCode.size,
+          child: QrActions(url: url, caption: title, fileBaseName: title),
+        ),
+      ],
+    );
+  }
+}
+
+/// Copies the match's public link (S115) when the league is public, else the private hint.
+class _ShareLink extends StatelessWidget {
+  const _ShareLink({required this.url, required this.isPublic});
+
+  final String url;
+  final bool isPublic;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (!isPublic) {
+      return SizedBox(
+        width: MatchQrCode.size,
+        child: Text(
+          l10n.matchShareHintPrivate,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      );
+    }
+    return CopyLinkButton(url: url, label: l10n.shareCopyLink);
   }
 }
 

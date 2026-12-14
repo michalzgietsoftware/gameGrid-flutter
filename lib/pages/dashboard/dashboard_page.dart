@@ -7,6 +7,7 @@ import '../../components/confirm_dialog.dart';
 import '../../components/empty_view.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/page_heading.dart';
 import '../../components/snackbar_service.dart';
 import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
@@ -222,9 +223,21 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
         ),
       ],
-      body: ListenableBuilder(
-        listenable: Listenable.merge([_controller, _actions, _visibility]),
-        builder: (context, _) => _body(context),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeading(l10n.dashboardTitle),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                _controller,
+                _actions,
+                _visibility,
+              ]),
+              builder: (context, _) => _body(context),
+            ),
+          ),
+        ],
       ),
     );
   }

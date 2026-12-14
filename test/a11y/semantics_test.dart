@@ -24,6 +24,7 @@ import '../pages/match/match_page_harness.dart';
 /// text contrast. Covers login, dashboard, the league tabs, the set-by-set result dialog and the
 /// match page (owner and public). Each screen is a separate test so a failure names the screen.
 const _phone = Size(360, 740);
+const _privateHint = 'This league is private. Make it public to share a link.';
 
 void _phoneView(WidgetTester tester) {
   tester.view.physicalSize = _phone;
@@ -38,7 +39,7 @@ Future<void> _expectGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(textContrastGuideline));
 }
 
-League _league(String id, LeagueStatus status) {
+League _league(String id, LeagueStatus status, {bool isPublic = false}) {
   final created = DateTime.utc(2026, 1, 1);
   return League(
     id: id,
@@ -47,7 +48,7 @@ League _league(String id, LeagueStatus status) {
     seasonName: 'Season 2027',
     status: status,
     startDate: DateTime.utc(2027, 3, 1, 18),
-    isPublic: false,
+    isPublic: isPublic,
     createdAt: created,
     updatedAt: created,
     version: 1,
@@ -103,6 +104,11 @@ void main() {
     await _expectGuidelines(tester);
   });
 
+  // The league fixture is PUBLIC: that is the state with the copy-link button. The private state has
+  // its own test below. The private-league hint is taller, which moves the centred teams-tab empty
+  // state into the decorative swoosh of AppBackdrop. textContrastGuideline then samples the backdrop
+  // colours instead of the glyphs (a false positive; real contrast is about 8:1, see S115 Backtrack),
+  // so the public fixture keeps this test on the text it is meant to check.
   for (final tab in LeagueTab.values) {
     testWidgets('league page, ${tab.name} tab meets the guidelines', (
       tester,
@@ -110,7 +116,7 @@ void main() {
       _phoneView(tester);
       final deps = testAppDependencies(
         leagues: FakeLeagueService(
-          leagues: [_league('l1', LeagueStatus.planned)],
+          leagues: [_league('l1', LeagueStatus.planned, isPublic: true)],
         ),
       );
       await pumpTestRouter(
@@ -134,6 +140,41 @@ void main() {
       await _expectGuidelines(tester);
     });
   }
+
+  testWidgets('league page, private hint meets the guidelines', (tester) async {
+    // Taller surface so the private-state empty state stays clear of the backdrop swoosh.
+    tester.view.physicalSize = const Size(360, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final deps = testAppDependencies(
+      leagues: FakeLeagueService(
+        leagues: [_league('l1', LeagueStatus.planned)],
+      ),
+    );
+    await pumpTestRouter(
+      tester,
+      deps: deps,
+      location: Routes.leagueTabPath('l1', LeagueTab.teams),
+      routes: [
+        GoRoute(
+          path: Routes.league,
+          builder: (context, state) => LeagueDetailPage(
+            leagueId: state.pathParameters['leagueId']!,
+            tab: LeagueTab.fromQuery(
+              state.uri.queryParameters[Routes.leagueTabQuery],
+            ),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(_privateHint), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  });
 
   testWidgets('set-by-set result dialog meets the guidelines', (tester) async {
     _phoneView(tester);

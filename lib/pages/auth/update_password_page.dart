@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/page_heading.dart';
 import '../../controllers/update_password_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/auth_validators.dart';
@@ -77,17 +78,22 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
-      title: l10n.updatePasswordTitle,
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _formMaxWidth),
-            child: ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) => _buildBody(l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PageHeading(l10n.updatePasswordTitle),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+                child: ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) => _buildBody(l10n),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

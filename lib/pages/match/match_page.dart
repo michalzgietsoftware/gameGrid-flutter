@@ -5,6 +5,7 @@ import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/page_heading.dart';
 import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/match_detail_controller.dart';
@@ -132,19 +133,23 @@ class _MatchPageState extends State<MatchPage> with WidgetsBindingObserver {
           detail.match.awayTeam.name,
         );
         final isOwner = _detail.isOwner;
-        return Title(
+        return AppScaffold(
           title: title,
-          color: Theme.of(context).colorScheme.primary,
-          child: AppScaffold(
-            title: title,
-            // The league is the parent of a match; the route table cannot name it, so the page does.
-            backPath: leagueLocation(detail.league.id, isOwner: isOwner),
-            body: _MatchBody(
-              detail: detail,
-              live: _live.live.value,
-              isOwner: isOwner,
-              liveController: _live,
-            ),
+          // The league is the parent of a match; the route table cannot name it, so the page does.
+          backPath: leagueLocation(detail.league.id, isOwner: isOwner),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeading(title),
+              Expanded(
+                child: _MatchBody(
+                  detail: detail,
+                  live: _live.live.value,
+                  isOwner: isOwner,
+                  liveController: _live,
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -224,6 +229,8 @@ class _MatchBody extends StatelessWidget {
               match: match,
               controller: liveController,
               siteUrl: liveController.siteUrl,
+              leagueIsPublic: league.isPublic,
+              leagueIsArchived: league.isArchived,
             ),
         ],
       ),

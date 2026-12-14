@@ -146,23 +146,78 @@ void main() {
     expect(find.text('v0.1.2 · local'), findsOneWidget);
   });
 
-  testWidgets('the default is the top bar with the title', (tester) async {
+  testWidgets('the default is the top bar, and the title is not in it', (
+    tester,
+  ) async {
     await _pumpAt(tester, const Size(800, 800));
 
     expect(find.byType(AppTopBar), findsOneWidget);
     expect(find.byType(AppBar), findsOneWidget);
-    expect(find.text('Title'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Title')),
+      findsNothing,
+    );
   });
 
-  testWidgets('showTopBar false uses the plain app bar with the title', (
+  testWidgets('title reaches the Title widget with the brand first (S113)', (
     tester,
   ) async {
-    await _pumpAt(tester, const Size(800, 800), showTopBar: false);
+    await _pumpAt(tester, const Size(800, 800));
 
-    expect(find.byType(AppTopBar), findsNothing);
-    expect(find.byType(AppBar), findsOneWidget);
-    expect(find.text('Title'), findsOneWidget);
+    final title = tester.widget<Title>(
+      find.descendant(
+        of: find.byType(AppScaffold),
+        matching: find.byType(Title),
+      ),
+    );
+    expect(title.title, 'GameGrid-volley - Title');
   });
+
+  testWidgets('without a title the Title widget has the plain brand', (
+    tester,
+  ) async {
+    await _pumpAt(tester, const Size(800, 800), title: null);
+
+    final title = tester.widget<Title>(
+      find.descendant(
+        of: find.byType(AppScaffold),
+        matching: find.byType(Title),
+      ),
+    );
+    expect(title.title, 'GameGrid-volley');
+  });
+
+  testWidgets('title is the screen reader label of the page (S113)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pumpAt(tester, const Size(800, 800));
+
+    expect(find.bySemanticsLabel('Title'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets(
+    'showTopBar false without actions has no app bar, with the title in Title',
+    (tester) async {
+      await _pumpAt(tester, const Size(800, 800), showTopBar: false);
+
+      expect(find.byType(AppTopBar), findsNothing);
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.text('Title'), findsNothing);
+      expect(
+        tester
+            .widget<Title>(
+              find.descendant(
+                of: find.byType(AppScaffold),
+                matching: find.byType(Title),
+              ),
+            )
+            .title,
+        'GameGrid-volley - Title',
+      );
+    },
+  );
 
   testWidgets('showTopBar false without a title has no app bar', (
     tester,
@@ -238,6 +293,7 @@ void main() {
                         builder: (_) => const AppScaffold(
                           title: 'Not found',
                           showTopBar: false,
+                          actions: [SizedBox()],
                           body: SizedBox(),
                         ),
                       ),

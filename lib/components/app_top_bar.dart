@@ -17,20 +17,17 @@ final ButtonStyle _topBarButton = TextButton.styleFrom(
   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
 );
 
-/// Height of the thin separator between the app name and the page title.
-const double _separatorHeight = 20;
-
 /// The top bar of every page built with `AppScaffold` (S17, SCR-TOPBAR). An AppBar replacement.
 ///
-/// Left: the logo and app name (link to `/`), then the page [title] when there is one, separated
-/// from the app name. The back button is not here: `AppScaffold` overlays it on the content.
+/// Left: the logo and the brand text (link to `/`) and nothing else, so the bar stays the same
+/// while a page loads (S113). The page title is not here: `AppScaffold` sets it for the browser
+/// tab and the screen reader, and the page body shows it. The back button is not here either:
+/// `AppScaffold` overlays it on the content.
 /// Right: [actions], then the user menu when signed in, otherwise the Sign In button and, when
 /// `flags.registerAccount` is on, the Sign Up button. Rebuilds on every session change.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const AppTopBar({super.key, this.title, this.actions = const []});
+  const AppTopBar({super.key, this.actions = const []});
 
-  /// Already localised by the caller.
-  final String? title;
   final List<Widget> actions;
 
   @override
@@ -51,7 +48,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           // Never a back button here, even on a pushed route (owner rule): back is the content
           // overlay (BackOverlayButton). No leading widget and no implied leading.
           automaticallyImplyLeading: false,
-          title: _Brand(title: title),
+          title: const _Brand(),
           actions: [
             // Page actions take at most 40 % of the bar, so the brand keeps its tap target (S51).
             for (final action in actions)
@@ -86,7 +83,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Below this width, or at a large text scale, the signed-out Sign In and Sign Up buttons collapse
-/// into one menu button (S51): two text buttons leave the brand and the title no room at 320 dp.
+/// into one menu button (S51): two text buttons leave the brand no room at 320 dp.
 const double _compactWidth = 480;
 const double _compactTextScale = 1.3;
 
@@ -128,13 +125,11 @@ class _AuthMenu extends StatelessWidget {
   }
 }
 
-/// Logo and app name (link to `/`), then a separator and the page title. Everything is inside
-/// flexible regions or a [FittedBox], so the brand shrinks (logo last, then the texts with an
-/// ellipsis) instead of overflowing when the actions take most of a 320 dp bar.
+/// Logo and brand text (link to `/`). The logo and the text are inside flexible regions or a
+/// [FittedBox], so the brand shrinks (logo last, then the text with an ellipsis) instead of
+/// overflowing when the actions take most of a 320 dp bar.
 class _Brand extends StatelessWidget {
-  const _Brand({this.title});
-
-  final String? title;
+  const _Brand();
 
   @override
   Widget build(BuildContext context) {
@@ -166,12 +161,7 @@ class _Brand extends StatelessWidget {
                   ),
                   Flexible(
                     child: Padding(
-                      // The gap before the separator sits inside the flexible region: a fixed
-                      // gap would not fit beside the actions at 320 dp.
-                      padding: EdgeInsets.only(
-                        left: AppSpacing.sm,
-                        right: title == null ? 0 : AppSpacing.sm,
-                      ),
+                      padding: const EdgeInsets.only(left: AppSpacing.sm),
                       child: Text(
                         l10n.appTitle,
                         style: style,
@@ -185,29 +175,6 @@ class _Brand extends StatelessWidget {
             ),
           ),
         ),
-        if (title != null) ...[
-          // A 1 dp line with no fixed margins: the gap on its right is part of the title's flexible
-          // region (see above), so 320 dp with a long email and a title still fits.
-          ExcludeSemantics(
-            child: Container(
-              key: const Key('topBarSeparator'),
-              width: 1,
-              height: _separatorHeight,
-              color: theme.dividerColor,
-            ),
-          ),
-          Flexible(
-            child: Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm),
-              child: Text(
-                title!,
-                style: style,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }

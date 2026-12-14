@@ -46,7 +46,7 @@ void main() {
   ) async {
     await _pumpLanding(tester);
 
-    expect(find.text('GameGrid'), findsOneWidget);
+    expect(find.text('GameGrid-volley'), findsOneWidget);
     expect(
       find.text('The easiest way to manage your volleyball league.'),
       findsOneWidget,

@@ -21,6 +21,7 @@ import '../fakes/fake_match_live_service.dart';
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/fake_supabase_helpers.dart';
 import '../helpers/pump_router.dart';
+import '../fakes/fake_file_download_service.dart';
 
 const _email = 'player@example.com';
 
@@ -51,6 +52,7 @@ AppDependencies _signedIn(FakeAuthService auth) {
     schedule: FakeScheduleService(),
     matchLive: FakeMatchLiveService(),
     matches: FakeMatchService(),
+    fileDownload: FakeFileDownloadService(),
   );
 }
 

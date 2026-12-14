@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/page_heading.dart';
 import '../../controllers/reset_password_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/auth_validators.dart';
@@ -51,18 +52,23 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
-      title: l10n.resetTitle,
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _formMaxWidth),
-            child: ListenableBuilder(
-              listenable: _controller,
-              builder: (context, _) =>
-                  _controller.sent ? _buildSent(l10n) : _buildForm(l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PageHeading(l10n.resetTitle),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+                child: ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) =>
+                      _controller.sent ? _buildSent(l10n) : _buildForm(l10n),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

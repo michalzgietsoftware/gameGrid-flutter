@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../components/app_scaffold.dart';
+import '../components/page_heading.dart';
 import '../controllers/locale_controller.dart';
 import '../design/tokens.dart';
 import 'dev_gallery/avatar_section.dart';
@@ -44,6 +45,8 @@ class _DevGalleryPageState extends State<DevGalleryPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const PageHeading('Dev gallery'),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 'Local environment only. Strings on this page are English dev text, not localised.',
                 style: Theme.of(context).textTheme.bodySmall,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../design/backdrop.dart';
 import '../design/tokens.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'app_top_bar.dart';
 import 'back_overlay_button.dart';
 import 'version_footer.dart';
@@ -13,9 +14,11 @@ import 'version_footer.dart';
 /// [AppLayout.maxContentWidth] and a [AppSpacing.gutter] side gutter, and the
 /// [VersionFooter] line under the body (S81).
 ///
-/// The app bar is the [AppTopBar] (S17) unless [showTopBar] is false: then the
-/// plain AppBar with [title] is used, and no app bar at all when there is no
-/// title either (landing).
+/// The app bar is the [AppTopBar] (S17, S113: the brand only) unless [showTopBar]
+/// is false: then a plain AppBar with the [actions] only, and no app bar at all
+/// when there are no actions either (landing). [title] never feeds the app bar:
+/// it is the browser tab title (after the brand) and the screen reader label of
+/// the page; the page body shows its own heading.
 class AppScaffold extends StatelessWidget {
   const AppScaffold({
     super.key,
@@ -28,7 +31,8 @@ class AppScaffold extends StatelessWidget {
     this.backPath,
   });
 
-  /// Already localised by the caller. Null means no title text in the app bar.
+  /// Already localised by the caller. Null means the plain brand as the tab title
+  /// and no page label (used while a page loads, so it never shows a placeholder).
   final String? title;
   final Widget body;
   final List<Widget> actions;
@@ -46,6 +50,22 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final page = title;
+    return Title(
+      title: page == null ? l10n.appTitle : '${l10n.appTitle} - $page',
+      color: Theme.of(context).colorScheme.primary,
+      child: Semantics(
+        label: page,
+        explicitChildNodes: true,
+        scopesRoute: true,
+        namesRoute: true,
+        child: _scaffold(),
+      ),
+    );
+  }
+
+  Widget _scaffold() {
     return Scaffold(
       // The painted backdrop must show through the body; flat uses the theme page colour.
       backgroundColor: flat ? null : Colors.transparent,
@@ -121,13 +141,9 @@ class AppScaffold extends StatelessWidget {
   }
 
   PreferredSizeWidget? _appBar() {
-    if (showTopBar) return AppTopBar(title: title, actions: actions);
-    if (title == null && actions.isEmpty) return null;
+    if (showTopBar) return AppTopBar(actions: actions);
+    if (actions.isEmpty) return null;
     // No implied back button, even on a pushed route: the back button is the content overlay.
-    return AppBar(
-      automaticallyImplyLeading: false,
-      title: title == null ? null : Text(title!),
-      actions: actions,
-    );
+    return AppBar(automaticallyImplyLeading: false, actions: actions);
   }
 }

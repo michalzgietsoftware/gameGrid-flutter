@@ -91,6 +91,11 @@ void main() {
     testWidgets(
       'lifecycle on: three titled sections with counts, empty one left out',
       (tester) async {
+        // Tall enough for the lazy list to build the third section.
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
         await _pump(tester, leagues: _fake());
         await tester.pumpAndSettle();
 
