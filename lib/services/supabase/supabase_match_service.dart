@@ -41,7 +41,7 @@ class SupabaseMatchService implements MatchService {
 
   /// Columns of the detail projection (S42): the list columns plus the league.
   static const String _detailColumns =
-      '$_columns,league:league_id(id,name,season_name,user_id,is_public)';
+      '$_columns,league:league_id(id,name,season_name,user_id,is_public,archived_at)';
 
   /// Postgres `invalid_text_representation`: the id is not a uuid.
   static const String _invalidUuid = '22P02';

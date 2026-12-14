@@ -865,5 +865,15 @@
   "matchAbortLive": "Cancel live match",
   "@matchAbortLive": {"description": "Match page, owner: button and dialog title that undo a mistaken start (S86)."},
   "matchAbortLiveConfirm": "Return this match to scheduled? Live data is removed.",
-  "@matchAbortLiveConfirm": {"description": "Match page, owner: body of the confirmation dialog before a live match is cancelled (S86)."}
+  "@matchAbortLiveConfirm": {"description": "Match page, owner: body of the confirmation dialog before a live match is cancelled (S86)."},
+  "shareCopyLink": "Copy link",
+  "@shareCopyLink": {"description": "Owner, public league page and match page: button that copies the public link to the clipboard (S115)."},
+  "linkCopied": "Link copied",
+  "@linkCopied": {"description": "Snackbar after the public link was copied to the clipboard (S115)."},
+  "linkCopyFailed": "Could not copy. Select the link below.",
+  "@linkCopyFailed": {"description": "Snackbar and dialog text when the clipboard write failed; the dialog shows the link selectable (S115)."},
+  "leagueShareHintPrivate": "This league is private. Make it public to share a link.",
+  "@leagueShareHintPrivate": {"description": "League page, owner, private league: hint in place of the copy link button; points to the visibility switch (S115)."},
+  "matchShareHintPrivate": "The league is private, so the match page cannot be shared.",
+  "@matchShareHintPrivate": {"description": "Match page, owner, private league: hint in place of the copy link button (S115)."}
 }
