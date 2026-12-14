@@ -28,7 +28,7 @@ seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams,
 demo_data.sql - DEV ONLY demo data for UI review (S82): 2 users, 12 leagues in all statuses, teams, matches; applied only by scripts/demo_data.sh (mise run db-demo), never by db reset
 snippets/      - created empty by the Supabase CLI, untracked
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs, production_hardening_delta, league_members_schema, role_helpers, rls_league_members, rls_league_rpcs
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs, production_hardening_delta, league_members_schema, role_helpers, rls_league_members, rls_league_rpcs, rls_matrix, rpc_permissions
 ```
 
 Seed and guard notes:
