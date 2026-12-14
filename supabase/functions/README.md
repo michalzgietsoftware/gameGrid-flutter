@@ -4,6 +4,28 @@ This directory contains Supabase Edge Functions for the SMYLE application.
 
 ## Available Functions
 
+### email-worker (S104)
+
+**Purpose:** sends the app emails queued in `email_outbox` (league invitations, referee assignments, team link requests). The database does the state changes; the function claims a batch, renders the EN or PL template, sends it through the transport and reports the result.
+
+**Schedule:** the pg_cron job `email-worker-tick` runs every minute and calls `public.email_worker_tick()`, which posts to the function URL (Vault secret `email_worker_url`) with the header `x-email-worker-secret` (Vault secret `email_worker_secret`). Without both Vault secrets the tick does nothing.
+
+**Configuration:** the Edge Function secrets `EMAIL_WORKER_SECRET` (unset refuses every call), `SITE_URL` and `EMAIL_TRANSPORT` (`inbucket` locally; anything else, including unset, is SMTP, which fails closed until its values are set, see `docs/smtp-setup.md`). `verify_jwt` is off for this function in `config.toml`.
+
+**Local run:** `supabase start` does not start the edge runtime in this CLI version. Serve the function with the committed dev values in a scratch env file, not with a `.env` file:
+
+```bash
+printf 'EMAIL_WORKER_SECRET=local-dev-email-worker-secret\nEMAIL_TRANSPORT=inbucket\nSITE_URL=http://127.0.0.1:3000\n' > <scratch>/s104-dev.env
+supabase functions serve email-worker --env-file <scratch>/s104-dev.env --no-verify-jwt
+```
+
+`--env-file` overrides the `.env` files in `supabase/functions/`, so those are not read. Tests: `deno test` in `supabase/functions/email-worker/` (no network).
+
+**Logs:** ids, template names and outcomes only: no recipient address, no token, no payload value.
+
+**Delivery:** at least once. If the worker crashes after the SMTP send but before `complete_email`, the row stays `sending` and is reclaimed after 10 minutes, so that mail is sent again. The idempotency key prevents duplicate rows, not a duplicate send after a crash.
+
+
 ### transition-league-status
 
 **Purpose:** Automatically transitions leagues from PLANNED to STARTED status when their start_date is reached.

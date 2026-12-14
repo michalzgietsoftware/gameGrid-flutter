@@ -3,7 +3,12 @@ import 'dart:ui' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 
+import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/models/app_user.dart';
+
+import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_profile_service.dart';
 
 void main() {
   group('LocaleController', () {
@@ -66,6 +71,80 @@ void main() {
       await restored.load();
 
       expect(restored.locale, const Locale('en'));
+    });
+    group('profile language (S104)', () {
+      test(
+        'a signed-in user gets the chosen language stored on the profile',
+        () async {
+          final auth = FakeAuthService()
+            ..currentUser = const AppUser(id: 'user-1', email: 'a@example.com');
+          final profiles = FakeProfileService();
+          final controller = LocaleController(
+            FakePreferencesService(),
+            profiles: profiles,
+            auth: auth,
+          );
+
+          await controller.setLocale(const Locale('pl'));
+
+          expect(profiles.preferredLocale, 'pl');
+          expect(profiles.recorder.countOf('setPreferredLocale'), 1);
+        },
+      );
+
+      test('signed out: nothing is written to the profile', () async {
+        final auth = FakeAuthService();
+        final profiles = FakeProfileService();
+        final controller = LocaleController(
+          FakePreferencesService(),
+          profiles: profiles,
+          auth: auth,
+        );
+
+        await controller.setLocale(const Locale('pl'));
+
+        expect(controller.locale, const Locale('pl'));
+        expect(profiles.recorder.countOf('setPreferredLocale'), 0);
+      });
+
+      test(
+        'following the system locale writes nothing to the profile',
+        () async {
+          final auth = FakeAuthService()
+            ..currentUser = const AppUser(id: 'user-1', email: 'a@example.com');
+          final profiles = FakeProfileService();
+          final controller = LocaleController(
+            FakePreferencesService(),
+            profiles: profiles,
+            auth: auth,
+          );
+
+          await controller.setLocale(null);
+
+          expect(profiles.recorder.countOf('setPreferredLocale'), 0);
+        },
+      );
+
+      test('a failed profile write is ignored: the local choice stands and listeners run', () async {
+        final auth = FakeAuthService()
+          ..currentUser = const AppUser(id: 'user-1', email: 'a@example.com');
+        final profiles = FakeProfileService()..error = const Network();
+        final prefs = FakePreferencesService();
+        final controller = LocaleController(
+          prefs,
+          profiles: profiles,
+          auth: auth,
+        );
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        await controller.setLocale(const Locale('en'));
+
+        expect(controller.locale, const Locale('en'));
+        expect(prefs.values[LocaleController.prefKey], 'en');
+        expect(profiles.preferredLocale, isNull);
+        expect(notifications, 1);
+      });
     });
   });
 }

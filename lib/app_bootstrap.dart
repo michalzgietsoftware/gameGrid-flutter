@@ -14,6 +14,7 @@ import 'services/supabase/supabase_league_member_service.dart';
 import 'services/supabase/supabase_league_service.dart';
 import 'services/supabase/supabase_match_live_service.dart';
 import 'services/supabase/supabase_match_service.dart';
+import 'services/supabase/supabase_profile_service.dart';
 import 'services/supabase/supabase_schedule_service.dart';
 import 'services/supabase/supabase_team_service.dart';
 import 'services/supabase_provider.dart';
@@ -63,11 +64,19 @@ Future<AppBootstrap> bootstrapApp({
   final supabase = config.validate().isEmpty
       ? await initializeSupabase(config)
       : null;
-  final localeController = LocaleController(preferences);
-  await localeController.load();
   // Without Supabase the provider is never read: the auth service then reports no session.
   final provider = supabase ?? SupabaseProvider();
   final auth = SupabaseAuthService(provider: provider, siteUrl: config.siteUrl);
+  // The locale controller stores the language for signed-in users in profiles.preferred_locale (S104).
+  final localeController = LocaleController(
+    preferences,
+    profiles: SupabaseProfileService(
+      provider: provider,
+      currentUserId: () => auth.currentUser?.id,
+    ),
+    auth: auth,
+  );
+  await localeController.load();
   final session = SessionController(auth);
   // The league service reads the owner through the auth service and the client on every call.
   final leagues = SupabaseLeagueService(
