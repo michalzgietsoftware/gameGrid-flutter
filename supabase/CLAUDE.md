@@ -20,12 +20,13 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
                  20261208150000_referee_link_rpcs.sql        S86 A1b: seven referee RPCs (create_referee_invite, claim_match_referee, start_match, push_match_live, submit_match_result, set_match_stats_status, abort_live_match), claim attempts table, range helper referee_json_int_in_range
                  20261208150100_referee_link_fixes.sql       S86 A1b fixes (iteration 2): handle_audit_fields keeps leagues.updated_by inside referee RPCs, guard_live_match locks only live matches (started and not FINISHED) and bypasses only for non-client current_user, claim re-checks under lock (helper referee_invite_claimable), push requires completed_sets = current_set - 1 and rev <= 1000000, index on attempted_at
                  20261208150200_referee_link_fixes2.sql      S86 A1b fixes (iteration 3, final): guard_live_match refuses reopening a started FINISHED match (match_is_live), push_match_live also accepts completed_sets = current_set when one side has 3 sets (final state before submit)
+                 20261214130000_role_helpers.sql             S55: is_league_member(uuid), league_role(uuid), has_league_role(uuid, league_role[]): stable security definer, search_path empty, execute for authenticated and anon only (anon gets false/null)
                  20261214120000_league_members.sql           S54: enum league_role (owner, admin, viewer), league_members (PK league_id+user_id, one owner per league via partial unique index), RLS with own-row select only, backfill of owner rows, AFTER INSERT trigger on leagues, handle_profile_deletion moves owner rows to the archive user and removes other memberships
 seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams, matches); runs only on `supabase db reset` locally
 demo_data.sql - DEV ONLY demo data for UI review (S82): 2 users, 12 leagues in all statuses, teams, matches; applied only by scripts/demo_data.sh (mise run db-demo), never by db reset
 snippets/      - created empty by the Supabase CLI, untracked
 functions/     - edge functions (transition-league-status, plus README.md)
-tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs, production_hardening_delta, league_members_schema
+tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs, production_hardening_delta, league_members_schema, role_helpers
 ```
 
 Seed and guard notes:
