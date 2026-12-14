@@ -9,9 +9,19 @@
 
 ## Current state
 
-The legacy schema scopes data by league owner (see `supabase/migrations/`, especially the RLS setup and `fix_public_rls_policies` migrations).
+The legacy schema scopes data by league owner (see `supabase/migrations/`, especially the RLS setup and `fix_public_rls_policies` migrations). Policies still read `leagues.user_id`.
 
-## Planned model: `league_members`
+Implemented in S54 (`20261214120000_league_members.sql`):
+
+- enum `league_role` (`owner`, `admin`, `viewer`) and table `league_members` (PK `league_id, user_id`; `role`; `created_at`; index on `user_id`).
+- at most one owner per league: partial unique index `league_members_one_owner_idx`. The DB does not force at least one owner; the backfill and the insert trigger keep it.
+- backfill: one `owner` row per existing league from `leagues.user_id`; AFTER INSERT trigger on `leagues` adds the owner row in the same transaction.
+- RLS on, one minimal policy `league_members_select_own` (`user_id = auth.uid()`), no anon privilege. This is a placeholder; S56 replaces it.
+- `handle_profile_deletion` also moves owner rows to the archive user and deletes the other memberships of the deleted user.
+
+Not yet implemented: helper functions (S55), league policies that use `league_members` (S56). The draft permission matrix is in `docs/rbac.md`.
+
+## Planned model: `league_members` (schema implemented in S54)
 
 > Decided 2026-12-06 (`docs/decisions/0008-roles.md`): the league roles are `owner`, `admin` and `viewer` only; the `referee` role is scoped to ONE match through `match_referees` (specs S54, S63), not a league-wide role. The sketch below is the older idea and is superseded by those specs.
 
