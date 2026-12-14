@@ -4,6 +4,7 @@ import 'package:game_grid/components/copy_link_button.dart';
 import 'package:game_grid/components/match_qr_code.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/pages/league/league_detail_page.dart';
+import 'package:game_grid/pages/league/league_header.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
@@ -125,6 +126,21 @@ void main() {
         expect(find.text(label), findsOneWidget);
         expect(tester.getTopLeft(find.text(label)).dy, top);
       }
+    });
+
+    testWidgets('owner + public: at least 16 dp between the row and the tabs', (
+      tester,
+    ) async {
+      await _pumpLeaguePage(tester, league: _league());
+
+      final row = find.descendant(
+        of: find.byType(LeagueHeader),
+        matching: find.byType(Wrap),
+      );
+      expect(row, findsOneWidget);
+      final rowBottom = tester.getBottomLeft(row).dy;
+      final tabsTop = tester.getTopLeft(find.byType(TabBar)).dy;
+      expect(tabsTop - rowBottom, greaterThanOrEqualTo(16));
     });
 
     testWidgets('owner + public on mobile: Copy link and Display QR only', (
