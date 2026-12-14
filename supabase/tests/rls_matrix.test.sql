@@ -190,7 +190,7 @@ insert into ops (area, op, mode, sql, exp) values
 ('league_standings', 'select standings of PUB', 'read', $q$select team_id from public.league_standings where league_id = '33333333-3333-3333-3333-333333333333'$q$,
   array['rows:2', 'rows:2', 'rows:2', 'rows:2', 'rows:2', 'rows:2']);
 
-select plan((select count(*)::int from ops) * 6 + 52);
+select plan((select count(*)::int from ops) * 6 + 54);
 
 -- matrix: every role x table x operation cell
 select is(pg_temp.attempt(o.mode, a.dbrole, a.uid, o.sql), o.exp[a.ord], o.area || ' / ' || o.op || ' / ' || a.label)
@@ -254,16 +254,45 @@ select ok((select bool_and(p.prosecdef) from pg_proc p where p.oid in (
   'public.has_league_role(uuid,public.league_role[])'::regprocedure)),
   'S57 (a): security definer is back after the mutation check');
 
--- known finding (not fixed here, S57 report): anon and authenticated hold TRUNCATE on leagues, teams and matches.
--- TRUNCATE is not subject to RLS. Plain truncates are refused today by foreign keys, but the privilege is there.
-select todo_start('S57 finding: TRUNCATE granted to anon and authenticated on leagues, teams and matches (grant hygiene, not RLS)');
-select ok(not has_table_privilege('anon', 'public.leagues', 'TRUNCATE'), 'anon has no TRUNCATE on leagues');
-select ok(not has_table_privilege('authenticated', 'public.leagues', 'TRUNCATE'), 'authenticated has no TRUNCATE on leagues');
-select ok(not has_table_privilege('anon', 'public.teams', 'TRUNCATE'), 'anon has no TRUNCATE on teams');
-select ok(not has_table_privilege('authenticated', 'public.teams', 'TRUNCATE'), 'authenticated has no TRUNCATE on teams');
-select ok(not has_table_privilege('anon', 'public.matches', 'TRUNCATE'), 'anon has no TRUNCATE on matches');
-select ok(not has_table_privilege('authenticated', 'public.matches', 'TRUNCATE'), 'authenticated has no TRUNCATE on matches');
-select todo_end();
+-- S120: TRUNCATE is revoked from anon and authenticated (migration 20261214160000). TRUNCATE is not subject to RLS.
+-- catalogue check over every relation in public (tables, partitioned tables, views, materialised views, foreign tables)
+select ok((select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')) >= 6,
+  'S120: the catalogue check sees the public relations (non-empty, so the next assertion is not vacuous)');
+select is(
+  (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')
+      and (has_table_privilege('anon', c.oid, 'TRUNCATE') or has_table_privilege('authenticated', c.oid, 'TRUNCATE'))),
+  0, 'S120: no relation in public grants TRUNCATE to anon or authenticated (catalogue)');
+-- named relations, including profiles and the league_standings view
+select is(
+  array(select rel || ' ' || role from unnest(array['public.leagues', 'public.teams', 'public.matches', 'public.profiles', 'public.league_standings']) as rel
+    cross join unnest(array['anon', 'authenticated']) as role
+    where has_table_privilege(role, rel, 'TRUNCATE') order by 1),
+  array[]::text[], 'S120: anon and authenticated have no TRUNCATE on leagues, teams, matches, profiles and league_standings');
+-- default privileges: a table created by postgres after the migration grants no TRUNCATE to the API roles
+-- (created and rolled back inside this transaction; the other two are rolled back with it)
+savepoint s120_default;
+create table public.s120_probe (id int);
+select ok(not has_table_privilege('anon', 'public.s120_probe', 'TRUNCATE') and not has_table_privilege('authenticated', 'public.s120_probe', 'TRUNCATE'),
+  'S120: a table created after the migration grants no TRUNCATE to anon or authenticated (default privileges)');
+select ok(has_table_privilege('service_role', 'public.s120_probe', 'TRUNCATE'),
+  'S120: service_role keeps TRUNCATE on a table created after the migration');
+select lives_ok('truncate public.s120_probe', 'S120: postgres (fixture cleanup) can still TRUNCATE a table created after the migration');
+rollback to savepoint s120_default;
+-- service_role keeps TRUNCATE on every existing relation (only anon and authenticated were revoked; postgres owns them)
+select is(
+  (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')
+      and not has_table_privilege('service_role', c.oid, 'TRUNCATE')),
+  0, 'S120: service_role keeps TRUNCATE on every relation in public');
+-- REFERENCES and TRIGGER are revoked from the API roles on every relation in public too
+select is(
+  (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')
+      and (has_table_privilege('anon', c.oid, 'REFERENCES') or has_table_privilege('authenticated', c.oid, 'REFERENCES')
+        or has_table_privilege('anon', c.oid, 'TRIGGER') or has_table_privilege('authenticated', c.oid, 'TRIGGER'))),
+  0, 'S120: anon and authenticated have no REFERENCES or TRIGGER on any relation in public');
 
 -- (b) S54 gaps in handle_profile_deletion. X owns LX and LX2 (no membership of the archive user yet); Y is a viewer of P.
 insert into auth.users (id, email) values
