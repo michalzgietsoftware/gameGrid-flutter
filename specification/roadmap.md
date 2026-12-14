@@ -269,7 +269,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S113 | App name GameGrid-volley and a top bar without the page title | `2026-12-10_0900-brand-name-and-top-bar-without-section.md` | Done | deps: S17, S51; NEW: owner request 2026-12-10 |
-| S114 | Policy pages in the look of the app | `2026-12-10_0905-policy-pages-app-look.md` | Draft | deps: S67, S73, S113; NEW: owner request 2026-12-10; text unchanged (decision 0017) |
+| S114 | Policy pages in the look of the app | `2026-12-10_0905-policy-pages-app-look.md` | Done | deps: S67, S73, S113; NEW: owner request 2026-12-10; text unchanged (decision 0017) |
 | S115 | Copy the public link of a league and of a match | `2026-12-10_0910-copy-public-links.md` | Draft | deps: S45, S87, S88; NEW: owner request 2026-12-10 |
 | S116 | Download and print the QR codes | `2026-12-10_0915-qr-download-and-print.md` | Draft | deps: S88, S115; NEW: owner request 2026-12-10; web only, no new packages (owner 2026-12-10) |
 | S117 | Team logo from any HTTPS host (web) | `2026-12-14_0900-team-logo-cross-origin.md` | Done | deps: S73, S26, S27; NEW: owner bug report 2026-12-14 (CORS blocks the XHR image fetch, the default logo shows); fix is `webHtmlElementStrategy.fallback`, no new package |
