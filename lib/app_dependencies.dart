@@ -6,6 +6,7 @@ import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
 import 'services/file_download.dart';
+import 'services/league_member_service.dart';
 import 'services/league_service.dart';
 import 'services/match_live_service.dart';
 import 'services/match_service.dart';
@@ -31,6 +32,7 @@ class AppDependencies {
     required this.matchLive,
     required this.fileDownload,
     this.connectivity,
+    this.leagueMembers,
     this.siteUrl = '',
   });
 
@@ -51,6 +53,11 @@ class AppDependencies {
 
   /// League data for the signed-in owner (see `LeagueService`, S18).
   final LeagueService leagues;
+
+  /// Membership of leagues: members, roles, leave (see `LeagueMemberService`, S58). Optional so the
+  /// existing test constructions keep compiling; `bootstrapApp` always passes the Supabase one and the
+  /// test helper passes a fake. No screen reads it yet (S61).
+  final LeagueMemberService? leagueMembers;
 
   /// Team data for a league (see `TeamService`, S25).
   final TeamService teams;

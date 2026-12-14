@@ -10,6 +10,7 @@ import 'services/file_download_factory.dart';
 import 'services/supabase/supabase_connectivity_probe.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
+import 'services/supabase/supabase_league_member_service.dart';
 import 'services/supabase/supabase_league_service.dart';
 import 'services/supabase/supabase_match_live_service.dart';
 import 'services/supabase/supabase_match_service.dart';
@@ -73,6 +74,10 @@ Future<AppBootstrap> bootstrapApp({
     provider: provider,
     currentUserId: () => auth.currentUser?.id,
   );
+  final leagueMembers = SupabaseLeagueMemberService(
+    provider: provider,
+    currentUserId: () => auth.currentUser?.id,
+  );
   final teams = SupabaseTeamService(provider: provider);
   final schedule = SupabaseScheduleService(provider: provider);
   final matches = SupabaseMatchService(
@@ -104,6 +109,7 @@ Future<AppBootstrap> bootstrapApp({
       auth: auth,
       session: session,
       leagues: leagues,
+      leagueMembers: leagueMembers,
       teams: teams,
       schedule: schedule,
       matches: matches,

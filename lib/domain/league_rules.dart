@@ -1,4 +1,5 @@
 import '../models/league.dart';
+import '../models/league_member.dart';
 import 'app_error.dart';
 import 'feature_flags.dart';
 
@@ -67,4 +68,38 @@ class LeagueRules {
         ? null
         : ConflictKind.leagueStateForbidsTeamChange;
   }
+
+  // Role-aware rules (S58). [role] is the caller's role in the league, null for a non-member. A role
+  // only narrows what the caller may do; the state rules above still apply on top. The existing
+  // methods take no role and keep their meaning for owner-only screens.
+
+  /// Owner only: a league is deleted by its owner, whatever the admins may do.
+  bool canDeleteAsRole(League league, LeagueRole? role) =>
+      role == LeagueRole.owner && canDelete(league);
+
+  /// Owner only: archiving is the owner's decision (rbac.md, S55 Backtrack).
+  bool canArchiveAsRole(League league, LeagueRole? role) =>
+      role == LeagueRole.owner && canArchive(league);
+
+  /// Owner only: adding, removing or re-roling an owner. Not state-dependent.
+  bool canManageOwnersAsRole(LeagueRole? role) => role == LeagueRole.owner;
+
+  /// Owner and admin: teams may be changed (state rule applies).
+  bool canModifyTeamsAsRole(League league, LeagueRole? role) =>
+      _canEditAsRole(role) && canModifyTeams(league);
+
+  /// Owner and admin: the schedule may be generated (state and team-count rules apply).
+  bool canGenerateScheduleAsRole(
+    League league,
+    int teamCount,
+    LeagueRole? role,
+  ) => _canEditAsRole(role) && canGenerateSchedule(league, teamCount);
+
+  /// Owner and admin: results may be entered (not archived). A viewer or a non-member may not.
+  bool canEnterResultsAsRole(League league, LeagueRole? role) =>
+      _canEditAsRole(role) && canEnterResults(league);
+
+  /// Owner and admin may change league content; a viewer and a non-member have no mutation controls.
+  static bool _canEditAsRole(LeagueRole? role) =>
+      role == LeagueRole.owner || role == LeagueRole.admin;
 }

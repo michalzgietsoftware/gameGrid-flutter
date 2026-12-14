@@ -1,3 +1,5 @@
+import 'league_member.dart';
+
 /// Lifecycle status of a league, as stored in the `league_status` enum.
 enum LeagueStatus {
   planned('PLANNED'),
@@ -36,6 +38,7 @@ class League {
     required this.version,
     this.finishedAt,
     this.archivedAt,
+    this.myRole,
   });
 
   factory League.fromJson(Map<String, dynamic> json) => League(
@@ -51,6 +54,7 @@ class League {
     createdAt: DateTime.parse(json['created_at'] as String),
     updatedAt: DateTime.parse(json['updated_at'] as String),
     version: json['version'] as int,
+    myRole: _parseEmbeddedRole(json['league_members']),
   );
 
   final String id;
@@ -77,6 +81,11 @@ class League {
 
   /// Optimistic-locking counter, bumped by the database on every update.
   final int version;
+
+  /// The signed-in user's role in this league (S58), parsed from an embedded `league_members` row.
+  /// Null when the query did not embed one (owner screens, public reads) or the user is not a member.
+  /// Not written by [toJson]: it is not a column of `leagues`.
+  final LeagueRole? myRole;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -106,6 +115,7 @@ class League {
     DateTime? createdAt,
     DateTime? updatedAt,
     int? version,
+    LeagueRole? myRole,
   }) => League(
     id: id ?? this.id,
     userId: userId ?? this.userId,
@@ -119,6 +129,7 @@ class League {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     version: version ?? this.version,
+    myRole: myRole ?? this.myRole,
   );
 
   @override
@@ -135,7 +146,8 @@ class League {
       other.isPublic == isPublic &&
       other.createdAt == createdAt &&
       other.updatedAt == updatedAt &&
-      other.version == version;
+      other.version == version &&
+      other.myRole == myRole;
 
   @override
   int get hashCode => Object.hash(
@@ -151,6 +163,7 @@ class League {
     createdAt,
     updatedAt,
     version,
+    myRole,
   );
 
   @override
@@ -159,3 +172,15 @@ class League {
 
 DateTime? _parseNullableDate(Object? value) =>
     value == null ? null : DateTime.parse(value as String);
+
+/// PostgREST answers a to-many embed as a list and a single row as a map. The membership embed of
+/// a league holds at most the caller's own row, so the first element is that row.
+LeagueRole? _parseEmbeddedRole(Object? embed) {
+  final Object? row = switch (embed) {
+    List() when embed.isNotEmpty => embed.first,
+    Map() => embed,
+    _ => null,
+  };
+  if (row is! Map) return null;
+  return LeagueRole.fromJson(row['role'] as String);
+}
