@@ -7,16 +7,16 @@ import '../domain/qr_png.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'snackbar_service.dart';
 
-/// Download PNG and Print buttons under a public QR code (S116). Owner pages only; the caller decides
-/// which codes get them (never the referee code).
+/// Download and print of a public QR code (S116, S118). Owner pages only; the caller decides which
+/// codes get them (never the referee code).
 ///
-/// Shown only when `Dependencies.fileDownload.isSupported` is true (web); elsewhere it builds nothing.
-/// The code is rendered to a PNG on each tap ([renderQrPng]) with [caption] under it. Download saves
-/// `gamegrid-<kebab>-qr.png` from [fileBaseName]; Print hands the PNG, [caption] and [url] to the print
-/// layout. A failure shows a snackbar. While one action runs both buttons are disabled, so a double tap
-/// cannot start a second render.
+/// There is one implementation of both actions: [QrActionRunner] renders the PNG, saves or prints it,
+/// and shows the failure snackbar. The buttons ([QrDownloadButton], [QrPrintButton]) share a runner, so
+/// while one action runs every button on that runner is disabled. [QrActions] is the two-button row
+/// under a code (match page, QR dialog); the league share row (S118) builds the same buttons itself.
 ///
-/// Both buttons keep the 48 dp minimum tap target, and the row wraps, so the labels never overflow.
+/// The callers show the buttons only when `Dependencies.fileDownload.isSupported` is true (web).
+/// Every button keeps the 48 dp minimum tap target.
 class QrActions extends StatefulWidget {
   const QrActions({
     super.key,
@@ -39,45 +39,12 @@ class QrActions extends StatefulWidget {
 }
 
 class _QrActionsState extends State<QrActions> {
-  bool _busy = false;
+  final QrActionRunner _runner = QrActionRunner();
 
-  Future<void> _download() async {
-    final files = Dependencies.of(context).fileDownload;
-    final l10n = AppLocalizations.of(context);
-    final ok = await _run(() async {
-      final png = await renderQrPng(data: widget.url, caption: widget.caption);
-      return files.saveBytes(png, qrFileName(widget.fileBaseName), 'image/png');
-    });
-    if (!ok && mounted) {
-      const SnackbarService().showError(context, l10n.qrDownloadFailed);
-    }
-  }
-
-  Future<void> _print() async {
-    final files = Dependencies.of(context).fileDownload;
-    final l10n = AppLocalizations.of(context);
-    final ok = await _run(() async {
-      final png = await renderQrPng(data: widget.url, caption: widget.caption);
-      return files.printPage(png: png, title: widget.caption, url: widget.url);
-    });
-    if (!ok && mounted) {
-      const SnackbarService().showError(context, l10n.qrPrintUnavailable);
-    }
-  }
-
-  /// Runs [action] unless another one is in flight. Returns false when the action failed or threw.
-  Future<bool> _run(Future<bool> Function() action) async {
-    if (_busy) return false;
-    setState(() => _busy = true);
-    var ok = false;
-    try {
-      ok = await action();
-    } catch (_) {
-      // Rendering or the browser call failed: reported to the owner as the snackbar of the caller.
-      ok = false;
-    }
-    if (mounted) setState(() => _busy = false);
-    return ok;
+  @override
+  void dispose() {
+    _runner.dispose();
+    super.dispose();
   }
 
   @override
@@ -85,27 +52,163 @@ class _QrActionsState extends State<QrActions> {
     if (!Dependencies.of(context).fileDownload.isSupported) {
       return const SizedBox.shrink();
     }
-    final l10n = AppLocalizations.of(context);
-    final tokens = AppComponentTokens.controlMinHeight;
-    final buttonStyle = FilledButton.styleFrom(minimumSize: Size(0, tokens));
-    final onPressed = _busy ? null : _download;
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        FilledButton.tonalIcon(
-          onPressed: onPressed,
-          icon: const Icon(Icons.download),
-          label: Text(l10n.qrDownload),
-          style: buttonStyle,
+        QrDownloadButton(
+          runner: _runner,
+          url: widget.url,
+          caption: widget.caption,
+          fileBaseName: widget.fileBaseName,
         ),
-        FilledButton.tonalIcon(
-          onPressed: _busy ? null : _print,
-          icon: const Icon(Icons.print),
-          label: Text(l10n.qrPrint),
-          style: buttonStyle,
+        QrPrintButton(
+          runner: _runner,
+          url: widget.url,
+          caption: widget.caption,
         ),
       ],
+    );
+  }
+}
+
+/// The download and print logic of a QR code, with one busy flag (S118).
+///
+/// [download] renders the code to a PNG ([renderQrPng]) with [caption] under it and saves
+/// `gamegrid-<kebab>-qr.png` from [fileBaseName]; [print] hands the PNG, [caption] and [url] to the
+/// print layout. A failure shows a snackbar. A second action while one is in flight does nothing.
+class QrActionRunner {
+  final ValueNotifier<bool> busy = ValueNotifier<bool>(false);
+  bool _disposed = false;
+
+  /// Renders the code and saves it as a PNG. Failures show `qrDownloadFailed`.
+  Future<void> download(
+    BuildContext context, {
+    required String url,
+    required String caption,
+    required String fileBaseName,
+  }) async {
+    final files = Dependencies.of(context).fileDownload;
+    final l10n = AppLocalizations.of(context);
+    final ok = await _run(() async {
+      final png = await renderQrPng(data: url, caption: caption);
+      return files.saveBytes(png, qrFileName(fileBaseName), 'image/png');
+    });
+    if (!ok && context.mounted) {
+      const SnackbarService().showError(context, l10n.qrDownloadFailed);
+    }
+  }
+
+  /// Renders the code and opens the print layout. Failures show `qrPrintUnavailable`.
+  Future<void> print(
+    BuildContext context, {
+    required String url,
+    required String caption,
+  }) async {
+    final files = Dependencies.of(context).fileDownload;
+    final l10n = AppLocalizations.of(context);
+    final ok = await _run(() async {
+      final png = await renderQrPng(data: url, caption: caption);
+      return files.printPage(png: png, title: caption, url: url);
+    });
+    if (!ok && context.mounted) {
+      const SnackbarService().showError(context, l10n.qrPrintUnavailable);
+    }
+  }
+
+  /// Runs [action] unless another one is in flight. Returns false when the action failed or threw.
+  Future<bool> _run(Future<bool> Function() action) async {
+    if (busy.value) return false;
+    _setBusy(true);
+    var ok = false;
+    try {
+      ok = await action();
+    } catch (_) {
+      // Rendering or the browser call failed: the caller shows the snackbar.
+      ok = false;
+    }
+    _setBusy(false);
+    return ok;
+  }
+
+  void _setBusy(bool value) {
+    if (!_disposed) busy.value = value;
+  }
+
+  /// Releases the notifier. Call from the owner's `dispose`; an action still running ends quietly.
+  void dispose() {
+    _disposed = true;
+    busy.dispose();
+  }
+}
+
+/// Tonal "Download QR" button of a [QrActionRunner] (S118). Disabled while any action on the runner runs.
+class QrDownloadButton extends StatelessWidget {
+  const QrDownloadButton({
+    super.key,
+    required this.runner,
+    required this.url,
+    required this.caption,
+    required this.fileBaseName,
+  });
+
+  final QrActionRunner runner;
+  final String url;
+  final String caption;
+  final String fileBaseName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<bool>(
+      valueListenable: runner.busy,
+      builder: (context, busy, _) => FilledButton.tonalIcon(
+        onPressed: busy
+            ? null
+            : () => runner.download(
+                context,
+                url: url,
+                caption: caption,
+                fileBaseName: fileBaseName,
+              ),
+        icon: const Icon(Icons.download),
+        label: Text(l10n.qrDownload),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tonal "Print QR" button of a [QrActionRunner] (S118). Disabled while any action on the runner runs.
+class QrPrintButton extends StatelessWidget {
+  const QrPrintButton({
+    super.key,
+    required this.runner,
+    required this.url,
+    required this.caption,
+  });
+
+  final QrActionRunner runner;
+  final String url;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<bool>(
+      valueListenable: runner.busy,
+      builder: (context, busy, _) => FilledButton.tonalIcon(
+        onPressed: busy
+            ? null
+            : () => runner.print(context, url: url, caption: caption),
+        icon: const Icon(Icons.print),
+        label: Text(l10n.qrPrint),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
+        ),
+      ),
     );
   }
 }

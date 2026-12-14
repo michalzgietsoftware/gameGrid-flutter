@@ -14,8 +14,8 @@ import 'match_page_harness.dart';
 const _spectatorLabel = 'QR code to follow the match';
 const _refereeLabel = 'QR code for the referee (VolleyRef)';
 const _showButton = 'Show referee QR';
-const _download = 'Download PNG';
-const _print = 'Print';
+const _download = 'Download QR';
+const _print = 'Print QR';
 const _token = 'abcDEF123_-xyzABC0987';
 
 void main() {
