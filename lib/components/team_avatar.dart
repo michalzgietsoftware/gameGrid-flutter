@@ -8,6 +8,9 @@ import 'app_logo.dart';
 ///
 /// Exposes exactly one semantics node in every state: the label sits on the outer [Semantics]
 /// and the images beneath it are excluded from semantics.
+///
+/// On web the logo uses [WebHtmlElementStrategy.fallback]: hosts without a CORS header block
+/// Flutter's XHR fetch, so the browser retries through a plain `<img>` element instead.
 class TeamAvatar extends StatelessWidget {
   const TeamAvatar({super.key, this.logoUrl, required this.size});
 
@@ -28,6 +31,7 @@ class TeamAvatar extends StatelessWidget {
             height: size,
             fit: BoxFit.cover,
             excludeFromSemantics: true,
+            webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
             errorBuilder: (context, error, stackTrace) => _defaultImage(),
           );
     return Semantics(

@@ -129,6 +129,10 @@ void main() {
       expect((image.image as NetworkImage).url, 'https://example.com/logo.png');
       expect(image.width, 40);
       expect(image.height, 40);
+      expect(
+        (image.image as NetworkImage).webHtmlElementStrategy,
+        WebHtmlElementStrategy.fallback,
+      );
     });
   });
 
