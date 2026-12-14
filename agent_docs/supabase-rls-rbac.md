@@ -9,7 +9,7 @@
 
 ## Current state
 
-The legacy schema scopes data by league owner (see `supabase/migrations/`, especially the RLS setup and `fix_public_rls_policies` migrations). Policies still read `leagues.user_id`.
+The legacy schema scopes data by league owner (see `supabase/migrations/`, especially the RLS setup and `fix_public_rls_policies` migrations). Until S56 the policies read `leagues.user_id`; since S56 they use `league_members` through the helpers.
 
 Implemented in S54 (`20261214120000_league_members.sql`):
 
@@ -21,7 +21,9 @@ Implemented in S54 (`20261214120000_league_members.sql`):
 
 Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
 
-Not yet implemented: league policies that use `league_members` (S56). The draft permission matrix is in `docs/rbac.md`.
+Implemented in S56 (`20261214140000_rls_league_members.sql`, `20261214140100_harden_league_rpcs.sql`): all league, team, match, result-log and referee-owner policies and the five league RPCs decide by role (`owner`/`admin` write; `leagues_select` also admits the creator, see `supabase/CLAUDE.md`). `leagues.user_id` stays the creator and is immutable. The permission matrix is in `docs/rbac.md`.
+
+Not yet implemented: member management (S58, S60) and the full pgTAP role matrix (S57). The draft permission matrix is in `docs/rbac.md`.
 
 ## Planned model: `league_members` (schema implemented in S54)
 

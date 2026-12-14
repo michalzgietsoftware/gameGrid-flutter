@@ -74,12 +74,14 @@ select is((select count(*)::int from public.league_members where league_id = '11
 -- 16-21: read rules for clients
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is((select count(*)::int from public.league_members), 1, 'admin B reads only own membership rows (one row)');
+-- S56: admins read every membership row of their league (league_members_select_admin); L1 has four rows
+select is((select count(*)::int from public.league_members), 4, 'admin B reads all rows of L1 (owner, admin, two viewers), S56 admin read');
 
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is((select count(*)::int from public.league_members), 3, 'owner A reads own rows only (owner L1, admin L2, owner L3)');
-select is((select count(*)::int from public.league_members where user_id <> 'aaaaaaaa-0000-0000-0000-000000000001'), 0,
-  'owner A sees no membership row of another user');
+-- S56: owner A reads all rows of L1 (4), L2 (2, A is admin) and L3 (2, A is owner): 8
+select is((select count(*)::int from public.league_members), 8, 'owner A reads the rows of every league where A is owner or admin (S56)');
+select is((select count(*)::int from public.league_members where league_id = '33333333-3333-3333-3333-333333333333' and user_id <> 'aaaaaaaa-0000-0000-0000-000000000001'), 1,
+  'owner A reads the other member of L3 (E, admin) because A is its owner (S56)');
 
 select set_config('request.jwt.claims', '{"sub":"dddddddd-0000-0000-0000-000000000004","role":"authenticated"}', true);
 select is((select count(*)::int from public.league_members), 0, 'stranger D reads no membership rows');
