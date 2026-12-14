@@ -25,6 +25,7 @@ import '../../domain/app_error.dart';
 import '../../domain/league_rules.dart';
 import '../../domain/result.dart';
 import '../../models/league.dart';
+import '../../models/league_member.dart';
 import '../../models/team.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
@@ -338,6 +339,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
           ScheduleTab(
             controller: _scheduleList,
             canEnterResults: LeagueRules(deps.flags).canEnterResults(league),
+            // S69: only the owner corrects a FINISHED result. The owner route loads the league with
+            // getMine (filtered by user_id), so the owner is the league's user_id, not a membership row.
+            canCorrectResults: LeagueRules(deps.flags).canCorrectResultAsRole(
+              league,
+              league.userId == deps.session.user?.id ? LeagueRole.owner : null,
+            ),
             onResultSaved: _revision.bump,
           ),
           StandingsTab(controller: _standings),

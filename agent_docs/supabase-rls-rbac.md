@@ -22,6 +22,7 @@ Implemented in S54 (`20261214120000_league_members.sql`):
 Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
 
 Implemented in S56 (`20261214140000_rls_league_members.sql`, `20261214140100_harden_league_rpcs.sql`): all league, team, match, result-log and referee-owner policies and the five league RPCs decide by role (`owner`/`admin` write; `leagues_select` also admits the creator, see `supabase/CLAUDE.md`). `leagues.user_id` stays the creator and is immutable. The permission matrix is in `docs/rbac.md`.
+S69 (one-time results, migration 20261214150000): a FINISHED match cannot change status or scores by a direct update (trigger guard_finished_result, P0001 result_already_submitted, also for the owner). The owner alone corrects a result through correct_match_result (not admin; reason required; log kind corrected). Schedule columns stay editable.
 
 Not yet implemented: member management (S58, S60) and the full pgTAP role matrix (S57). The draft permission matrix is in `docs/rbac.md`.
 

@@ -309,7 +309,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S54 | league_members table, enum and backfill | `2026-12-06_1325-league-members-schema.md` | Done | deps: S53 |
 | S55 | Role helper SQL functions | `2026-12-06_1330-role-helper-functions.md` | Done | deps: S54 |
 | S56 | RLS policies rewrite on league_members | `2026-12-06_1335-rls-policies-rewrite.md` | Done | deps: S55 |
-| S69 | One-time result entry and owner-only correction | `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md` | Draft | deps: S56, S35, S70; NEW (from S35 decision) |
+| S69 | One-time result entry and owner-only correction | `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md` | Done | deps: S56, S35, S70; NEW (from S35 decision) |
 | S57 | pgTAP tests for RLS and role helpers | `2026-12-06_1340-pgtap-rls-tests.md` | Done | deps: S56 |
 | S58 | Flutter model and service for league members | `2026-12-06_1345-league-members-flutter-service.md` | Done | deps: S56, S18 |
 | S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Draft | deps: S56 |

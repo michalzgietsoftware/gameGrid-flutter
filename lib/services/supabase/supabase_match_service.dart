@@ -32,6 +32,9 @@ class SupabaseMatchService implements MatchService {
 
   static const String _table = 'matches';
 
+  /// The owner-only correction RPC (S69, migration 20261214150000).
+  static const String _correctRpc = 'correct_match_result';
+
   /// Columns of the list projection; must match the fields [Match.fromJson] reads.
   static const String _columns =
       'id,scheduled_at,status,home_score,away_score,set_scores,'
@@ -100,27 +103,75 @@ class SupabaseMatchService implements MatchService {
     final invalid = _validateResult(input);
     if (invalid != null) return Err(invalid);
     try {
-      if (!allowOverwrite) {
-        final current = await provider.client
-            .from(_table)
-            .select('status')
-            .eq('id', matchId)
-            .eq('league_id', leagueId)
-            .limit(1);
-        if (current.isEmpty) return const Err(NotFound());
-        if (current.first['status'] == MatchStatus.finished.value) {
-          return const Err(Conflict(ConflictKind.resultAlreadySubmitted));
-        }
-      }
       // Scoped by league too: a match of another league matches no row and is NotFound. RLS also
-      // limits the update to the owner; a row it hides is NotFound as well. The audit trigger
-      // (S70) records the change; the client writes no log row.
+      // limits the update to the owner or admin; a row it hides is NotFound as well. S69: a second
+      // entry of a FINISHED match is refused by the database (guard_finished_result), in the same
+      // statement, so there is no client pre-read and `allowOverwrite` no longer changes the outcome.
+      // The audit trigger (S70) records changes; the client writes no log row.
       final rows = await provider.client
           .from(_table)
           .update(_resultPayload(input))
           .eq('id', matchId)
           .eq('league_id', leagueId)
           .select(_columns);
+      if (rows.isEmpty) return const Err(NotFound());
+      return Ok(Match.fromJson(rows.first));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      if (_isAlreadySubmitted(e)) {
+        return const Err(Conflict(ConflictKind.resultAlreadySubmitted));
+      }
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<Match>> correctResult(
+    String leagueId,
+    String matchId,
+    ResultInput input, {
+    required String reason,
+  }) async {
+    final trimmed = reason.trim();
+    if (trimmed.isEmpty) {
+      return const Err(Validation({'reason': 'required'}, null));
+    }
+    if (trimmed.length > maxCorrectionReasonLength) {
+      return const Err(Validation({'reason': 'tooLong'}, null));
+    }
+    final invalid = _validateResult(input);
+    if (invalid != null) return Err(invalid);
+    final sets = input.setScores;
+    if (sets == null) {
+      return const Err(Validation({'setScores': 'required'}, null));
+    }
+    try {
+      // The match must belong to the league first (a match of another league is NotFound, even for
+      // its owner). The RPC then checks the owner role itself (not_league_owner, 42501).
+      final scoped = await provider.client
+          .from(_table)
+          .select('id')
+          .eq('id', matchId)
+          .eq('league_id', leagueId)
+          .limit(1);
+      if (scoped.isEmpty) return const Err(NotFound());
+
+      await provider.client.rpc(
+        _correctRpc,
+        params: {
+          'p_match_id': matchId,
+          'p_home': input.homeScore,
+          'p_away': input.awayScore,
+          'p_set_scores': sets.toJson(),
+          'p_reason': trimmed,
+        },
+      );
+      final rows = await provider.client
+          .from(_table)
+          .select(_columns)
+          .eq('id', matchId)
+          .eq('league_id', leagueId)
+          .limit(1);
       if (rows.isEmpty) return const Err(NotFound());
       return Ok(Match.fromJson(rows.first));
     } catch (e, st) {
@@ -174,3 +225,11 @@ Map<String, dynamic> _resultPayload(ResultInput input) => {
 
 bool _isMalformedId(Object e) =>
     e is PostgrestException && e.code == SupabaseMatchService._invalidUuid;
+
+/// The database refused a second entry (raise exception 'result_already_submitted', P0001). Matched by
+/// the message because the generic P0001 mapping drops it.
+bool _isAlreadySubmitted(Object e) =>
+    e is PostgrestException && e.message == 'result_already_submitted';
+
+/// Longest correction reason accepted (the database checks the same limit).
+const int maxCorrectionReasonLength = 500;

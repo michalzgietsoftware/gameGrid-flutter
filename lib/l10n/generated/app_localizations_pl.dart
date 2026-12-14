@@ -643,7 +643,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get conflictResultAlreadySubmitted =>
-      'Ten mecz ma już wynik i nie można go zmienić.';
+      'Wynik został już wprowadzony. Poprawić go może tylko właściciel.';
+
+  @override
+  String get correctResultAction => 'Popraw wynik';
+
+  @override
+  String get correctResultReason => 'Powód korekty';
+
+  @override
+  String get correctResultReasonRequired => 'Podaj powód korekty.';
 
   @override
   String get setErrorEqual => 'Wyniki muszą się różnić.';

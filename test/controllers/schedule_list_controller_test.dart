@@ -74,6 +74,14 @@ class _HeldMatchService implements MatchService {
     ResultInput input, {
     bool allowOverwrite = kAllowResultOverwrite,
   }) => throw UnimplementedError('result entry is not used by this test');
+
+  @override
+  Future<Result<Match>> correctResult(
+    String leagueId,
+    String matchId,
+    ResultInput input, {
+    required String reason,
+  }) => throw UnimplementedError('result correction is not used by this test');
 }
 
 void main() {

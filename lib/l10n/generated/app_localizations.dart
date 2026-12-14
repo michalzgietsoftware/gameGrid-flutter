@@ -1153,11 +1153,29 @@ abstract class AppLocalizations {
   /// **'The schedule window cannot hold all matches.'**
   String get conflictScheduleWindowInvalid;
 
-  /// Conflict shown when the owner tries to change the result of a match that is already finished (S35).
+  /// Conflict shown when a result is entered again for a match that is already finished (S35, S69). Only the league owner may correct it.
   ///
   /// In en, this message translates to:
-  /// **'This match already has a final result and cannot be changed.'**
+  /// **'A result was already entered. Only the owner can correct it.'**
   String get conflictResultAlreadySubmitted;
+
+  /// Button that opens the owner-only correction of a finished match result (S69).
+  ///
+  /// In en, this message translates to:
+  /// **'Correct result'**
+  String get correctResultAction;
+
+  /// Label of the required reason field of the result correction (S69).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for the correction'**
+  String get correctResultReason;
+
+  /// Validation message shown when the reason of a result correction is blank (S69).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reason for the correction.'**
+  String get correctResultReasonRequired;
 
   /// Set error: the two scores are equal.
   ///

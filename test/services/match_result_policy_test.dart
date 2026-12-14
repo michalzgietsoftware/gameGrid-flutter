@@ -11,9 +11,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../helpers/stub_http_server.dart';
 
-/// The overwrite policy of [MatchService.submitResult] (decision 0002): `allowOverwrite` defaults to
-/// [kAllowResultOverwrite]. With overwrite refused, the current status is read first; a FINISHED
-/// match is a Conflict and no update is sent.
+/// The one-time result rule of [MatchService.submitResult] (decision 0002, S69). The client does not
+/// pre-read the status any more: the database refuses a second entry in the same PATCH
+/// (`result_already_submitted`, P0001), so the answer is the same for both values of `allowOverwrite`.
 void main() {
   late StubHttpServer server;
   late SupabaseClient client;
@@ -33,24 +33,37 @@ void main() {
 
   const input = ResultInput(homeScore: 3, awayScore: 1);
 
-  test('the flag is true: the legacy overwrite behaviour', () {
-    expect(kAllowResultOverwrite, isTrue);
+  test('the flag is false since S69: a result is entered once', () {
+    expect(kAllowResultOverwrite, isFalse);
   });
 
-  test('default allowOverwrite equals kAllowResultOverwrite: a FINISHED match is updated with one PATCH', () async {
+  test('default submit: one PATCH and no status read', () async {
     server.reply = StubReply(200, [_matchRow()]);
 
     final result = await service.submitResult('league-1', 'm-1', input);
 
     expect(result, isA<Ok<Match>>());
-    expect(server.requests, hasLength(1));
-    expect(server.requests.single.method, 'PATCH');
+    expect(server.requests.map((r) => r.method), ['PATCH']);
   });
 
   test(
-    'allowOverwrite true: a FINISHED match is updated, no status read',
+    'the database refuses a second entry: Conflict(resultAlreadySubmitted)',
     () async {
-      server.reply = StubReply(200, [_matchRow()]);
+      server.reply = const StubReply(400, _resultAlreadySubmitted);
+
+      final result = await service.submitResult('league-1', 'm-1', input);
+
+      final error = (result as Err<Match>).error;
+      expect(error, isA<Conflict>());
+      expect((error as Conflict).kind, ConflictKind.resultAlreadySubmitted);
+      expect(server.requests.map((r) => r.method), ['PATCH']);
+    },
+  );
+
+  test(
+    'allowOverwrite true does not bypass the database: the same refusal',
+    () async {
+      server.reply = const StubReply(400, _resultAlreadySubmitted);
 
       final result = await service.submitResult(
         'league-1',
@@ -59,15 +72,14 @@ void main() {
         allowOverwrite: true,
       );
 
-      expect(result, isA<Ok<Match>>());
+      final error = (result as Err<Match>).error;
+      expect((error as Conflict).kind, ConflictKind.resultAlreadySubmitted);
       expect(server.requests.map((r) => r.method), ['PATCH']);
     },
   );
 
-  test('allowOverwrite false: a FINISHED match is Conflict(resultAlreadySubmitted) after a status read only', () async {
-    server.reply = StubReply(200, [
-      {'status': 'FINISHED'},
-    ]);
+  test('a SCHEDULED match is updated with one PATCH', () async {
+    server.reply = StubReply(200, [_matchRow()]);
 
     final result = await service.submitResult(
       'league-1',
@@ -76,48 +88,17 @@ void main() {
       allowOverwrite: false,
     );
 
-    final error = (result as Err<Match>).error;
-    expect(error, isA<Conflict>());
-    expect((error as Conflict).kind, ConflictKind.resultAlreadySubmitted);
-    expect(server.requests.map((r) => r.method), ['GET']);
-    expect(server.requests.single.query['select'], 'status');
+    expect(result, isA<Ok<Match>>());
     expect(server.requests.single.query['league_id'], 'eq.league-1');
   });
 
-  test(
-    'allowOverwrite false: a SCHEDULED match is updated after the status read',
-    () async {
-      server.queue.addAll([
-        StubReply(200, [
-          {'status': 'SCHEDULED'},
-        ]),
-        StubReply(200, [_matchRow()]),
-      ]);
-
-      final result = await service.submitResult(
-        'league-1',
-        'm-1',
-        input,
-        allowOverwrite: false,
-      );
-
-      expect(result, isA<Ok<Match>>());
-      expect(server.requests.map((r) => r.method), ['GET', 'PATCH']);
-    },
-  );
-
-  test('allowOverwrite false: a match that is not in the league is NotFound, no update', () async {
+  test('a match that is not in the league is NotFound', () async {
     server.reply = const StubReply(200, []);
 
-    final result = await service.submitResult(
-      'league-1',
-      'm-1',
-      input,
-      allowOverwrite: false,
-    );
+    final result = await service.submitResult('league-1', 'm-1', input);
 
     expect((result as Err<Match>).error, isA<NotFound>());
-    expect(server.requests.map((r) => r.method), ['GET']);
+    expect(server.requests.map((r) => r.method), ['PATCH']);
   });
 }
 
@@ -132,4 +113,11 @@ Map<String, dynamic> _matchRow() => {
   'stats_status': 'none',
   'home_team': {'id': 't-1', 'name': 'Red Hawks', 'logo_url': null},
   'away_team': {'id': 't-2', 'name': 'Blue Foxes', 'logo_url': null},
+};
+
+const Map<String, dynamic> _resultAlreadySubmitted = {
+  'code': 'P0001',
+  'message': 'result_already_submitted',
+  'details': null,
+  'hint': null,
 };

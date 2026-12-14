@@ -5,6 +5,7 @@ Put `*.test.sql` files here; `supabase test db` runs them. The same RLS behaviou
 ## Files
 
 - `rls_leagues`, `rls_matches`, `match_result_log`: RLS and audit of the baseline and S70 tables
+- `one_time_result_entry` (S69): a FINISHED result is write-once for direct updates (`guard_finished_result`, P0001 `result_already_submitted`), schedule edits stay allowed; matrix of six actors (anon, stranger, viewer, admin, owner, referee) for direct updates, first entry, the correction RPC (owner only, 42501 for the others, 22023 for a blank reason, P0001 for an unchanged result); the `corrected` log row with changed_by, reason and old and new values; forged bypass refused; referee submission still once
 - `schedule_generation`, `standings`, `lifecycle`, `system_users`: RPCs, views and triggers
 - `referee_link_schema` (S86 A1a): match_referees, match_referee_invites, match_live, the lock trigger on matches, referee read of a private match, cascades
 - `referee_link_rpcs` (S86 A1b): the seven referee RPCs (anon refused, grants, definer settings), the happy path to league standings and the result log, token lifecycle (single use, expired, revoked, wrong, newer invite, one referee per match, rate limit), live payload validation, stale rev, finish and abort rules, cross-match and stranger refusals, no client read of invites and attempts

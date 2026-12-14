@@ -3,7 +3,7 @@
 -- Roles are switched with set local role; the caller is the request.jwt.claims sub (auth.uid()).
 -- Tokens and expiry times travel between statements in custom settings (test.*), read with current_setting.
 begin;
-select plan(130);
+select plan(131);
 
 -- users: O owns L1 (public), X owns L2 (private), S stranger, R and D referees
 insert into auth.users (id, email) values
@@ -343,27 +343,31 @@ select lives_ok($$ delete from auth.users where id = 'ffffffff-0000-0000-0000-00
 select is((select updated_by from public.leagues where id = '11111111-1111-1111-1111-111111111111'), 'aaaaaaaa-0000-0000-0000-000000000001'::uuid,
   'the league keeps the owner as updated_by after referee writes');
 
--- decision 0002: the owner may correct a FINISHED referee match (logged as overwritten); live matches stay locked
+-- decision 0002 and S69: a FINISHED referee match is write-once for direct updates; the owner corrects it
+-- through correct_match_result (logged as corrected). Live matches stay locked.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select lives_ok($$ update public.matches set set_scores = '{"sets":[{"home":25,"away":10},{"home":25,"away":12},{"home":25,"away":14}]}'::jsonb
-  where id = 'c0000000-0000-0000-0000-00000000000a' $$, 'the owner corrects the set scores of a finished referee match');
+select throws_ok($$ update public.matches set set_scores = '{"sets":[{"home":25,"away":10},{"home":25,"away":12},{"home":25,"away":14}]}'::jsonb
+  where id = 'c0000000-0000-0000-0000-00000000000a' $$, 'P0001', 'result_already_submitted', 'the owner cannot change the set scores of a finished referee match directly (S69)');
+select lives_ok($$ select public.correct_match_result('c0000000-0000-0000-0000-00000000000a', 3::smallint, 0::smallint,
+  '{"sets":[{"home":25,"away":10},{"home":25,"away":12},{"home":25,"away":14}]}'::jsonb, 'set scores entered wrong by the referee') $$,
+  'the owner corrects the set scores of a finished referee match through correct_match_result');
 reset role;
 select is((select count(*)::int from public.match_result_log
-  where match_id = 'c0000000-0000-0000-0000-00000000000a' and kind = 'overwritten' and changed_by = 'aaaaaaaa-0000-0000-0000-000000000001'::uuid),
-  1, 'the owner correction is logged as overwritten');
+  where match_id = 'c0000000-0000-0000-0000-00000000000a' and kind = 'corrected' and changed_by = 'aaaaaaaa-0000-0000-0000-000000000001'::uuid),
+  1, 'the owner correction is logged as corrected');
 
 -- a started FINISHED referee match cannot be reopened by the owner; the referee cannot re-submit it
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select throws_ok($$ update public.matches set status = 'SCHEDULED' where id = 'c0000000-0000-0000-0000-00000000000a' $$, 'P0001', 'match_is_live', 'the owner cannot reopen a finished referee match');
+select throws_ok($$ update public.matches set status = 'SCHEDULED' where id = 'c0000000-0000-0000-0000-00000000000a' $$, 'P0001', 'result_already_submitted', 'the owner cannot reopen a finished referee match (S69 guard fires before the S86 live lock)');
 select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000003","role":"authenticated"}', true);
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000a', 3::smallint, 0::smallint,
   '{"sets":[{"home":25,"away":20},{"home":25,"away":22},{"home":25,"away":18}]}'::jsonb) $$, 'P0001', 'match_finished', 'the referee cannot re-submit a finished match');
--- a finished match that never started can still be reopened by the owner as before
+-- S69: a finished match that never started can no longer be reopened by a direct update either
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select lives_ok($$ update public.matches set status = 'SCHEDULED', home_score = null, away_score = null, set_scores = null
-  where id = 'c0000000-0000-0000-0000-00000000000b' $$, 'the owner reopens a finished match that never started');
+select throws_ok($$ update public.matches set status = 'SCHEDULED', home_score = null, away_score = null, set_scores = null
+  where id = 'c0000000-0000-0000-0000-00000000000b' $$, 'P0001', 'result_already_submitted', 'the owner cannot reopen a finished match that never started (S69)');
 reset role;
 
 -- finish

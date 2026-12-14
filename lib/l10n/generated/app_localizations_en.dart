@@ -635,7 +635,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictResultAlreadySubmitted =>
-      'This match already has a final result and cannot be changed.';
+      'A result was already entered. Only the owner can correct it.';
+
+  @override
+  String get correctResultAction => 'Correct result';
+
+  @override
+  String get correctResultReason => 'Reason for the correction';
+
+  @override
+  String get correctResultReasonRequired =>
+      'Enter the reason for the correction.';
 
   @override
   String get setErrorEqual => 'Scores must be different.';
