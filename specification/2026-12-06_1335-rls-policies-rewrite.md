@@ -1,6 +1,6 @@
 # S56 RLS policies rewrite on league_members
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S56
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S56
 
 **Depends on:** `2026-12-06_1330-role-helper-functions.md`
 
@@ -45,10 +45,10 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] No policy relies on `leagues.user_id` after this migration.
-- [ ] Public read behaviour for anonymous users is unchanged (is_public).
-- [ ] Team insert/update/delete requires league status `PLANNED` (DB enforced).
-- [ ] A rollback migration exists in the PR description.
+- [x] No policy relies on `leagues.user_id` after this migration (exceptions: `leagues_insert` and the creator clause of `leagues_select`, see Backtrack).
+- [x] Public read behaviour for anonymous users is unchanged (is_public).
+- [x] Team insert/update/delete requires league status `PLANNED` (DB enforced).
+- [x] A rollback migration exists in the PR description.
 
 ## Tests to write
 
@@ -61,9 +61,21 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
-- [ ] One PR for this spec only
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
+- [x] One PR for this spec only
+
+## Backtrack
+
+- Migrations: `20261214140000_rls_league_members.sql` (policies and guards) and `20261214140100_harden_league_rpcs.sql` (RPCs). Policy names are unchanged. Tests: `rls_league_members.test.sql`, `rls_league_rpcs.test.sql`; four old test files adjusted (admin now reads league_members; a refused RPC now raises 42501).
+- `leagues_select` also admits `user_id = auth.uid()`: `insert ... returning` is checked against the select policy before the AFTER INSERT owner trigger writes the membership row, so a private league could not be created otherwise (a BEFORE trigger and a deferred FK did not help). `user_id` is immutable (trigger `leagues_guard_owner_fields`), so this adds no access. `leagues_insert` keeps `auth.uid() = user_id`.
+- Decisions (docs/rbac.md defaults): admin edits settings, status, visibility, teams, schedule, results and may create referee invites and abort live matches; only the owner archives (`archived_at`) or deletes. Open question "archive for admins": owner only.
+- The `user_id` bypass of the guard needs `app.archiving_profile = on` AND a non-client `current_user` (security review).
+- Team lifecycle: trigger `teams_guard_league_planned` refuses insert, update and delete unless the league is PLANNED (42501 `league_not_planned`; league_id cannot move). S94 must allow a change of `team_profile_id` alone in every status; that column does not exist yet and the flag `app.team_link_rpc` was never created.
+- `league_standings` was already `security_invoker = true`, so the planned `standings_view_invoker` migration was not needed. The harden RPC migration is `20261214140100_harden_league_rpcs.sql` and also covers `transition_league_status_safe`, `anonymize_team`, `abort_live_match` and `create_referee_invite`.
+- The three INVOKER RPCs raise 42501 `not_league_admin` (before, `generate_league_schedule` returned success=false and a stranger could get success=true with a null version from `transition_league_status_safe`). The Dart schedule service maps the 42501 to Forbidden; the `row-level security` branch in `_mapResult` is now dead but harmless.
+- Not fixed, found on the way: `transition_league_status_safe` to FINISHED with the default `p_finished_at` violates `leagues_dates_logical` for a league that starts in the future; `COMMENT ON FUNCTION` of `create_referee_invite` and `abort_live_match` still says "League owner". The archive guard also refuses `archived_at` changes by service_role (no `auth.uid()`); nothing does that today.
+- Rollback SQL is in the PR description.

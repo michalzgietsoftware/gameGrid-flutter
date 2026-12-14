@@ -37,7 +37,7 @@ select is((select success from public.transition_league_status_safe('22222222-22
 select is((select success from public.transition_league_status_safe('22222222-2222-2222-2222-222222222222', 1, 'FINISHED')), false, 'RPC rejects a stale version');
 select is((select error_message from public.transition_league_status_safe('22222222-2222-2222-2222-222222222222', 2, 'PLANNED')), 'Invalid status transition - cannot move backward', 'RPC rejects backward transitions');
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is((select error_message from public.transition_league_status_safe('22222222-2222-2222-2222-222222222222', 2, 'FINISHED')), 'League not found', 'RPC is owner-only (RLS)');
+select throws_ok($$ select * from public.transition_league_status_safe('22222222-2222-2222-2222-222222222222', 2, 'FINISHED') $$, '42501', 'not_league_admin', 'RPC is owner or admin only (raises for a stranger, S56)');
 
 -- execute grants
 set local role anon;

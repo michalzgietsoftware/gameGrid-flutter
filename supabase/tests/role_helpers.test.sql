@@ -101,8 +101,8 @@ select is((select count(*)::int from public.league_members where public.is_leagu
   'recursion: stranger D reads no rows when the helper is used in a league_members policy-style filter');
 
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is((select count(*)::int from public.league_members where public.is_league_member(league_id)), 1,
-  'recursion: admin B sees own row through the helper (no recursion, no error)');
+select is((select count(*)::int from public.league_members where public.is_league_member(league_id)), 3,
+  'recursion: admin B sees the three rows of its league through the helper (S56 admin read, no recursion, no error)');
 select lives_ok($$ select count(*) from public.leagues where public.has_league_role(id, '{owner,admin}'::public.league_role[]) $$,
   'recursion: has_league_role inside a query on leagues as B does not error');
 reset role;

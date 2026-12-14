@@ -1,6 +1,6 @@
 # RBAC: league roles and permission matrix (DRAFT)
 
-**Status: DRAFT.** Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). Until S56 ships, RLS still decides by `leagues.user_id`; `league_members` only stores the roles.
+**Status: DRAFT.** Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). S56 shipped: RLS decides by `league_members` through the helpers. Admin may edit league settings, status and visibility, teams (while PLANNED), schedule and results; only the owner archives or deletes a league. Member management is not built yet (S58, S60).
 
 Sources: `specification/2026-12-06_1325-league-members-schema.md` (S54), `docs/decisions/0008-roles.md`, `agent_docs/supabase-rls-rbac.md`.
 
