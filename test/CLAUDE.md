@@ -7,6 +7,7 @@
 ```
 app_smoke_test.dart   - boots GameGridApp: valid config shows the landing page (tagline), invalid config shows ConfigErrorPage on / and a deep route, locale change re-renders, stored locale applied
 app_bootstrap_test.dart - bootstrapApp: league service is the Supabase one (also without config), stored locale restored, flags follow ENV_NAME (unknown or missing: all off), Supabase only for valid config, dev gallery enabled only for local, BuildInfo from APP_VERSION and ENV_NAME
+pages/not_found_page_test.dart - NotFoundPage (S113): the not-found identifier is on its own semantics node (not merged with the heading), the heading is the one header
 pages/config_error_page_test.dart - ConfigErrorPage lists the problem define names
 pages/landing_page_test.dart - LandingPage (S17): EN and PL texts, no top bar, Get Started to /register and Sign In to /login, Get Started hidden when registration is off, no overflow at 320 dp
 pages/dev_gallery_page_test.dart - DevGalleryPage (S79): every section renders, snackbar buttons, confirm success/throwing flows, EN/PL toggle changes an l10n sample, Flat/Painted backdrop toggle (S80), no overflow at 360 and 1400 dp
