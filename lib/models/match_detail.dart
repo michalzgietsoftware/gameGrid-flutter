@@ -8,6 +8,7 @@ class LeagueInfo {
     required this.seasonName,
     required this.ownerId,
     required this.isPublic,
+    this.archivedAt,
   });
 
   factory LeagueInfo.fromJson(Map<String, dynamic> json) => LeagueInfo(
@@ -16,6 +17,9 @@ class LeagueInfo {
     seasonName: json['season_name'] as String,
     ownerId: json['user_id'] as String,
     isPublic: json['is_public'] as bool,
+    archivedAt: json['archived_at'] == null
+        ? null
+        : DateTime.parse(json['archived_at'] as String),
   );
 
   final String id;
@@ -27,6 +31,11 @@ class LeagueInfo {
 
   /// True when anyone (also signed-out visitors) can read the league.
   final bool isPublic;
+
+  /// Set when the league is archived (soft delete, `leagues.archived_at`).
+  final DateTime? archivedAt;
+
+  bool get isArchived => archivedAt != null;
 
   @override
   String toString() => 'LeagueInfo($id, $name, public: $isPublic)';

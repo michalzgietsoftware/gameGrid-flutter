@@ -1554,6 +1554,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return this match to scheduled? Live data is removed.'**
   String get matchAbortLiveConfirm;
+
+  /// Owner, public league page and match page: button that copies the public link to the clipboard (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get shareCopyLink;
+
+  /// Snackbar after the public link was copied to the clipboard (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// Snackbar and dialog text when the clipboard write failed; the dialog shows the link selectable (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy. Select the link below.'**
+  String get linkCopyFailed;
+
+  /// League page, owner, private league: hint in place of the copy link button; points to the visibility switch (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'This league is private. Make it public to share a link.'**
+  String get leagueShareHintPrivate;
+
+  /// Match page, owner, private league: hint in place of the copy link button (S115).
+  ///
+  /// In en, this message translates to:
+  /// **'The league is private, so the match page cannot be shared.'**
+  String get matchShareHintPrivate;
 }
 
 class _AppLocalizationsDelegate

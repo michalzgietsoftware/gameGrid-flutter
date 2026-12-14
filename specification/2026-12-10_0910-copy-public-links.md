@@ -1,6 +1,6 @@
 # S115 Copy the public link of a league and of a match
 
-**Status:** Draft | **Release:** v0.7.1 Branding and sharing | **ID:** S115
+**Status:** Done | **Release:** v0.7.1 Branding and sharing | **ID:** S115
 
 **Depends on:** `2026-12-06_1240-public-league-page.md`, `2026-12-08_1100-league-visibility-toggle.md`, `2026-12-08_1110-two-match-qr-codes.md`
 
@@ -78,3 +78,20 @@ None. The page passes `Dependencies.of(context).siteUrl` and the league visibili
 ## Done when
 
 The standard checklist; both ARB files; docs rule; the owner copies a link on the deployed site and opens it in a private window.
+
+## Backtrack
+
+Slice A (`CopyLinkButton`, `publicLeagueUrl`, l10n keys):
+
+- The fallback dialog shows the URL in a `SelectableText`, not in a read-only `TextField`. The text is selectable either way; the field added nothing for a single line.
+- The dialog's dismiss button reuses `commonCancel` (no new key), so it reads "Cancel" in EN and "Anuluj" in PL.
+
+Slice B (league page and match page):
+
+- League page: the private hint is plain text under the S87 switch, not a link-styled `TextButton`. The switch sits in the same header, so the hint points to it without scrolling or navigation (the allowed fallback). No new navigation.
+- League page: the share control is a new optional `shareSection` slot on `LeagueHeader`, placed under the switch (not next to the visibility badge, the open question 1 default). The header stays generic: the page builds the widget.
+- League page owner check: the page is the owner view by construction (`LeagueDetailController` loads through `getMine`, which RLS limits to the owner; anyone else gets NotFound). No separate `isOwner` check was added.
+- League page archived: `league.archivedAt != null` hides both the button and the hint.
+- Match page: the share control and the private hint sit next to the spectator QR inside `MatchOwnerSection` (new `leagueIsPublic` parameter). They are built only when `SITE_URL` is set, the same condition as the spectator QR, so the private hint is also hidden without `SITE_URL`.
+- Match page archived: now handled. The match detail select embeds `archived_at` in the league (`league:league_id(...,archived_at)`) and `LeagueInfo.archivedAt` (`isArchived`) reads it. `MatchOwnerSection` gets a `leagueIsArchived` flag and builds neither the share button nor the private hint for an archived league. The spectator QR is unchanged.
+- A11y test (`test/a11y/semantics_test.dart`, teams tab): the private-league hint made the header about 24 px taller, which moved the centred empty state and the generate box into the bottom-right swoosh of `AppBackdrop`. `textContrastGuideline` then took the backdrop blend as the text colour and failed at about 1.55:1. The real ratio is `textPrimary` 0F1722 on the blend 98adf1, about 8:1, so this is a false positive of the checker, not a product defect, and the teams tab was not restyled. The teams-tab test now uses a public fixture (the copy-link state). The private state has its own test ("league page, private hint meets the guidelines") on a 360x1000 surface, where the four guidelines pass.

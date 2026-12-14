@@ -12,7 +12,8 @@ import '../../models/league.dart';
 /// [showLifecycle] (flag `league.lifecycle`) adds the status badge, the start date and, for a finished
 /// league, the finish date. "Created" is always shown. The visibility badge (S87) is always shown;
 /// [onVisibilityChanged] (owner only) adds the public switch under the dates, disabled while
-/// [visibilityBusy]. Null leaves the switch out (the public page).
+/// [visibilityBusy]. Null leaves the switch out (the public page). [shareSection] (S115, owner only)
+/// is placed under the switch: the copy link button or the private hint; null builds nothing.
 class LeagueHeader extends StatelessWidget {
   const LeagueHeader({
     super.key,
@@ -20,12 +21,14 @@ class LeagueHeader extends StatelessWidget {
     required this.showLifecycle,
     this.onVisibilityChanged,
     this.visibilityBusy = false,
+    this.shareSection,
   });
 
   final League league;
   final bool showLifecycle;
   final ValueChanged<bool>? onVisibilityChanged;
   final bool visibilityBusy;
+  final Widget? shareSection;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +89,10 @@ class LeagueHeader extends StatelessWidget {
               value: league.isPublic,
               onChanged: visibilityBusy ? null : onVisibilityChanged,
             ),
+          if (shareSection != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            shareSection!,
+          ],
         ],
       ),
     );

@@ -882,4 +882,21 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get matchAbortLiveConfirm =>
       'Przywrócić mecz do zaplanowanych? Dane na żywo zostaną usunięte.';
+
+  @override
+  String get shareCopyLink => 'Kopiuj link';
+
+  @override
+  String get linkCopied => 'Skopiowano link';
+
+  @override
+  String get linkCopyFailed => 'Nie udało się skopiować. Zaznacz link poniżej.';
+
+  @override
+  String get leagueShareHintPrivate =>
+      'Ta liga jest prywatna. Ustaw ją jako publiczną, aby udostępnić link.';
+
+  @override
+  String get matchShareHintPrivate =>
+      'Liga jest prywatna, więc strony meczu nie można udostępnić.';
 }

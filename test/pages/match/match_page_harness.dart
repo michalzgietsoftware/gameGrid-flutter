@@ -26,6 +26,7 @@ MatchDetail matchDetailFixture({
   MatchStatus status = MatchStatus.scheduled,
   DateTime? startedAt,
   MatchStatsStatus statsStatus = MatchStatsStatus.none,
+  bool isArchived = false,
 }) => MatchDetail(
   match: Match(
     id: matchPageId,
@@ -42,6 +43,7 @@ MatchDetail matchDetailFixture({
     seasonName: 'Season 2027',
     ownerId: matchOwner.id,
     isPublic: isPublic,
+    archivedAt: isArchived ? DateTime.utc(2026, 12, 1) : null,
   ),
 );
 

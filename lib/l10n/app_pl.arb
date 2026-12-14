@@ -289,5 +289,10 @@
   "matchLiveRefereeAssigned": "Sędzia przypisany",
   "matchStatsAvailable": "Statystyki dostępne",
   "matchAbortLive": "Anuluj mecz na żywo",
-  "matchAbortLiveConfirm": "Przywrócić mecz do zaplanowanych? Dane na żywo zostaną usunięte."
+  "matchAbortLiveConfirm": "Przywrócić mecz do zaplanowanych? Dane na żywo zostaną usunięte.",
+  "shareCopyLink": "Kopiuj link",
+  "linkCopied": "Skopiowano link",
+  "linkCopyFailed": "Nie udało się skopiować. Zaznacz link poniżej.",
+  "leagueShareHintPrivate": "Ta liga jest prywatna. Ustaw ją jako publiczną, aby udostępnić link.",
+  "matchShareHintPrivate": "Liga jest prywatna, więc strony meczu nie można udostępnić."
 }
