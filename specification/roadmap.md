@@ -291,6 +291,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 |---|---|---|---|---|
 | S118 | League share toolbar and QR dialog | `2026-12-14_1000-league-share-toolbar-qr-dialog.md` | Done | deps: S115, S116; NEW: owner request 2026-12-14; button labels become "Download QR" and "Print QR" |
 | S119 | Top bar brand without a hover or press effect | `2026-12-14_1005-top-bar-brand-no-hover-effect.md` | Done | deps: S113; NEW: owner request 2026-12-14; keyboard focus ring kept |
+| S121 | Rename the product to SMYLE-volley (user-visible) | `2026-12-14_1110-rename-product-to-smyle.md` | Done | deps: S113, S114, S116; NEW: owner request 2026-12-14, decision 0018 (GAMEGRID is a US trademark); identifiers, package and docs stay |
 
 **Exit criteria:**
 

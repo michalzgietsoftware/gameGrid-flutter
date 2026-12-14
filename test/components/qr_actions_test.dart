@@ -83,7 +83,7 @@ void main() {
       expect(find.byType(FilledButton), findsNothing);
     });
 
-    testWidgets('download saves a PNG named gamegrid-<kebab>-qr.png', (
+    testWidgets('download saves a PNG named smyle-<kebab>-qr.png', (
       tester,
     ) async {
       final files = _files();
@@ -94,7 +94,7 @@ void main() {
 
       expect(files.saves, hasLength(1));
       final save = files.saves.single;
-      expect(save.fileName, 'gamegrid-summer-cup-qr.png');
+      expect(save.fileName, 'smyle-summer-cup-qr.png');
       expect(save.mimeType, 'image/png');
       expect(save.bytes.sublist(0, 8), _pngSignature);
       expect(files.prints, isEmpty);

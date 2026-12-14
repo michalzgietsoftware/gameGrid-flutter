@@ -102,7 +102,7 @@ void main() {
       );
     });
 
-    testWidgets('Download QR saves gamegrid-<league>-qr.png', (tester) async {
+    testWidgets('Download QR saves smyle-<league>-qr.png', (tester) async {
       final files = FakeFileDownloadService();
       await _pump(tester, files);
       await _open(tester);
@@ -112,7 +112,7 @@ void main() {
 
       expect(files.saves, hasLength(1));
       final save = files.saves.single;
-      expect(save.fileName, 'gamegrid-summer-cup-qr.png');
+      expect(save.fileName, 'smyle-summer-cup-qr.png');
       expect(save.mimeType, 'image/png');
       expect(save.bytes.sublist(0, 8), _pngSignature);
       expect(files.prints, isEmpty);

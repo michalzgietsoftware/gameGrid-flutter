@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "GameGrid-volley",
+  "appTitle": "SMYLE-volley",
   "@appTitle": {
     "description": "Application name shown in the title bar and app switcher."
   },
@@ -166,9 +166,9 @@
   "@commonCannotUndo": {
     "description": "Warning line shown on destructive confirmation dialogs."
   },
-  "appLogoSemantics": "GameGrid logo",
+  "appLogoSemantics": "SMYLE logo",
   "@appLogoSemantics": {
-    "description": "Screen reader label of the GameGrid brand logo."
+    "description": "Screen reader label of the SMYLE brand logo."
   },
   "teamAvatarSemantics": "Team logo",
   "@teamAvatarSemantics": {

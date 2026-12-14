@@ -78,7 +78,7 @@ void main() {
     await tester.pumpWidget(_app(_validConfig));
     await tester.pumpAndSettle();
 
-    expect(find.text('GameGrid-volley'), findsOneWidget);
+    expect(find.text('SMYLE-volley'), findsOneWidget);
     expect(find.text(_taglineEn), findsOneWidget);
   });
 

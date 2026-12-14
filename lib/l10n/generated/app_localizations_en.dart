@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'GameGrid-volley';
+  String get appTitle => 'SMYLE-volley';
 
   @override
   String get loginTitle => 'Sign in';
@@ -140,7 +140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCannotUndo => 'This operation cannot be undone.';
 
   @override
-  String get appLogoSemantics => 'GameGrid logo';
+  String get appLogoSemantics => 'SMYLE logo';
 
   @override
   String get teamAvatarSemantics => 'Team logo';

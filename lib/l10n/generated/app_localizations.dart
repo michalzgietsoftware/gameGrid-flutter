@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name shown in the title bar and app switcher.
   ///
   /// In en, this message translates to:
-  /// **'GameGrid-volley'**
+  /// **'SMYLE-volley'**
   String get appTitle;
 
   /// Title of the login page (app bar).
@@ -338,10 +338,10 @@ abstract class AppLocalizations {
   /// **'This operation cannot be undone.'**
   String get commonCannotUndo;
 
-  /// Screen reader label of the GameGrid brand logo.
+  /// Screen reader label of the SMYLE brand logo.
   ///
   /// In en, this message translates to:
-  /// **'GameGrid logo'**
+  /// **'SMYLE logo'**
   String get appLogoSemantics;
 
   /// Screen reader label of a team avatar image (logo or default).

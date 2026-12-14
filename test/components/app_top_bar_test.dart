@@ -133,7 +133,7 @@ void main() {
       await _pumpBar(tester, _deps());
 
       expect(find.byType(AppLogo), findsOneWidget);
-      expect(find.text('GameGrid-volley'), findsOneWidget);
+      expect(find.text('SMYLE-volley'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
       expect(find.text('Sign Up'), findsOneWidget);
       expect(find.byType(UserMenu), findsNothing);
@@ -167,7 +167,7 @@ void main() {
     ) async {
       final router = await _pumpBar(tester, _deps());
 
-      await tester.tap(find.text('GameGrid-volley'));
+      await tester.tap(find.text('SMYLE-volley'));
       await tester.pumpAndSettle();
 
       expect(currentLocation(router), '/');
@@ -418,7 +418,7 @@ void main() {
       final loaded = barTexts();
 
       expect(loaded, loading);
-      expect(loaded, ['GameGrid-volley', 'Sign In', 'Sign Up']);
+      expect(loaded, ['SMYLE-volley', 'Sign In', 'Sign Up']);
     });
   });
 

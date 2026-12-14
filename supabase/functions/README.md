@@ -1,6 +1,6 @@
 # Supabase Edge Functions
 
-This directory contains Supabase Edge Functions for the GameGrid application.
+This directory contains Supabase Edge Functions for the SMYLE application.
 
 ## Available Functions
 

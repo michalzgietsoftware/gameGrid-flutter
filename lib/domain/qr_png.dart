@@ -15,7 +15,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../design/palette.dart';
 
-/// Error correction of every GameGrid QR code (level M, same as `MatchQrCode`).
+/// Error correction of every SMYLE QR code (level M, same as `MatchQrCode`).
 const int qrErrorCorrectLevel = QrErrorCorrectLevel.M;
 
 /// Quiet zone around the modules, in modules (same as `MatchQrCode`).
@@ -150,7 +150,7 @@ _Caption? _layoutCaption(String caption, double side) {
   return _Caption(laid, width.clamp(0.0, maxWidth), laid.height);
 }
 
-/// Browser file name for a league or match PNG: `gamegrid-<kebab-name>-qr.png`.
+/// Browser file name for a league or match PNG: `smyle-<kebab-name>-qr.png`.
 ///
 /// [name] is lowercased, the Polish letters are folded to ASCII (ą a, ć c, ę e, ł l, ń n, ó o, ś s,
 /// ź z, ż z), every other run of non-alphanumeric characters becomes one dash, and leading and
@@ -172,5 +172,5 @@ String qrFileName(String name) {
   final kebab = folded
       .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
       .replaceAll(RegExp(r'^-+|-+$'), '');
-  return 'gamegrid-${kebab.isEmpty ? 'league' : kebab}-qr.png';
+  return 'smyle-${kebab.isEmpty ? 'league' : kebab}-qr.png';
 }

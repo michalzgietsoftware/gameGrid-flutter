@@ -191,7 +191,7 @@ void main() {
       await tester.tap(find.text('Download QR'));
       await _settle(tester);
       expect(files.saves, hasLength(1));
-      expect(files.saves.single.fileName, 'gamegrid-summer-cup-qr.png');
+      expect(files.saves.single.fileName, 'smyle-summer-cup-qr.png');
       expect(files.saves.single.mimeType, 'image/png');
       expect(files.saves.single.bytes.sublist(0, 8), _pngSignature);
 

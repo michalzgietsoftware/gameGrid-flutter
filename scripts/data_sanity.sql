@@ -1,4 +1,4 @@
--- data_sanity.sql: READ-ONLY data report for the GameGrid database (S50).
+-- data_sanity.sql: READ-ONLY data report for the SMYLE database (S50).
 --
 -- Purpose: run before and after the frontend switch against the production project, then diff the two
 -- outputs. Counts must be identical. No data is modified: every statement is a SELECT inside a read-only
