@@ -30,9 +30,21 @@ Not mapped in `error_mapper.dart`: the service decides these before or around th
 | Signal | `AppError` |
 |---|---|
 | Input fails the S34 checks (final score, set rules, tally vs final score) | `Validation` with field keys `homeScore`, `awayScore`, `setN` or `setScores`; no request is sent |
-| Overwrite refused: `allowOverwrite` false and the stored match is FINISHED | `Conflict(resultAlreadySubmitted)` |
+| Second entry of a FINISHED match: `guard_finished_result` raises P0001 with message `result_already_submitted` (S69), matched by message before the generic P0001 mapping | `Conflict(resultAlreadySubmitted)` (the database refuses it even with `allowOverwrite` true) |
 | Update matched no row (other league, unknown id, or hidden by RLS) | `NotFound` |
 | `validate_set_scores` raises P0001 on the update | `Conflict(businessRuleViolation)` (mapper row above) |
+
+### Result correction (S69, `SupabaseMatchService.correctResult`)
+
+| Signal | `AppError` |
+|---|---|
+| Blank reason, or reason over 500 characters | `Validation` with field `reason` (`required`, `tooLong`); no request is sent |
+| Missing set scores, or an input that fails the S34 checks | `Validation` (as above); no request is sent |
+| Match of another league (scope check before the RPC) | `NotFound` |
+| RPC `correct_match_result` raises `not_league_owner` (SQLSTATE 42501): admin, viewer, referee, stranger, anon | `Forbidden` (generic `42501` mapping) |
+| RPC raises `correction_no_change` (P0001): the values are unchanged | `Conflict(businessRuleViolation)` (generic `P0001` row) |
+| RPC raises `match_not_finished` (P0001) | `Conflict(businessRuleViolation)` |
+| RPC raises `reason_required` or `reason_too_long` (SQLSTATE 22023) | `Unknown` (the client checks both first, so it is a bug report) |
 
 ### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
 

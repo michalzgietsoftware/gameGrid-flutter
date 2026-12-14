@@ -10,6 +10,7 @@ import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 import 'add_result_dialog.dart';
+import 'correct_result_dialog.dart';
 import 'match_row.dart';
 import 'tab_scroll_view.dart';
 
@@ -30,6 +31,7 @@ class ScheduleTab extends StatelessWidget {
     super.key,
     required this.controller,
     this.canEnterResults = false,
+    this.canCorrectResults = false,
     this.onResultSaved,
     this.readOnly = false,
   });
@@ -42,18 +44,31 @@ class ScheduleTab extends StatelessWidget {
   /// Whether the league accepts results (see `LeagueRules.canEnterResults`).
   final bool canEnterResults;
 
+  /// Whether the caller may correct a FINISHED result (S69, owner only: `LeagueRules.canCorrectResultAsRole`).
+  /// Without it a FINISHED row is not tappable.
+  final bool canCorrectResults;
+
   /// Called after a result was saved. When set, the owner is responsible for refreshing [controller]
   /// (no second fetch here); when null the tab refreshes its own list before the call.
   final VoidCallback? onResultSaved;
 
-  /// Opens the result dialog of [match] and, when it saved, reloads the list.
+  /// Opens the entry dialog (a match without a result) or the correction dialog (a FINISHED match) and,
+  /// when it saved, reloads the list.
   Future<void> _enterResult(BuildContext context, Match match) async {
-    final saved = await showAddResultDialog(
-      context,
-      matches: Dependencies.of(context).matches,
-      leagueId: controller.leagueId,
-      match: match,
-    );
+    final deps = Dependencies.of(context);
+    final saved = match.status == MatchStatus.finished
+        ? await showCorrectResultDialog(
+            context,
+            matches: deps.matches,
+            leagueId: controller.leagueId,
+            match: match,
+          )
+        : await showAddResultDialog(
+            context,
+            matches: deps.matches,
+            leagueId: controller.leagueId,
+            match: match,
+          );
     if (!saved || !context.mounted) return;
     final onSaved = onResultSaved;
     if (onSaved != null) {
@@ -82,9 +97,12 @@ class ScheduleTab extends StatelessWidget {
         return _Content(
           controller: controller,
           fullRange: range,
-          onMatchTap: canEnterResults && !readOnly
+          onMatchTap: !readOnly && (canEnterResults || canCorrectResults)
               ? (match) => _enterResult(context, match)
               : null,
+          canOpen: (match) => match.status == MatchStatus.finished
+              ? !readOnly && canCorrectResults
+              : !readOnly && canEnterResults,
           readOnly: readOnly,
         );
       },
@@ -113,12 +131,16 @@ class _Content extends StatelessWidget {
     required this.controller,
     required this.fullRange,
     required this.onMatchTap,
+    required this.canOpen,
     required this.readOnly,
   });
 
   final ScheduleListController controller;
   final DateTimeRange fullRange;
   final ValueChanged<Match>? onMatchTap;
+
+  /// Whether the caller may open the dialog of this row (a FINISHED row needs the correction right).
+  final bool Function(Match match) canOpen;
   final bool readOnly;
 
   @override
@@ -185,6 +207,7 @@ class _Content extends StatelessWidget {
           _MatchSliver(
             matches: visible,
             onMatchTap: onMatchTap,
+            canOpen: canOpen,
             readOnly: readOnly,
           ),
       ],
@@ -232,11 +255,13 @@ class _MatchSliver extends StatelessWidget {
   const _MatchSliver({
     required this.matches,
     required this.onMatchTap,
+    required this.canOpen,
     required this.readOnly,
   });
 
   final List<Match> matches;
   final ValueChanged<Match>? onMatchTap;
+  final bool Function(Match match) canOpen;
   final bool readOnly;
 
   @override
@@ -252,7 +277,9 @@ class _MatchSliver extends StatelessWidget {
           ),
           child: MatchRow(
             match: match,
-            onTap: onMatchTap == null ? null : () => onMatchTap!(match),
+            onTap: onMatchTap == null || !canOpen(match)
+                ? null
+                : () => onMatchTap!(match),
             readOnly: readOnly,
           ),
         );

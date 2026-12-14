@@ -34,7 +34,8 @@ Legend: **Y** allowed, **N** denied, **own** only for rows the user owns or is a
 | Matches | read (follows league visibility) | pub | Y | Y | Y | own match | Y |
 | Matches | generate schedule | N | N | Y (proposed) | Y | N | N |
 | Matches | edit fixture (teams, time) | N | N | Y (proposed) | Y | N | N |
-| Results | enter / correct score | N | N | Y (proposed) | Y | Y, own match, during the live lock (S86) | propose only (proposed) |
+| Results | enter a result (once; S69) | N | N | Y | Y | Y, own match, during the live lock (S86) | propose only (proposed) |
+| Results | correct a FINISHED result, with a reason (S69, `correct_match_result`) | N | N | N | Y | N | N |
 | Results | read result log (`match_result_log`) | N | N | Y (proposed) | Y | N | N |
 | Members | read own membership rows | N | Y | Y | Y | Y | Y |
 | Members | read all members of a league | N | N | Y (proposed) | Y | N | N |

@@ -99,6 +99,10 @@ class LeagueRules {
   bool canEnterResultsAsRole(League league, LeagueRole? role) =>
       _canEditAsRole(role) && canEnterResults(league);
 
+  /// Owner only (S69): a FINISHED result is corrected by the owner, never by an admin. Not archived.
+  bool canCorrectResultAsRole(League league, LeagueRole? role) =>
+      role == LeagueRole.owner && canEnterResults(league);
+
   /// Owner and admin may change league content; a viewer and a non-member have no mutation controls.
   static bool _canEditAsRole(LeagueRole? role) =>
       role == LeagueRole.owner || role == LeagueRole.admin;

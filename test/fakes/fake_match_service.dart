@@ -78,4 +78,34 @@ class FakeMatchService implements MatchService {
     matches[index] = updated;
     return Ok(updated);
   }
+
+  /// Answer of the next `correctResult` call. Null means: the stored match takes the input scores
+  /// (FINISHED), or NotFound when no match has that id.
+  Result<Match>? correctResultResult;
+
+  @override
+  Future<Result<Match>> correctResult(
+    String leagueId,
+    String matchId,
+    ResultInput input, {
+    required String reason,
+  }) async {
+    recorder.record('correctResult', [leagueId, matchId, input, reason]);
+    if (correctResultResult != null) return correctResultResult!;
+    final index = matches.indexWhere((m) => m.id == matchId);
+    if (index < 0) return const Err(NotFound());
+    final current = matches[index];
+    final updated = Match(
+      id: current.id,
+      scheduledAt: current.scheduledAt,
+      status: MatchStatus.finished,
+      homeTeam: current.homeTeam,
+      awayTeam: current.awayTeam,
+      homeScore: input.homeScore,
+      awayScore: input.awayScore,
+      setScores: input.setScores ?? current.setScores,
+    );
+    matches[index] = updated;
+    return Ok(updated);
+  }
 }
