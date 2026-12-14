@@ -30,15 +30,23 @@ class SupabaseLeagueService implements LeagueService {
   static const String _summaryColumns =
       'id,name,season_name,created_at,status,start_date,is_public';
 
+  static const String _membershipTable = 'league_members';
+
+  /// Inner join to the caller's membership row (embedded resource, S58). Only the user id is selected:
+  /// the list projection has no role field.
+  static const String _membershipEmbed = 'league_members!inner(user_id)';
+
   @override
   Future<Result<GroupedLeagues>> listMine() async {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
+      // Leagues the caller is a member of in any role (S58): the inner join keeps only leagues with a
+      // membership row of the caller, and the filter applies to that embedded row.
       final rows = await provider.client
           .from(_table)
-          .select(_summaryColumns)
-          .eq('user_id', me)
+          .select('$_summaryColumns,$_membershipEmbed')
+          .eq('$_membershipTable.user_id', me)
           .filter('archived_at', 'is', null)
           .order('created_at', ascending: false);
       final leagues = rows.map(LeagueSummary.fromJson);

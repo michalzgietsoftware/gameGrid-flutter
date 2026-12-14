@@ -35,26 +35,26 @@ void main() {
   });
 
   group('listMine', () {
-    test(
-      'selects the summary columns for the owner, non-archived, newest first',
-      () async {
-        server.reply = const StubReply(200, []);
+    test('selects the summary columns for every league the user is a member of, non-archived, newest first', () async {
+      server.reply = const StubReply(200, []);
 
-        await service.listMine();
+      await service.listMine();
 
-        final request = server.single();
-        expect(request.method, 'GET');
-        expect(request.path, '/rest/v1/leagues');
-        expect(
-          request.query['select'],
-          'id,name,season_name,created_at,status,start_date,is_public',
-        );
-        expect(request.query['user_id'], 'eq.user-1');
-        expect(request.query['archived_at'], 'is.null');
-        // postgrest-dart adds the default nullsLast modifier to every order.
-        expect(request.query['order'], 'created_at.desc.nullslast');
-      },
-    );
+      final request = server.single();
+      expect(request.method, 'GET');
+      expect(request.path, '/rest/v1/leagues');
+      expect(
+        request.query['select'],
+        'id,name,season_name,created_at,status,start_date,is_public,league_members!inner(user_id)',
+      );
+      // Membership (S58), not ownership: the filter applies to the embedded membership row.
+      expect(request.query['league_members.user_id'], 'eq.user-1');
+      expect(request.query.containsKey('user_id'), isFalse);
+      expect(request.query['archived_at'], 'is.null');
+      expect(request.query['archived_at'], 'is.null');
+      // postgrest-dart adds the default nullsLast modifier to every order.
+      expect(request.query['order'], 'created_at.desc.nullslast');
+    });
 
     test('groups the rows by status', () async {
       server.reply = StubReply(200, [
