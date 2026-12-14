@@ -1,6 +1,6 @@
 # S116 Download and print the QR codes
 
-**Status:** Draft | **Release:** v0.7.1 Branding and sharing | **ID:** S116
+**Status:** Done | **Release:** v0.7.1 Branding and sharing | **ID:** S116
 
 **Depends on:** `2026-12-08_1110-two-match-qr-codes.md`, `2026-12-10_0910-copy-public-links.md`
 
@@ -90,3 +90,21 @@ None; the actions are called from the page through the injected service (`Depend
 ## Done when
 
 The standard checklist; both ARB files; docs rule; the owner prints a code and scans it from the sheet.
+
+## Backtrack
+
+Slice A (domain, services, fake):
+
+- `lib/domain/qr_png.dart` imports `package:flutter/painting.dart` (TextPainter for the caption) and `dart:ui` (PictureRecorder, PNG encoding). This is the one documented Flutter exception in `lib/domain/`; the rest of the folder stays pure Dart.
+- Colours come from `AppPaletteFixed` (black and white), not from the theme, so printed and downloaded codes do not change with dark mode.
+- `FakeFileDownloadService` is the test default (`testAppDependencies` passes it), so no test reaches the real web implementation.
+- No QR decoder is in the project and the spec forbids a new package. The criterion "the PNG decodes to exactly the URL" is therefore covered by checking that the painter uses the same `QrCode` matrix for the URL as `MatchQrCode` and by pixel checks (quiet zone white, first finder module black, equal payloads give equal bytes), not by scanning the image.
+- `WebFileDownloadService.printPage` (`lib/services/file_download_web.dart`) removes the print iframe on its `afterprint` event, with a 60 s timer as fallback, instead of right after `print()` returns: Safari (and maybe Firefox) can return from `print()` before the preview is built. The immediate removal stays for the failure path only. Not run in a browser here; needs a manual check in Safari and Firefox.
+
+Slice B (QrActions, placement, l10n):
+
+- The spectator actions live in `_SpectatorCode` inside `lib/pages/match/match_owner_section.dart`, not in `match_page.dart`: the owner section already builds the spectator QR and the referee QR, so the actions go next to the code they belong to.
+- The league QR block is built by `leagueShareSection(context, league)` in a new file `lib/pages/league/league_share_section.dart` (a function returning `Widget?`, null builds nothing, as the header expects). The S115 `_shareSection` moved there unchanged in behaviour; `league_detail_page.dart` lost the method and the two imports.
+- The league QR appears only in the owner's share slot. The public league page has no QR block (it is not owner-only UI and the spec places the code in the owner's header).
+- `QrActions` checks `Dependencies.fileDownload.isSupported` itself (no flag passed from the page), and disables both buttons while an action runs (one busy flag, `mounted` checks after the await).
+- `QrActions` catches any error from rendering or the browser call and reports it through the failure snackbar, so no exception reaches the tap handler.

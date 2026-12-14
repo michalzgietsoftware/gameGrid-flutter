@@ -6,6 +6,7 @@ import 'domain/app_env.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
+import 'services/file_download_factory.dart';
 import 'services/supabase/supabase_connectivity_probe.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
@@ -107,6 +108,7 @@ Future<AppBootstrap> bootstrapApp({
       schedule: schedule,
       matches: matches,
       matchLive: matchLive,
+      fileDownload: createFileDownloadService(),
       connectivity: connectivity,
     ),
     localeController: localeController,

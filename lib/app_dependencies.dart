@@ -5,6 +5,7 @@ import 'controllers/session_controller.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
+import 'services/file_download.dart';
 import 'services/league_service.dart';
 import 'services/match_live_service.dart';
 import 'services/match_service.dart';
@@ -28,6 +29,7 @@ class AppDependencies {
     required this.schedule,
     required this.matches,
     required this.matchLive,
+    required this.fileDownload,
     this.connectivity,
     this.siteUrl = '',
   });
@@ -61,6 +63,9 @@ class AppDependencies {
 
   /// Live state and the owner's referee actions (see `MatchLiveService`, S86).
   final MatchLiveService matchLive;
+
+  /// Saves and prints generated files (S116): the web implementation, a stub elsewhere.
+  final FileDownloadService fileDownload;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

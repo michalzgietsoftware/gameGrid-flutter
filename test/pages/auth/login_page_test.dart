@@ -25,6 +25,7 @@ import '../../fakes/fake_match_live_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_app.dart';
+import '../../fakes/fake_file_download_service.dart';
 
 const _config = AppConfig(
   supabaseUrl: 'http://127.0.0.1:54321',
@@ -65,6 +66,7 @@ AppDependencies _deps(_LoginAuth auth) => AppDependencies(
   schedule: FakeScheduleService(),
   matchLive: FakeMatchLiveService(),
   matches: FakeMatchService(),
+  fileDownload: FakeFileDownloadService(),
 );
 
 /// Mounts the whole app on [location] with a signed-out session (the redirect target of the test).
