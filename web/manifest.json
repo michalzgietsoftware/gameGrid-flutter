@@ -1,6 +1,6 @@
 {
-    "name": "GameGrid",
-    "short_name": "GameGrid",
+    "name": "GameGrid-volley",
+    "short_name": "GameGrid-volley",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#ECEFF4",

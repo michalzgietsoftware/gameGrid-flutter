@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/breakpoints.dart';
+import '../../components/page_heading.dart';
 import '../../controllers/change_password_controller.dart';
 import '../../controllers/locale_controller.dart';
 import '../../design/tokens.dart';
@@ -82,7 +83,15 @@ class _ProfilePageState extends State<ProfilePage> {
     ];
     return AppScaffold(
       title: l10n.profileTitle,
-      body: isWide(context) ? _wide(sections) : _narrow(sections),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeading(l10n.profileTitle),
+          Expanded(
+            child: isWide(context) ? _wide(sections) : _narrow(sections),
+          ),
+        ],
+      ),
     );
   }
 

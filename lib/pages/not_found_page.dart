@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../components/app_scaffold.dart';
+import '../components/page_heading.dart';
 import '../components/test_id.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -17,24 +18,33 @@ class NotFoundPage extends StatelessWidget {
     return AppScaffold(
       title: l10n.notFoundTitle,
       showTopBar: false,
-      body: TestId(
-        'not-found',
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.notFoundBody,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+      // The heading stays outside the TestId: a header inside the identifier's node would merge
+      // into it and the web tree would lose the `flt-semantics-identifier` (S113 e2e regression).
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PageHeading(l10n.notFoundTitle),
+            TestId(
+              'not-found',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    l10n.notFoundBody,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextButton(
+                    onPressed: () => context.go(Routes.landing),
+                    child: Text(l10n.notFoundGoHome),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              TextButton(
-                onPressed: () => context.go(Routes.landing),
-                child: Text(l10n.notFoundGoHome),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

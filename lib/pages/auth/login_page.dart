@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
+import '../../components/page_heading.dart';
 import '../../components/test_id.dart';
 import '../../controllers/login_controller.dart';
 import '../../controllers/session_controller.dart';
@@ -114,18 +115,23 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
-      title: l10n.loginTitle,
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _formMaxWidth),
-            child: ListenableBuilder(
-              // The session also changes the banner: an expired session shows its reason (S52).
-              listenable: Listenable.merge([_controller, _session]),
-              builder: (context, _) => _buildForm(context, l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PageHeading(l10n.loginTitle),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+                child: ListenableBuilder(
+                  // The session also changes the banner: an expired session shows its reason (S52).
+                  listenable: Listenable.merge([_controller, _session]),
+                  builder: (context, _) => _buildForm(context, l10n),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

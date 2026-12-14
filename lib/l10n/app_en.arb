@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "GameGrid",
+  "appTitle": "GameGrid-volley",
   "@appTitle": {
     "description": "Application name shown in the title bar and app switcher."
   },

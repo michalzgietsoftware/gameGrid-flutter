@@ -322,7 +322,7 @@ Deno.test("league meta and generic meta, EN and PL", () => {
     title: "Liga: Liga A",
     description: "2026. Tabela i terminarz meczów publicznej ligi.",
   });
-  assertEquals(genericMeta("en").title, "GameGrid");
+  assertEquals(genericMeta("en").title, "GameGrid-volley");
   assertStringIncludes(genericMeta("pl").description, "Zarządzanie");
   assertEquals(leagueMeta({}, "en"), genericMeta("en"));
 });
@@ -505,7 +505,7 @@ Deno.test("handler: non-UUID id gives generic meta and no fetch", async () => {
     deps,
   );
   assertEquals(calls.length, 0);
-  assertStringIncludes(await res.text(), "<title>GameGrid</title>");
+  assertStringIncludes(await res.text(), "<title>GameGrid-volley</title>");
 });
 
 Deno.test("handler: unknown and private entities give the same generic response", async () => {
@@ -524,8 +524,8 @@ Deno.test("handler: unknown and private entities give the same generic response"
   const privateLeaguePage = await answer(`/public/leagues/${LEAGUE_ID}`, []);
   assertEquals(unknown.status, 200);
   assertEquals(unknown.body, privateLeague.body);
-  assertStringIncludes(unknown.body, "<title>GameGrid</title>");
-  assertStringIncludes(privateLeaguePage.body, "<title>GameGrid</title>");
+  assertStringIncludes(unknown.body, "<title>GameGrid-volley</title>");
+  assertStringIncludes(privateLeaguePage.body, "<title>GameGrid-volley</title>");
   assertStringIncludes(
     unknown.calls[0].url,
     `${BASE}/rest/v1/matches?id=eq.${MATCH_ID}&`,
@@ -601,7 +601,7 @@ Deno.test("handler: owner route /leagues/:id gets generic meta and no fetch", as
   );
   assertEquals(calls.length, 0);
   const html = await res.text();
-  assertStringIncludes(html, "<title>GameGrid</title>");
+  assertStringIncludes(html, "<title>GameGrid-volley</title>");
   assertFalse(html.includes("Secret"));
 });
 

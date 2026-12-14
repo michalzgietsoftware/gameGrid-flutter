@@ -203,6 +203,7 @@ void main() {
     await pumpPage(tester);
 
     await fill(tester, current: 'wrong-secret');
+    await tester.ensureVisible(submitButton('Update password'));
     await tester.tap(submitButton('Update password'));
     await tester.pumpAndSettle();
 
@@ -216,6 +217,7 @@ void main() {
   ) async {
     await pumpPage(tester);
 
+    await tester.ensureVisible(submitButton('Update password'));
     await tester.tap(submitButton('Update password'));
     await tester.pump();
 
@@ -241,6 +243,7 @@ void main() {
     await pumpPage(tester);
 
     await fill(tester, current: 'old-secret');
+    await tester.ensureVisible(submitButton('Update password'));
     await tester.tap(submitButton('Update password'));
     await tester.pumpAndSettle();
 
@@ -285,6 +288,7 @@ void main() {
       expect(find.byType(ProfilePage), findsOneWidget);
 
       await fill(tester, current: 'old-secret');
+      await tester.ensureVisible(submitButton('Update password'));
       await tester.tap(submitButton('Update password'));
       await tester.pumpAndSettle();
 
