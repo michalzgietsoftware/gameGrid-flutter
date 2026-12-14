@@ -6,6 +6,7 @@
 - The client is untrusted. Policies decide, the UI only reflects.
 - Public match pages read through narrow public policies or views exposing only public columns.
 - Never edit applied migrations; changes arrive as new timestamped migrations with pgTAP tests.
+- Grant rule (S120, migration `20261214160000_revoke_truncate_api_roles.sql`): `anon` and `authenticated` hold no TRUNCATE, REFERENCES or TRIGGER on any relation in `public`, and the default privileges of `postgres` do not give them these for new tables. TRUNCATE is not subject to RLS, so the policies alone do not stop it. SELECT, INSERT, UPDATE and DELETE remain granted and are limited by RLS only.
 
 ## Current state
 
