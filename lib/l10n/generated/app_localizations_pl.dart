@@ -901,10 +901,16 @@ class AppLocalizationsPl extends AppLocalizations {
       'Liga jest prywatna, więc strony meczu nie można udostępnić.';
 
   @override
-  String get qrDownload => 'Pobierz PNG';
+  String get qrShow => 'Pokaż QR';
 
   @override
-  String get qrPrint => 'Drukuj';
+  String get qrClose => 'Zamknij';
+
+  @override
+  String get qrDownload => 'Pobierz QR';
+
+  @override
+  String get qrPrint => 'Drukuj QR';
 
   @override
   String get qrDownloadFailed => 'Nie udało się zapisać pliku.';

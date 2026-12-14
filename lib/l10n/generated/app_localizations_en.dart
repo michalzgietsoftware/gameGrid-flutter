@@ -896,10 +896,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The league is private, so the match page cannot be shared.';
 
   @override
-  String get qrDownload => 'Download PNG';
+  String get qrShow => 'Display QR';
 
   @override
-  String get qrPrint => 'Print';
+  String get qrClose => 'Close';
+
+  @override
+  String get qrDownload => 'Download QR';
+
+  @override
+  String get qrPrint => 'Print QR';
 
   @override
   String get qrDownloadFailed => 'Could not save the file.';

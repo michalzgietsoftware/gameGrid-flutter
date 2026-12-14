@@ -1,6 +1,6 @@
 # S118 League share toolbar and QR dialog
 
-**Status:** Draft | **Release:** v0.7.2 UI polish | **ID:** S118
+**Status:** Done | **Release:** v0.7.2 UI polish | **ID:** S118
 
 **Depends on:** `2026-12-10_0910-copy-public-links.md`, `2026-12-10_0915-qr-download-and-print.md`
 
@@ -79,3 +79,9 @@ None.
 ## Done when
 
 The standard checklist; both ARB files; docs rule; the owner opens the dialog on the deployed site and downloads and prints from both places.
+
+## Backtrack
+
+- `showQrDialog` has one more optional parameter, `displayCaption` (the text under the code in the dialog, `leagueQrCaption`). The PNG and the print layout keep `caption` (the league name), so one caption could not serve both. Signature in code: `showQrDialog(context, {url, caption, title, fileBaseName, displayCaption})`.
+- The dialog is a plain `Dialog` with its own title and Close action, not an `AlertDialog`. `AlertDialog` measures its content with intrinsic dimensions, and the QR image (qr_flutter) lays out through a `LayoutBuilder`, which throws in that case. The scroll, the 16 dp screen inset and the 320 dp layout are as specified.
+- The row toolbar and the dialog's `QrActions` each own a separate `QrActionRunner` (busy flag), so a download started in the dialog does not disable the row buttons, and the reverse. The modal blocks the row while the dialog is open, so the two cannot overlap in practice; one implementation is shared.

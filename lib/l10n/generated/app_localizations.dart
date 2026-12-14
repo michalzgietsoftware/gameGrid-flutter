@@ -1585,16 +1585,28 @@ abstract class AppLocalizations {
   /// **'The league is private, so the match page cannot be shared.'**
   String get matchShareHintPrivate;
 
+  /// League page, owner, public league (S118): opens the dialog with the league QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Display QR'**
+  String get qrShow;
+
+  /// QR dialog (S118): closes the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get qrClose;
+
   /// QR code actions (S116), owner only, web: saves the code as a PNG file.
   ///
   /// In en, this message translates to:
-  /// **'Download PNG'**
+  /// **'Download QR'**
   String get qrDownload;
 
   /// QR code actions (S116), owner only, web: opens the print dialog for a print-only layout of the code.
   ///
   /// In en, this message translates to:
-  /// **'Print'**
+  /// **'Print QR'**
   String get qrPrint;
 
   /// Snackbar when the PNG could not be saved (S116).

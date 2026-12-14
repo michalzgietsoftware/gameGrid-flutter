@@ -91,7 +91,11 @@ class LeagueHeader extends StatelessWidget {
             ),
           if (shareSection != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            shareSection!,
+            // Keeps the share row apart from the pinned tab bar below the header.
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: shareSection!,
+            ),
           ],
         ],
       ),
