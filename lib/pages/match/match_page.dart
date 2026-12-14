@@ -230,6 +230,7 @@ class _MatchBody extends StatelessWidget {
               controller: liveController,
               siteUrl: liveController.siteUrl,
               leagueIsPublic: league.isPublic,
+              leagueIsArchived: league.isArchived,
             ),
         ],
       ),

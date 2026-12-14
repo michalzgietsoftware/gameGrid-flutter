@@ -15,7 +15,8 @@ import '../../models/match.dart';
 /// The owner's block under the teams (S44, S86, S88). Built only for the league owner.
 ///
 /// Order: the follow code (S88, any status, not built without a `SITE_URL`), beside it the share
-/// control (S115: the copy link button for a public league, a hint for a private one), then the
+/// control (S115: the copy link button for a public league, a hint for a private one, nothing for an
+/// archived league), then the
 /// referee block: the button while the match is scheduled, the referee code once it is shown, and a
 /// hint after the start. A live match also gets the cancel button, which asks for confirmation first.
 class MatchOwnerSection extends StatelessWidget {
@@ -25,6 +26,7 @@ class MatchOwnerSection extends StatelessWidget {
     required this.controller,
     required this.siteUrl,
     required this.leagueIsPublic,
+    required this.leagueIsArchived,
   });
 
   final Match match;
@@ -35,6 +37,9 @@ class MatchOwnerSection extends StatelessWidget {
 
   /// The league's `is_public`: a public league gets the copy link button, a private one the hint.
   final bool leagueIsPublic;
+
+  /// An archived league shows no share control and no hint (S115).
+  final bool leagueIsArchived;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +78,7 @@ class MatchOwnerSection extends StatelessWidget {
                       semanticsLabel: l10n.matchQrSpectatorLabel,
                       caption: l10n.matchQrSpectatorCaption,
                     ),
-                  if (spectatorUrl != null)
+                  if (spectatorUrl != null && !leagueIsArchived)
                     _ShareLink(url: spectatorUrl, isPublic: leagueIsPublic),
                   if (refereeData != null)
                     _RefereeCode(

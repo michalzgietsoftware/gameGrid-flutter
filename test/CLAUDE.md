@@ -159,6 +159,7 @@ models/match_test.dart - Match json: embedded home and away teams, scores and se
 models/team_test.dart - Team json: snake_case mapping, null and missing logo_url tolerated, toJson round trip, equality
 models/schedule_options_test.dart - ScheduleOptions (S84): equality and hash (weekday order ignored), copyWith (clearEndDay), unmodifiable weekdays, defaults, asserts on hour, minute and slot
 models/league_test.dart - League and LeagueStatus json round trip, unknown status throws FormatException, copyWith and equality; LeagueSummary; GroupedLeagues grouping
+models/match_detail_test.dart - LeagueInfo.fromJson (S115): embedded league columns, archived_at null, missing or a timestamp (isArchived)
 l10n/arb_sync_test.dart - EN and PL ARB files: identical message keys, identical placeholder names, every EN key has a @key description
 fakes/fake_supabase_helpers.dart - ok / okVoid / err shorthands for Result, and CallRecorder (records fake calls: method + args, countOf)
 fakes/fake_preferences_service.dart - FakePreferencesService: in-memory PreferencesService with an inspectable values map

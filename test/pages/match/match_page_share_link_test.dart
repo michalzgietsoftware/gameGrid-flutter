@@ -65,6 +65,35 @@ void main() {
       expect(find.byType(CopyLinkButton), findsNothing);
     });
 
+    testWidgets('owner + public + archived: neither the button nor the hint', (
+      tester,
+    ) async {
+      await pumpMatchPage(
+        tester,
+        signedIn: matchOwner,
+        siteUrl: matchSiteUrl,
+        detail: matchDetailFixture(isArchived: true),
+      );
+
+      expect(find.byType(CopyLinkButton), findsNothing);
+      expect(find.text(_copyLabel), findsNothing);
+      expect(find.text(_hint), findsNothing);
+    });
+
+    testWidgets('owner + private + archived: neither the button nor the hint', (
+      tester,
+    ) async {
+      await pumpMatchPage(
+        tester,
+        signedIn: matchOwner,
+        siteUrl: matchSiteUrl,
+        detail: matchDetailFixture(isPublic: false, isArchived: true),
+      );
+
+      expect(find.byType(CopyLinkButton), findsNothing);
+      expect(find.text(_hint), findsNothing);
+    });
+
     testWidgets('a signed-in non-owner gets neither the button nor the hint', (
       tester,
     ) async {
