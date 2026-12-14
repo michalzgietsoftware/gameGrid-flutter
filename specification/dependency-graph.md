@@ -102,6 +102,7 @@ flowchart LR
   subgraph v0_7_2["v0.7.2 UI polish"]
     S118["S118 League share toolbar and QR dialog"]
     S119["S119 Top bar brand without a hover or press effect"]
+    S121["S121 Rename the product to SMYLE-volley (user-visible)"]
   end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
@@ -390,6 +391,9 @@ flowchart LR
   S115 --> S118
   S116 --> S118
   S113 --> S119
+  S113 --> S121
+  S114 --> S121
+  S116 --> S121
   S73 --> S117
   S26 --> S117
   S27 --> S117
@@ -414,7 +418,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1) |
 | 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1), S119 (v0.7.2) |
 | 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0), S116 (v0.7.1) |
-| 13 | S55 (v0.8.0), S92 (v0.8.1), S118 (v0.7.2) |
+| 13 | S55 (v0.8.0), S92 (v0.8.1), S118 (v0.7.2), S121 (v0.7.2) |
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
 | 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
 | 16 | S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
