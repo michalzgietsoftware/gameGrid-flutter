@@ -290,7 +290,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S118 | League share toolbar and QR dialog | `2026-12-14_1000-league-share-toolbar-qr-dialog.md` | Done | deps: S115, S116; NEW: owner request 2026-12-14; button labels become "Download QR" and "Print QR" |
-| S119 | Top bar brand without a hover or press effect | `2026-12-14_1005-top-bar-brand-no-hover-effect.md` | Draft | deps: S113; NEW: owner request 2026-12-14; keyboard focus ring kept |
+| S119 | Top bar brand without a hover or press effect | `2026-12-14_1005-top-bar-brand-no-hover-effect.md` | Done | deps: S113; NEW: owner request 2026-12-14; keyboard focus ring kept |
 
 **Exit criteria:**
 

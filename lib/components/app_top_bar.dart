@@ -128,13 +128,47 @@ class _AuthMenu extends StatelessWidget {
 /// Logo and brand text (link to `/`). The logo and the text are inside flexible regions or a
 /// [FittedBox], so the brand shrinks (logo last, then the text with an ellipsis) instead of
 /// overflowing when the actions take most of a 320 dp bar.
-class _Brand extends StatelessWidget {
+class _Brand extends StatefulWidget {
   const _Brand();
+
+  @override
+  State<_Brand> createState() => _BrandState();
+}
+
+class _BrandState extends State<_Brand> {
+  /// Keyboard focus on the link, reported by the InkWell.
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A pointer or a key press switches the highlight mode: the ring follows at once.
+    FocusManager.instance.addHighlightModeListener(_onHighlightMode);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
+    super.dispose();
+  }
+
+  void _onHighlightMode(FocusHighlightMode mode) {
+    if (mounted) setState(() {});
+  }
+
+  void _onFocusChange(bool focused) {
+    if (mounted && focused != _focused) setState(() => _focused = focused);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    // The ring is for keyboard users only: a mouse click leaves the focus on the link but no ring.
+    final showRing =
+        _focused &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     final style =
         theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
     return Row(
@@ -143,34 +177,61 @@ class _Brand extends StatelessWidget {
         Flexible(
           child: InkWell(
             onTap: () => context.go(Routes.landing),
-            // The brand link is a tap target: at least 48 dp tall (S51), content stays centred.
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: kMinInteractiveDimension,
+            // S119: no hover, press or splash effect, so the bar looks the same under the pointer.
+            // The keyboard focus ring stays: the focus overlay is drawn only for keyboard
+            // traversal (FocusHighlightMode.traditional), so a mouse click shows no ring.
+            hoverColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            splashFactory: NoSplash.splashFactory,
+            onFocusChange: _onFocusChange,
+            overlayColor: WidgetStateProperty.resolveWith(
+              (states) => _brandOverlay(
+                states,
+                colors.primary.withValues(alpha: _focusTintAlpha),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Flexible, not a plain child: at 320 dp and a large text scale the logo is the
-                  // first thing that gives way; a non-flex logo overflowed the bar by a fraction.
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: ExcludeSemantics(child: AppLogo()),
-                    ),
-                  ),
-                  Flexible(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
-                      child: Text(
-                        l10n.appTitle,
-                        style: style,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            ),
+            mouseCursor: SystemMouseCursors.click,
+            // The brand link is a tap target: at least 48 dp tall (S51), content stays centred.
+            // The ring is a foreground decoration: it paints over the link and takes no space.
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: showRing
+                  ? BoxDecoration(
+                      border: Border.all(
+                        color: colors.primary,
+                        width: _focusRingWidth,
+                      ),
+                    )
+                  : const BoxDecoration(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: kMinInteractiveDimension,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Flexible, not a plain child: at 320 dp and a large text scale the logo is the
+                    // first thing that gives way; a non-flex logo overflowed the bar by a fraction.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ExcludeSemantics(child: AppLogo()),
                       ),
                     ),
-                  ),
-                ],
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: AppSpacing.sm),
+                        child: Text(
+                          l10n.appTitle,
+                          style: style,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -178,4 +239,15 @@ class _Brand extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Keyboard focus of the brand link (S119): a tint of the primary colour and a 2 dp primary ring.
+const double _focusTintAlpha = 0.24;
+const double _focusRingWidth = 2;
+
+/// Overlay of the brand link (S119): transparent for hover and press, the focus tint only for
+/// keyboard focus. Focus is checked first, so a focused link under the pointer keeps its tint.
+/// The focus overlay is drawn only in keyboard traversal mode, so a click does not leave a tint.
+Color _brandOverlay(Set<WidgetState> states, Color focusTint) {
+  return states.contains(WidgetState.focused) ? focusTint : Colors.transparent;
 }

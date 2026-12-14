@@ -1,6 +1,6 @@
 # S119 Top bar brand without a hover or press effect
 
-**Status:** Draft | **Release:** v0.7.2 UI polish | **ID:** S119
+**Status:** Done | **Release:** v0.7.2 UI polish | **ID:** S119
 
 **Depends on:** `2026-12-10_0900-brand-name-and-top-bar-without-section.md`
 
@@ -61,3 +61,8 @@ None.
 ## Done when
 
 The standard checklist; the owner moves the mouse over the brand on the deployed site and sees no effect.
+
+## Backtrack
+
+- Files table: the tests went to a new file `test/components/app_top_bar_hover_test.dart` instead of `app_top_bar_test.dart`, which is at the 500-line soft limit. `test/CLAUDE.md` lists it.
+- Keyboard focus (review fix, verifier findings 1 to 3): `theme.focusColor` (black or white at 12 % alpha, about 1.2:1 against the bar) was too weak. The focus state now returns a tint of `colorScheme.primary` at alpha 0.24 (focus checked first, so a focused link under the pointer keeps it), and a 2 dp `colorScheme.primary` ring, a foreground `DecoratedBox` that takes no layout space. The ring is drawn only while the link has focus and `FocusManager.instance.highlightMode` is `traditional` (`_BrandState` listens to the highlight mode and to the InkWell's `onFocusChange`). Measured WCAG ratios against the app bar surface: ring 6.01:1 light (`#0B5FC9` on `#FFFFFF`), 6.96:1 dark (`#5AA9FF` on `#181C23`); both at least 3:1 (test/components/app_top_bar_hover_test.dart). A mouse click leaves no ring: a pointer press does not take keyboard focus from the InkWell. A link focused with Tab and then clicked keeps its ring until focus leaves, as every Flutter focus ring does in automatic mode.
