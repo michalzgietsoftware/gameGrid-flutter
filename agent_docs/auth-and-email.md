@@ -23,7 +23,7 @@ Default Supabase SMTP is rate-limited and for testing only. Configure a provider
 
 ## Invitations (planned, with `league_members`)
 
-- Owner invites by email -> row in an `invitations` table (league_id, email, role, token hash, expires_at) -> email with a link `https://<app>/invite/<token>`.
+- Owner invites by email -> row in an `invitations` table (league_id, email, role, token hash, expires_at) -> email with a link `https://<app>/invitations/<token>`.
 - Accepting requires a signed-in user whose verified email matches; a `security definer` RPC consumes the token and inserts into `league_members`.
 - Tokens are single use, expire, and only their hash is stored. RLS: only owners list/create invitations for their league.
 

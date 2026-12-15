@@ -9,7 +9,7 @@ const ROLE: Record<"en" | "pl", Record<string, string>> = {
 export const leagueInvitation: TemplateDef = {
   fields: { leagueName: "text", role: "role", token: "token" },
   render(p, locale, siteUrl) {
-    const url = `${baseUrl(siteUrl)}/invite/${p.token}`;
+    const url = `${baseUrl(siteUrl)}/invitations/${p.token}`;
     if (locale === "pl") {
       return compose(locale, {
         subject: `Zaproszenie do ligi ${p.leagueName}`,

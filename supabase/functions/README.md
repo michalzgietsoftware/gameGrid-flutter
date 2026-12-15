@@ -26,6 +26,16 @@ supabase functions serve email-worker --env-file <scratch>/s104-dev.env --no-ver
 **Delivery:** at least once. If the worker crashes after the SMTP send but before `complete_email`, the row stays `sending` and is reclaimed after 10 minutes, so that mail is sent again. The idempotency key prevents duplicate rows, not a duplicate send after a crash.
 
 
+### invite-member (S60)
+
+**Purpose:** an owner or admin invites a person to a league by e-mail (role admin or viewer). The caller's access token is verified with Supabase Auth, a random token is generated, and `create_league_invitation` (service role, one transaction) stores the invitation (sha256 of the token only) and queues the e-mail in `email_outbox` (template `league_invitation`, idempotency key `league_invitation:<invitation id>`). The email-worker sends it; the link is `SITE_URL/invitations/<token>`, built by the template.
+
+**Request:** `POST` with `Authorization: Bearer <access token>` and JSON `{"league_id", "email", "role"}` (`role` is `admin` or `viewer`). **Response:** `200 {"invitation_id"}`; `400`, `401`, `403` (not owner or admin), `409` (`already_member`, `duplicate_pending`), `429` (`rate_limited`, 20 per league per hour), `500`.
+
+**Configuration:** the runtime values `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` (provided by Supabase). No other secret; the token is never logged or returned. Tests: `deno test supabase/functions/invite-member/` (no network).
+
+**Known limit:** the raw token sits in `email_outbox.payload` until the row is sent or dead (`complete_email` wipes the payload then, not while a row is `failed`). See the S60 Backtrack.
+
 ### transition-league-status
 
 **Purpose:** Automatically transitions leagues from PLANNED to STARTED status when their start_date is reached.
