@@ -79,3 +79,5 @@ None for this repo. Open on the referee side (Backlog thread): how the referee a
 ## Backtrack
 
 Recorded during implementation (S86, slice A3, 2026-12-09): the contract document this spec describes is `docs/referee-app-contract.md`, written from the S86 migrations (the SQL wins over the document). Decision `docs/decisions/0015-referee-qr-v2-link-and-claim-token.md` changes what the match page shows (the referee code is the v2 URL with a claim token, not the v1 JSON). Identity is unchanged: the referee app signs in with Supabase Auth only (decision 0010).
+
+2026-12-15 (owner, decision 0019): the identity line above ("Supabase Auth only") is amended: the referee app keeps Firebase for subscriptions and links it to a Supabase account (S130). The RPC contract is unchanged.

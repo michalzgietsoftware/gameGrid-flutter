@@ -13,3 +13,5 @@ One identity across both apps. Inventory of what depends on Firebase identity in
 ## Consequences
 
 S66 becomes the contract and decision record; S75 (assigned matches RPC) and S76 (auth configuration for the referee app) are new small specs in v0.9.0. Nothing changes in the referee repo from this project.
+
+> Amended 2026-12-15 by [0019](0019-referee-firebase-supabase-identity-link.md): Firebase Auth stays for the subscriptions and is linked to a Supabase account on the server instead of being dropped.

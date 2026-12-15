@@ -156,6 +156,7 @@ flowchart LR
     S102["S102 Public team page and the visibility notice"]
     S103["S103 Player photos: private bucket, consent gate"]
     S129["S129 Referee app integration (VolleyRef with the web app)"]
+    S130["S130 Link a Firebase identity to a Supabase account"]
   end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
@@ -303,6 +304,9 @@ flowchart LR
   S86 --> S85
   S86 --> S129
   S85 --> S129
+  S86 --> S130
+  S76 --> S130
+  S130 --> S129
   S53 --> S54
   S54 --> S55
   S55 --> S56
