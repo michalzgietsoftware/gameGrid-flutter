@@ -90,7 +90,7 @@ enum ConflictKind {
   resultAlreadySubmitted,
 
   /// The referee claim token is invalid, expired, revoked, used or for another match (S86). The app
-  /// never shows the reason: every cause gives the same value. GameGrid makes no claim call today.
+  /// never shows the reason: every cause gives the same value. SMYLE makes no claim call today.
   claimInvalid,
 
   /// Too many failed claims by one user on one match (S86, 5 in 10 minutes).
@@ -110,4 +110,16 @@ enum ConflictKind {
 
   /// The statistics flag may only change while live or in the 24 hours after the finish (S86).
   statsWindowClosed,
+
+  /// No confirmed account has the e-mail address the owner typed (S122). Also an ambiguous address.
+  userNotFound,
+
+  /// The user is already a member of the league (S122).
+  alreadyMember,
+
+  /// The owner row cannot be changed or removed (S122). Also the owner's refusal to leave is 42501 without a kind.
+  ownerRowLocked,
+
+  /// The owner added too many members in the last hour (S122, 20 per hour).
+  rateLimited,
 }

@@ -6,12 +6,29 @@
 - The client is untrusted. Policies decide, the UI only reflects.
 - Public match pages read through narrow public policies or views exposing only public columns.
 - Never edit applied migrations; changes arrive as new timestamped migrations with pgTAP tests.
+- Grant rule (S120, migration `20261214160000_revoke_truncate_api_roles.sql`): `anon` and `authenticated` hold no TRUNCATE, REFERENCES or TRIGGER on any relation in `public`, and the default privileges of `postgres` do not give them these for new tables. TRUNCATE is not subject to RLS, so the policies alone do not stop it. SELECT, INSERT, UPDATE and DELETE remain granted and are limited by RLS only.
 
 ## Current state
 
-The legacy schema scopes data by league owner (see `supabase/migrations/`, especially the RLS setup and `fix_public_rls_policies` migrations).
+The legacy schema scopes data by league owner (see `supabase/migrations/`, especially the RLS setup and `fix_public_rls_policies` migrations). Until S56 the policies read `leagues.user_id`; since S56 they use `league_members` through the helpers.
 
-## Planned model: `league_members`
+Implemented in S54 (`20261214120000_league_members.sql`):
+
+- enum `league_role` (`owner`, `admin`, `viewer`) and table `league_members` (PK `league_id, user_id`; `role`; `created_at`; index on `user_id`).
+- at most one owner per league: partial unique index `league_members_one_owner_idx`. The DB does not force at least one owner; the backfill and the insert trigger keep it.
+- backfill: one `owner` row per existing league from `leagues.user_id`; AFTER INSERT trigger on `leagues` adds the owner row in the same transaction.
+- RLS on, one minimal policy `league_members_select_own` (`user_id = auth.uid()`), no anon privilege. This is a placeholder; S56 replaces it.
+- `handle_profile_deletion` also moves owner rows to the archive user and deletes the other memberships of the deleted user.
+
+Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
+
+Implemented in S56 (`20261214140000_rls_league_members.sql`, `20261214140100_harden_league_rpcs.sql`): all league, team, match, result-log and referee-owner policies and the five league RPCs decide by role (`owner`/`admin` write; `leagues_select` also admits the creator, see `supabase/CLAUDE.md`). `leagues.user_id` stays the creator and is immutable. The permission matrix is in `docs/rbac.md`.
+S69 (one-time results, migration 20261214150000): a FINISHED match cannot change status or scores by a direct update (trigger guard_finished_result, P0001 result_already_submitted, also for the owner). The owner alone corrects a result through correct_match_result (not admin; reason required; log kind corrected). Schedule columns stay editable.
+S124 (migration `20261214190000_finished_match_guards.sql`): a FINISHED match cannot be deleted by an API role (P0001 `finished_match_protected`; a league cascade stays allowed), its teams cannot change (`finished_match_teams_locked`), `league_id` of a match never changes for an API role (42501 `match_league_immutable`), and an API insert must be SCHEDULED without scores (P0001 `match_insert_not_scheduled`). The guards apply when `current_user` is authenticated or anon; postgres and service_role maintenance is not guarded.
+
+Implemented in S122 (`20261214180000_league_member_rpcs.sql`): the write path of `league_members` is five security definer RPCs (`add_league_member_by_email`, `change_league_member_role`, `remove_league_member`, `leave_league`, `list_league_members`). `league_members` still has no write policy and no write grant for API roles. The rate limit for adds lives in `league_member_add_attempts` (RLS on, no policy, no API privilege). The invitation flow (S59, S60, S62) is not built. The S57 matrix covers the league RPCs; the permission matrix is in `docs/rbac.md`.
+
+## Planned model: `league_members` (schema implemented in S54)
 
 > Decided 2026-12-06 (`docs/decisions/0008-roles.md`): the league roles are `owner`, `admin` and `viewer` only; the `referee` role is scoped to ONE match through `match_referees` (specs S54, S63), not a league-wide role. The sketch below is the older idea and is superseded by those specs.
 

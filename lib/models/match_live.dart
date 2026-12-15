@@ -19,7 +19,7 @@ enum ServingSide {
   }
 }
 
-/// The live state of a match in progress (`match_live` row, S86). Home and away are the GameGrid sides:
+/// The live state of a match in progress (`match_live` row, S86). Home and away are the SMYLE sides:
 /// the referee app maps its own team labels before it writes ([homeIsTeamA] records that mapping).
 /// [rev] grows with every write, so a reader can tell a newer row from an older one.
 class MatchLive {
@@ -59,7 +59,7 @@ class MatchLive {
   final String matchId;
   final int rev;
 
-  /// True when the referee's Team A is the GameGrid home team (`match_live.home_is_team_a`).
+  /// True when the referee's Team A is the SMYLE home team (`match_live.home_is_team_a`).
   final bool homeIsTeamA;
 
   /// The set in play, 1 to 5.

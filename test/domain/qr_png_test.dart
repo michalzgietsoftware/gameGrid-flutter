@@ -116,28 +116,25 @@ void main() {
     test('kebab-cases an ASCII name', () {
       expect(
         qrFileName('Summer League 2026'),
-        'gamegrid-summer-league-2026-qr.png',
+        'smyle-summer-league-2026-qr.png',
       );
     });
 
     test('folds Polish letters to ASCII', () {
       expect(
         qrFileName('Liga Łódzka Żółw Ęć Ńś Ąó'),
-        'gamegrid-liga-lodzka-zolw-ec-ns-ao-qr.png',
+        'smyle-liga-lodzka-zolw-ec-ns-ao-qr.png',
       );
     });
 
     test('collapses runs of other characters and trims dashes', () {
-      expect(
-        qrFileName('  --Mecz: A vs. B!!  '),
-        'gamegrid-mecz-a-vs-b-qr.png',
-      );
+      expect(qrFileName('  --Mecz: A vs. B!!  '), 'smyle-mecz-a-vs-b-qr.png');
     });
 
     test('falls back to league when nothing is left', () {
-      expect(qrFileName(''), 'gamegrid-league-qr.png');
-      expect(qrFileName('   '), 'gamegrid-league-qr.png');
-      expect(qrFileName('!!!'), 'gamegrid-league-qr.png');
+      expect(qrFileName(''), 'smyle-league-qr.png');
+      expect(qrFileName('   '), 'smyle-league-qr.png');
+      expect(qrFileName('!!!'), 'smyle-league-qr.png');
     });
   });
 }

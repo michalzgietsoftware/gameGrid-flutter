@@ -26,13 +26,26 @@ abstract class MatchService {
   /// match.
   ///
   /// The input is checked with the S34 rules first; a failure is `Validation` and nothing is sent.
-  /// A match that does not belong to [leagueId] is `NotFound`. When [allowOverwrite] is false and the
-  /// match is already FINISHED, the call is `Conflict(resultAlreadySubmitted)`. Overwrites are
-  /// recorded by the database audit trigger, not by the client.
+  /// A match that does not belong to [leagueId] is `NotFound`. When [allowOverwrite] is false (the
+  /// default since S69) and the match is already FINISHED, the database refuses the change and the
+  /// call is `Conflict(resultAlreadySubmitted)`. A forced overwrite (true) is recorded by the audit
+  /// trigger, not by the client.
   Future<Result<Match>> submitResult(
     String leagueId,
     String matchId,
     ResultInput input, {
     bool allowOverwrite = kAllowResultOverwrite,
+  });
+
+  /// Corrects the result of a FINISHED match of [leagueId] (S69). Only the league owner may do it; the
+  /// database writes a `corrected` log row with [reason] (required, not blank). Returns the match.
+  ///
+  /// The input is checked with the S34 rules first; a blank [reason] is `Validation` and nothing is
+  /// sent. A non-owner is `Forbidden`, a match of another league `NotFound`.
+  Future<Result<Match>> correctResult(
+    String leagueId,
+    String matchId,
+    ResultInput input, {
+    required String reason,
   });
 }

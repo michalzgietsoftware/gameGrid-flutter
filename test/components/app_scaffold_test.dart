@@ -170,7 +170,7 @@ void main() {
         matching: find.byType(Title),
       ),
     );
-    expect(title.title, 'GameGrid-volley - Title');
+    expect(title.title, 'SMYLE-volley - Title');
   });
 
   testWidgets('without a title the Title widget has the plain brand', (
@@ -184,7 +184,7 @@ void main() {
         matching: find.byType(Title),
       ),
     );
-    expect(title.title, 'GameGrid-volley');
+    expect(title.title, 'SMYLE-volley');
   });
 
   testWidgets('title is the screen reader label of the page (S113)', (
@@ -214,7 +214,7 @@ void main() {
               ),
             )
             .title,
-        'GameGrid-volley - Title',
+        'SMYLE-volley - Title',
       );
     },
   );

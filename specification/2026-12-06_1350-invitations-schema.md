@@ -1,6 +1,6 @@
 # S59 league_invitations table and policies
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S59
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S59
 
 **Depends on:** `2026-12-06_1335-rls-policies-rewrite.md`
 
@@ -64,3 +64,16 @@ None new (reuse existing keys; no hardcoded strings).
 - [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Implementation (branch `feat/s59-league-invitations`): migration `20261215100000_league_invitations.sql`, pgTAP `supabase/tests/league_invitations.test.sql` (57 assertions). No Dart change.
+
+- Test file name: `supabase/tests/league_invitations.test.sql` (the spec named `invitations.test.sql`), to match the table name.
+- Creation is not a client write: no insert grant and no insert policy for API roles. The S60 invite function creates rows with service_role (RLS bypass). "owner/admin manage" is therefore read plus revoke for clients.
+- Revoke: authenticated may update `revoked_at` only, and only for a pending invitation of a league where it is owner or admin. A revoke by `token_hash` is refused because clients cannot read the hash (use `id` or `email`).
+- Column privileges: clients read every column except `token_hash`, which is never readable by a client (spec: nobody reads token hashes from clients).
+- Constraints beyond the spec: role in (admin, viewer) (owner is never granted), token_hash is 64 lower-case hex, e-mail lower-case, trimmed and matching the shared address rule, `expires_at > created_at`, not both accepted and revoked, token_hash unique.
+- `accept_league_invitation(text)` returns jsonb and does not raise for a bad token, so the client checks the `error` key (the S86 referee RPC pattern): `invalid_token`, `revoked`, `already_accepted`, `expired`, `email_mismatch`; checks run in that order and a failure changes nothing. A call without a user raises 42501 `not_authenticated`. Success returns `{result: accepted, league_id, role}`.
+- An existing member who accepts keeps the current role (`on conflict do nothing`); the invitation is still consumed.
+- Open for S60: a pending row that has expired still occupies the one-pending-per-address slot until it is revoked. S60 must revoke the old invitation before it sends a new one.

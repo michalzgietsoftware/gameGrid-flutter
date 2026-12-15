@@ -8,5 +8,5 @@ String matchPublicUrl(String siteUrl, String matchId) =>
     '${siteBaseUrl(siteUrl)}${Routes.matchPath(matchId)}';
 
 /// [siteUrl] without its trailing slashes (`SITE_URL` may end with one). Shared by every absolute
-/// link GameGrid builds (S88 spectator URL, S86 referee URL).
+/// link SMYLE builds (S88 spectator URL, S86 referee URL).
 String siteBaseUrl(String siteUrl) => siteUrl.replaceFirst(RegExp(r'/+$'), '');

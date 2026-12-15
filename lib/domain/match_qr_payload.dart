@@ -29,7 +29,7 @@ String matchQrPayloadV1(MatchDetail detail) {
 /// The referee QR payload, version 2 (S86): an absolute URL that opens VolleyRef through a universal link.
 ///
 /// Format: `<siteUrl>/referee/<matchId>#t=<token>&v=2`. The token sits in the fragment, so web servers
-/// and logs never see it. `v=2` is the payload version: GameGrid never changes its meaning.
+/// and logs never see it. `v=2` is the payload version: SMYLE never changes its meaning.
 ///
 /// [token] must be a non-empty base64url string (the server returns 22 characters); anything else is an
 /// [ArgumentError], so a malformed token never reaches a printed code.

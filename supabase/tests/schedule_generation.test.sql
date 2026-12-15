@@ -32,7 +32,7 @@ select is((select success from public.generate_league_schedule('11111111-1111-11
 select is((select count(*)::int from public.matches), 30, 'failed generation rolled back (old schedule intact)');
 
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is((select success from public.generate_league_schedule('11111111-1111-1111-1111-111111111111', (select m from sched))), false, 'non-owner cannot generate a schedule');
+select throws_ok($$ select * from public.generate_league_schedule('11111111-1111-1111-1111-111111111111', (select m from sched)) $$, '42501', 'not_league_admin', 'non-owner cannot generate a schedule (raised, S56)');
 
 select * from finish();
 rollback;

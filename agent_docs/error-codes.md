@@ -30,9 +30,32 @@ Not mapped in `error_mapper.dart`: the service decides these before or around th
 | Signal | `AppError` |
 |---|---|
 | Input fails the S34 checks (final score, set rules, tally vs final score) | `Validation` with field keys `homeScore`, `awayScore`, `setN` or `setScores`; no request is sent |
-| Overwrite refused: `allowOverwrite` false and the stored match is FINISHED | `Conflict(resultAlreadySubmitted)` |
+| Second entry of a FINISHED match: `guard_finished_result` raises P0001 with message `result_already_submitted` (S69), matched by message before the generic P0001 mapping | `Conflict(resultAlreadySubmitted)` (the database refuses it even with `allowOverwrite` true) |
 | Update matched no row (other league, unknown id, or hidden by RLS) | `NotFound` |
 | `validate_set_scores` raises P0001 on the update | `Conflict(businessRuleViolation)` (mapper row above) |
+
+### Result correction (S69, `SupabaseMatchService.correctResult`)
+
+| Signal | `AppError` |
+|---|---|
+| Blank reason, or reason over 500 characters | `Validation` with field `reason` (`required`, `tooLong`); no request is sent |
+| Missing set scores, or an input that fails the S34 checks | `Validation` (as above); no request is sent |
+| Match of another league (scope check before the RPC) | `NotFound` |
+| RPC `correct_match_result` raises `not_league_owner` (SQLSTATE 42501): admin, viewer, referee, stranger, anon | `Forbidden` (generic `42501` mapping) |
+| RPC raises `correction_no_change` (P0001): the values are unchanged | `Conflict(businessRuleViolation)` (generic `P0001` row) |
+| RPC raises `match_not_finished` (P0001) | `Conflict(businessRuleViolation)` |
+| RPC raises `reason_required` or `reason_too_long` (SQLSTATE 22023) | `Unknown` (the client checks both first, so it is a bug report) |
+
+### Finished match guards (S124, migration `20261214190000_finished_match_guards.sql`, no Dart caller)
+
+No Dart code deletes a match, moves its teams or inserts a match with a result: the schedule goes through `generate_league_schedule` (SCHEDULED rows), and a league delete cascades. The codes reach the client only from a hand-written request, so they fall to the generic mappings.
+
+| Signal | Generic `AppError` |
+|---|---|
+| `finished_match_protected` (P0001): delete of a FINISHED match by authenticated or anon | `Conflict(businessRuleViolation)` |
+| `finished_match_teams_locked` (P0001): home or away team of a FINISHED match changed | `Conflict(businessRuleViolation)` |
+| `match_insert_not_scheduled` (P0001): insert of a match that is not SCHEDULED or carries a score or set list | `Conflict(businessRuleViolation)` |
+| `match_league_immutable` (42501): `league_id` of a match changed | `Forbidden` |
 
 ### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
 
@@ -80,6 +103,26 @@ Mapped by `mapRefereeRpcError` in `lib/services/error_mapper.dart` (S86 A2): the
 | `P0001`, message `match_is_live` / `match_state_rpc_only` | owner direct writes while live (A1a guard) | see the referee live guard section above |
 
 All kinds above are in `lib/domain/app_error.dart`. Mapping is covered by `test/services/supabase_match_live_service_test.dart`.
+
+### League member RPCs (S122, migration `20261214180000_league_member_rpcs.sql`)
+
+The five RPCs share the codes 42501 and P0001, so `mapLeagueMemberRpcError` (`lib/services/error_mapper.dart`) reads the message first and falls back to `mapError`.
+
+| Code, message | Meaning | AppError |
+|---|---|---|
+| `42501`, `not_league_owner` | add, change or remove by a non-owner | `Forbidden` |
+| `42501`, `not_league_admin` | list by a viewer, stranger or anon | `Forbidden` |
+| `42501`, `not_league_member` | leave by a non-member | `Forbidden` |
+| `42501`, `owner_cannot_leave` | the owner leaves | `Forbidden` |
+| `42501`, `role_not_grantable` | a role other than admin or viewer is granted | `Forbidden` |
+| `42501`, `owner_row_locked` | change or remove of the owner row | `Conflict(ownerRowLocked)` |
+| `42501`, `rate_limited` | 21st add by one owner in an hour (20 per hour) | `Conflict(rateLimited)` |
+| result `user_not_found` (a returned row, not an error) | blank, unknown, unconfirmed, banned, deleted or ambiguous e-mail on add | `Conflict(userNotFound)` (`addByEmail` maps the result) |
+| `P0002`, `member_not_found` | change or remove of a user who is not a member | `NotFound` |
+| result `already_member` (a returned row, not an error) | add of a current member | `Conflict(alreadyMember)` (`addByEmail` maps the result) |
+| result `added` (user_id set) | add succeeded | `Ok` |
+
+The `userNotFound`, `alreadyMember`, `ownerRowLocked` and `rateLimited` kinds show the generic texts until S123 adds its own. `add_league_member_by_email` returns `user_not_found` and `already_member` as results, not errors, so the attempt's count row commits and every attempt past the owner and role checks counts toward the rate limit (see the S122 Backtrack).
 
 ## Transport
 

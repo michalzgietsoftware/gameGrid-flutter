@@ -86,6 +86,27 @@ AppError mapRefereeRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of a league member RPC (S122). The RPCs share the codes 42501 and P0001, so the
+/// message decides first; anything else goes to [mapError] (42501 becomes Forbidden).
+/// `member_not_found` (P0002) is a row that is not there: NotFound.
+AppError mapLeagueMemberRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'user_not_found':
+        return const Conflict(ConflictKind.userNotFound);
+      case 'member_not_found':
+        return const NotFound();
+      case 'already_member':
+        return const Conflict(ConflictKind.alreadyMember);
+      case 'owner_row_locked':
+        return const Conflict(ConflictKind.ownerRowLocked);
+      case 'rate_limited':
+        return const Conflict(ConflictKind.rateLimited);
+    }
+  }
+  return mapError(e, st);
+}
+
 AppError _fromAuth(AuthException e) {
   // Auth wraps every transport failure, including a timed-out request, in a retryable fetch error
   // (S52): no usable response, same as a lost connection.

@@ -11,7 +11,7 @@ import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_app.dart';
 import '../helpers/test_dependencies.dart';
 
-/// S116 QrActions: hidden without a file service, download saves the PNG under the kebab name, print
+/// S116 QrActions (labels S118): hidden without a file service, download saves the PNG under the kebab name, print
 /// hands the PNG, caption and URL to the print layout, failures show the snackbars, no overflow at 320 dp.
 const _url = 'https://gamegrid.example/public/leagues/l1';
 const _caption = 'Summer Cup';
@@ -78,23 +78,23 @@ void main() {
       await _pump(tester, _files(supported: false));
 
       expect(find.byType(QrActions), findsOneWidget);
-      expect(find.text('Download PNG'), findsNothing);
-      expect(find.text('Print'), findsNothing);
+      expect(find.text('Download QR'), findsNothing);
+      expect(find.text('Print QR'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
     });
 
-    testWidgets('download saves a PNG named gamegrid-<kebab>-qr.png', (
+    testWidgets('download saves a PNG named smyle-<kebab>-qr.png', (
       tester,
     ) async {
       final files = _files();
       await _pump(tester, files);
 
-      await tester.tap(find.text('Download PNG'));
+      await tester.tap(find.text('Download QR'));
       await _settle(tester);
 
       expect(files.saves, hasLength(1));
       final save = files.saves.single;
-      expect(save.fileName, 'gamegrid-summer-cup-qr.png');
+      expect(save.fileName, 'smyle-summer-cup-qr.png');
       expect(save.mimeType, 'image/png');
       expect(save.bytes.sublist(0, 8), _pngSignature);
       expect(files.prints, isEmpty);
@@ -107,7 +107,7 @@ void main() {
         final files = _files();
         await _pump(tester, files);
 
-        await tester.tap(find.text('Print'));
+        await tester.tap(find.text('Print QR'));
         await _settle(tester);
 
         expect(files.prints, hasLength(1));
@@ -125,7 +125,7 @@ void main() {
     ) async {
       await _pump(tester, _files(saveResult: false));
 
-      await tester.tap(find.text('Download PNG'));
+      await tester.tap(find.text('Download QR'));
       await _settle(tester);
 
       expect(find.text('Could not save the file.'), findsOneWidget);
@@ -136,7 +136,7 @@ void main() {
     ) async {
       await _pump(tester, _files(printResult: false));
 
-      await tester.tap(find.text('Print'));
+      await tester.tap(find.text('Print QR'));
       await _settle(tester);
 
       expect(find.text('Printing is not available here.'), findsOneWidget);
@@ -148,8 +148,8 @@ void main() {
       final files = _files();
       await _pump(tester, files);
 
-      await tester.tap(find.text('Download PNG'));
-      await tester.tap(find.text('Download PNG'));
+      await tester.tap(find.text('Download QR'));
+      await tester.tap(find.text('Download QR'));
       await _settle(tester);
 
       expect(files.saves, hasLength(1));
@@ -178,7 +178,7 @@ void main() {
           expect(find.byType(QrActions), findsOneWidget);
           expect(
             find.text(
-              locale.languageCode == 'pl' ? 'Pobierz PNG' : 'Download PNG',
+              locale.languageCode == 'pl' ? 'Pobierz QR' : 'Download QR',
             ),
             findsOneWidget,
           );

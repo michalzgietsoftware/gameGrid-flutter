@@ -23,14 +23,15 @@ v0.5.0  <- Results and standings at parity (audit log, lifecycle edge cases, rev
 v0.6.0  <- Public (anonymous) pages: match page with owner QR, static policy pages, and the new public league page.  (9 specs)
 v0.7.0  <- Prove parity, polish, edge meta injection, hand the match QR to the referee app, and do the first production deploy (Flutter on the existing Netlify site, hosted database recreated from the migrations).  (10 specs)
 v0.7.1  <- Branding and sharing: the name GameGrid-volley with a stable top bar, policy pages in the look of the app, copy-link for leagues and matches, QR download and print, team logos from any HTTPS host.  (5 specs)
+v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolbar with a QR dialog, and a top bar brand without hover effect.  (2 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
-v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos.  (5 specs)
+v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, and the integration of the VolleyRef referee app with the web app.  (6 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-114 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+117 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -282,24 +283,49 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 ---
 
+## v0.7.2 UI polish
+
+**Theme:** Owner requests of 2026-12-14 after the first use of v0.7.1: the league share block is too tall (one row of four actions and a QR dialog instead), and the top bar brand must not show a hover or press effect. Starts right after v0.7.1 and before v0.8.0.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S118 | League share toolbar and QR dialog | `2026-12-14_1000-league-share-toolbar-qr-dialog.md` | Done | deps: S115, S116; NEW: owner request 2026-12-14; button labels become "Download QR" and "Print QR" |
+| S119 | Top bar brand without a hover or press effect | `2026-12-14_1005-top-bar-brand-no-hover-effect.md` | Done | deps: S113; NEW: owner request 2026-12-14; keyboard focus ring kept |
+| S121 | Rename the product to SMYLE-volley (user-visible) | `2026-12-14_1110-rename-product-to-smyle.md` | Done | deps: S113, S114, S116; NEW: owner request 2026-12-14, decision 0018 (GAMEGRID is a US trademark); identifiers, package and docs stay |
+
+**Exit criteria:**
+
+- [ ] The owner league page shows Copy link, Display QR, Download QR and Print QR in one row; Display QR opens a dialog with the code and Download QR and Print QR.
+- [ ] The top bar brand shows no overlay on hover or press; keyboard focus still shows.
+
+---
+
 ## v0.8.0 RBAC & invitations
 
 **Theme:** NEXT PHASE: role-based access (owner/admin/viewer in league_members), invitations by email (transport interface, provider TBD), role management UI, one-time results, version handling. First release allowed to change the schema.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S24 | League version (optimistic concurrency) handling | `2026-12-06_1055-league-version-concurrency.md` | Draft | deps: S18, S23; Moved from v0.3.0 (decision 2026-12-06): co-editors |
-| S54 | league_members table, enum and backfill | `2026-12-06_1325-league-members-schema.md` | Draft | deps: S53 |
-| S55 | Role helper SQL functions | `2026-12-06_1330-role-helper-functions.md` | Draft | deps: S54 |
-| S56 | RLS policies rewrite on league_members | `2026-12-06_1335-rls-policies-rewrite.md` | Draft | deps: S55 |
-| S69 | One-time result entry and owner-only correction | `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md` | Draft | deps: S56, S35, S70; NEW (from S35 decision) |
-| S57 | pgTAP tests for RLS and role helpers | `2026-12-06_1340-pgtap-rls-tests.md` | Draft | deps: S56 |
-| S58 | Flutter model and service for league members | `2026-12-06_1345-league-members-flutter-service.md` | Draft | deps: S56, S18 |
-| S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Draft | deps: S56 |
-| S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Draft | deps: S59, S104; narrowed 2026-12-09: enqueues into the S104 outbox, transport moved to S104; provider in Backlog |
-| S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S58, S60, S21 |
+| S24 | League version (optimistic concurrency) handling | `2026-12-06_1055-league-version-concurrency.md` | Done | deps: S18, S23; Moved from v0.3.0 (decision 2026-12-06): co-editors |
+| S54 | league_members table, enum and backfill | `2026-12-06_1325-league-members-schema.md` | Done | deps: S53 |
+| S55 | Role helper SQL functions | `2026-12-06_1330-role-helper-functions.md` | Done | deps: S54 |
+| S56 | RLS policies rewrite on league_members | `2026-12-06_1335-rls-policies-rewrite.md` | Done | deps: S55 |
+| S69 | One-time result entry and owner-only correction | `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md` | Done | deps: S56, S35, S70; NEW (from S35 decision) |
+| S57 | pgTAP tests for RLS and role helpers | `2026-12-06_1340-pgtap-rls-tests.md` | Done | deps: S56 |
+| S58 | Flutter model and service for league members | `2026-12-06_1345-league-members-flutter-service.md` | Done | deps: S56, S18 |
+| S122 | League member management RPCs | `2026-12-06_1356-league-member-management-rpcs.md` | Done | deps: S56, S58; NEW 2026-12-14 (owner decision: shortened path): owner-only add by e-mail of an existing user, change role, remove, leave, list |
+| S123 | Members tab (existing users, without invitations) | `2026-12-06_1358-members-tab-without-invitations.md` | Done | deps: S122, S58, shell and tabs; NEW 2026-12-14 |
+| S124 | Guard finished matches against delete and team changes | `2026-12-14_1130-finished-match-delete-and-team-guard.md` | Done | deps: S69; NEW 2026-12-14 (finding of the S69 review) |
+| S125 | Email outbox payload retention (30 days) | `2026-12-15_1000-email-outbox-payload-retention.md` | Draft | deps: S104, S60; NEW 2026-12-15 (owner decision after the S60 review) |
+| S126 | League name without control characters | `2026-12-15_1010-league-name-no-control-characters.md` | Draft | deps: S60; NEW 2026-12-15 (owner decision after the S60 review) |
+| S127 | Deno tests for Supabase functions in CI | `2026-12-15_1020-deno-tests-in-ci.md` | Draft | deps: S60, S104; NEW 2026-12-15 (owner decision) |
+| S128 | Live check of the invitation flow | `2026-12-15_1030-invitation-live-check.md` | Draft | deps: S60; NEW 2026-12-15 (owner decision; local script plus owner-only production procedure) |
+| S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Done | deps: S56 |
+| S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Done | deps: S59, S104; narrowed 2026-12-09: enqueues into the S104 outbox, transport moved to S104; provider in Backlog |
+| S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S123, S60, S58, S21; narrowed 2026-12-14: only the invitation parts (invite by e-mail, pending list, revoke) on top of the S123 tab |
 | S62 | Invitation acceptance flow | `2026-12-06_1405-invitation-accept-flow.md` | Draft | deps: S60, S59, S11 |
-| S104 | Transactional email: outbox queue and worker | `2026-12-06_1350a-email-outbox-queue.md` | Draft | deps: S53; NEW 2026-12-09 (owner request F): outbox table + pg_cron/Edge Function worker, retries, idempotency, rate limits, EN/PL templates; S60, S65, S94, S106 depend on it |
+| S104 | Transactional email: outbox queue and worker | `2026-12-06_1350a-email-outbox-queue.md` | Done | deps: S53; NEW 2026-12-09 (owner request F): outbox table + pg_cron/Edge Function worker, retries, idempotency, rate limits, EN/PL templates; S60, S65, S94, S106 depend on it |
+| S120 | Revoke TRUNCATE from the API roles | `2026-12-14_1100-revoke-truncate-from-api-roles.md` | Done | deps: S57; NEW 2026-12-14 (finding of S57): anon and authenticated hold TRUNCATE, which bypasses RLS |
 
 **Exit criteria:**
 
@@ -376,6 +402,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S100 | Claim link UI: share from the league, accept as manager | `2026-12-09_1350-team-claim-link-ui.md` | Draft | deps: S99, S98, S11; NEW |
 | S102 | Public team page and the visibility notice | `2026-12-09_1400-public-team-page-and-visibility-notice.md` | Draft | deps: S95, S97, S45, S101; NEW; release only after the lawyer items |
 | S103 | Player photos: private bucket, consent gate and signed URLs | `2026-12-09_1405-player-photos-storage.md` | Draft | deps: S102; NEW; first Storage use; release only after the lawyer items |
+| S129 | Referee app integration (VolleyRef with the web app) | `2026-12-15_1040-referee-app-integration-release.md` | Draft | deps: S86, S85; NEW 2026-12-15 (owner request): scanner and RPC client in the referee repo, real-device check, guide kept in sync |
 
 **Exit criteria:**
 
@@ -383,6 +410,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [ ] A team in an ongoing public league is public; when that league ends, is archived or goes private, or the team leaves, the owner's stored default applies unless another ongoing public league still forces it; each manager sees the notice once per change.
 - [ ] The public team page shows only the S95 projection: number and position without consent, no gender, nothing personal for minors (checkbox or age below `minor_age_threshold`).
 - [ ] The GDPR items of `hitl-todo.md` confirmed by the owner before S102/S103 ship.
+- [ ] A referee scans the match QR in VolleyRef, scores the match live and submits the result; the web app shows it (S129).
 
 ---
 

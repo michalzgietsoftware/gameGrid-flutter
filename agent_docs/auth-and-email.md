@@ -23,13 +23,19 @@ Default Supabase SMTP is rate-limited and for testing only. Configure a provider
 
 ## Invitations (planned, with `league_members`)
 
-- Owner invites by email -> row in an `invitations` table (league_id, email, role, token hash, expires_at) -> email with a link `https://<app>/invite/<token>`.
+- Owner invites by email -> row in an `invitations` table (league_id, email, role, token hash, expires_at) -> email with a link `https://<app>/invitations/<token>`.
 - Accepting requires a signed-in user whose verified email matches; a `security definer` RPC consumes the token and inserts into `league_members`.
 - Tokens are single use, expire, and only their hash is stored. RLS: only owners list/create invitations for their league.
 
 ## Referee app sign-in
 
 Decision 2026-12-06 (`docs/decisions/0010-referee-app-identity-complete-switch.md`): the referee app will use only Supabase Auth (GameGrid accounts) for sign-in; Firebase Auth is dropped for users. Backend work: S75, S76. The referee-app side is a Backlog thread in `specification/roadmap.md`.
+
+## App email outbox (S104)
+
+App emails other than Auth mails (league invitations, referee assignments, team link requests) are queued in `email_outbox` inside the business transaction with `enqueue_email(template, user_id, email, payload, idempotency_key)` (service role or another security definer function). The Edge Function `email-worker` is ticked every minute by pg_cron through pg_net (`email_worker_tick()`), claims a batch (`claim_email_batch`), renders the EN or PL template, sends through the `EmailTransport` (`inbucket` locally, `smtp` in production) and reports back (`complete_email`). Retries: 1, 5, 30, 120 and 720 minutes; dead at the sixth failed attempt or at a permanent rejection. Sent and dead rows lose their payload; retention deletes sent rows after 30 days and dead rows after 90 days. Recipient addresses are checked by one rule in `enqueue_email` (22023) and again in the worker (`invalid_recipient`, permanent): no CR, LF, space, `<`, `>`, quote, comma or semicolon, and at most 254 characters. Delivery is at least once: if the worker crashes after the SMTP send but before `complete_email`, the row stays `sending` and is reclaimed after 10 minutes, so that mail is sent a second time. The idempotency key prevents duplicate rows, not a duplicate send after a crash. Details and the owner steps: `docs/smtp-setup.md`, spec `specification/2026-12-06_1350a-email-outbox-queue.md`.
+
+Local: `supabase start` (the Vault values come from `supabase/seed.sql`, the dev secret from `supabase/config.toml` `[edge_runtime.secrets]`), then `supabase functions serve email-worker --env-file <file with the dev values>` (this CLI version does not start the edge runtime with `supabase start`). Mail lands in Mailpit at http://127.0.0.1:54324 within about two minutes of an enqueue.
 
 ## Email templates
 

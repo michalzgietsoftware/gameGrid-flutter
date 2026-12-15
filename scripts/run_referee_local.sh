@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Runs the VolleyRef referee app (sibling repository) against the local Supabase stack of GameGrid (S85).
+# Runs the VolleyRef referee app (sibling repository) against the local Supabase stack of SMYLE (S85).
 # Usage: scripts/run_referee_local.sh [flutter run args...]   e.g. mise run run-referee -- -d emulator-5554
 #   REFEREE_APP_DIR  path of the referee app repository (default: ../refereeApp, next to this repository).
 #                    It must hold a pubspec.yaml; otherwise the script fails with a message. mise loads .env.
-#   LOCAL_WEB_PORT   port of the GameGrid web app on 127.0.0.1 (default 3000), used for SITE_URL as in run_local.sh.
+#   LOCAL_WEB_PORT   port of the SMYLE web app on 127.0.0.1 (default 3000), used for SITE_URL as in run_local.sh.
 # The local stack is reused when it runs; otherwise `supabase start` starts it (needs Docker).
 # The API URL and the anon (publishable) key come from `supabase status -o env` and go into a temp JSON file
 #   (mktemp, chmod 600, removed on exit) for `flutter run --dart-define-from-file`. Nothing is typed or committed.
 #   The service-role key is never read. The values are never printed.
-# Android devices (state "device" in `adb devices`) get `adb reverse` for the API port and the GameGrid web port,
+# Android devices (state "device" in `adb devices`) get `adb reverse` for the API port and the SMYLE web port,
 #   so 127.0.0.1 works from the device (as in run_local.sh). adb is optional: a missing adb is a warning.
 # The app gets SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL and ENV_NAME=local. VolleyRef reads them with
 #   fromEnvironment from phase B of S86 on; until then the values are passed but not read by the referee app.

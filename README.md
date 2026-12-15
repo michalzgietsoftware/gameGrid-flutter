@@ -1,4 +1,4 @@
-# GameGrid
+# SMYLE-volley
 
 League admin app for amateur volleyball leagues (Flutter: Android, iOS, web; Supabase backend). Project overview and conventions: [CLAUDE.md](CLAUDE.md).
 

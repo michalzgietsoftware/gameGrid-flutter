@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application name shown in the title bar and app switcher.
   ///
   /// In en, this message translates to:
-  /// **'GameGrid-volley'**
+  /// **'SMYLE-volley'**
   String get appTitle;
 
   /// Title of the login page (app bar).
@@ -290,6 +290,18 @@ abstract class AppLocalizations {
   /// **'Cannot archive a PLANNED league. Use delete instead.'**
   String get conflictArchivePlanned;
 
+  /// Conflict shown when a league changed since the screen read it (S24, optimistic locking). The list is reloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'This league was changed elsewhere. The list was refreshed, please try again.'**
+  String get conflictVersionMismatch;
+
+  /// Conflict shown when a league status change is not a valid transition (S24).
+  ///
+  /// In en, this message translates to:
+  /// **'This status change is not allowed.'**
+  String get conflictInvalidStatusTransition;
+
   /// Conflict shown when deleting a league that has started or finished (archive it instead).
   ///
   /// In en, this message translates to:
@@ -338,10 +350,10 @@ abstract class AppLocalizations {
   /// **'This operation cannot be undone.'**
   String get commonCannotUndo;
 
-  /// Screen reader label of the GameGrid brand logo.
+  /// Screen reader label of the SMYLE brand logo.
   ///
   /// In en, this message translates to:
-  /// **'GameGrid logo'**
+  /// **'SMYLE logo'**
   String get appLogoSemantics;
 
   /// Screen reader label of a team avatar image (logo or default).
@@ -1153,11 +1165,29 @@ abstract class AppLocalizations {
   /// **'The schedule window cannot hold all matches.'**
   String get conflictScheduleWindowInvalid;
 
-  /// Conflict shown when the owner tries to change the result of a match that is already finished (S35).
+  /// Conflict shown when a result is entered again for a match that is already finished (S35, S69). Only the league owner may correct it.
   ///
   /// In en, this message translates to:
-  /// **'This match already has a final result and cannot be changed.'**
+  /// **'A result was already entered. Only the owner can correct it.'**
   String get conflictResultAlreadySubmitted;
+
+  /// Button that opens the owner-only correction of a finished match result (S69).
+  ///
+  /// In en, this message translates to:
+  /// **'Correct result'**
+  String get correctResultAction;
+
+  /// Label of the required reason field of the result correction (S69).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for the correction'**
+  String get correctResultReason;
+
+  /// Validation message shown when the reason of a result correction is blank (S69).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the reason for the correction.'**
+  String get correctResultReasonRequired;
 
   /// Set error: the two scores are equal.
   ///
@@ -1585,16 +1615,28 @@ abstract class AppLocalizations {
   /// **'The league is private, so the match page cannot be shared.'**
   String get matchShareHintPrivate;
 
+  /// League page, owner, public league (S118): opens the dialog with the league QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Display QR'**
+  String get qrShow;
+
+  /// QR dialog (S118): closes the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get qrClose;
+
   /// QR code actions (S116), owner only, web: saves the code as a PNG file.
   ///
   /// In en, this message translates to:
-  /// **'Download PNG'**
+  /// **'Download QR'**
   String get qrDownload;
 
   /// QR code actions (S116), owner only, web: opens the print dialog for a print-only layout of the code.
   ///
   /// In en, this message translates to:
-  /// **'Print'**
+  /// **'Print QR'**
   String get qrPrint;
 
   /// Snackbar when the PNG could not be saved (S116).
@@ -1620,6 +1662,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow the league'**
   String get leagueQrCaption;
+
+  /// League page tab with the members and their roles (S123). Shown to the owner and admins.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get membersTab;
+
+  /// Members tab (owner): button and dialog title to add an existing account to the league.
+  ///
+  /// In en, this message translates to:
+  /// **'Add member'**
+  String get membersAdd;
+
+  /// Add member dialog: label of the e-mail field.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail of an existing account'**
+  String get membersAddEmail;
+
+  /// Add member dialog: label of the role choice (admin or viewer).
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get membersAddRole;
+
+  /// Members tab (owner): menu item and confirm button that remove a member from the league.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get membersRemove;
+
+  /// Members tab: confirmation text before a member is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this person from the league?'**
+  String get membersRemoveConfirm;
+
+  /// Non-owner member: action that removes the member's own membership (S123). Placed only where a member can reach the league.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave league'**
+  String get membersLeave;
+
+  /// Members tab: shown when the owner is the only member.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you so far.'**
+  String get membersEmpty;
+
+  /// Members tab: name of a member whose profile has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed member'**
+  String get membersUnnamed;
+
+  /// Members tab (owner): tooltip and semantics label of the menu button on a member row.
+  ///
+  /// In en, this message translates to:
+  /// **'Member actions'**
+  String get membersRowActions;
+
+  /// Add member: the e-mail does not match a confirmed account (S122 userNotFound).
+  ///
+  /// In en, this message translates to:
+  /// **'No account with this address.'**
+  String get memberUserNotFound;
+
+  /// Add member: the person is already in the league (S122 alreadyMember).
+  ///
+  /// In en, this message translates to:
+  /// **'This person is already a member.'**
+  String get memberAlreadyMember;
+
+  /// Add member: the owner added too many members in the last hour (S122 rateLimited).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get memberRateLimited;
+
+  /// Role name: the league owner (badge).
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// Role name: admin (badge, row menu, role choice).
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// Role name: viewer (badge, row menu, role choice).
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get roleViewer;
 }
 
 class _AppLocalizationsDelegate

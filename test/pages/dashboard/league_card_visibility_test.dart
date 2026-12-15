@@ -185,6 +185,7 @@ void main() {
                   status: LeagueStatus.planned,
                   startDate: DateTime.utc(2027, 3, 1, 18),
                   isPublic: false,
+                  version: 1,
                 ),
                 showLifecycle: true,
                 actions: [

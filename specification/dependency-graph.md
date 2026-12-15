@@ -99,6 +99,11 @@ flowchart LR
     S116["S116 Download and print the QR codes"]
     S117["S117 Team logo from any HTTPS host (web)"]
   end
+  subgraph v0_7_2["v0.7.2 UI polish"]
+    S118["S118 League share toolbar and QR dialog"]
+    S119["S119 Top bar brand without a hover or press effect"]
+    S121["S121 Rename the product to SMYLE-volley (user-visible)"]
+  end
   subgraph v0_8_0["v0.8.0 RBAC & invitations"]
     S24["S24 League version (optimistic concurrency) handling"]
     S54["S54 league_members table, enum and backfill"]
@@ -112,6 +117,14 @@ flowchart LR
     S61["S61 Members tab and role management UI"]
     S62["S62 Invitation acceptance flow"]
     S104["S104 Transactional email: outbox queue and worker"]
+    S120["S120 Revoke TRUNCATE from the API roles"]
+    S122["S122 League member management RPCs"]
+    S123["S123 Members tab (existing users, without invitations)"]
+    S124["S124 Guard finished matches against delete and team changes"]
+    S125["S125 Email outbox payload retention (30 days)"]
+    S126["S126 League name without control characters"]
+    S127["S127 Deno tests for Supabase functions in CI"]
+    S128["S128 Live check of the invitation flow"]
   end
   subgraph v0_8_1["v0.8.1 Teams core"]
     S90["S90 Teams and their managers: design record"]
@@ -146,6 +159,7 @@ flowchart LR
     S100["S100 Claim link UI: share and accept"]
     S102["S102 Public team page and the visibility notice"]
     S103["S103 Player photos: private bucket, consent gate"]
+    S129["S129 Referee app integration (VolleyRef with the web app)"]
   end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
@@ -291,10 +305,26 @@ flowchart LR
   S43 --> S86
   S44 --> S86
   S86 --> S85
+  S86 --> S129
+  S85 --> S129
   S53 --> S54
   S54 --> S55
   S55 --> S56
   S56 --> S57
+  S57 --> S120
+  S56 --> S122
+  S58 --> S122
+  S122 --> S123
+  S58 --> S123
+  S123 --> S61
+  S21 --> S123
+  S69 --> S124
+  S104 --> S125
+  S60 --> S125
+  S60 --> S126
+  S60 --> S127
+  S104 --> S127
+  S60 --> S128
   S56 --> S58
   S56 --> S59
   S56 --> S63
@@ -381,6 +411,12 @@ flowchart LR
   S88 --> S115
   S88 --> S116
   S115 --> S116
+  S115 --> S118
+  S116 --> S118
+  S113 --> S119
+  S113 --> S121
+  S114 --> S121
+  S116 --> S121
   S73 --> S117
   S26 --> S117
   S27 --> S117
@@ -403,12 +439,12 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0), S117 (v0.7.1) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
 | 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1) |
-| 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1) |
+| 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1), S119 (v0.7.2) |
 | 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0), S116 (v0.7.1) |
-| 13 | S55 (v0.8.0), S92 (v0.8.1) |
+| 13 | S55 (v0.8.0), S92 (v0.8.1), S118 (v0.7.2), S121 (v0.7.2) |
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
-| 15 | S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
-| 16 | S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
+| 15 | S122 (v0.8.0), S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
+| 16 | S123 (v0.8.0), S124 (v0.8.0), S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
 | 17 | S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
 | 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0) |
 | 19 | S111 (v0.9.0) |

@@ -7,6 +7,7 @@ import 'package:game_grid/services/preferences_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_match_live_service.dart';
+import '../fakes/fake_league_member_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/fake_match_service.dart';
@@ -14,13 +15,15 @@ import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
 
 /// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
-/// [FakeLeagueService], [FakeTeamService], [FakeScheduleService], [FakeMatchService] and
-/// [FakeMatchLiveService] and [FakeFileDownloadService] (pass them to inspect or preload).
+/// [FakeLeagueService], [FakeLeagueMemberService], [FakeTeamService], [FakeScheduleService],
+/// [FakeMatchService] and [FakeMatchLiveService] and [FakeFileDownloadService] (pass them to inspect or
+/// preload).
 AppDependencies fakeDependencies({
   required PreferencesService preferences,
   required FeatureFlags flags,
   required BuildInfo buildInfo,
   FakeLeagueService? leagues,
+  FakeLeagueMemberService? leagueMembers,
   FakeTeamService? teams,
   FakeScheduleService? schedule,
   FakeMatchService? matches,
@@ -37,6 +40,7 @@ AppDependencies fakeDependencies({
     auth: auth,
     session: SessionController(auth),
     leagues: leagues ?? FakeLeagueService(),
+    leagueMembers: leagueMembers ?? FakeLeagueMemberService(),
     teams: teams ?? FakeTeamService(),
     schedule: schedule ?? FakeScheduleService(),
     matches: matches ?? FakeMatchService(),
@@ -50,6 +54,7 @@ AppDependencies testAppDependencies({
   String version = 'v0.1.2',
   String envName = 'local',
   FakeLeagueService? leagues,
+  FakeLeagueMemberService? leagueMembers,
   FakeTeamService? teams,
   FakeScheduleService? schedule,
   FakeMatchService? matches,
@@ -62,6 +67,7 @@ AppDependencies testAppDependencies({
   flags: const FeatureFlags.allOn(),
   buildInfo: BuildInfo(version: version, envName: envName),
   leagues: leagues,
+  leagueMembers: leagueMembers,
   teams: teams,
   schedule: schedule,
   matches: matches,

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "GameGrid-volley",
+  "appTitle": "SMYLE-volley",
   "@appTitle": {
     "description": "Application name shown in the title bar and app switcher."
   },
@@ -131,6 +131,14 @@
     "description": "Generic error for business-rule conflicts that have no specific message yet."
   },
   "conflictArchivePlanned": "Cannot archive a PLANNED league. Use delete instead.",
+  "conflictVersionMismatch": "This league was changed elsewhere. The list was refreshed, please try again.",
+  "@conflictVersionMismatch": {
+    "description": "Conflict shown when a league changed since the screen read it (S24, optimistic locking). The list is reloaded."
+  },
+  "conflictInvalidStatusTransition": "This status change is not allowed.",
+  "@conflictInvalidStatusTransition": {
+    "description": "Conflict shown when a league status change is not a valid transition (S24)."
+  },
   "@conflictArchivePlanned": {
     "description": "Conflict shown when archiving a league still in PLANNED status (delete it instead)."
   },
@@ -166,9 +174,9 @@
   "@commonCannotUndo": {
     "description": "Warning line shown on destructive confirmation dialogs."
   },
-  "appLogoSemantics": "GameGrid logo",
+  "appLogoSemantics": "SMYLE logo",
   "@appLogoSemantics": {
-    "description": "Screen reader label of the GameGrid brand logo."
+    "description": "Screen reader label of the SMYLE brand logo."
   },
   "teamAvatarSemantics": "Team logo",
   "@teamAvatarSemantics": {
@@ -732,8 +740,14 @@
   "@scheduleWindowStartInPast": {"description": "Error when the start date is before today."},
   "conflictScheduleWindowInvalid": "The schedule window cannot hold all matches.",
   "@conflictScheduleWindowInvalid": {"description": "Conflict shown when the server-side check rejects the chosen schedule window."},
-  "conflictResultAlreadySubmitted": "This match already has a final result and cannot be changed.",
-  "@conflictResultAlreadySubmitted": {"description": "Conflict shown when the owner tries to change the result of a match that is already finished (S35)."},
+  "conflictResultAlreadySubmitted": "A result was already entered. Only the owner can correct it.",
+  "@conflictResultAlreadySubmitted": {"description": "Conflict shown when a result is entered again for a match that is already finished (S35, S69). Only the league owner may correct it."},
+  "correctResultAction": "Correct result",
+  "@correctResultAction": {"description": "Button that opens the owner-only correction of a finished match result (S69)."},
+  "correctResultReason": "Reason for the correction",
+  "@correctResultReason": {"description": "Label of the required reason field of the result correction (S69)."},
+  "correctResultReasonRequired": "Enter the reason for the correction.",
+  "@correctResultReasonRequired": {"description": "Validation message shown when the reason of a result correction is blank (S69)."},
   "setErrorEqual": "Scores must be different.",
   "@setErrorEqual": {"description": "Set error: the two scores are equal."},
   "setErrorBelowTarget": "Winner must score at least {target} points.",
@@ -876,9 +890,13 @@
   "@leagueShareHintPrivate": {"description": "League page, owner, private league: hint in place of the copy link button; points to the visibility switch (S115)."},
   "matchShareHintPrivate": "The league is private, so the match page cannot be shared.",
   "@matchShareHintPrivate": {"description": "Match page, owner, private league: hint in place of the copy link button (S115)."},
-  "qrDownload": "Download PNG",
+  "qrShow": "Display QR",
+  "@qrShow": {"description": "League page, owner, public league (S118): opens the dialog with the league QR code."},
+  "qrClose": "Close",
+  "@qrClose": {"description": "QR dialog (S118): closes the dialog."},
+  "qrDownload": "Download QR",
   "@qrDownload": {"description": "QR code actions (S116), owner only, web: saves the code as a PNG file."},
-  "qrPrint": "Print",
+  "qrPrint": "Print QR",
   "@qrPrint": {"description": "QR code actions (S116), owner only, web: opens the print dialog for a print-only layout of the code."},
   "qrDownloadFailed": "Could not save the file.",
   "@qrDownloadFailed": {"description": "Snackbar when the PNG could not be saved (S116)."},
@@ -887,5 +905,37 @@
   "leagueQrLabel": "QR code of the league page",
   "@leagueQrLabel": {"description": "League page, owner, public league: the league QR code that opens the public league page (S116). Read by screen readers."},
   "leagueQrCaption": "Follow the league",
-  "@leagueQrCaption": {"description": "League page, owner: caption under the league QR code and on the printed or downloaded PNG (S116)."}
+  "@leagueQrCaption": {"description": "League page, owner: caption under the league QR code and on the printed or downloaded PNG (S116)."},
+  "membersTab": "Members",
+  "@membersTab": {"description": "League page tab with the members and their roles (S123). Shown to the owner and admins."},
+  "membersAdd": "Add member",
+  "@membersAdd": {"description": "Members tab (owner): button and dialog title to add an existing account to the league."},
+  "membersAddEmail": "E-mail of an existing account",
+  "@membersAddEmail": {"description": "Add member dialog: label of the e-mail field."},
+  "membersAddRole": "Role",
+  "@membersAddRole": {"description": "Add member dialog: label of the role choice (admin or viewer)."},
+  "membersRemove": "Remove",
+  "@membersRemove": {"description": "Members tab (owner): menu item and confirm button that remove a member from the league."},
+  "membersRemoveConfirm": "Remove this person from the league?",
+  "@membersRemoveConfirm": {"description": "Members tab: confirmation text before a member is removed."},
+  "membersLeave": "Leave league",
+  "@membersLeave": {"description": "Non-owner member: action that removes the member's own membership (S123). Placed only where a member can reach the league."},
+  "membersEmpty": "Only you so far.",
+  "@membersEmpty": {"description": "Members tab: shown when the owner is the only member."},
+  "membersUnnamed": "Unnamed member",
+  "@membersUnnamed": {"description": "Members tab: name of a member whose profile has no name."},
+  "membersRowActions": "Member actions",
+  "@membersRowActions": {"description": "Members tab (owner): tooltip and semantics label of the menu button on a member row."},
+  "memberUserNotFound": "No account with this address.",
+  "@memberUserNotFound": {"description": "Add member: the e-mail does not match a confirmed account (S122 userNotFound)."},
+  "memberAlreadyMember": "This person is already a member.",
+  "@memberAlreadyMember": {"description": "Add member: the person is already in the league (S122 alreadyMember)."},
+  "memberRateLimited": "Too many attempts. Try again later.",
+  "@memberRateLimited": {"description": "Add member: the owner added too many members in the last hour (S122 rateLimited)."},
+  "roleOwner": "Owner",
+  "@roleOwner": {"description": "Role name: the league owner (badge)."},
+  "roleAdmin": "Admin",
+  "@roleAdmin": {"description": "Role name: admin (badge, row menu, role choice)."},
+  "roleViewer": "Viewer",
+  "@roleViewer": {"description": "Role name: viewer (badge, row menu, role choice)."}
 }

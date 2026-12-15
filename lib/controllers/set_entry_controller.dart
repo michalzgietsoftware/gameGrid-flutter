@@ -157,7 +157,10 @@ class SetEntryController extends ChangeNotifier {
   ///
   /// A valid form sends the sets won as the scores and the filled sets as `setScores`. A call while
   /// a submit is in flight returns that pending result. The result of the service is returned as is.
-  Future<Result<Match>> submit() async {
+  ///
+  /// With [correctionReason] (S69, the owner's correction of a FINISHED match) the same input goes to
+  /// `MatchService.correctResult` with that reason instead of `submitResult`.
+  Future<Result<Match>> submit({String? correctionReason}) async {
     final running = _inFlight;
     if (running != null) return running;
 
@@ -168,11 +171,15 @@ class SetEntryController extends ChangeNotifier {
       return Err<Match>(_validationError(validation));
     }
 
-    final attempt = _matches.submitResult(
-      leagueId,
-      match.id,
-      _resultInput(validation),
-    );
+    final input = _resultInput(validation);
+    final attempt = correctionReason == null
+        ? _matches.submitResult(leagueId, match.id, input)
+        : _matches.correctResult(
+            leagueId,
+            match.id,
+            input,
+            reason: correctionReason,
+          );
     _inFlight = attempt;
     _notify();
     try {

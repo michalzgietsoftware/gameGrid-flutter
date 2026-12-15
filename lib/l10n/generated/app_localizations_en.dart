@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'GameGrid-volley';
+  String get appTitle => 'SMYLE-volley';
 
   @override
   String get loginTitle => 'Sign in';
@@ -113,6 +113,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot archive a PLANNED league. Use delete instead.';
 
   @override
+  String get conflictVersionMismatch =>
+      'This league was changed elsewhere. The list was refreshed, please try again.';
+
+  @override
+  String get conflictInvalidStatusTransition =>
+      'This status change is not allowed.';
+
+  @override
   String get conflictDeleteStarted =>
       'Cannot delete a STARTED or FINISHED league. Use archive instead to preserve match history.';
 
@@ -140,7 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCannotUndo => 'This operation cannot be undone.';
 
   @override
-  String get appLogoSemantics => 'GameGrid logo';
+  String get appLogoSemantics => 'SMYLE logo';
 
   @override
   String get teamAvatarSemantics => 'Team logo';
@@ -635,7 +643,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictResultAlreadySubmitted =>
-      'This match already has a final result and cannot be changed.';
+      'A result was already entered. Only the owner can correct it.';
+
+  @override
+  String get correctResultAction => 'Correct result';
+
+  @override
+  String get correctResultReason => 'Reason for the correction';
+
+  @override
+  String get correctResultReasonRequired =>
+      'Enter the reason for the correction.';
 
   @override
   String get setErrorEqual => 'Scores must be different.';
@@ -896,10 +914,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The league is private, so the match page cannot be shared.';
 
   @override
-  String get qrDownload => 'Download PNG';
+  String get qrShow => 'Display QR';
 
   @override
-  String get qrPrint => 'Print';
+  String get qrClose => 'Close';
+
+  @override
+  String get qrDownload => 'Download QR';
+
+  @override
+  String get qrPrint => 'Print QR';
 
   @override
   String get qrDownloadFailed => 'Could not save the file.';
@@ -912,4 +936,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leagueQrCaption => 'Follow the league';
+
+  @override
+  String get membersTab => 'Members';
+
+  @override
+  String get membersAdd => 'Add member';
+
+  @override
+  String get membersAddEmail => 'E-mail of an existing account';
+
+  @override
+  String get membersAddRole => 'Role';
+
+  @override
+  String get membersRemove => 'Remove';
+
+  @override
+  String get membersRemoveConfirm => 'Remove this person from the league?';
+
+  @override
+  String get membersLeave => 'Leave league';
+
+  @override
+  String get membersEmpty => 'Only you so far.';
+
+  @override
+  String get membersUnnamed => 'Unnamed member';
+
+  @override
+  String get membersRowActions => 'Member actions';
+
+  @override
+  String get memberUserNotFound => 'No account with this address.';
+
+  @override
+  String get memberAlreadyMember => 'This person is already a member.';
+
+  @override
+  String get memberRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleViewer => 'Viewer';
 }

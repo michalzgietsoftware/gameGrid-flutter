@@ -6,7 +6,7 @@ import '../l10n/generated/app_localizations.dart';
 /// Bundled brand image (VolleyRef logo, see S73). Also the default team avatar.
 const String brandLogoAsset = 'assets/images/volleyref_logo.png';
 
-/// GameGrid brand mark for the top bar, landing page and auth screens.
+/// SMYLE brand mark for the top bar, landing page and auth screens.
 ///
 /// Square, [size] logical pixels on each side. Announced with the localised
 /// `appLogoSemantics` label.

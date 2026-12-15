@@ -36,8 +36,21 @@ abstract class LeagueService {
 
   Future<Result<League>> create(CreateLeagueInput input);
 
-  /// Sets `archived_at`. A PLANNED league is refused with `Conflict(leagueStateForbidsArchive)` (S23).
-  Future<Result<void>> archive(String leagueId);
+  /// Sets `archived_at` as a compare-and-set on [expectedVersion] (S24): a league changed since the
+  /// caller read it is refused with `Conflict(versionMismatch)` and not written. A PLANNED league is
+  /// refused with `Conflict(leagueStateForbidsArchive)` (S23). A league that is gone or not the
+  /// caller's is NotFound.
+  Future<Result<void>> archive(String leagueId, int expectedVersion);
+
+  /// Moves the league to [to] through `transition_league_status_safe` (S24), compare-and-set on
+  /// [expectedVersion]. Returns the new version. Not exposed in the UI (owner-driven transitions are
+  /// future work). Same-status and backward moves are `Conflict(invalidStatusTransition)`; a stale
+  /// version is `Conflict(versionMismatch)`; a non-admin is Forbidden.
+  Future<Result<int>> transitionStatus(
+    String leagueId,
+    int expectedVersion,
+    LeagueStatus to,
+  );
 
   /// Deletes the league and, through the database cascade, its teams and matches. Only a PLANNED
   /// league may be deleted; any other status is refused with `Conflict(leagueStateForbidsDelete)` (S23).

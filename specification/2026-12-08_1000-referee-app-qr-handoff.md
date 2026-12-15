@@ -44,9 +44,9 @@ Prove end to end, on a device or emulator against the local backend: GameGrid we
 
 ## Open questions
 
-- Q-S85-1: what does "starting" a match mean for the referee app (open an existing match record, create a local match from the ids, or both)? Needs the referee app owner's decision.
-- Q-S85-2: does the referee app read matches from this Supabase project (same schema) or keep its own storage? The answer decides whether the scan only passes ids or also fetches data.
-- Q-S85-3: where does the QR scanner live (referee `lib/`), and which package (`mobile_scanner`)? Camera permission copy and store listing changes follow.
+- Q-S85-1 (ANSWERED 2026-12-15, owner: both, depending on state: open the existing server-side match when it exists, otherwise create a local match from the ids): what does "starting" a match mean for the referee app (open an existing match record, create a local match from the ids, or both)? Needs the referee app owner's decision.
+- Q-S85-2 (ANSWERED 2026-12-15, owner: the referee app reads from this Supabase project through the contract RPCs; the scan carries the token, data comes from the server): does the referee app read matches from this Supabase project (same schema) or keep its own storage? The answer decides whether the scan only passes ids or also fetches data.
+- Q-S85-3 (ANSWERED 2026-12-15, owner: scanner in the referee app `lib/`, package `mobile_scanner`; camera permission copy and store listing changes follow in the referee repo): where does the QR scanner live (referee `lib/`), and which package (`mobile_scanner`)? Camera permission copy and store listing changes follow.
 
 ## Done when
 
@@ -69,3 +69,4 @@ Prove end to end, on a device or emulator against the local backend: GameGrid we
   - The referee app at its current commit has no Supabase code and does not read `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` or `ENV_NAME`; the script passes them anyway (the convention of S86 phase B). Until that phase, the app does not use them.
   - No `docs/decisions/` record: the payload did not change.
   - The acceptance criteria are NOT checked: the referee app was not run in this iteration (by instruction), so the QR scan and the two-device flow are unverified. Status stays Draft until the owner runs the procedure in `agent_docs/referee-app-handoff.md`.
+- 2026-12-15 (owner request): added `docs/referee-integration-guide.md`, the overview and checklist for the referee app developer (flow, the answers to Q-S85-1 to Q-S85-3, test plan). Open point recorded there: a v2 QR carries no team ids, so "create a local match from the ids" needs an owner decision (default: not found, no local match).

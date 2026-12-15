@@ -406,8 +406,17 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# [edge_runtime.secrets]
-# secret_key = "env(SECRET_VALUE)"
+# Local dev values for the email worker (S104). These are NOT secrets: they are committed on purpose so the
+# local chain works with no account. The hosted project takes its own values from `supabase secrets set`
+# (docs/smtp-setup.md). The Vault values for pg_cron live in supabase/seed.sql (local only).
+[edge_runtime.secrets]
+EMAIL_WORKER_SECRET = "local-dev-email-worker-secret"
+EMAIL_TRANSPORT = "inbucket"
+SITE_URL = "http://127.0.0.1:3000"
+
+# The email worker is called by pg_cron through pg_net with a shared secret header, not a JWT.
+[functions.email-worker]
+verify_jwt = false
 
 [analytics]
 enabled = true
