@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../controllers/accept_invitation_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../pages/auth/auth_callback_page.dart';
 import '../pages/auth/login_page.dart';
@@ -11,6 +12,7 @@ import '../pages/auth/reset_password_page.dart';
 import '../pages/auth/update_password_page.dart';
 import '../pages/dashboard/dashboard_page.dart';
 import '../pages/dev_gallery_page.dart';
+import '../pages/invitations/accept_invitation_page.dart';
 import '../pages/landing_page.dart';
 import '../pages/league/league_detail_page.dart';
 import '../pages/match/match_page.dart';
@@ -89,7 +91,9 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: Routes.register,
-        builder: (context, state) => const RegisterPage(),
+        builder: (context, state) => RegisterPage(
+          redirect: state.uri.queryParameters[Routes.redirectQuery],
+        ),
       ),
       GoRoute(
         path: Routes.resetPassword,
@@ -102,6 +106,19 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.authCallback,
         builder: (context, state) => AuthCallbackPage(uri: state.uri),
+      ),
+      GoRoute(
+        path: Routes.invitation,
+        builder: (context, state) =>
+            AcceptInvitationPage(token: state.pathParameters['token']),
+      ),
+      GoRoute(
+        path: Routes.invitations,
+        builder: (context, state) => AcceptInvitationPage(
+          initialOutcome: state.extra is InvitationOutcome
+              ? state.extra as InvitationOutcome
+              : null,
+        ),
       ),
       GoRoute(
         path: Routes.profile,

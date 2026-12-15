@@ -122,4 +122,19 @@ enum ConflictKind {
 
   /// The owner added too many members in the last hour (S122, 20 per hour).
   rateLimited,
+
+  /// The invitation link does not match any invitation, so it is not valid (S62). Also an empty token.
+  invitationInvalid,
+
+  /// The invitation was cancelled by an owner or admin (S62).
+  invitationRevoked,
+
+  /// The invitation was already accepted (S62). A second accept of the same link lands here.
+  invitationAlreadyAccepted,
+
+  /// The invitation passed its expiry date (S62).
+  invitationExpired,
+
+  /// The signed-in account has another e-mail address than the invitation (S62).
+  invitationEmailMismatch,
 }

@@ -989,4 +989,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleViewer => 'Viewer';
+
+  @override
+  String get invitationTitle => 'League invitation';
+
+  @override
+  String get invitationAccepting => 'Joining the league in SMYLE-volley...';
+
+  @override
+  String get invitationInvalid => 'This invitation link is not valid.';
+
+  @override
+  String get invitationRevoked =>
+      'This invitation was cancelled by the league.';
+
+  @override
+  String get invitationAlreadyAccepted =>
+      'This invitation has already been used.';
+
+  @override
+  String get invitationExpired =>
+      'This invitation has expired. Ask the league for a new one.';
+
+  @override
+  String get invitationEmailMismatch =>
+      'This invitation was sent to another e-mail address. Sign out and sign in with the address that received it.';
+
+  @override
+  String get invitationGoToDashboard => 'Go to dashboard';
+
+  @override
+  String get registerInvitationHint =>
+      'After you confirm your address, open the invitation link in your e-mail again.';
 }

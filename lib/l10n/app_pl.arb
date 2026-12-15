@@ -324,5 +324,14 @@
   "memberRateLimited": "Zbyt wiele prób. Spróbuj później.",
   "roleOwner": "Właściciel",
   "roleAdmin": "Administrator",
-  "roleViewer": "Obserwator"
+  "roleViewer": "Obserwator",
+  "invitationTitle": "Zaproszenie do ligi",
+  "invitationAccepting": "Dołączamy do ligi w SMYLE-volley...",
+  "invitationInvalid": "Ten link z zaproszeniem jest nieprawidłowy.",
+  "invitationRevoked": "Zaproszenie zostało anulowane przez ligę.",
+  "invitationAlreadyAccepted": "To zaproszenie zostało już wykorzystane.",
+  "invitationExpired": "Zaproszenie wygasło. Poproś ligę o nowe.",
+  "invitationEmailMismatch": "Zaproszenie wysłano na inny adres e-mail. Wyloguj się i zaloguj adresem, na który przyszło zaproszenie.",
+  "invitationGoToDashboard": "Przejdź do pulpitu",
+  "registerInvitationHint": "Po potwierdzeniu adresu otwórz ponownie link z zaproszenia z wiadomości e-mail."
 }

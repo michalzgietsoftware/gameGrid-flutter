@@ -1764,6 +1764,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Viewer'**
   String get roleViewer;
+
+  /// Accept invitation page: heading.
+  ///
+  /// In en, this message translates to:
+  /// **'League invitation'**
+  String get invitationTitle;
+
+  /// Accept invitation page: text shown while the invitation is accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the league in SMYLE-volley...'**
+  String get invitationAccepting;
+
+  /// Accept invitation page: the link matches no invitation (also an empty link).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation link is not valid.'**
+  String get invitationInvalid;
+
+  /// Accept invitation page: an owner or admin cancelled the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was cancelled by the league.'**
+  String get invitationRevoked;
+
+  /// Accept invitation page: the invitation was accepted before.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has already been used.'**
+  String get invitationAlreadyAccepted;
+
+  /// Accept invitation page: the invitation passed its expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has expired. Ask the league for a new one.'**
+  String get invitationExpired;
+
+  /// Accept invitation page: the signed-in account has another e-mail address than the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was sent to another e-mail address. Sign out and sign in with the address that received it.'**
+  String get invitationEmailMismatch;
+
+  /// Accept invitation page: button on a result screen that opens the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to dashboard'**
+  String get invitationGoToDashboard;
+
+  /// Register page, check inbox state, when the sign-up came from an invitation link: the link must be opened again after confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'After you confirm your address, open the invitation link in your e-mail again.'**
+  String get registerInvitationHint;
 }
 
 class _AppLocalizationsDelegate
