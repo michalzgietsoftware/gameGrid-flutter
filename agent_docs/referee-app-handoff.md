@@ -4,6 +4,7 @@
 
 ## Read first
 
+- The overview and checklist for the referee app work: [`docs/referee-integration-guide.md`](../docs/referee-integration-guide.md) (flow, decisions of 2026-12-15, test plan, open points).
 - The contract: [`docs/referee-app-contract.md`](../docs/referee-app-contract.md). It defines the referee QR (payload v2), the RPCs, the live row, the lock, the error texts and the versioning rules. This page does not repeat it.
 - The shared test vectors: `test/contract/referee_link_v2_vectors.json` (GameGrid). The referee repository keeps a copy of the same file; the `invalidTokens` list must be rejected by your parser.
 - Decision record for the payload: `docs/decisions/0015-referee-qr-v2-link-and-claim-token.md`.
