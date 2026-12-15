@@ -21,9 +21,12 @@ Status: provider NOT chosen (decision `docs/decisions/0009-transactional-email-p
 | Edge Function secrets | `SMTP_PORT` | `TODO` (587 with STARTTLS, or 465 for implicit TLS) | |
 | Edge Function secrets | `SMTP_USER` | `TODO` | Provider login |
 | Edge Function secrets | `SMTP_PASS` | `TODO` | Provider password or API key. Never commit it |
+| Edge Function secrets | `CORS_ALLOWED_ORIGINS` | unset, or `TODO` (a comma-separated list of extra origins; leave unset when `SITE_URL` is the only web origin) | S61: `invite-member` answers browsers only for `SITE_URL` and these origins. Never `*` |
 | Edge Function secrets | `EMAIL_FROM` | `TODO` (for example `SMYLE-volley <no-reply@mail.<domain>>`) | Sender domain: see section 3 |
 
 Set the secrets with the Supabase CLI or the dashboard (Edge Functions > Secrets). Do not write them into `supabase/config.toml`, `supabase/seed.sql` or any `.env` file in the repository.
+
+The function `invite-member` (S60, CORS S61) reads `SITE_URL` too: it is the only origin the browser may call the function from (see `supabase/functions/invite-member/cors.ts`). Without it the web app's invitations are refused by the browser.
 
 Deploy: `supabase functions deploy email-worker`. `verify_jwt` is off for this function in `supabase/config.toml` (`[functions.email-worker]`), because pg_cron sends no JWT; the shared secret is the only gate.
 

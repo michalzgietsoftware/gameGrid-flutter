@@ -6,6 +6,7 @@ import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
+import '../../controllers/invitations_controller.dart';
 import '../../controllers/members_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/league_rules.dart';
@@ -14,6 +15,8 @@ import '../../design/component_tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league_member.dart';
 import 'add_member_dialog.dart';
+import 'invite_member_dialog.dart';
+import 'pending_invitations_section.dart';
 import 'tab_scroll_view.dart';
 
 /// Touch target of the row menu and its busy spinner (48 dp, the app's minimum).
@@ -26,14 +29,24 @@ const double _rowTapTarget = 48;
 /// name only where the service filled it (the owner's view). Errors of a change are shown in a snackbar
 /// with the mapped text; a failed background reload keeps the list and shows its message under the list.
 class MembersTab extends StatelessWidget {
-  const MembersTab({super.key, required this.controller, required this.rules});
+  const MembersTab({
+    super.key,
+    required this.controller,
+    required this.rules,
+    this.invitations,
+  });
 
   final MembersController controller;
   final LeagueRules rules;
 
+  /// The pending invitations (S61). Null when the page does not build them; the Invite button and the
+  /// pending list show only when this is set and the caller may manage members.
+  final InvitationsController? invitations;
+
   @override
   Widget build(BuildContext context) {
     final canManage = rules.canManageMembersAsRole(controller.callerRole);
+    final invites = canManage ? invitations : null;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) => TabScrollView(
@@ -43,14 +56,26 @@ class MembersTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (canManage)
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FilledButton.icon(
-                      onPressed: () =>
-                          showAddMemberDialog(context, members: controller),
-                      icon: const Icon(Icons.person_add_alt_1),
-                      label: Text(AppLocalizations.of(context).membersAdd),
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      if (invites != null)
+                        OutlinedButton.icon(
+                          onPressed: () => _invite(context, invites),
+                          icon: const Icon(Icons.mail_outline),
+                          label: Text(
+                            AppLocalizations.of(context).membersInvite,
+                          ),
+                        ),
+                      FilledButton.icon(
+                        onPressed: () =>
+                            showAddMemberDialog(context, members: controller),
+                        icon: const Icon(Icons.person_add_alt_1),
+                        label: Text(AppLocalizations.of(context).membersAdd),
+                      ),
+                    ],
                   ),
                 if (controller.refreshError case final refreshError?) ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -65,9 +90,30 @@ class MembersTab extends StatelessWidget {
             ),
           ),
           ..._body(context, canManage),
+          if (invites != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.lg),
+                child: PendingInvitationsSection(controller: invites),
+              ),
+            ),
         ],
       ),
     );
+  }
+
+  /// Opens the invite dialog; a created invitation is confirmed by a snackbar (the pending list reloads).
+  Future<void> _invite(
+    BuildContext context,
+    InvitationsController invites,
+  ) async {
+    final sent = await showInviteMemberDialog(context, invitations: invites);
+    if (sent && context.mounted) {
+      const SnackbarService().showSuccess(
+        context,
+        AppLocalizations.of(context).inviteSent,
+      );
+    }
   }
 
   List<Widget> _body(BuildContext context, bool canManage) {

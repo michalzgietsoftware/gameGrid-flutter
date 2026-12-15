@@ -36,7 +36,7 @@ migrations/    - consolidated set (squashed from the 13 legacy migrations, see d
 seed.sql       - DEV ONLY demo/test data (2 users, one league per status, teams, matches); runs only on `supabase db reset` locally
 demo_data.sql - DEV ONLY demo data for UI review (S82): 2 users, 12 leagues in all statuses, teams, matches; applied only by scripts/demo_data.sh (mise run db-demo), never by db reset
 snippets/      - created empty by the Supabase CLI, untracked
-functions/     - edge functions (transition-league-status; email-worker (S104): index.ts, worker.ts, outbox_db.ts, email_transport.ts, smtp_protocol.ts, inbucket_transport.ts, smtp_transport.ts, templates/, index.test.ts; invite-member (S60): index.ts, invite.ts, clients.ts, index.test.ts; plus README.md)
+functions/     - edge functions (transition-league-status; email-worker (S104): index.ts, worker.ts, outbox_db.ts, email_transport.ts, smtp_protocol.ts, inbucket_transport.ts, smtp_transport.ts, templates/, index.test.ts; invite-member (S60, CORS S61): index.ts, invite.ts, clients.ts, cors.ts (allow-list and preflight), index.test.ts, cors.test.ts; plus README.md)
 tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches, schedule_generation, standings, lifecycle, system_users, match_result_log, referee_link_schema, referee_link_rpcs, production_hardening_delta, league_members_schema, role_helpers, rls_league_members, rls_league_rpcs, rls_matrix, rpc_permissions, one_time_result_entry, finished_match_guards, email_outbox, league_member_rpcs, league_invitations, create_league_invitation, league_name_constraint, email_outbox_retention
 ```
 

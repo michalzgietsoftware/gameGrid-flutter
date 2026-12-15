@@ -57,3 +57,6 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 - [ ] S128 (owner, after the first deploy; runbook step 13a): with a real owner account, send one league invitation to the address of a SECOND account whose mailbox you control (not the owner's own address: the owner is already a member, so that is refused with 409); check the mail arrives from the verified sender domain (SPF, DKIM, DMARC `pass`), open the link, accept, then check in SQL that `email_outbox` shows `sent` with an empty payload (`select status, payload = '{}'::jsonb from public.email_outbox where template = 'league_invitation' order by created_at desc limit 1;`). Record the result in `docs/cutover-signoff.md`.
 - [ ] S104 (owner): after go-live, send one invitation (S60), one referee assignment (S106) and one team link request (S94) to your own address in EN and PL and check the texts and links.
 
+## Members invitations (S61): owner items
+
+- [ ] S61 (owner): set the Edge Function secret `SITE_URL` in the hosted project (the same value as the app origin) and deploy `invite-member`; the browser calls the function from the web app and gets no CORS answer without it. Steps in `docs/cutover-runbook.md` (step 4a) and `docs/smtp-setup.md` section 1.

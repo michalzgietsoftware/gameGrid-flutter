@@ -1818,6 +1818,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After you confirm your address, open the invitation link in your e-mail again.'**
   String get registerInvitationHint;
+
+  /// Members tab (owner): button and dialog title to invite a person by e-mail (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get membersInvite;
+
+  /// Invite dialog: what happens after sending (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'We e-mail a link to this address. The link joins SMYLE-volley with the role you choose and expires after seven days.'**
+  String get membersInviteHint;
+
+  /// Invite dialog: the address field label (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address'**
+  String get membersInviteEmail;
+
+  /// Invite dialog: submit button (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get inviteSend;
+
+  /// Snackbar after an invitation was created (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent.'**
+  String get inviteSent;
+
+  /// Refusal when a pending invitation exists for the address (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'An invitation to this address is already waiting for an answer.'**
+  String get inviteDuplicatePending;
+
+  /// Members tab: heading of the pending invitations list (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Pending invitations'**
+  String get invitePendingTitle;
+
+  /// Members tab: empty pending list (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'No pending invitations.'**
+  String get invitePendingEmpty;
+
+  /// Pending invitation row: expiry day, formatted for the locale (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String inviteValidUntil(String date);
+
+  /// Pending invitation row: the link has expired (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get inviteExpired;
+
+  /// Pending invitation row: revoke action and its tooltip (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get inviteRevoke;
+
+  /// Confirm dialog before a revoke (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this invitation? The link will stop working.'**
+  String get inviteRevokeConfirm;
+
+  /// Snackbar after a revoke (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation revoked.'**
+  String get inviteRevoked;
 }
 
 class _AppLocalizationsDelegate

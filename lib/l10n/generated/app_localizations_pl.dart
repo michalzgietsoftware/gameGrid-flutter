@@ -1023,4 +1023,47 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get registerInvitationHint =>
       'Po potwierdzeniu adresu otwórz ponownie link z zaproszenia z wiadomości e-mail.';
+
+  @override
+  String get membersInvite => 'Zaproś';
+
+  @override
+  String get membersInviteHint =>
+      'Wyślemy link na ten adres. Link dołącza do SMYLE-volley z wybraną rolą i wygasa po siedmiu dniach.';
+
+  @override
+  String get membersInviteEmail => 'Adres e-mail';
+
+  @override
+  String get inviteSend => 'Wyślij zaproszenie';
+
+  @override
+  String get inviteSent => 'Zaproszenie wysłane.';
+
+  @override
+  String get inviteDuplicatePending => 'Na ten adres czeka już zaproszenie.';
+
+  @override
+  String get invitePendingTitle => 'Oczekujące zaproszenia';
+
+  @override
+  String get invitePendingEmpty => 'Brak oczekujących zaproszeń.';
+
+  @override
+  String inviteValidUntil(String date) {
+    return 'Ważne do $date';
+  }
+
+  @override
+  String get inviteExpired => 'Wygasło';
+
+  @override
+  String get inviteRevoke => 'Cofnij';
+
+  @override
+  String get inviteRevokeConfirm =>
+      'Cofnąć to zaproszenie? Link przestanie działać.';
+
+  @override
+  String get inviteRevoked => 'Zaproszenie cofnięte.';
 }

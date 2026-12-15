@@ -38,6 +38,8 @@ supabase functions serve email-worker --env-file <scratch>/s104-dev.env --no-ver
 
 **Configuration:** the runtime values `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` (provided by Supabase). No other secret; the token is never logged or returned. Tests: `deno test supabase/functions/invite-member/` (no network).
 
+**Browser access (S61):** the web app calls the function, so every response carries the CORS headers (`cors.ts`) and the preflight `OPTIONS` answers 204. The allowed origin is `SITE_URL` plus the optional `CORS_ALLOWED_ORIGINS` (comma-separated), never `*`; a foreign origin gets no `Access-Control-Allow-Origin`. Set both as Edge Function secrets (`docs/smtp-setup.md` section 1; the hosted step is in `docs/cutover-runbook.md`, step 4a).
+
 **Known limit:** the raw token sits in `email_outbox.payload` until the row is sent or dead (`complete_email` wipes the payload then, not while a row is `failed`). S125 limits this to 30 days: a daily cron job (`email-outbox-payload-purge`) wipes the payload of older rows and moves pending or failed ones to `dead` (`retention_expired`). See the S60 Backtrack and the S125 spec.
 
 ### transition-league-status

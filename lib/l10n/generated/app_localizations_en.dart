@@ -1021,4 +1021,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get registerInvitationHint =>
       'After you confirm your address, open the invitation link in your e-mail again.';
+
+  @override
+  String get membersInvite => 'Invite';
+
+  @override
+  String get membersInviteHint =>
+      'We e-mail a link to this address. The link joins SMYLE-volley with the role you choose and expires after seven days.';
+
+  @override
+  String get membersInviteEmail => 'E-mail address';
+
+  @override
+  String get inviteSend => 'Send invitation';
+
+  @override
+  String get inviteSent => 'Invitation sent.';
+
+  @override
+  String get inviteDuplicatePending =>
+      'An invitation to this address is already waiting for an answer.';
+
+  @override
+  String get invitePendingTitle => 'Pending invitations';
+
+  @override
+  String get invitePendingEmpty => 'No pending invitations.';
+
+  @override
+  String inviteValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get inviteExpired => 'Expired';
+
+  @override
+  String get inviteRevoke => 'Revoke';
+
+  @override
+  String get inviteRevokeConfirm =>
+      'Revoke this invitation? The link will stop working.';
+
+  @override
+  String get inviteRevoked => 'Invitation revoked.';
 }

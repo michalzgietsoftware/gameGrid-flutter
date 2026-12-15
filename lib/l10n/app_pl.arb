@@ -333,5 +333,18 @@
   "invitationExpired": "Zaproszenie wygasło. Poproś ligę o nowe.",
   "invitationEmailMismatch": "Zaproszenie wysłano na inny adres e-mail. Wyloguj się i zaloguj adresem, na który przyszło zaproszenie.",
   "invitationGoToDashboard": "Przejdź do pulpitu",
-  "registerInvitationHint": "Po potwierdzeniu adresu otwórz ponownie link z zaproszenia z wiadomości e-mail."
+  "registerInvitationHint": "Po potwierdzeniu adresu otwórz ponownie link z zaproszenia z wiadomości e-mail.",
+  "membersInvite": "Zaproś",
+  "membersInviteHint": "Wyślemy link na ten adres. Link dołącza do SMYLE-volley z wybraną rolą i wygasa po siedmiu dniach.",
+  "membersInviteEmail": "Adres e-mail",
+  "inviteSend": "Wyślij zaproszenie",
+  "inviteSent": "Zaproszenie wysłane.",
+  "inviteDuplicatePending": "Na ten adres czeka już zaproszenie.",
+  "invitePendingTitle": "Oczekujące zaproszenia",
+  "invitePendingEmpty": "Brak oczekujących zaproszeń.",
+  "inviteValidUntil": "Ważne do {date}",
+  "inviteExpired": "Wygasło",
+  "inviteRevoke": "Cofnij",
+  "inviteRevokeConfirm": "Cofnąć to zaproszenie? Link przestanie działać.",
+  "inviteRevoked": "Zaproszenie cofnięte."
 }

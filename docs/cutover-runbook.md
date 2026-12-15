@@ -98,6 +98,13 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 - **Check**: the list matches `auth-redirect-urls.md` exactly. The emails are checked in step 13.
 - **Rollback**: re-enter the previous list (keep a copy before editing).
 
+### 4a. Invite function secrets for browser calls (OWNER-ONLY, S61)
+
+- **Owner**: owner.
+- **Do**: `supabase secrets set SITE_URL=https://gamegrid-volley.netlify.app --project-ref <ref>` (the same value as step 4; the Edge Function `invite-member` answers the browser only for this origin, see `docs/smtp-setup.md` section 1). Leave `CORS_ALLOWED_ORIGINS` unset unless a second web origin is needed. Then deploy `invite-member`.
+- **Check**: in the web app on the production URL, the owner sends one invitation from the Members tab and it is accepted without a browser CORS error (devtools console empty). A preflight `OPTIONS` to `https://<ref>.supabase.co/functions/v1/invite-member` with `Origin: https://gamegrid-volley.netlify.app` answers 204 with `Access-Control-Allow-Origin` set.
+- **Rollback**: `supabase secrets unset CORS_ALLOWED_ORIGINS`; the browser invitations then stop, the rest of the app is unaffected.
+
 ### 5. Email templates (OWNER-ONLY)
 
 - **Owner**: owner.
