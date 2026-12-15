@@ -1,6 +1,6 @@
 # S126 League name without control characters
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S126
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S126
 
 **Depends on:** `2026-12-06_1355-invite-edge-function-and-smtp.md`
 
@@ -43,7 +43,16 @@ A league name never contains control characters, in the app and in the database.
 
 ## Backtrack
 
-(empty)
+- **Line breaks in the name field (decision changed in the build).** The spec asked the field to replace a pasted line break by a space or reject it. Flutter's single-line `TextField` applies `FilteringTextInputFormatter.singleLineFormatter` before any app formatter (`maxLines == 1`), so a pasted `\n` or `\r` is removed, not turned into a space: `Summer\nLeague` becomes `SummerLeague`. A custom formatter added after it never sees the break, so none was kept. The validator still refuses every other control character (tab, DEL, U+0001-U+001F), so no control character reaches the database. Open point for the owner: a space instead of nothing needs a multi-line field or a custom text field; not done here.
+- **Edit league form.** The app has no form that edits a league name (`LeagueService` has no name update; only `archive`, `setPublic`, `transitionStatus`, `delete`). So only the create form is checked. A future edit form must call `LeagueValidators` the same way.
+- **Validator input.** `LeagueValidators.createLeague` checks the raw name (before trimming) for control characters, so a pasted trailing tab is refused rather than silently trimmed. `CreateLeagueController.submit` therefore passes the untrimmed name to the validator and still sends the trimmed name. The check order is: blank (required), control character, length.
+- **Season name** is not checked for control characters (spec scope: league name only).
+- **Migration normalisation.** Only rows that hold a control character are changed. Each such row gets control characters replaced by a space and is trimmed; a row that would be empty becomes `League <first 8 chars of id>`. The UPDATE also bumps `version` through the usual trigger. Checked by hand in a rolled-back transaction on the local stack: `Dirty\n  Name\t` became `Dirty   Name`, a DEL plus U+0001 name became `League 31111111`.
+- **Other name fields (checked, not changed):**
+  - Team name (`validateTeamName`, `lib/domain/validators/team_validators.dart`, and the `teams.name` column): no control-character rule and no CHECK. Gap, same class as the league name. Team names are not copied into the invitation payload, so the e-mail path is not affected. Follow-up spec needed if the owner wants the same rule.
+  - Profile full name (`profiles.full_name`): no form in the app writes it, so nothing to check.
+  - Season name (`leagues.season_name`): no control-character rule, same as the team name gap. Not in scope.
+- `create_league_invitation` keeps `left(l.name, 200)` (no sanitising added). The pgTAP invitation test got one case (plan 44 to 45): a league name with a newline is refused with 23514. The full rule set is in `league_name_constraint.test.sql` (newline, CR, tab, DEL, U+0001 refused; Polish letters, emoji and double spaces accepted).
 
 ## Done when
 

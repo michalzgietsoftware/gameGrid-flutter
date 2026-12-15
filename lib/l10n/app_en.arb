@@ -447,6 +447,16 @@
       }
     }
   },
+  "validationNoControlCharacters": "{field} cannot contain control characters",
+  "@validationNoControlCharacters": {
+    "description": "Field error when a text field holds a control character such as a tab or DEL (S126). Line breaks never reach it: the field turns them into spaces.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "League Name"
+      }
+    }
+  },
   "leagueTitle": "League",
   "@leagueTitle": {
     "description": "League detail page title (app bar) while the league is loading or unavailable."

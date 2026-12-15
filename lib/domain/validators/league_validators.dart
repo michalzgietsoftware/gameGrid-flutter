@@ -7,6 +7,10 @@ enum LeagueFieldCode {
   /// Longer than [LeagueValidators.maxTextLength] characters (name, season).
   tooLong,
 
+  /// Contains a control character, U+0000-U+001F or U+007F (name only, S126). Checked on the value
+  /// before trimming, so a pasted tab at either end is refused too.
+  controlCharacter,
+
   /// The chosen day is before today (start date).
   startDatePast,
 }
@@ -42,6 +46,10 @@ abstract final class LeagueValidators {
   /// Maximum length of the league name and the season name (legacy RULE-STR).
   static const int maxTextLength = 100;
 
+  /// Control characters a league name may not hold (S126): U+0000-U+001F and U+007F. The same set
+  /// as the database CHECK leagues_name_no_control_chars and the e-mail worker's text rule.
+  static final RegExp controlCharacter = RegExp(r'[\u0000-\u001f\u007f]');
+
   /// Hour of the scheduled start on the chosen day. The legacy UI forced 18:00 (Q-04).
   static const int startHour = 18;
 
@@ -53,7 +61,7 @@ abstract final class LeagueValidators {
     required DateTime now,
   }) {
     return CreateLeagueErrors(
-      name: _text(draft.name),
+      name: _name(draft.name),
       seasonName: _text(draft.seasonName),
       startDate: _startDate(draft.startDate, now),
     );
@@ -69,6 +77,17 @@ abstract final class LeagueValidators {
   static LeagueFieldCode? _text(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty) return LeagueFieldCode.required;
+    return trimmed.length > maxTextLength ? LeagueFieldCode.tooLong : null;
+  }
+
+  /// The league name: required after trimming, no control character (checked on the raw value),
+  /// at most [maxTextLength] characters after trimming.
+  static LeagueFieldCode? _name(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return LeagueFieldCode.required;
+    if (controlCharacter.hasMatch(value)) {
+      return LeagueFieldCode.controlCharacter;
+    }
     return trimmed.length > maxTextLength ? LeagueFieldCode.tooLong : null;
   }
 

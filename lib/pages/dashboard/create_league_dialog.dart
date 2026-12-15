@@ -268,6 +268,9 @@ class _CreateLeagueFormState extends State<_CreateLeagueForm> {
     null => null,
     LeagueFieldCode.required => l10n.commonRequired(label),
     LeagueFieldCode.tooLong => l10n.validationMaxLength100(label),
+    LeagueFieldCode.controlCharacter => l10n.validationNoControlCharacters(
+      label,
+    ),
     LeagueFieldCode.startDatePast => l10n.validationStartDatePast,
   };
 }

@@ -317,7 +317,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S123 | Members tab (existing users, without invitations) | `2026-12-06_1358-members-tab-without-invitations.md` | Done | deps: S122, S58, shell and tabs; NEW 2026-12-14 |
 | S124 | Guard finished matches against delete and team changes | `2026-12-14_1130-finished-match-delete-and-team-guard.md` | Done | deps: S69; NEW 2026-12-14 (finding of the S69 review) |
 | S125 | Email outbox payload retention (30 days) | `2026-12-15_1000-email-outbox-payload-retention.md` | Draft | deps: S104, S60; NEW 2026-12-15 (owner decision after the S60 review) |
-| S126 | League name without control characters | `2026-12-15_1010-league-name-no-control-characters.md` | Draft | deps: S60; NEW 2026-12-15 (owner decision after the S60 review) |
+| S126 | League name without control characters | `2026-12-15_1010-league-name-no-control-characters.md` | Done | deps: S60; NEW 2026-12-15 (owner decision after the S60 review) |
 | S127 | Deno tests for Supabase functions in CI | `2026-12-15_1020-deno-tests-in-ci.md` | Done | deps: S60, S104; NEW 2026-12-15 (owner decision) |
 | S128 | Live check of the invitation flow | `2026-12-15_1030-invitation-live-check.md` | Draft | deps: S60; NEW 2026-12-15 (owner decision; local script plus owner-only production procedure) |
 | S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Done | deps: S56 |

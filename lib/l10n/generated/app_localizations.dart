@@ -728,6 +728,12 @@ abstract class AppLocalizations {
   /// **'{field} cannot exceed 100 characters'**
   String validationMaxLength100(String field);
 
+  /// Field error when a text field holds a control character such as a tab or DEL (S126). Line breaks never reach it: the field turns them into spaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} cannot contain control characters'**
+  String validationNoControlCharacters(String field);
+
   /// League detail page title (app bar) while the league is loading or unavailable.
   ///
   /// In en, this message translates to:

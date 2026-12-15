@@ -131,4 +131,42 @@ void main() {
       expect(instant.toUtc().toIso8601String().endsWith('Z'), isTrue);
     });
   });
+
+  group('name control characters (S126)', () {
+    test('a newline, a carriage return, a tab and DEL are refused', () {
+      for (final bad in ['Sum\nmer', 'Sum\rmer', 'Sum\tmer', 'Sum\u007fmer']) {
+        expect(
+          _check(name: bad).name,
+          LeagueFieldCode.controlCharacter,
+          reason: bad,
+        );
+      }
+    });
+
+    test('U+0001 and U+001F are refused', () {
+      expect(_check(name: 'a\u0001b').name, LeagueFieldCode.controlCharacter);
+      expect(_check(name: 'a\u001fb').name, LeagueFieldCode.controlCharacter);
+    });
+
+    test(
+      'a control character at either end is refused (checked before trimming)',
+      () {
+        expect(_check(name: 'Summer\t').name, LeagueFieldCode.controlCharacter);
+        expect(_check(name: '\nSummer').name, LeagueFieldCode.controlCharacter);
+      },
+    );
+
+    test('a name of only tabs and line breaks is blank, so required', () {
+      expect(_check(name: '\t\n').name, LeagueFieldCode.required);
+    });
+
+    test('spaces, Polish letters, emoji and punctuation are accepted', () {
+      expect(_check(name: 'Liga  Łódzka & Co. (2026)').name, isNull);
+      expect(_check(name: '🏐 Liga Pól').name, isNull);
+    });
+
+    test('season name is not checked for control characters', () {
+      expect(_check(season: 'Spring\n2027').seasonName, isNull);
+    });
+  });
 }

@@ -61,7 +61,8 @@ class CreateLeagueController extends ChangeNotifier {
     _bannerError = null;
     _errors = LeagueValidators.createLeague(
       CreateLeagueDraft(
-        name: trimmedName,
+        // The raw name: the validator refuses control characters before it trims.
+        name: name,
         seasonName: trimmedSeason,
         startDate: _startDate,
       ),

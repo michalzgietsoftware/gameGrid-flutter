@@ -144,6 +144,7 @@
   "createLeagueSuccess": "Liga utworzona",
   "validationStartDatePast": "Data startu nie może być w przeszłości",
   "validationMaxLength100": "{field} nie może przekraczać 100 znaków",
+  "validationNoControlCharacters": "{field} nie może zawierać znaków sterujących",
   "leagueTitle": "Liga",
   "leagueTabTeams": "Drużyny",
   "leagueTabSchedule": "Terminarz",

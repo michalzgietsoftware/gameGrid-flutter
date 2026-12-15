@@ -362,6 +362,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String validationNoControlCharacters(String field) {
+    return '$field nie może zawierać znaków sterujących';
+  }
+
+  @override
   String get leagueTitle => 'Liga';
 
   @override

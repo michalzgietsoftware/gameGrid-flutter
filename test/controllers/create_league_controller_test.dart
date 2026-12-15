@@ -163,6 +163,30 @@ void main() {
         expect(notified, before, reason: 'no notify after dispose');
       },
     );
+
+    test(
+      'a control character in the name is refused with no service call (S126)',
+      () async {
+        final fake = FakeLeagueService();
+        final c = _controller(fake);
+
+        final league = await c.submit(name: 'Summer\nLeague', season: '2027');
+
+        expect(league, isNull);
+        expect(c.fieldErrors.name, LeagueFieldCode.controlCharacter);
+        expect(fake.recorder.countOf('create'), 0);
+      },
+    );
+
+    test('a trailing tab is refused, not silently trimmed (S126)', () async {
+      final fake = FakeLeagueService();
+      final c = _controller(fake);
+
+      await c.submit(name: 'Summer\t', season: '2027');
+
+      expect(c.fieldErrors.name, LeagueFieldCode.controlCharacter);
+      expect(fake.recorder.countOf('create'), 0);
+    });
   });
 }
 

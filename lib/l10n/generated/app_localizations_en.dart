@@ -360,6 +360,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String validationNoControlCharacters(String field) {
+    return '$field cannot contain control characters';
+  }
+
+  @override
   String get leagueTitle => 'League';
 
   @override
