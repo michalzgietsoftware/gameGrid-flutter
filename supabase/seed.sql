@@ -89,3 +89,8 @@ values
   ('c0000000-0000-0000-0000-000000000045', 'a0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000032', 'b0000000-0000-0000-0000-000000000033', now() - interval '45 days', 'FINISHED', 1, 3,
     '{"sets": [{"home": 20, "away": 25}, {"home": 25, "away": 23}, {"home": 25, "away": 27}, {"home": 21, "away": 25}]}'::jsonb)
 on conflict (id) do nothing;
+
+-- Email worker (S104), LOCAL ONLY. pg_cron reads these Vault secrets; the values are the dev values of
+-- config.toml [edge_runtime.secrets] (not secrets). The URL is the Kong gateway alias (kong) on the local Docker network.
+select vault.create_secret('http://kong:8000/functions/v1/email-worker', 'email_worker_url', 'Local email worker URL (S104)');
+select vault.create_secret('local-dev-email-worker-secret', 'email_worker_secret', 'Local dev shared secret for the email worker (S104)');
