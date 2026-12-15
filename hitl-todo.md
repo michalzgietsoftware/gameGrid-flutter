@@ -56,3 +56,6 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 - [ ] S104 (owner): sign or accept the email provider's data-processing agreement and add the provider to the GameGrid privacy policy processors list (S101).
 - [ ] S104 (owner): after go-live, send one invitation (S60), one referee assignment (S106) and one team link request (S94) to your own address in EN and PL and check the texts and links.
 
+## Members invitations (S61): owner items
+
+- [ ] S61 (owner): set the Edge Function secret `SITE_URL` in the hosted project (the same value as the app origin) and deploy `invite-member`; the browser calls the function from the web app and gets no CORS answer without it. Steps in `docs/cutover-runbook.md` (step 4a) and `docs/smtp-setup.md` section 1.

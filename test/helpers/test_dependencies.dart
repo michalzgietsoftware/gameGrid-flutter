@@ -7,6 +7,7 @@ import 'package:game_grid/services/preferences_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
+import '../fakes/fake_invitation_service.dart';
 import '../fakes/fake_match_live_service.dart';
 import '../fakes/fake_league_member_service.dart';
 import '../fakes/fake_league_service.dart';
@@ -31,6 +32,7 @@ AppDependencies fakeDependencies({
   FakeMatchLiveService? matchLive,
   FakeFileDownloadService? fileDownload,
   FakeInvitationAcceptService? invitations,
+  FakeInvitationService? leagueInvitations,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -49,6 +51,7 @@ AppDependencies fakeDependencies({
     matchLive: matchLive ?? FakeMatchLiveService(),
     fileDownload: fileDownload ?? FakeFileDownloadService(),
     invitations: invitations ?? FakeInvitationAcceptService(),
+    leagueInvitations: leagueInvitations ?? FakeInvitationService(),
   );
 }
 

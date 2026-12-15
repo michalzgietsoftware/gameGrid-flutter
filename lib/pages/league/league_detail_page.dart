@@ -16,6 +16,7 @@ import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../controllers/league_revision.dart';
 import '../../controllers/league_visibility_controller.dart';
+import '../../controllers/invitations_controller.dart';
 import '../../controllers/members_controller.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
@@ -78,6 +79,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late LeagueRevision _revision;
   late LeagueVisibilityController _visibility;
   MembersController? _members;
+  // The pending invitations (S61), created with the Members tab for an owner only.
+  InvitationsController? _invitations;
   // Created with the Members tab slot; [_tabsFor] replaces it when the league has no Members tab.
   late TabController _tabs;
   late int _shownTab;
@@ -120,6 +123,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       _revision.dispose();
       _members?.dispose();
       _members = null;
+      _invitations?.dispose();
+      _invitations = null;
       _controller = _createController();
       _teams = _createTeams();
       _schedule = ScheduleController(Dependencies.of(context).schedule);
@@ -159,6 +164,15 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       widget.leagueId,
       callerRole: role,
     )..load();
+  }
+
+  /// The pending invitations (S61), created once per league for a caller who may manage members (owner).
+  /// Null otherwise, or without the invitation service.
+  InvitationsController? _invitationsFor(bool canManage) {
+    final service = Dependencies.of(context).leagueInvitations;
+    if (!canManage || service == null) return null;
+    return _invitations ??= InvitationsController(service, widget.leagueId)
+      ..load();
   }
 
   LeagueDetailController _createController() => LeagueDetailController(
@@ -293,6 +307,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _visibility.dispose();
     _revision.dispose();
     _members?.dispose();
+    _invitations?.dispose();
     _tabs.dispose();
     _teams.dispose();
     _schedule.dispose();
@@ -393,7 +408,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             onResultSaved: _revision.bump,
           ),
           StandingsTab(controller: _standings),
-          if (members != null) MembersTab(controller: members, rules: rules),
+          if (members != null)
+            MembersTab(
+              controller: members,
+              rules: rules,
+              invitations: _invitationsFor(rules.canManageMembersAsRole(role)),
+            ),
         ],
       ),
     );

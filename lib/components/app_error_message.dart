@@ -46,6 +46,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.invitationAlreadyAccepted => l10n.invitationAlreadyAccepted,
     ConflictKind.invitationExpired => l10n.invitationExpired,
     ConflictKind.invitationEmailMismatch => l10n.invitationEmailMismatch,
+    ConflictKind.invitationDuplicatePending => l10n.inviteDuplicatePending,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||

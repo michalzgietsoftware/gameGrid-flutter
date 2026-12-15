@@ -137,4 +137,7 @@ enum ConflictKind {
 
   /// The signed-in account has another e-mail address than the invitation (S62).
   invitationEmailMismatch,
+
+  /// An invitation to this address is already pending for the league (S60, 409 duplicate_pending).
+  invitationDuplicatePending,
 }

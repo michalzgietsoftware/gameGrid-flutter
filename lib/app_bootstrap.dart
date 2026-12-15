@@ -11,6 +11,7 @@ import 'services/supabase/supabase_connectivity_probe.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
 import 'services/supabase/supabase_invitation_accept_service.dart';
+import 'services/supabase/supabase_invitation_service.dart';
 import 'services/supabase/supabase_league_member_service.dart';
 import 'services/supabase/supabase_league_service.dart';
 import 'services/supabase/supabase_match_live_service.dart';
@@ -124,6 +125,10 @@ Future<AppBootstrap> bootstrapApp({
       session: session,
       leagues: leagues,
       leagueMembers: leagueMembers,
+      leagueInvitations: SupabaseInvitationService(
+        provider: provider,
+        currentUserId: () => auth.currentUser?.id,
+      ),
       teams: teams,
       schedule: schedule,
       matches: matches,
