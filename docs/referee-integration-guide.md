@@ -29,6 +29,7 @@ league standings   <---------   match FINISHED
 - Every GameGrid RPC and policy relies on `auth.uid()` being the uuid of a Supabase account, so the referee also needs a **Supabase session** (e-mail account, same as the web app). Firebase tokens are NOT accepted by the GameGrid API. An anonymous Firebase user cannot be assigned to a match.
 - The two identities are **linked on the server** (S130): after signing in to Supabase, the app calls the Edge Function `link-firebase-identity` with the Supabase token and the Firebase ID token; the server verifies both and stores the pair (`external_identities`). The call is idempotent; a Firebase identity or an account that is already linked to another one gets 409; unlinking is a call for the user's own row.
 - The app keeps both sessions side by side: Firebase for the subscription, Supabase for the league, the claim and the live match. Never send the Firebase token to the RPCs and never the Supabase token to Firebase.
+- **Claim without an account (owner decision 2026-12-15).** A referee may claim a match with no GameGrid account. The claim creates the Supabase account, which must be activated: the referee gives an e-mail address, Supabase sends the usual confirmation mail, and the link in it lets the referee set a password. Until then the referee is shown in the web app as the **anonymous referee**. Proposed mechanism (S130): anonymous sign-in, then `updateUser({email})` on the same user, so the uuid, the assignment and the Firebase link survive the activation. An anonymous user is `authenticated` for RLS, so S130 audits every policy and RPC so such a user can do nothing a registered user is required for.
 - Status: S130 is a Draft spec in v0.10.0; until it ships the referee app can sign in to Supabase and use the RPCs without the link. The subscription state is not read by GameGrid.
 
 ## 2. Decisions that shape the referee app (owner, 2026-12-15)
@@ -64,6 +65,7 @@ league standings   <---------   match FINISHED
 - [ ] QR scan screen with `mobile_scanner`; camera permission copy (EN and PL); store listing text updated.
 - [ ] Link parser for the QR URL, the App Link / Universal Link and the `volleyref://` form; shared test vectors green.
 - [ ] Android intent filter with `autoVerify` for `/referee/<uuid>`; iOS associated domains; the hosted association files (`web/.well-known/`) still have TODO values (owner step in `hitl-todo.md`).
+- [ ] Claim flow for a referee without an account: e-mail entry, anonymous sign-in, upgrade with the e-mail, "activate your account" reminder; handle a lost session before activation (needs a new invite).
 - [ ] Sign-in to Supabase next to the existing Firebase identity, then the S130 link call (section 1.1); resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
 - [ ] Claim, start, push, submit and the stats flag as in section 3; every error text of contract section 7 handled.
 - [ ] `rev` handling and an offline queue; restart recovery: if `start_match` says `match_already_started`, read the live row and continue with a higher `rev`.
