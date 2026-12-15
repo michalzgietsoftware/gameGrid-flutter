@@ -121,6 +121,10 @@ flowchart LR
     S122["S122 League member management RPCs"]
     S123["S123 Members tab (existing users, without invitations)"]
     S124["S124 Guard finished matches against delete and team changes"]
+    S125["S125 Email outbox payload retention (30 days)"]
+    S126["S126 League name without control characters"]
+    S127["S127 Deno tests for Supabase functions in CI"]
+    S128["S128 Live check of the invitation flow"]
   end
   subgraph v0_8_1["v0.8.1 Teams core"]
     S90["S90 Teams and their managers: design record"]
@@ -312,6 +316,12 @@ flowchart LR
   S123 --> S61
   S21 --> S123
   S69 --> S124
+  S104 --> S125
+  S60 --> S125
+  S60 --> S126
+  S60 --> S127
+  S104 --> S127
+  S60 --> S128
   S56 --> S58
   S56 --> S59
   S56 --> S63
