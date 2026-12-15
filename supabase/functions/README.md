@@ -2,6 +2,10 @@
 
 This directory contains Supabase Edge Functions for the SMYLE application.
 
+## Tests (S127)
+
+Run all function tests from the repo root with `deno test supabase/functions/` (Deno 2.9.8, type check on). They need no secrets and no network: the tests use fakes. CI runs the same command in the `test` job of `.github/workflows/ci.yml` (see `agent_docs/ci-cd.md`), so a failing test fails the required `CI / test` check.
+
 ## Available Functions
 
 ### email-worker (S104)

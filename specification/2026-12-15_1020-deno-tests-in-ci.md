@@ -1,6 +1,6 @@
 # S127 Deno tests for Supabase functions in CI
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S127
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S127
 
 **Depends on:** `2026-12-06_1355-invite-edge-function-and-smtp.md`
 
@@ -38,7 +38,9 @@ A pull request that breaks a Supabase function test fails CI.
 
 ## Backtrack
 
-(empty)
+- Decision (2026-12-15, implementation): the steps join the existing `test` job of `ci.yml`, not a new job. `CI / test` is already a required check of `protect-dev` and `protect-master`, so a failing function test blocks merges without a ruleset change. The `Setup Deno` step (same pins: `denoland/setup-deno@v2.0.5`, Deno `2.9.8`) now runs when either `netlify/edge-functions/*.ts` or `supabase/functions/**/*.ts` exists. The new `Supabase function tests` step runs `deno test supabase/functions/` with the type check on. Each test step has its own `hashFiles` guard.
+- No test needed a change: `deno test supabase/functions/` passes locally (54 tests, exit 0) with no secrets and no network.
+- Not done here: the YAML syntax check with a parser and `actionlint` (no parser available offline in this session); the failing-test check in the PR description is still an open step for the PR.
 
 ## Done when
 
