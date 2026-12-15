@@ -1662,6 +1662,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow the league'**
   String get leagueQrCaption;
+
+  /// League page tab with the members and their roles (S123). Shown to the owner and admins.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get membersTab;
+
+  /// Members tab (owner): button and dialog title to add an existing account to the league.
+  ///
+  /// In en, this message translates to:
+  /// **'Add member'**
+  String get membersAdd;
+
+  /// Add member dialog: label of the e-mail field.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail of an existing account'**
+  String get membersAddEmail;
+
+  /// Add member dialog: label of the role choice (admin or viewer).
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get membersAddRole;
+
+  /// Members tab (owner): menu item and confirm button that remove a member from the league.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get membersRemove;
+
+  /// Members tab: confirmation text before a member is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this person from the league?'**
+  String get membersRemoveConfirm;
+
+  /// Non-owner member: action that removes the member's own membership (S123). Placed only where a member can reach the league.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave league'**
+  String get membersLeave;
+
+  /// Members tab: shown when the owner is the only member.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you so far.'**
+  String get membersEmpty;
+
+  /// Members tab: name of a member whose profile has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed member'**
+  String get membersUnnamed;
+
+  /// Members tab (owner): tooltip and semantics label of the menu button on a member row.
+  ///
+  /// In en, this message translates to:
+  /// **'Member actions'**
+  String get membersRowActions;
+
+  /// Add member: the e-mail does not match a confirmed account (S122 userNotFound).
+  ///
+  /// In en, this message translates to:
+  /// **'No account with this address.'**
+  String get memberUserNotFound;
+
+  /// Add member: the person is already in the league (S122 alreadyMember).
+  ///
+  /// In en, this message translates to:
+  /// **'This person is already a member.'**
+  String get memberAlreadyMember;
+
+  /// Add member: the owner added too many members in the last hour (S122 rateLimited).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get memberRateLimited;
+
+  /// Role name: the league owner (badge).
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// Role name: admin (badge, row menu, role choice).
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// Role name: viewer (badge, row menu, role choice).
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get roleViewer;
 }
 
 class _AppLocalizationsDelegate

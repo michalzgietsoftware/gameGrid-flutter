@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/league_member.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
@@ -17,6 +18,7 @@ import 'package:game_grid/pages/public/public_league_page.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
+import '../fakes/fake_league_member_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_match_service.dart';
 import '../fakes/fake_team_service.dart';
@@ -56,6 +58,27 @@ League _league(String id, LeagueStatus status) {
     version: 1,
   );
 }
+
+/// Members of the league (S123): an owner with a long name and e-mail, an admin and a viewer, so the
+/// Members tab lays out its rows with the role badge and the menu button at 320 dp.
+FakeLeagueMemberService _membersFor() => FakeLeagueMemberService(
+  membersByLeague: {
+    'l1': const [
+      LeagueMember(
+        userId: 'owner',
+        role: LeagueRole.owner,
+        fullName: 'Bartłomiej Maksymilian Wiśniewski-Kowalczyk',
+        email: 'bartlomiej.maksymilian.wisniewski@example.com',
+      ),
+      LeagueMember(
+        userId: 'ann',
+        role: LeagueRole.admin,
+        fullName: 'Anna Sobczak-Mazurkiewicz',
+      ),
+      LeagueMember(userId: 'bob', role: LeagueRole.viewer),
+    ],
+  },
+);
 
 /// One scheduled match between the two league teams, so the Schedule tab has rows.
 FakeMatchService _matchesFor() => FakeMatchService(
@@ -230,6 +253,7 @@ void main() {
             leagues: FakeLeagueService(
               leagues: [_league('l1', LeagueStatus.started)],
             ),
+            leagueMembers: _membersFor(),
             teams: FakeTeamService(
               teams: [
                 for (final name in [
@@ -296,6 +320,7 @@ void main() {
               leagues: FakeLeagueService(
                 leagues: [_league('l1', LeagueStatus.started)],
               ),
+              leagueMembers: _membersFor(),
               teams: FakeTeamService(
                 teams: [
                   for (final name in ['Drużyna Pierwsza', 'Second Team'])
@@ -316,6 +341,7 @@ void main() {
             LeagueTab.teams => find.text(l10n.teamsAdd),
             LeagueTab.schedule => _dateFieldFrom(l10n),
             LeagueTab.standings => find.text(l10n.standingsTeam),
+            LeagueTab.members => find.text(l10n.membersAdd),
           });
         },
       );

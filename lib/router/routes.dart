@@ -73,11 +73,13 @@ abstract class Routes {
   static const String errorQuery = 'error';
 }
 
-/// Tabs of the league page, selected with `?tab=teams|schedule|standings`.
+/// Tabs of the league page, selected with `?tab=teams|schedule|standings|members`. Members (S123) is
+/// the last tab and exists only for the owner and admins; the page falls back to Teams without it.
 enum LeagueTab {
   teams,
   schedule,
-  standings;
+  standings,
+  members;
 
   /// Parses the `tab` query value. Missing or unknown values fall back to [teams].
   static LeagueTab fromQuery(String? value) {

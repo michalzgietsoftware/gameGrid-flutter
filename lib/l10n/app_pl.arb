@@ -307,5 +307,21 @@
   "qrDownloadFailed": "Nie udało się zapisać pliku.",
   "qrPrintUnavailable": "Drukowanie nie jest tu dostępne.",
   "leagueQrLabel": "Kod QR strony ligi",
-  "leagueQrCaption": "Śledź ligę"
+  "leagueQrCaption": "Śledź ligę",
+  "membersTab": "Członkowie",
+  "membersAdd": "Dodaj członka",
+  "membersAddEmail": "E-mail istniejącego konta",
+  "membersAddRole": "Rola",
+  "membersRemove": "Usuń",
+  "membersRemoveConfirm": "Usunąć tę osobę z ligi?",
+  "membersLeave": "Opuść ligę",
+  "membersEmpty": "Na razie tylko Ty.",
+  "membersUnnamed": "Członek bez nazwy",
+  "membersRowActions": "Działania członka",
+  "memberUserNotFound": "Nie ma konta z tym adresem.",
+  "memberAlreadyMember": "Ta osoba już jest członkiem.",
+  "memberRateLimited": "Zbyt wiele prób. Spróbuj później.",
+  "roleOwner": "Właściciel",
+  "roleAdmin": "Administrator",
+  "roleViewer": "Obserwator"
 }
