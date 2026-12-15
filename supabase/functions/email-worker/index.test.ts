@@ -158,7 +158,7 @@ Deno.test("claimed rows are rendered in their locale, sent and completed", async
   eq(transport.sent.length, 2, "sends");
   ok(transport.sent[0].subject.startsWith("Invitation to league"), "english subject");
   ok(transport.sent[1].subject.startsWith("Zaproszenie do ligi"), "polish subject");
-  ok(transport.sent[0].text.includes(`${SITE}/invite/${TOKEN}`), "link uses SITE_URL");
+  ok(transport.sent[0].text.includes(`${SITE}/invitations/${TOKEN}`), "link uses SITE_URL");
   eq(outbox.completed.map((c) => [c.id, c.ok]), [["en-row", true], ["pl-row", true]], "completions");
   ok(logs.some((l) => l.event === "email_worker_run"), "run logged");
 });
