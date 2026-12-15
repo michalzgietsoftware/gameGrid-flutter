@@ -27,11 +27,11 @@ v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolb
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
-v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos.  (5 specs)
+v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, and the integration of the VolleyRef referee app with the web app.  (6 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-116 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+117 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -398,6 +398,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S100 | Claim link UI: share from the league, accept as manager | `2026-12-09_1350-team-claim-link-ui.md` | Draft | deps: S99, S98, S11; NEW |
 | S102 | Public team page and the visibility notice | `2026-12-09_1400-public-team-page-and-visibility-notice.md` | Draft | deps: S95, S97, S45, S101; NEW; release only after the lawyer items |
 | S103 | Player photos: private bucket, consent gate and signed URLs | `2026-12-09_1405-player-photos-storage.md` | Draft | deps: S102; NEW; first Storage use; release only after the lawyer items |
+| S129 | Referee app integration (VolleyRef with the web app) | `2026-12-15_1040-referee-app-integration-release.md` | Draft | deps: S86, S85; NEW 2026-12-15 (owner request): scanner and RPC client in the referee repo, real-device check, guide kept in sync |
 
 **Exit criteria:**
 
@@ -405,6 +406,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [ ] A team in an ongoing public league is public; when that league ends, is archived or goes private, or the team leaves, the owner's stored default applies unless another ongoing public league still forces it; each manager sees the notice once per change.
 - [ ] The public team page shows only the S95 projection: number and position without consent, no gender, nothing personal for minors (checkbox or age below `minor_age_threshold`).
 - [ ] The GDPR items of `hitl-todo.md` confirmed by the owner before S102/S103 ship.
+- [ ] A referee scans the match QR in VolleyRef, scores the match live and submits the result; the web app shows it (S129).
 
 ---
 
