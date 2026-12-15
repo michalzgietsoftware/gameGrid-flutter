@@ -25,7 +25,7 @@ A referee may claim a match WITHOUT having a GameGrid account. The claim creates
 - Mechanism (proposal, Supabase anonymous sign-in): the app signs in anonymously (`signInAnonymously`; needs `enable_anonymous_sign_ins = true` in `config.toml` and the hosted project, with CAPTCHA or an equivalent abuse limit decided in the Backtrack). The anonymous user has the role `authenticated` and a stable uuid, so `claim_match_referee` works as it is. At the claim the referee enters an e-mail address; the app upgrades the same user with `updateUser({email})`. Supabase sends the confirmation mail "as after a sign-up"; the link lets the referee set a password. The uuid does not change, so the assignment and the identity link survive the activation.
 - Until the mail link is used, the referee is shown as the **anonymous referee** (a new l10n key in both ARB files, shown wherever the referee of a match is displayed). No e-mail address and no other personal data of an unactivated account is exposed to anybody else.
 - An unactivated referee may do everything the claim allows for that match (start, push, submit); the account has no other rights.
-- Cleanup: an account that never activates and has no live or open assignment is deleted after a retention period (default 30 days, to confirm); a finished match keeps its audit rows with the referee shown as anonymous.
+- Cleanup: an account that never activates and has no live or open assignment is deleted after **7 days** (owner, 2026-12-15); a finished match keeps its audit rows with the referee shown as anonymous.
 - SECURITY REQUIREMENT: an anonymous user is `authenticated` for RLS. Before enabling anonymous sign-in every policy and RPC that says "authenticated" must be audited, so an anonymous user cannot create leagues, teams, invitations or anything else reserved for registered users (check the claim `is_anonymous` or a helper `is_registered_user()`); pgTAP matrix cell for anonymous-authenticated on every table. This audit is part of this spec's acceptance.
 - The identity link of this spec may be made from the anonymous account as well; the link remains valid after the activation because the uuid is the same.
 
@@ -54,14 +54,16 @@ A referee may claim a match WITHOUT having a GameGrid account. The claim creates
 - [ ] No token appears in logs or responses.
 - [ ] A referee without an account claims a match, scores and submits; the web shows the anonymous referee until the mail link is used, then the activated account; the assignment survives the activation.
 - [ ] Anonymous-authenticated users are refused everywhere a registered user is required (pgTAP matrix over all tables and RPCs).
-- [ ] Never-activated accounts are cleaned up as decided.
+- [ ] Never-activated accounts are cleaned up after 7 days (asserted); the referee app shows the notice about the risk of a lost session.
 - [ ] Rollback SQL posted in the PR.
 
 ## Open questions
 
-- Where does the e-mail address come from at the claim: typed by the referee on the claim screen, or taken from the Firebase identity if it has one? Default: typed.
-- Anonymous sign-in or a server-created account (Edge Function with the admin API, invitation mail)? Default: anonymous sign-in plus `updateUser`, because the uuid stays and no service-role code is needed. A lost anonymous session (app data cleared) before activation loses access to that match until the owner issues a new invite.
-- Abuse protection for anonymous sign-ins (CAPTCHA, per-IP limits) and the retention period of never-activated accounts.
+- ANSWERED 2026-12-15 (owner): the e-mail address is typed by the referee at the claim.
+- ANSWERED 2026-12-15 (owner): anonymous sign-in plus `updateUser`. The owner accepts the risk that a lost anonymous session (app data cleared) before activation loses access to that match until the owner issues a new invite; the app must tell the referee this clearly and keep reminding them to activate the account (a visible notice on the claim screen and while the match is live).
+- ANSWERED 2026-12-15 (owner): never-activated accounts are cleaned up after 7 days.
+- Still open: abuse protection for anonymous sign-ins (CAPTCHA, per-IP limits).
+- Still open: how VolleyRef stores the premium state (investigation of the referee repository, result recorded here).
 
 - Is the subscription keyed by Play purchase token or by the Firebase uid (decision 0010 says token)? It decides what the link must carry later.
 - Should the link also be required before a referee may claim a match, or only for features that need the subscription? Default: not required for the claim.
