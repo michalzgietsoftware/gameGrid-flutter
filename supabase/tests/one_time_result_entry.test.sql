@@ -201,13 +201,13 @@ select throws_ok($$ update public.matches set home_score = 0 where id = 'e222222
   'P0001', 'result_already_submitted', 'the owner cannot change the referee result of M2 directly');
 reset role;
 
--- cascades: a FINISHED match can still be deleted by the owner (the log goes with it)
+-- S124: a FINISHED match cannot be deleted by the owner (the log would go with it); see finished_match_guards
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select lives_ok($$ delete from public.matches where id = 'e4444444-4444-4444-4444-444444444444' $$, 'the owner deletes a FINISHED match');
+select throws_ok($$ delete from public.matches where id = 'e4444444-4444-4444-4444-444444444444' $$, 'P0001', 'finished_match_protected', 'the owner cannot delete a FINISHED match');
 reset role;
 select is((select count(*)::int from public.match_result_log where match_id = 'e4444444-4444-4444-4444-444444444444'),
-  0, 'deleting the FINISHED match removes its log rows');
+  1, 'the refused delete leaves the log row of the FINISHED match');
 
 select * from finish();
 rollback;

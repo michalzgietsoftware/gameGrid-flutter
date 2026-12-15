@@ -90,10 +90,10 @@ select throws_ok($$ insert into public.match_result_log (match_id, league_id, ki
   ('c1111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111', 'entered', 'FINISHED') $$,
   '42501', null, 'anon cannot insert log rows');
 
--- 20: deleting a match removes its log (cascade)
+-- 20: a FINISHED match cannot be deleted by the owner (S124), so its log stays
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select lives_ok($$ delete from public.matches where id = 'c1111111-1111-1111-1111-111111111111' $$, 'owner deletes a match with a log');
+select throws_ok($$ delete from public.matches where id = 'c1111111-1111-1111-1111-111111111111' $$, 'P0001', 'finished_match_protected', 'owner cannot delete a FINISHED match with a log');
 
 -- 21-22: deleting a league removes its log (cascade through matches and directly)
 select lives_ok($$ update public.matches set status = 'FINISHED', home_score = 3, away_score = 0
@@ -105,7 +105,7 @@ select lives_ok($$ delete from public.leagues where id = '22222222-2222-2222-222
 -- cascade checks run as a privileged role, so they do not depend on the owner's RLS view
 reset role;
 select is((select count(*)::int from public.match_result_log where match_id = 'c1111111-1111-1111-1111-111111111111'),
-  0, 'deleting a match removes its log rows (privileged check)');
+  2, 'the refused delete of a FINISHED match leaves its log rows (privileged check, S124)');
 select is((select count(*)::int from public.match_result_log where league_id = '22222222-2222-2222-2222-222222222222'),
   0, 'deleting a league removes its log rows (privileged check)');
 
