@@ -18,13 +18,24 @@ GameGrid knows which Supabase account belongs to which VolleyRef Firebase identi
 - No reading of the subscription state in GameGrid; no entitlement checks (a later spec, Backlog).
 - No migration of Firebase data, no change of the Firebase project.
 
+## Claim without a prior account (owner decision 2026-12-15)
+
+A referee may claim a match WITHOUT having a GameGrid account. The claim creates the Supabase account and the account must be activated afterwards:
+
+- Mechanism (proposal, Supabase anonymous sign-in): the app signs in anonymously (`signInAnonymously`; needs `enable_anonymous_sign_ins = true` in `config.toml` and the hosted project, with CAPTCHA or an equivalent abuse limit decided in the Backtrack). The anonymous user has the role `authenticated` and a stable uuid, so `claim_match_referee` works as it is. At the claim the referee enters an e-mail address; the app upgrades the same user with `updateUser({email})`. Supabase sends the confirmation mail "as after a sign-up"; the link lets the referee set a password. The uuid does not change, so the assignment and the identity link survive the activation.
+- Until the mail link is used, the referee is shown as the **anonymous referee** (a new l10n key in both ARB files, shown wherever the referee of a match is displayed). No e-mail address and no other personal data of an unactivated account is exposed to anybody else.
+- An unactivated referee may do everything the claim allows for that match (start, push, submit); the account has no other rights.
+- Cleanup: an account that never activates and has no live or open assignment is deleted after a retention period (default 30 days, to confirm); a finished match keeps its audit rows with the referee shown as anonymous.
+- SECURITY REQUIREMENT: an anonymous user is `authenticated` for RLS. Before enabling anonymous sign-in every policy and RPC that says "authenticated" must be audited, so an anonymous user cannot create leagues, teams, invitations or anything else reserved for registered users (check the claim `is_anonymous` or a helper `is_registered_user()`); pgTAP matrix cell for anonymous-authenticated on every table. This audit is part of this spec's acceptance.
+- The identity link of this spec may be made from the anonymous account as well; the link remains valid after the activation because the uuid is the same.
+
 ## Behaviour (proposal, to confirm in the Backtrack when built)
 
 - Table `external_identities` (`provider text check (provider = 'firebase')`, `external_uid text`, `user_id uuid references auth.users on delete cascade`, `created_at`, `last_verified_at`; unique `(provider, external_uid)` and unique `(provider, user_id)`). RLS on; a signed-in user may select only their own row; no client insert, update or delete; REVOKE ALL first, then the minimal grant (S120 rule).
 - Edge Function `link-firebase-identity` (POST, CORS restricted to the allowed origins like S60/S61): the request carries the Supabase access token (Authorization header, verified through Auth) and the Firebase ID token in the body. The function verifies the Firebase token (signature against Google's public keys for the project, `iss`, `aud` = `FIREBASE_PROJECT_ID` from env, `exp`, `sub` present) and then calls a service-role-only SQL function that inserts the pair. The Firebase project id is configuration, not a secret; no service-role key reaches the app.
 - Results: 200 linked (idempotent for the same pair), 401 invalid token of either kind, 409 the Firebase uid is already linked to another account or the account to another Firebase uid, 429 rate limited, 400 bad input. Tokens are never logged or stored.
 - Unlink: a function the user calls for their own row (and a documented owner procedure for support). Account deletion cascades.
-- An anonymous Firebase identity may be linked (the subscription may belong to it); the account must be a real, signed-in Supabase user.
+- An anonymous Firebase identity may be linked (the subscription may belong to it). The Supabase account may be an unactivated (anonymous) one, see the section above.
 
 ## Files to create / change
 
@@ -41,9 +52,16 @@ GameGrid knows which Supabase account belongs to which VolleyRef Firebase identi
 - [ ] A forged, expired or wrong-project Firebase token is refused (Deno tests with a locally signed key set).
 - [ ] No API role can write the table; a user reads only their own row (pgTAP).
 - [ ] No token appears in logs or responses.
+- [ ] A referee without an account claims a match, scores and submits; the web shows the anonymous referee until the mail link is used, then the activated account; the assignment survives the activation.
+- [ ] Anonymous-authenticated users are refused everywhere a registered user is required (pgTAP matrix over all tables and RPCs).
+- [ ] Never-activated accounts are cleaned up as decided.
 - [ ] Rollback SQL posted in the PR.
 
 ## Open questions
+
+- Where does the e-mail address come from at the claim: typed by the referee on the claim screen, or taken from the Firebase identity if it has one? Default: typed.
+- Anonymous sign-in or a server-created account (Edge Function with the admin API, invitation mail)? Default: anonymous sign-in plus `updateUser`, because the uuid stays and no service-role code is needed. A lost anonymous session (app data cleared) before activation loses access to that match until the owner issues a new invite.
+- Abuse protection for anonymous sign-ins (CAPTCHA, per-IP limits) and the retention period of never-activated accounts.
 
 - Is the subscription keyed by Play purchase token or by the Firebase uid (decision 0010 says token)? It decides what the link must carry later.
 - Should the link also be required before a referee may claim a match, or only for features that need the subscription? Default: not required for the claim.
