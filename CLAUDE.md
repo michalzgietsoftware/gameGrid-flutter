@@ -30,6 +30,8 @@ mise run db-start && mise run run-local -- -d chrome   # local backend, then the
 mise run test-db                             # DB integration tests (tag integration, integration_test_db/) against the RUNNING local stack; never hosted
 scripts/run_db_tests.sh                       # same as test-db; refuses non-local URLs, purges only s49-*@example.test users on exit
 mise run e2e                                 # browser e2e (S48, e2e/): Playwright against the Flutter web build and the RUNNING local stack; purges only e2e-*@example.test data
+mise run check-invite-flow                    # live invitation flow (S128) against the RUNNING local stack: serves invite-member + email-worker, s128-* test data purged on exit
+scripts/check_invite_flow.sh                  # same as check-invite-flow; refuses non-local URLs, never prints keys or the token
 scripts/run_e2e.sh                            # same as e2e; builds build/web with E2E=true, refuses non-local URLs, purges e2e-* users on exit
 scripts/e2e_test_users.sh confirm|purge       # restricted to e2e-*@example.test (S48); called by e2e/helpers
 scripts/run_local.sh [-d chrome]              # same as run-local without mise (needs supabase start)
@@ -72,7 +74,7 @@ integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix 
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides
-scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parity.sh, data_sanity.sql, check_policy_pages.sh, run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh, run_e2e.sh, e2e_test_users.sh
+scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parity.sh, data_sanity.sql, check_policy_pages.sh, check_invite_flow.sh (S128), run_dev.sh, run_local.sh, run_referee_local.sh, demo_data.sh, version.sh, run_db_tests.sh, db_test_users.sh, run_e2e.sh, e2e_test_users.sh
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): policy rewrites, /referee/* link fallback, SPA redirect, headers, edge functions (S68)
