@@ -25,7 +25,7 @@ Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`
 Implemented in S56 (`20261214140000_rls_league_members.sql`, `20261214140100_harden_league_rpcs.sql`): all league, team, match, result-log and referee-owner policies and the five league RPCs decide by role (`owner`/`admin` write; `leagues_select` also admits the creator, see `supabase/CLAUDE.md`). `leagues.user_id` stays the creator and is immutable. The permission matrix is in `docs/rbac.md`.
 S69 (one-time results, migration 20261214150000): a FINISHED match cannot change status or scores by a direct update (trigger guard_finished_result, P0001 result_already_submitted, also for the owner). The owner alone corrects a result through correct_match_result (not admin; reason required; log kind corrected). Schedule columns stay editable.
 
-Not yet implemented: member management (S58, S60) and the full pgTAP role matrix (S57). The draft permission matrix is in `docs/rbac.md`.
+Implemented in S122 (`20261214180000_league_member_rpcs.sql`): the write path of `league_members` is five security definer RPCs (`add_league_member_by_email`, `change_league_member_role`, `remove_league_member`, `leave_league`, `list_league_members`). `league_members` still has no write policy and no write grant for API roles. The rate limit for adds lives in `league_member_add_attempts` (RLS on, no policy, no API privilege). The invitation flow (S59, S60, S62) is not built. The S57 matrix covers the league RPCs; the permission matrix is in `docs/rbac.md`.
 
 ## Planned model: `league_members` (schema implemented in S54)
 
