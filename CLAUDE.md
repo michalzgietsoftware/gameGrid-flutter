@@ -21,6 +21,7 @@ scripts/run_dev.sh [-d chrome]                # flutter run with SUPABASE_URL/SU
 flutter run --dart-define-from-file=config/env.local.json   # all four defines (copy config/env.example.json)
 flutter test                                  # all tests (add --coverage for lcov)
 deno test netlify/edge-functions/             # edge function tests (S68 link-preview meta, Deno 2.x; no secrets needed)
+deno test supabase/functions/                 # Supabase function tests (S127: email-worker, invite-member; no secrets, no network; CI runs them too)
 flutter analyze                               # lint
 dart format .                                 # format (CI: --set-exit-if-changed)
 flutter gen-l10n                              # regenerate lib/l10n/generated (commit it)
