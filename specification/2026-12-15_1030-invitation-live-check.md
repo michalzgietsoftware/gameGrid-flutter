@@ -1,6 +1,6 @@
 # S128 Live check of the invitation flow
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S128
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S128
 
 **Depends on:** `2026-12-06_1355-invite-edge-function-and-smtp.md`
 
@@ -41,15 +41,19 @@ One command proves: create an invitation through the real function, see the mail
 
 ## Acceptance criteria
 
-- [ ] The script passes against the local stack and leaves no data behind (asserted by a count before and after).
-- [ ] The script fails clearly when a step fails, with the real exit code.
-- [ ] No token or key is printed.
-- [ ] The production procedure is in the runbook and `hitl-todo.md`.
+- [x] The script passes against the local stack and leaves no data behind (asserted by a count before and after). Two runs on 2026-12-15, exit 0, counts equal (4|4|4|4|0|0|0 before and after).
+- [x] The script fails clearly when a step fails, with the real exit code. Checked with a copy that injects a failure at step 11: `FAIL: ...`, exit 1, no test user, league or function server left.
+- [x] No token or key is printed. The token is read from the mail body into a variable, and the script output was checked by hand (no key, token or password in it).
+- [x] The production procedure is in the runbook (step 13a) and `hitl-todo.md` (S128 item).
 
 ## Backtrack
 
-(empty)
+- 2026-12-15 (implementation): `invite-member` is served with the gateway JWT check on (no `--no-verify-jwt`), as in production (no `verify_jwt` override for it in `config.toml`). The 401 case is therefore answered by the gateway; the function's own 401 is covered by its Deno tests. `email-worker` runs without a JWT, as its config says.
+- 2026-12-15 (implementation): the worker is called directly with the dev secret after the mail is queued, not by waiting for the cron tick. The cron path is not exercised by the check (it is covered by the SQL tests and the runbook).
+- 2026-12-15 (implementation): test users are created with the Auth admin API (service role key read from `supabase status`, never printed) with `email_confirm`, instead of sign-up plus a confirmation step. Two checks were added that the spec did not list: the outbox row is `sent` with an empty payload, and a second accept with the same token returns `already_accepted`.
+- 2026-12-15 (investigation, finding in `docs/smtp-setup.md` section 5b): `supabase start` (CLI 3.2.0) does not start the edge runtime although `config.toml` has `[edge_runtime] enabled = true`. No flag or config setting found that fixes it (`--experimental` and `--debug` did not change it); the cause is NOT confirmed. `config.toml` is unchanged. A newer CLI (3.6.0) was not tested.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked; roadmap row Done; one PR for this spec only
+- [x] Acceptance criteria above all checked; roadmap row Done
+- [ ] One PR for this spec only (not yet opened: the change is committed by the owner's flow, not by this run)

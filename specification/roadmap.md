@@ -319,7 +319,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S125 | Email outbox payload retention (30 days) | `2026-12-15_1000-email-outbox-payload-retention.md` | Done | deps: S104, S60; NEW 2026-12-15 (owner decision after the S60 review) |
 | S126 | League name without control characters | `2026-12-15_1010-league-name-no-control-characters.md` | Done | deps: S60; NEW 2026-12-15 (owner decision after the S60 review) |
 | S127 | Deno tests for Supabase functions in CI | `2026-12-15_1020-deno-tests-in-ci.md` | Done | deps: S60, S104; NEW 2026-12-15 (owner decision) |
-| S128 | Live check of the invitation flow | `2026-12-15_1030-invitation-live-check.md` | Draft | deps: S60; NEW 2026-12-15 (owner decision; local script plus owner-only production procedure) |
+| S128 | Live check of the invitation flow | `2026-12-15_1030-invitation-live-check.md` | Done | deps: S60; NEW 2026-12-15 (owner decision; local script plus owner-only production procedure) |
 | S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Done | deps: S56 |
 | S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Done | deps: S59, S104; narrowed 2026-12-09: enqueues into the S104 outbox, transport moved to S104; provider in Backlog |
 | S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S123, S60, S58, S21; narrowed 2026-12-14: only the invitation parts (invite by e-mail, pending list, revoke) on top of the S123 tab |

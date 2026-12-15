@@ -184,6 +184,19 @@ Sources: `specification/2026-12-06_1320-cutover-deploy-and-rollback.md` (S53), d
 - **Check**: every item passes. A failure stops the sign-off; record it in S48 Backtrack or the hitl item. Delete the smoke data afterwards if it should not stay public.
 - **Rollback**: step 10 rollback for a frontend fault.
 
+### 13a. Invitation live check (OWNER-ONLY, S128)
+
+- **Owner**: owner, with a real owner account on the production backend and a SECOND account with its own mailbox that the owner controls (a different address from the owner's: the league owner is already a member, so inviting the owner's own address is refused with 409 `already_member` and no mail is queued). Run after step 13. The local check (`mise run check-invite-flow`) proves the same chain on the local stack only.
+- **Do**:
+  - set the Edge Function secrets for the hosted project, as in `docs/smtp-setup.md` section 1 (`EMAIL_WORKER_SECRET` (same as the Vault value), `SITE_URL`, `EMAIL_TRANSPORT=smtp` and the `SMTP_*` and `EMAIL_FROM` values). Never write them into the repository. `invite-member` needs no secret of its own; `supabase functions deploy --yes` (the `supabase-deploy.yml` workflow) deploys it with `email-worker`;
+  - in the app, open a league of the owner and invite the address of the second account (role viewer) with the invite action (S60);
+  - wait for the mail (the cron tick runs every minute; allow about two minutes);
+  - check the mail arrives from the verified sender domain of `EMAIL_FROM` (Gmail "Show original": SPF, DKIM and DMARC `pass`) and that the link points to `<SITE_URL>/invitations/<token>`;
+  - open the link, sign in with the second account (confirmed, same address as invited) and accept;
+  - in the SQL editor (as postgres, read-only): `select status, payload = '{}'::jsonb as payload_empty, sent_at from public.email_outbox where template = 'league_invitation' order by created_at desc limit 1;`
+- **Check**: the mail arrives from the verified domain; the link opens; accepting shows the league; the membership is there; the query returns `sent` and `payload_empty = true`. A `dead` or `failed` row, or a non-empty payload, stops the sign-off: record it in `cutover-signoff.md`.
+- **Rollback**: the owner revokes the invitation in the app (it stays in the table as revoked). Delete the test league only if it should not stay. No other data changes.
+
 ## Phase 4: after the first deploy
 
 ### 14. CSP: from report-only to enforcing (OWNER-ONLY decision, then a repo change)

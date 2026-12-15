@@ -81,6 +81,25 @@ The local chain uses Mailpit (the `supabase_inbucket_*` container):
 2. Serve the function with the committed dev values, not with a `.env` file: write a scratch file with `EMAIL_WORKER_SECRET`, `EMAIL_TRANSPORT=inbucket` and `SITE_URL`, then run `supabase functions serve email-worker --env-file <that file> --no-verify-jwt`. `supabase start` does not start the edge runtime in the current CLI version.
 3. Enqueue a test row as postgres (`select public.enqueue_email('league_invitation', null, 'you@example.test', '{"leagueName":"Test","role":"viewer","token":"<16+ url-safe characters>"}'::jsonb, 'local-1');`) and open http://127.0.0.1:54324 within about two minutes.
 
+### 5a. Local invitation check (S128)
+
+`mise run check-invite-flow` (`scripts/check_invite_flow.sh`) runs the whole chain against the running local stack: it serves `invite-member` and `email-worker` with a scratch env file (mode 600, under `mktemp -d`, removed on exit), creates an owner and an invitee (`s128-*@example.test`), a league, and asserts 200, 409, 403 and 401 on `invite-member`. Then it calls `email-worker` with the dev secret, reads the link from the mail in Mailpit (the token is never printed), accepts as the invitee and asserts membership and an outbox row `sent` with an empty payload. It refuses any host other than 127.0.0.1 or localhost, purges only its own test data and compares row counts before and after. It is not part of `flutter test` or CI.
+
+### 5b. Why `supabase start` does not start the edge runtime (S128 finding)
+
+Facts, observed on 2026-12-15 with Supabase CLI 3.2.0 (the version on this machine) and this repository's `supabase/config.toml` (`[edge_runtime] enabled = true`, `policy = "per_worker"`, `deno_version = 2`, `[edge_runtime.secrets]` with the dev values):
+
+- `supabase start` (with and without `--debug` and `--experimental`) prints `Stopped services: [supabase_imgproxy_gamegrid supabase_edge_runtime_gamegrid supabase_pooler_gamegrid]`. No container named `supabase_edge_runtime_*` exists afterwards (`docker ps -a`).
+- `supabase status` lists no `FUNCTIONS_URL`, so the CLI does not report a functions endpoint.
+- `supabase start --help` has `--exclude` (names of containers not to start). This repository passes no `--exclude`, and no exclusion is set in `config.toml`.
+- The list in `Stopped services` also names imgproxy and the pooler, which this config does not enable. So the list does not show that the edge runtime was planned. It is only the set of containers that are not running.
+- The CLI binary contains the code that adds a `functions` service to the start plan when `edge_runtime.enabled` is true. The config value is therefore read. Why the plan still does not start the container is NOT confirmed.
+- `supabase functions serve` runs the functions without a separate edge container: none was left after the check (checked after it stopped; not checked while it ran).
+- The local image `public.ecr.aws/supabase/edge-runtime:v1.79.1` is present, while the CLI binary pins `ghcr.io/supabase/cli/edge-runtime:v1.79.1-r0`. Whether that matters is NOT confirmed.
+- The CLI ships no docs on disk. A newer CLI (v3.6.0) is available. It was NOT tested; a CLI upgrade is a separate decision.
+
+Decision: no flag or `config.toml` setting was found that makes `supabase start` start the edge runtime in 3.2.0, so `config.toml` is unchanged (changing it would alter CI and the hosted deploy). Use `supabase functions serve` as in section 5 and `scripts/check_invite_flow.sh`. Re-test with a newer CLI before relying on `supabase start` for functions.
+
 ## 6. Rotating the secret
 
 1. Set the new value in Vault (`select vault.update_secret(id, '<new>') from vault.secrets where name = 'email_worker_secret';`).
