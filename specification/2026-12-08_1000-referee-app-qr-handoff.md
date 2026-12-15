@@ -44,9 +44,9 @@ Prove end to end, on a device or emulator against the local backend: GameGrid we
 
 ## Open questions
 
-- Q-S85-1: what does "starting" a match mean for the referee app (open an existing match record, create a local match from the ids, or both)? Needs the referee app owner's decision.
-- Q-S85-2: does the referee app read matches from this Supabase project (same schema) or keep its own storage? The answer decides whether the scan only passes ids or also fetches data.
-- Q-S85-3: where does the QR scanner live (referee `lib/`), and which package (`mobile_scanner`)? Camera permission copy and store listing changes follow.
+- Q-S85-1 (ANSWERED 2026-12-15, owner: both, depending on state: open the existing server-side match when it exists, otherwise create a local match from the ids): what does "starting" a match mean for the referee app (open an existing match record, create a local match from the ids, or both)? Needs the referee app owner's decision.
+- Q-S85-2 (ANSWERED 2026-12-15, owner: the referee app reads from this Supabase project through the contract RPCs; the scan carries the token, data comes from the server): does the referee app read matches from this Supabase project (same schema) or keep its own storage? The answer decides whether the scan only passes ids or also fetches data.
+- Q-S85-3 (ANSWERED 2026-12-15, owner: scanner in the referee app `lib/`, package `mobile_scanner`; camera permission copy and store listing changes follow in the referee repo): where does the QR scanner live (referee `lib/`), and which package (`mobile_scanner`)? Camera permission copy and store listing changes follow.
 
 ## Done when
 
