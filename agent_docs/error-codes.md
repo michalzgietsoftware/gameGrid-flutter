@@ -46,6 +46,17 @@ Not mapped in `error_mapper.dart`: the service decides these before or around th
 | RPC raises `match_not_finished` (P0001) | `Conflict(businessRuleViolation)` |
 | RPC raises `reason_required` or `reason_too_long` (SQLSTATE 22023) | `Unknown` (the client checks both first, so it is a bug report) |
 
+### Finished match guards (S124, migration `20261214190000_finished_match_guards.sql`, no Dart caller)
+
+No Dart code deletes a match, moves its teams or inserts a match with a result: the schedule goes through `generate_league_schedule` (SCHEDULED rows), and a league delete cascades. The codes reach the client only from a hand-written request, so they fall to the generic mappings.
+
+| Signal | Generic `AppError` |
+|---|---|
+| `finished_match_protected` (P0001): delete of a FINISHED match by authenticated or anon | `Conflict(businessRuleViolation)` |
+| `finished_match_teams_locked` (P0001): home or away team of a FINISHED match changed | `Conflict(businessRuleViolation)` |
+| `match_insert_not_scheduled` (P0001): insert of a match that is not SCHEDULED or carries a score or set list | `Conflict(businessRuleViolation)` |
+| `match_league_immutable` (42501): `league_id` of a match changed | `Forbidden` |
+
 ### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
 
 Mapped in the service, not in `error_mapper.dart`, because only sign-up has this meaning.

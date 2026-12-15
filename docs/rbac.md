@@ -55,6 +55,15 @@ Notes:
 - **Public data stays public.** Public leagues, their teams and matches are readable by anon, as today.
 - **Referee and team manager columns** describe the planned scope only. Their policies come with S63 and S92.
 
+## Finished matches (S124)
+
+Applies to every API role (authenticated and anon; postgres and service_role maintenance is not guarded):
+
+- A FINISHED match cannot be deleted (`finished_match_protected`), not even by the owner. Deleting a league still works: the cascade removes its matches (decision: the owner can delete the whole league, and the audit rows go with it).
+- The home and away team of a FINISHED match cannot change (`finished_match_teams_locked`). A SCHEDULED match can still swap or change teams.
+- `league_id` of a match never changes for an API role (`match_league_immutable`).
+- An API insert creates only a SCHEDULED match without scores (`match_insert_not_scheduled`). A result comes only from the result paths (S65 `submit_match_result`, S69 `correct_match_result`).
+
 ## Open points for S55/S56
 
 1. Whether `admin` may change league settings, status and visibility, or only the owner may.

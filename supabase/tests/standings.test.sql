@@ -15,11 +15,16 @@ insert into public.teams (id, league_id, name) values
   ('a1111111-1111-1111-1111-222222222222', '11111111-1111-1111-1111-111111111111', 'B'),
   ('a1111111-1111-1111-1111-333333333333', '11111111-1111-1111-1111-111111111111', 'C'),
   ('a2222222-2222-2222-2222-111111111111', '22222222-2222-2222-2222-222222222222', 'U1');
--- A beats B 3:0, C beats A 3:2, B-C still scheduled
+-- A beats B 3:0, C beats A 3:2, B-C still scheduled.
+-- S124: a client inserts matches only as SCHEDULED without scores; the two results are entered by update.
 insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at, status, home_score, away_score) values
-  ('11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-222222222222', now(), 'FINISHED', 3, 0),
-  ('11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-333333333333', 'a1111111-1111-1111-1111-111111111111', now(), 'FINISHED', 3, 2),
+  ('11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-222222222222', now(), 'SCHEDULED', null, null),
+  ('11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-333333333333', 'a1111111-1111-1111-1111-111111111111', now(), 'SCHEDULED', null, null),
   ('11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-222222222222', 'a1111111-1111-1111-1111-333333333333', now(), 'SCHEDULED', null, null);
+update public.matches set status = 'FINISHED', home_score = 3, away_score = 0
+  where home_team_id = 'a1111111-1111-1111-1111-111111111111' and away_team_id = 'a1111111-1111-1111-1111-222222222222';
+update public.matches set status = 'FINISHED', home_score = 3, away_score = 2
+  where home_team_id = 'a1111111-1111-1111-1111-333333333333' and away_team_id = 'a1111111-1111-1111-1111-111111111111';
 
 select results_eq($$ select team_id::text, matches_played::int, wins::int, losses::int, points::int, sets_won::int, sets_lost::int
   from public.league_standings where team_id = 'a1111111-1111-1111-1111-111111111111' $$,

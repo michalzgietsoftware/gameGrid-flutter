@@ -315,7 +315,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S58 | Flutter model and service for league members | `2026-12-06_1345-league-members-flutter-service.md` | Done | deps: S56, S18 |
 | S122 | League member management RPCs | `2026-12-06_1356-league-member-management-rpcs.md` | Done | deps: S56, S58; NEW 2026-12-14 (owner decision: shortened path): owner-only add by e-mail of an existing user, change role, remove, leave, list |
 | S123 | Members tab (existing users, without invitations) | `2026-12-06_1358-members-tab-without-invitations.md` | Draft | deps: S122, S58, shell and tabs; NEW 2026-12-14 |
-| S124 | Guard finished matches against delete and team changes | `2026-12-14_1130-finished-match-delete-and-team-guard.md` | Draft | deps: S69; NEW 2026-12-14 (finding of the S69 review) |
+| S124 | Guard finished matches against delete and team changes | `2026-12-14_1130-finished-match-delete-and-team-guard.md` | Done | deps: S69; NEW 2026-12-14 (finding of the S69 review) |
 | S59 | league_invitations table and policies | `2026-12-06_1350-invitations-schema.md` | Draft | deps: S56 |
 | S60 | Invite edge function and custom SMTP | `2026-12-06_1355-invite-edge-function-and-smtp.md` | Draft | deps: S59, S104; narrowed 2026-12-09: enqueues into the S104 outbox, transport moved to S104; provider in Backlog |
 | S61 | Members tab and role management UI | `2026-12-06_1400-role-management-ui.md` | Draft | deps: S123, S60, S58, S21; narrowed 2026-12-14: only the invitation parts (invite by e-mail, pending list, revoke) on top of the S123 tab |
