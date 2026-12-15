@@ -10,7 +10,7 @@
 -- Every write runs inside a transaction that is rolled back; savepoints isolate the rate-limit and atomic cases.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(44);
+select plan(45);
 
 -- Calls the function as the test role (postgres, which owns it) and returns 'result:invitation_id' rows, joined.
 create function pg_temp.call(p_league uuid, p_inviter uuid, p_email text, p_role text, p_token text)
@@ -261,6 +261,10 @@ select is((select count(*)::int from public.email_outbox where to_email = 'cli-j
   'one outbox row for the joiner invitation');
 select is((select count(*)::int from public.email_outbox where to_email = 'cli-limited@test.io'), 0,
   'the rate-limited address has no outbox row');
+
+-- 44: S126, a league name with a newline cannot exist, so the invitation e-mail never carries one
+select throws_ok($$ update public.leagues set name = 'CLI' || chr(10) || 'L' where id = '11111111-1111-1111-1111-111111111111' $$,
+  '23514', null, 'a league name with a newline is refused (S126), so the invitation payload never carries one');
 
 -- the rollback at the end leaves no state behind
 select * from finish();

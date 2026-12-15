@@ -235,6 +235,47 @@ void main() {
       );
     });
 
+    testWidgets(
+      'a tab in the name shows the control character message (S126)',
+      (tester) async {
+        _setView(tester, 1000);
+        final fake = FakeLeagueService();
+        await _pumpHost(tester, leagues: fake, opened: _Opened());
+        await _openForm(tester);
+
+        await _fill(tester, name: 'Summer\tLeague');
+        await _submit(tester);
+
+        expect(
+          find.text('League Name cannot contain control characters'),
+          findsOneWidget,
+        );
+        expect(fake.recorder.countOf('create'), 0);
+      },
+    );
+
+    testWidgets('a pasted line break never reaches the validator (S126)', (
+      tester,
+    ) async {
+      _setView(tester, 1000);
+      final fake = FakeLeagueService();
+      await _pumpHost(tester, leagues: fake, opened: _Opened());
+      await _openForm(tester);
+
+      // The single-line field drops line breaks before the app sees them, so the
+      // request carries no control character and no error is shown.
+      await _fill(tester, name: 'Summer\nLeague');
+      await _submit(tester);
+
+      expect(
+        find.text('League Name cannot contain control characters'),
+        findsNothing,
+      );
+      expect(fake.recorder.countOf('create'), 1);
+      final input = fake.recorder.calls.single.args.single as CreateLeagueInput;
+      expect(input.name.contains('\n'), isFalse);
+    });
+
     testWidgets('Enter in the season field submits', (tester) async {
       _setView(tester, 1000);
       final fake = FakeLeagueService();
