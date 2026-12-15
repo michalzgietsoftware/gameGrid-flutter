@@ -19,3 +19,7 @@ Decision 0010 said VolleyRef would use ONLY Supabase Auth and drop Firebase Auth
 - S76 (Supabase Auth configuration for the referee clients) is still needed: the referee signs in to Supabase.
 - 0010's "Firebase Auth dropped for users" no longer holds. Its statement that premium is keyed by Play purchase token stays a fact to check in S130.
 - S66 (Approved) keeps its contract content; its identity line is amended by this record.
+
+## Finding of the referee repository review (2026-12-15)
+
+The premise "subscriptions are handled in Firebase" is only partly true: premium is keyed by the Google Play purchase token and re-verified by a Cloud Function; the Firebase uid carries neither the subscription nor its expiry (it owns live shares and the free share quota only). The link therefore does not protect the subscription, and a full switch to Supabase Auth would not break it either. The owner still decided on the link (2026-12-15); revisit if the live share and quota features move to Supabase.
