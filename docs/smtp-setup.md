@@ -63,6 +63,16 @@ A `dead` row has `last_error` with a short code (`smtp_rcpt_rejected`, `smtp_aut
 
 Delivery is at least once. If the worker crashes after the SMTP send but before `complete_email`, the row stays `sending` and is reclaimed after 10 minutes, so the same mail can be sent twice. The idempotency key prevents duplicate rows, not a duplicate send after a crash.
 
+## 4a. Payload retention (S125)
+
+The payload of an outbox row holds data for the mail (for an invitation, the raw invitation token), so it does not stay longer than the retention period:
+
+- The cron job `email-outbox-payload-purge` runs daily at 00:35 UTC and calls `purge_email_outbox_payloads()`.
+- The retention period is 30 days, counted from `created_at`. It is the default of the function argument (`p_older_than interval default '30 days'`), defined once in `supabase/migrations/20261215130000_email_outbox_retention.sql`.
+- Rows older than that lose their payload. A `pending` or `failed` row also becomes `dead` with `last_error = 'retention_expired'`, so the worker never sends it. Status, recipient and attempt history stay.
+- To change the period, add a new migration that replaces the function with another default (never edit the applied one), or call it by hand as postgres for a one-off run: `select public.purge_email_outbox_payloads(interval '14 days');`. Check the job with `select jobname, schedule from cron.job where jobname = 'email-outbox-payload-purge';`.
+- The function is not callable by any API role (no PUBLIC, anon, authenticated or service_role execute); run it in the SQL editor as postgres.
+
 ## 5. Local development (no account needed)
 
 The local chain uses Mailpit (the `supabase_inbucket_*` container):
