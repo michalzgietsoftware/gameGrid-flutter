@@ -103,6 +103,12 @@ class LeagueRules {
   bool canCorrectResultAsRole(League league, LeagueRole? role) =>
       role == LeagueRole.owner && canEnterResults(league);
 
+  /// Owner and admin see the Members tab and the member list (S123). A viewer and a non-member do not.
+  bool canViewMembersAsRole(LeagueRole? role) => _canEditAsRole(role);
+
+  /// Owner only: members are added, re-roled and removed (S123, `add_league_member_by_email` and the rest).
+  bool canManageMembersAsRole(LeagueRole? role) => role == LeagueRole.owner;
+
   /// Owner and admin may change league content; a viewer and a non-member have no mutation controls.
   static bool _canEditAsRole(LeagueRole? role) =>
       role == LeagueRole.owner || role == LeagueRole.admin;

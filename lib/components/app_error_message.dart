@@ -38,8 +38,9 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.matchAlreadyStarted => l10n.conflictMatchAlreadyStarted,
     ConflictKind.matchNotStarted => l10n.conflictMatchNotStarted,
     ConflictKind.matchFinished => l10n.conflictMatchFinished,
-    // S122 kinds use the generic texts until S123 adds the member-management messages.
-    ConflictKind.userNotFound => l10n.errorNotFound,
+    ConflictKind.userNotFound => l10n.memberUserNotFound,
+    ConflictKind.alreadyMember => l10n.memberAlreadyMember,
+    ConflictKind.rateLimited => l10n.memberRateLimited,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||
@@ -47,8 +48,6 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.claimRateLimited ||
     ConflictKind.matchAlreadyHasReferee ||
     ConflictKind.statsWindowClosed ||
-    ConflictKind.alreadyMember ||
-    ConflictKind.ownerRowLocked ||
-    ConflictKind.rateLimited => l10n.errorConflict,
+    ConflictKind.ownerRowLocked => l10n.errorConflict,
   };
 }

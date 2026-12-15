@@ -940,4 +940,52 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get leagueQrCaption => 'Śledź ligę';
+
+  @override
+  String get membersTab => 'Członkowie';
+
+  @override
+  String get membersAdd => 'Dodaj członka';
+
+  @override
+  String get membersAddEmail => 'E-mail istniejącego konta';
+
+  @override
+  String get membersAddRole => 'Rola';
+
+  @override
+  String get membersRemove => 'Usuń';
+
+  @override
+  String get membersRemoveConfirm => 'Usunąć tę osobę z ligi?';
+
+  @override
+  String get membersLeave => 'Opuść ligę';
+
+  @override
+  String get membersEmpty => 'Na razie tylko Ty.';
+
+  @override
+  String get membersUnnamed => 'Członek bez nazwy';
+
+  @override
+  String get membersRowActions => 'Działania członka';
+
+  @override
+  String get memberUserNotFound => 'Nie ma konta z tym adresem.';
+
+  @override
+  String get memberAlreadyMember => 'Ta osoba już jest członkiem.';
+
+  @override
+  String get memberRateLimited => 'Zbyt wiele prób. Spróbuj później.';
+
+  @override
+  String get roleOwner => 'Właściciel';
+
+  @override
+  String get roleAdmin => 'Administrator';
+
+  @override
+  String get roleViewer => 'Obserwator';
 }

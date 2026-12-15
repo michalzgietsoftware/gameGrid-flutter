@@ -81,6 +81,18 @@ void main() {
           (l) => l.conflictResultAlreadySubmitted,
           (l) => l.conflictResultAlreadySubmitted,
         ),
+        ConflictKind.userNotFound: (
+          (l) => l.memberUserNotFound,
+          (l) => l.memberUserNotFound,
+        ),
+        ConflictKind.alreadyMember: (
+          (l) => l.memberAlreadyMember,
+          (l) => l.memberAlreadyMember,
+        ),
+        ConflictKind.rateLimited: (
+          (l) => l.memberRateLimited,
+          (l) => l.memberRateLimited,
+        ),
       };
 
   for (final entry in lifecycleCases.entries) {

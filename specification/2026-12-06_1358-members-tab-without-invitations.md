@@ -1,6 +1,6 @@
 # S123 Members tab (existing users, without invitations)
 
-**Status:** Draft | **Release:** v0.8.0 RBAC & invitations | **ID:** S123
+**Status:** Done | **Release:** v0.8.0 RBAC & invitations | **ID:** S123
 
 **Depends on:** `2026-12-06_1356-league-member-management-rpcs.md`, `2026-12-06_1345-league-members-flutter-service.md`, `2026-12-06_1040-league-detail-shell-and-tabs.md`
 
@@ -85,3 +85,17 @@ None.
 ## Done when
 
 The standard checklist; the owner adds a person by e-mail in the local app and checks both roles.
+
+## Backtrack
+
+1. **Role source.** `getMine` filters `user_id = me`, so the league page only ever loads the owner's league, and `League.myRole` is null from it (no embed). The page takes the role as `league.myRole ?? owner` instead of a members load. An admin cannot open the page yet, so the admin branch is wired but not reachable today. Revisit with S61 or when `getMine` is widened.
+2. **Tab count.** The league page's `TabController` is rebuilt when the count changes (4 with Members, 3 without). `?tab=members` for a tab the league does not show falls back to Teams.
+3. **Leave league.** `MembersController.leave()` and the `membersLeave` key exist, but no button is placed. A non-owner member cannot reach the league page (item 1) and `ListMine` carries no role, so the dashboard card cannot show it. Placement waits for a reachable member route.
+4. **Extra l10n keys.** `membersUnnamed` (name fallback) and `membersRowActions` (menu tooltip) were added beyond the spec's table.
+5. **`ownerRowLocked` text.** Kept on the generic `errorConflict`; no key was named by the spec for it. `userNotFound`, `alreadyMember` and `rateLimited` use the spec's `member*` keys.
+6. **Role menu.** Row menu items are the two grantable roles and Remove (the spec names no menu labels); the current role is disabled.
+7. **Controller API.** `MembersController` takes the caller role in its constructor (as the spec says) and exposes `callerRole`, `isAdding`, `isBusy(userId)` and `refreshError` in addition to the spec's members, loading, error, add, changeRole, remove and leave.
+8. **Test files.** The dialog cases (default admin, viewer, invalid and empty address, unknown address, already a member, rate limited, pending lock, Cancel) are in `test/pages/league/add_member_dialog_test.dart`, as the spec lists. `members_tab_test.dart` keeps the view cases, the semantics check and the 320 dp / text scale 2 check (EN and PL, light and dark).
+9. **Row semantics.** The row's `Semantics` node uses `explicitChildNodes: true`. Without it the children's text (name, e-mail) merged into the row label, so the label was not "Name, Role". The menu button keeps its own node and tooltip.
+10. **Overflow sweep.** The two league tab cases seed the members fixture (owner with long name and e-mail, admin, viewer) through the new `leagueMembers` parameter of `testAppDependencies`, so the Members tab rows are laid out at 320 dp and scale 2. The sweep only checks for the `Add member` text; the row checks are in `members_tab_test.dart`.
+11. **File size.** `lib/pages/league/league_detail_page.dart` is 438 lines, over the 400 soft limit and under the CI warning (500). `_tabsFor` and `_membersFor` read and replace page state (`_tabs`, `_shownTab`, `_members`), so moving them into a helper is not a cheap change. Left as is; revisit with the S61 tab work.

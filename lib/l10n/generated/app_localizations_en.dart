@@ -936,4 +936,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leagueQrCaption => 'Follow the league';
+
+  @override
+  String get membersTab => 'Members';
+
+  @override
+  String get membersAdd => 'Add member';
+
+  @override
+  String get membersAddEmail => 'E-mail of an existing account';
+
+  @override
+  String get membersAddRole => 'Role';
+
+  @override
+  String get membersRemove => 'Remove';
+
+  @override
+  String get membersRemoveConfirm => 'Remove this person from the league?';
+
+  @override
+  String get membersLeave => 'Leave league';
+
+  @override
+  String get membersEmpty => 'Only you so far.';
+
+  @override
+  String get membersUnnamed => 'Unnamed member';
+
+  @override
+  String get membersRowActions => 'Member actions';
+
+  @override
+  String get memberUserNotFound => 'No account with this address.';
+
+  @override
+  String get memberAlreadyMember => 'This person is already a member.';
+
+  @override
+  String get memberRateLimited => 'Too many attempts. Try again later.';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleViewer => 'Viewer';
 }

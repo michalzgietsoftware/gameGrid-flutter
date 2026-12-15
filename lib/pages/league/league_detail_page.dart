@@ -16,6 +16,7 @@ import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../controllers/league_revision.dart';
 import '../../controllers/league_visibility_controller.dart';
+import '../../controllers/members_controller.dart';
 import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
 import '../../controllers/standings_controller.dart';
@@ -32,13 +33,17 @@ import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
 import 'league_share_section.dart';
+import 'members_tab.dart';
 import 'schedule_tab.dart';
 import 'standings_tab.dart';
 import 'team_dialog.dart';
 import 'teams_tab.dart';
 
-/// Number of tabs: Teams, Schedule, Standings, in [LeagueTab] order.
+/// Number of tabs without the Members tab: Teams, Schedule, Standings, in [LeagueTab] order.
 const int _tabCount = 3;
+
+/// Number of tabs with the Members tab (S123, owner and admin): the Members tab is the last one.
+const int _tabCountWithMembers = 4;
 
 /// Index of the Standings tab in [LeagueTab] order.
 const int _standingsIndex = 2;
@@ -72,14 +77,16 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late StandingsController _standings;
   late LeagueRevision _revision;
   late LeagueVisibilityController _visibility;
-  late final TabController _tabs;
+  MembersController? _members;
+  // Created with the Members tab slot; [_tabsFor] replaces it when the league has no Members tab.
+  late TabController _tabs;
   late int _shownTab;
 
   @override
   void initState() {
     super.initState();
     _tabs = TabController(
-      length: _tabCount,
+      length: _tabCountWithMembers,
       vsync: this,
       initialIndex: widget.tab.index,
     )..addListener(_onTabChanged);
@@ -111,6 +118,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       _scheduleList.dispose();
       _standings.dispose();
       _revision.dispose();
+      _members?.dispose();
+      _members = null;
       _controller = _createController();
       _teams = _createTeams();
       _schedule = ScheduleController(Dependencies.of(context).schedule);
@@ -120,8 +129,36 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       // The new controller loads on mount; the tab entry check starts from the current tab.
       _shownTab = widget.tab.index;
     }
-    // URL changed (back or forward, or a link): move the tab bar to match. A tap already did.
-    if (widget.tab.index != _tabs.index) _tabs.animateTo(widget.tab.index);
+    // URL changed (back or forward, or a link): move the tab bar to match. A tap already did. A tab
+    // the league does not show (Members for a viewer) is left where it is.
+    final target = widget.tab.index;
+    if (target < _tabs.length && target != _tabs.index) _tabs.animateTo(target);
+  }
+
+  /// The tab controller for [count] tabs (S123). The count is 4 with the Members tab and 3 without, so
+  /// the controller is replaced when the count differs. The selected tab is kept when it still exists,
+  /// otherwise Teams is selected.
+  TabController _tabsFor(int count) {
+    if (_tabs.length == count) return _tabs;
+    final index = _tabs.index < count ? _tabs.index : LeagueTab.teams.index;
+    _tabs.removeListener(_onTabChanged);
+    _tabs.dispose();
+    _tabs = TabController(length: count, vsync: this, initialIndex: index)
+      ..addListener(_onTabChanged);
+    _shownTab = index;
+    return _tabs;
+  }
+
+  /// The Members tab state (S123), created once per league. The role is the league's `myRole`; `getMine`
+  /// only returns the owner's league, so the owner is the default. Null without the membership service.
+  MembersController? _membersFor(LeagueRole role) {
+    final service = Dependencies.of(context).leagueMembers;
+    if (service == null) return null;
+    return _members ??= MembersController(
+      service,
+      widget.leagueId,
+      callerRole: role,
+    )..load();
   }
 
   LeagueDetailController _createController() => LeagueDetailController(
@@ -255,6 +292,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   void dispose() {
     _visibility.dispose();
     _revision.dispose();
+    _members?.dispose();
     _tabs.dispose();
     _teams.dispose();
     _schedule.dispose();
@@ -292,6 +330,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     final l10n = AppLocalizations.of(context);
     final deps = Dependencies.of(context);
     final lifecycle = deps.flags.lifecycle;
+    final rules = LeagueRules(deps.flags);
+    // The Members tab (S123) is built for the owner and admins only (LeagueRules.canViewMembersAsRole).
+    final role = league.myRole ?? LeagueRole.owner;
+    final members = rules.canViewMembersAsRole(role) ? _membersFor(role) : null;
+    final showMembers = members != null;
+    final tabs = _tabsFor(showMembers ? _tabCountWithMembers : _tabCount);
     // The header scrolls away and the tab bar stays pinned (S51): at a large text scale on a
     // phone the header and the tab bar alone used to fill the screen, leaving the tabs no height.
     return NestedScrollView(
@@ -312,11 +356,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             pinned: true,
             delegate: PinnedTabBarDelegate(
               TabBar(
-                controller: _tabs,
+                controller: tabs,
                 tabs: [
                   Tab(text: l10n.leagueTabTeams),
                   Tab(text: l10n.leagueTabSchedule),
                   Tab(text: l10n.leagueTabStandings),
+                  if (showMembers) Tab(text: l10n.membersTab),
                 ],
               ),
             ),
@@ -324,7 +369,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
         ),
       ],
       body: TabBarView(
-        controller: _tabs,
+        controller: tabs,
         children: [
           TeamsTab(
             controller: _teams,
@@ -348,6 +393,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             onResultSaved: _revision.bump,
           ),
           StandingsTab(controller: _standings),
+          if (members != null) MembersTab(controller: members, rules: rules),
         ],
       ),
     );

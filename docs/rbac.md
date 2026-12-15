@@ -43,6 +43,8 @@ Legend: **Y** allowed, **N** denied, **own** only for rows the user owns or is a
 | Members | change role (admin or viewer, `change_league_member_role`) / remove (`remove_league_member`) | N | N | N | Y | N | N |
 | Members | leave (`leave_league`, any member except the owner) | N | Y | Y | N (owner cannot leave) | N | N |
 | Members | change owner | N | N | N | N (ownership transfer not in v0.8.0, proposed) | N | N |
+
+S123 UI: the league page's Members tab is shown to the owner and admins (`LeagueRules.canViewMembersAsRole`); the add, role and remove controls only to the owner (`canManageMembersAsRole`). The RPCs decide; the UI only mirrors the table. A non-owner member's "Leave" action is not placed yet (no member can reach the league page today; see the S123 Backtrack).
 | Invitations | create | N | N | Y (proposed: viewer and admin only) | Y | N | N |
 | Invitations | accept (own invitation) | N | Y | Y | Y | Y | Y |
 | Referee links | create referee invite (QR) | N | N | Y (proposed) | Y | N | N |

@@ -56,7 +56,7 @@ class AppDependencies {
 
   /// Membership of leagues: members, roles, leave (see `LeagueMemberService`, S58). Optional so the
   /// existing test constructions keep compiling; `bootstrapApp` always passes the Supabase one and the
-  /// test helper passes a fake. No screen reads it yet (S61).
+  /// test helper passes a fake. The league page's Members tab reads it (S123).
   final LeagueMemberService? leagueMembers;
 
   /// Team data for a league (see `TeamService`, S25).
