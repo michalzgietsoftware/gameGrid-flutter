@@ -1,6 +1,6 @@
 # RBAC: league roles and permission matrix (DRAFT)
 
-**Status: DRAFT.** Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). S56 shipped: RLS decides by `league_members` through the helpers. Admin may edit league settings, status and visibility, teams (while PLANNED), schedule and results; only the owner archives or deletes a league. Member management is not built yet (S58, S60).
+**Status: DRAFT.** Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). S56 shipped: RLS decides by `league_members` through the helpers. Admin may edit league settings, status and visibility, teams (while PLANNED), schedule and results; only the owner archives or deletes a league. Member management (S122): the owner adds a confirmed user by e-mail as admin or viewer, changes admin and viewer roles and removes members; a non-owner member leaves; the admin lists the members (names, no e-mail addresses). Invitations of people without an account are not built (S59, S60, S62).
 
 Sources: `specification/2026-12-06_1325-league-members-schema.md` (S54), `docs/decisions/0008-roles.md`, `agent_docs/supabase-rls-rbac.md`.
 
@@ -38,8 +38,10 @@ Legend: **Y** allowed, **N** denied, **own** only for rows the user owns or is a
 | Results | correct a FINISHED result, with a reason (S69, `correct_match_result`) | N | N | N | Y | N | N |
 | Results | read result log (`match_result_log`) | N | N | Y (proposed) | Y | N | N |
 | Members | read own membership rows | N | Y | Y | Y | Y | Y |
-| Members | read all members of a league | N | N | Y (proposed) | Y | N | N |
-| Members | add / change role / remove | N | N | N (proposed: owner only) | Y | N | N |
+| Members | read all members of a league (`list_league_members`: name for all, e-mail for the owner only) | N | N | Y | Y | N | N |
+| Members | add an existing user by e-mail (admin or viewer, `add_league_member_by_email`, 20 attempts per owner per hour, failing lookups included) | N | N | N | Y | N | N |
+| Members | change role (admin or viewer, `change_league_member_role`) / remove (`remove_league_member`) | N | N | N | Y | N | N |
+| Members | leave (`leave_league`, any member except the owner) | N | Y | Y | N (owner cannot leave) | N | N |
 | Members | change owner | N | N | N | N (ownership transfer not in v0.8.0, proposed) | N | N |
 | Invitations | create | N | N | Y (proposed: viewer and admin only) | Y | N | N |
 | Invitations | accept (own invitation) | N | Y | Y | Y | Y | Y |

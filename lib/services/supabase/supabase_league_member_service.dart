@@ -7,12 +7,12 @@ import '../error_mapper.dart';
 import '../league_member_service.dart';
 import '../supabase_provider.dart';
 
-/// [LeagueMemberService] on top of PostgREST (`from('league_members')`).
+/// [LeagueMemberService] on top of the S122 RPCs (`rpc()`). League_members has no write policy or grant
+/// (S56, S122), so every change goes through a security definer function that checks the caller.
 ///
-/// The caller id comes from [currentUserId]; with no user every method returns Unauthenticated without
-/// a query. Every write is scoped by league id and user id. A write the database refuses (no grant,
-/// 42501, or an RLS rejection) maps to Forbidden through `mapError`; a write that touches no row is
-/// NotFound. The client is read on every call.
+/// The caller id comes from [currentUserId]; with no user every method returns Unauthenticated without a
+/// request. Refusals come back as errors and map through `mapLeagueMemberRpcError` (42501 Forbidden, the
+/// named messages to their kinds). A malformed id (22P02) is NotFound. The client is read on every call.
 class SupabaseLeagueMemberService implements LeagueMemberService {
   SupabaseLeagueMemberService({
     required this.provider,
@@ -24,7 +24,11 @@ class SupabaseLeagueMemberService implements LeagueMemberService {
   /// The signed-in user's id, or null when there is no session (typically `AuthService.currentUser`).
   final String? Function() currentUserId;
 
-  static const String _table = 'league_members';
+  static const String _listRpc = 'list_league_members';
+  static const String _addRpc = 'add_league_member_by_email';
+  static const String _changeRoleRpc = 'change_league_member_role';
+  static const String _removeRpc = 'remove_league_member';
+  static const String _leaveRpc = 'leave_league';
 
   /// Postgres `invalid_text_representation`: the id is not a uuid. Such an id cannot name a row, so
   /// id-based methods report it as NotFound (S21), like an unknown id.
@@ -35,15 +39,54 @@ class SupabaseLeagueMemberService implements LeagueMemberService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
-      final rows = await provider.client
-          .from(_table)
-          .select('user_id,role')
-          .eq('league_id', leagueId)
-          .order('created_at', ascending: true);
+      final data = await provider.client.rpc(
+        _listRpc,
+        params: {'p_league_id': leagueId},
+      );
+      final rows = (data as List).cast<Map<String, dynamic>>();
       return Ok(rows.map(LeagueMember.fromJson).toList());
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(provider.report(mapError(e, st)));
+      return Err(provider.report(mapLeagueMemberRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<void>> addByEmail(
+    String leagueId,
+    String email,
+    LeagueRole role,
+  ) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final data = await provider.client.rpc(
+        _addRpc,
+        params: {
+          'p_league_id': leagueId,
+          'p_email': email,
+          'p_role': role.toJson(),
+        },
+      );
+      // The RPC returns one row (result, user_id). Probe outcomes are results, not errors, so that the
+      // attempt is counted by the rate limit (S122 Backtrack).
+      final rows = (data as List).cast<Map<String, dynamic>>();
+      final result = rows.isEmpty ? null : rows.first['result'];
+      switch (result) {
+        case 'added':
+          return const Ok<void>(null);
+        case 'user_not_found':
+          return const Err(Conflict(ConflictKind.userNotFound));
+        case 'already_member':
+          return const Err(Conflict(ConflictKind.alreadyMember));
+        default:
+          return Err(
+            provider.report(Unknown(FormatException('add result: $result'))),
+          );
+      }
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapLeagueMemberRpcError(e, st)));
     }
   }
 
@@ -56,16 +99,18 @@ class SupabaseLeagueMemberService implements LeagueMemberService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
-      final rows = await provider.client
-          .from(_table)
-          .update({'role': role.toJson()})
-          .eq('league_id', leagueId)
-          .eq('user_id', userId)
-          .select('user_id');
-      return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
+      await provider.client.rpc(
+        _changeRoleRpc,
+        params: {
+          'p_league_id': leagueId,
+          'p_user_id': userId,
+          'p_role': role.toJson(),
+        },
+      );
+      return const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(provider.report(mapError(e, st)));
+      return Err(provider.report(mapLeagueMemberRpcError(e, st)));
     }
   }
 
@@ -74,16 +119,14 @@ class SupabaseLeagueMemberService implements LeagueMemberService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
-      final rows = await provider.client
-          .from(_table)
-          .delete()
-          .eq('league_id', leagueId)
-          .eq('user_id', userId)
-          .select('user_id');
-      return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
+      await provider.client.rpc(
+        _removeRpc,
+        params: {'p_league_id': leagueId, 'p_user_id': userId},
+      );
+      return const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(provider.report(mapError(e, st)));
+      return Err(provider.report(mapLeagueMemberRpcError(e, st)));
     }
   }
 
@@ -92,16 +135,11 @@ class SupabaseLeagueMemberService implements LeagueMemberService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
-      final rows = await provider.client
-          .from(_table)
-          .delete()
-          .eq('league_id', leagueId)
-          .eq('user_id', me)
-          .select('user_id');
-      return rows.isEmpty ? const Err(NotFound()) : const Ok<void>(null);
+      await provider.client.rpc(_leaveRpc, params: {'p_league_id': leagueId});
+      return const Ok<void>(null);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
-      return Err(provider.report(mapError(e, st)));
+      return Err(provider.report(mapLeagueMemberRpcError(e, st)));
     }
   }
 }

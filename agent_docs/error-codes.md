@@ -93,6 +93,26 @@ Mapped by `mapRefereeRpcError` in `lib/services/error_mapper.dart` (S86 A2): the
 
 All kinds above are in `lib/domain/app_error.dart`. Mapping is covered by `test/services/supabase_match_live_service_test.dart`.
 
+### League member RPCs (S122, migration `20261214180000_league_member_rpcs.sql`)
+
+The five RPCs share the codes 42501 and P0001, so `mapLeagueMemberRpcError` (`lib/services/error_mapper.dart`) reads the message first and falls back to `mapError`.
+
+| Code, message | Meaning | AppError |
+|---|---|---|
+| `42501`, `not_league_owner` | add, change or remove by a non-owner | `Forbidden` |
+| `42501`, `not_league_admin` | list by a viewer, stranger or anon | `Forbidden` |
+| `42501`, `not_league_member` | leave by a non-member | `Forbidden` |
+| `42501`, `owner_cannot_leave` | the owner leaves | `Forbidden` |
+| `42501`, `role_not_grantable` | a role other than admin or viewer is granted | `Forbidden` |
+| `42501`, `owner_row_locked` | change or remove of the owner row | `Conflict(ownerRowLocked)` |
+| `42501`, `rate_limited` | 21st add by one owner in an hour (20 per hour) | `Conflict(rateLimited)` |
+| result `user_not_found` (a returned row, not an error) | blank, unknown, unconfirmed, banned, deleted or ambiguous e-mail on add | `Conflict(userNotFound)` (`addByEmail` maps the result) |
+| `P0002`, `member_not_found` | change or remove of a user who is not a member | `NotFound` |
+| result `already_member` (a returned row, not an error) | add of a current member | `Conflict(alreadyMember)` (`addByEmail` maps the result) |
+| result `added` (user_id set) | add succeeded | `Ok` |
+
+The `userNotFound`, `alreadyMember`, `ownerRowLocked` and `rateLimited` kinds show the generic texts until S123 adds its own. `add_league_member_by_email` returns `user_not_found` and `already_member` as results, not errors, so the attempt's count row commits and every attempt past the owner and role checks counts toward the rate limit (see the S122 Backtrack).
+
 ## Transport
 
 | Exception | `AppError` |
