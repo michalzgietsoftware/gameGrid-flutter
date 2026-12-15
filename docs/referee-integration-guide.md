@@ -7,7 +7,7 @@ The product shown to users is now called **SMYLE-volley** (decision 0018). The r
 
 ## 1. How the two apps fit together
 
-- ONE Supabase project and ONE set of Auth users. The referee app signs in with the same account system as the web app.
+- ONE Supabase project. The referee app signs in to Supabase with a real account (the same account system as the web app) and uses that session for every RPC. See section 1.1 for how this fits the app's Firebase identity.
 - The referee app talks to Supabase directly, with the publishable (anon) key and the user's JWT. No Edge Function, no service-role key, no server code of ours in between. The referee app must never contain a service-role key.
 - The web app is the owner's tool: it creates the leagues, matches and the referee QR code. The referee app is the match tool: it claims one match, scores it live and submits the result.
 - The server is the source of truth for the league, the teams and the result. The referee app owns only the scoring session while a match is live.
@@ -22,6 +22,14 @@ public match page  <---------   match_live (rev)  <---------   push_match_live (
                                 submit_match_result  <------   final sets
 league standings   <---------   match FINISHED
 ```
+
+### 1.1 Accounts and identity (decision 0019, S130)
+
+- VolleyRef keeps its **Firebase** identity, because the subscriptions are handled there. Decision 0010 (drop Firebase Auth) is amended by [0019](decisions/0019-referee-firebase-supabase-identity-link.md).
+- Every GameGrid RPC and policy relies on `auth.uid()` being the uuid of a Supabase account, so the referee also needs a **Supabase session** (e-mail account, same as the web app). Firebase tokens are NOT accepted by the GameGrid API. An anonymous Firebase user cannot be assigned to a match.
+- The two identities are **linked on the server** (S130): after signing in to Supabase, the app calls the Edge Function `link-firebase-identity` with the Supabase token and the Firebase ID token; the server verifies both and stores the pair (`external_identities`). The call is idempotent; a Firebase identity or an account that is already linked to another one gets 409; unlinking is a call for the user's own row.
+- The app keeps both sessions side by side: Firebase for the subscription, Supabase for the league, the claim and the live match. Never send the Firebase token to the RPCs and never the Supabase token to Firebase.
+- Status: S130 is a Draft spec in v0.10.0; until it ships the referee app can sign in to Supabase and use the RPCs without the link. The subscription state is not read by GameGrid.
 
 ## 2. Decisions that shape the referee app (owner, 2026-12-15)
 
@@ -56,7 +64,7 @@ league standings   <---------   match FINISHED
 - [ ] QR scan screen with `mobile_scanner`; camera permission copy (EN and PL); store listing text updated.
 - [ ] Link parser for the QR URL, the App Link / Universal Link and the `volleyref://` form; shared test vectors green.
 - [ ] Android intent filter with `autoVerify` for `/referee/<uuid>`; iOS associated domains; the hosted association files (`web/.well-known/`) still have TODO values (owner step in `hitl-todo.md`).
-- [ ] Sign-in with the shared Auth, resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
+- [ ] Sign-in to Supabase next to the existing Firebase identity, then the S130 link call (section 1.1); resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
 - [ ] Claim, start, push, submit and the stats flag as in section 3; every error text of contract section 7 handled.
 - [ ] `rev` handling and an offline queue; restart recovery: if `start_match` says `match_already_started`, read the live row and continue with a higher `rev`.
 - [ ] Reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `ENV_NAME` from the dart-defines (S86 phase B); no service-role key anywhere.
@@ -74,6 +82,7 @@ league standings   <---------   match FINISHED
 ## 7. Open points
 
 - **Local match without a server match (Q-S85-1, second half).** The v2 QR has only the match id and the claim token (the v1 JSON with team ids is gone, decision 0015). If the server has no such match, the app has no team names or league to build a local match from. Needs an owner decision: (a) the referee app offers a manual local match (names typed by the referee, never uploaded), or (b) this case shows "match not found" and no local match is created. Until decided, implement (b).
+- **Subscription and identity.** What the link carries later (the subscription state is not read by GameGrid today) and whether a claim should require the link are open in S130; default: not required.
 - **Production values.** The App Link association files and the final site domain are TODO (Q-S86-12, `hitl-todo.md`); the real link and the store listing are checked after the first deploy.
 - **Live row transport.** Polling every 10 seconds is the contract today. A realtime channel would be a new spec on both sides.
 - **Name in the referee app.** The web app now shows SMYLE-volley; whether VolleyRef's own texts mention the league app by name is for the referee repository to decide.
