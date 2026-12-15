@@ -44,6 +44,18 @@ abstract class Routes {
   static String matchPath(String matchId) =>
       '/matches/${Uri.encodeComponent(matchId)}';
 
+  /// Route pattern with the `:token` path parameter: the league invitation link (S62, the e-mail of
+  /// S60 carries `SITE_URL/invitations/<token>`). The token is a secret: it is never logged.
+  static const String invitation = '/invitations/:token';
+
+  /// The invitation page without a token (S62): where a finished attempt replaces the link, so the
+  /// token leaves the address bar. Shows the result handed over with the navigation.
+  static const String invitations = '/invitations';
+
+  /// The invitation page location for [token] (fills [invitation]).
+  static String invitationPath(String token) =>
+      '/invitations/${Uri.encodeComponent(token)}';
+
   /// Route pattern with the `:leagueId` path parameter of the public league page (S45).
   static const String publicLeague = '/public/leagues/:leagueId';
 
@@ -68,6 +80,12 @@ abstract class Routes {
 
   /// Query parameter that carries the requested in-app path through login and splash (S11, S12).
   static const String redirectQuery = 'redirect';
+
+  /// [path] with the `?redirect=` query of [redirect] when it is not null (S62). The caller passes a
+  /// value that already went through `safeRedirectPath`.
+  static String withRedirect(String path, String? redirect) => redirect == null
+      ? path
+      : Uri(path: path, queryParameters: {redirectQuery: redirect}).toString();
 
   /// Query parameter that carries a failure text to the login page (`?error=`, S12).
   static const String errorQuery = 'error';

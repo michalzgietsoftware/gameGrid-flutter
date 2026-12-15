@@ -17,6 +17,7 @@ import 'package:game_grid/router/app_router.dart';
 import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_file_download_service.dart';
+import '../fakes/fake_invitation_accept_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_team_service.dart';
@@ -59,6 +60,7 @@ AppDependencies _deps({
     matchLive: FakeMatchLiveService(),
     matches: FakeMatchService(),
     fileDownload: FakeFileDownloadService(),
+    invitations: FakeInvitationAcceptService(),
   );
 }
 

@@ -22,6 +22,7 @@ import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 import '../../fakes/fake_file_download_service.dart';
+import '../../fakes/fake_invitation_accept_service.dart';
 
 /// [FakeAuthService] that holds the password change open until [gate] completes.
 class _GatedAuth extends FakeAuthService {
@@ -203,6 +204,7 @@ void main() {
       matchLive: FakeMatchLiveService(),
       matches: FakeMatchService(),
       fileDownload: FakeFileDownloadService(),
+      invitations: FakeInvitationAcceptService(),
     );
     auth = gated;
     await pump(tester);

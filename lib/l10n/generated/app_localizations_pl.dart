@@ -993,4 +993,34 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get roleViewer => 'Obserwator';
+
+  @override
+  String get invitationTitle => 'Zaproszenie do ligi';
+
+  @override
+  String get invitationAccepting => 'Dołączamy do ligi w SMYLE-volley...';
+
+  @override
+  String get invitationInvalid => 'Ten link z zaproszeniem jest nieprawidłowy.';
+
+  @override
+  String get invitationRevoked => 'Zaproszenie zostało anulowane przez ligę.';
+
+  @override
+  String get invitationAlreadyAccepted =>
+      'To zaproszenie zostało już wykorzystane.';
+
+  @override
+  String get invitationExpired => 'Zaproszenie wygasło. Poproś ligę o nowe.';
+
+  @override
+  String get invitationEmailMismatch =>
+      'Zaproszenie wysłano na inny adres e-mail. Wyloguj się i zaloguj adresem, na który przyszło zaproszenie.';
+
+  @override
+  String get invitationGoToDashboard => 'Przejdź do pulpitu';
+
+  @override
+  String get registerInvitationHint =>
+      'Po potwierdzeniu adresu otwórz ponownie link z zaproszenia z wiadomości e-mail.';
 }
