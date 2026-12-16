@@ -20,6 +20,8 @@ Implemented in S54 (`20261214120000_league_members.sql`):
 - RLS on, one minimal policy `league_members_select_own` (`user_id = auth.uid()`), no anon privilege. This is a placeholder; S56 replaces it.
 - `handle_profile_deletion` also moves owner rows to the archive user and deletes the other memberships of the deleted user.
 
+Implemented in S92 (`20261216120000_team_profiles.sql`): `team_profiles` and `team_managers` (team-scoped roles `owner` and `manager`, enum `team_manager_role`), not `league_members`. Helper `is_team_manager(team, roles)`. Rules in `supabase/CLAUDE.md`, spec `specification/2026-12-09_1310-team-profiles-and-managers-schema.md`.
+
 Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
 
 Implemented in S56 (`20261214140000_rls_league_members.sql`, `20261214140100_harden_league_rpcs.sql`): all league, team, match, result-log and referee-owner policies and the five league RPCs decide by role (`owner`/`admin` write; `leagues_select` also admits the creator, see `supabase/CLAUDE.md`). `leagues.user_id` stays the creator and is immutable. The permission matrix is in `docs/rbac.md`.
@@ -36,8 +38,7 @@ Implemented in S122 (`20261214180000_league_member_rpcs.sql`): the write path of
 league_members(
   league_id  uuid references leagues(id) on delete cascade,
   user_id    uuid references auth.users(id) on delete cascade,
-  role       text check (role in ('owner','team_manager','referee','viewer')),
-  team_id    uuid null,            -- set for team_manager
+  role       text check (role in ('owner','referee','viewer')),
   created_at timestamptz default now(),
   primary key (league_id, user_id)
 )
@@ -48,9 +49,10 @@ Roles:
 | Role | Can |
 |---|---|
 | owner | everything in the league: settings, members, teams, schedule, results, delete |
-| team_manager | edit own team (roster, name); read league; propose results for own matches |
 | referee | enter / confirm results for assigned matches; read league |
 | viewer | read league (private leagues); public data is readable by anyone |
+
+Team management is not a league role: a manager is a row in `team_managers` (S92), scoped to a team profile, not to a league.
 
 ## Helper idea
 
