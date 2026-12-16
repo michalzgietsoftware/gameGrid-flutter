@@ -17,6 +17,7 @@ import 'services/supabase/supabase_league_service.dart';
 import 'services/supabase/supabase_match_live_service.dart';
 import 'services/supabase/supabase_match_service.dart';
 import 'services/supabase/supabase_profile_service.dart';
+import 'services/supabase/supabase_remote_config_service.dart';
 import 'services/supabase/supabase_schedule_service.dart';
 import 'services/supabase/supabase_team_service.dart';
 import 'services/supabase_provider.dart';
@@ -136,6 +137,7 @@ Future<AppBootstrap> bootstrapApp({
       fileDownload: createFileDownloadService(),
       invitations: invitations,
       connectivity: connectivity,
+      remoteConfig: SupabaseRemoteConfigService(provider: provider),
     ),
     localeController: localeController,
     supabase: supabase,

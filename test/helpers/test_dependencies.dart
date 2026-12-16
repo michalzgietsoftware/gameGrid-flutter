@@ -12,6 +12,7 @@ import '../fakes/fake_match_live_service.dart';
 import '../fakes/fake_league_member_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_remote_config_service.dart';
 import '../fakes/fake_match_service.dart';
 import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
@@ -33,6 +34,7 @@ AppDependencies fakeDependencies({
   FakeFileDownloadService? fileDownload,
   FakeInvitationAcceptService? invitations,
   FakeInvitationService? leagueInvitations,
+  FakeRemoteConfigService? remoteConfig,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -52,6 +54,7 @@ AppDependencies fakeDependencies({
     fileDownload: fileDownload ?? FakeFileDownloadService(),
     invitations: invitations ?? FakeInvitationAcceptService(),
     leagueInvitations: leagueInvitations ?? FakeInvitationService(),
+    remoteConfig: remoteConfig ?? FakeRemoteConfigService(),
   );
 }
 

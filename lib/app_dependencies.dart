@@ -13,6 +13,7 @@ import 'services/league_service.dart';
 import 'services/match_live_service.dart';
 import 'services/match_service.dart';
 import 'services/preferences_service.dart';
+import 'services/remote_config_service.dart';
 import 'services/schedule_service.dart';
 import 'services/team_service.dart';
 
@@ -37,8 +38,12 @@ class AppDependencies {
     this.connectivity,
     this.leagueMembers,
     this.leagueInvitations,
+    this.remoteConfig,
     this.siteUrl = '',
   });
+
+  /// Tunable values from the `app_config` table (S91). Null in tests that do not read them.
+  final RemoteConfigService? remoteConfig;
 
   /// Offline banner state and the reconnect hook (S52). Null in tests that do not start it.
   final ConnectivityController? connectivity;
