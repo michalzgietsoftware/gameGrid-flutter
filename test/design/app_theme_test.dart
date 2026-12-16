@@ -206,9 +206,9 @@ void main() {
         expect(selectedIcon.color, e.navSelected);
       });
 
-      test('navigation rail uses the same selected tint', () {
+      test('navigation rail uses the same selected tint, no fill (S131)', () {
         expect(theme.navigationRailTheme.indicatorColor, e.navSelectedTint);
-        expect(theme.navigationRailTheme.backgroundColor, e.surface);
+        expect(theme.navigationRailTheme.backgroundColor, Colors.transparent);
       });
 
       test('app bar: flat, bottom border only', () {

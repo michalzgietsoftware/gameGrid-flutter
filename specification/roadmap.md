@@ -25,7 +25,7 @@ v0.7.0  <- Prove parity, polish, edge meta injection, hand the match QR to the r
 v0.7.1  <- Branding and sharing: the name GameGrid-volley with a stable top bar, policy pages in the look of the app, copy-link for leagues and matches, QR download and print, team logos from any HTTPS host.  (5 specs)
 v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolbar with a QR dialog, and a top bar brand without hover effect.  (2 specs)
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
-v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy.  (9 specs)
+v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review.  (11 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, and the integration of the VolleyRef referee app with the web app.  (6 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
@@ -352,6 +352,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S98 | League side: add team with search, and link requests | `2026-12-09_1340-league-team-search-and-link-requests-ui.md` | Draft | deps: S94, S97, S58; NEW |
 | S132 | A league starts only when its start conditions are met | `2026-12-16_1000-league-start-conditions.md` | Draft | deps: S71, S22; NEW 2026-12-16 (production bug: a league without teams was started by its start date; min 4 teams and a schedule, start date editable while PLANNED) |
 | S101 | GameGrid privacy policy pages and consent texts | `2026-12-09_1355-gamegrid-privacy-policy-and-consent-texts.md` | Draft | deps: S67, S90; NEW; legal text from the owner (hitl) |
+| S131 | Tab bars without a background and a fixed profile rail | `2026-12-16_0900-tabs-and-profile-rail-ui.md` | Done | deps: S16; NEW 2026-12-16 (owner UI review of v0.8.0 on production) |
 
 **Exit criteria:**
 

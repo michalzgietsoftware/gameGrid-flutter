@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/members_controller.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/league_rules.dart';
@@ -92,6 +93,20 @@ void main() {
   setUpAll(loadBundledRoboto);
 
   final l10n = lookupAppLocalizations(const Locale('en'));
+
+  testWidgets(
+    'the action row starts AppSpacing.md below the top of the tab content',
+    (tester) async {
+      await _pump(tester, role: LeagueRole.owner);
+      final addButton = find.widgetWithText(FilledButton, l10n.membersAdd);
+
+      expect(
+        tester.getTopLeft(addButton).dy -
+            tester.getTopLeft(find.byType(MembersTab)).dy,
+        AppSpacing.md,
+      );
+    },
+  );
 
   testWidgets(
     'owner sees the add button, the e-mail and the row menus, not on the owner row',
