@@ -88,9 +88,9 @@ The standard checklist; the owner adds a person by e-mail in the local app and c
 
 ## Backtrack
 
-1. **Role source.** `getMine` filters `user_id = me`, so the league page only ever loads the owner's league, and `League.myRole` is null from it (no embed). The page takes the role as `league.myRole ?? owner` instead of a members load. An admin cannot open the page yet, so the admin branch is wired but not reachable today. Revisit with S61 or when `getMine` is widened.
+1. **Role source.** `getMine` filters `user_id = me`, so the league page only ever loads the owner's league, and `League.myRole` is null from it (no embed). The page takes the role as `league.myRole ?? owner` instead of a members load. An admin cannot open the page yet, so the admin branch is wired but not reachable today. Revisit with S61 or when `getMine` is widened. (S133: `getMine` is widened to members, so an admin now reaches the page and the Members tab; see the S133 Backtrack.)
 2. **Tab count.** The league page's `TabController` is rebuilt when the count changes (4 with Members, 3 without). `?tab=members` for a tab the league does not show falls back to Teams.
-3. **Leave league.** `MembersController.leave()` and the `membersLeave` key exist, but no button is placed. A non-owner member cannot reach the league page (item 1) and `ListMine` carries no role, so the dashboard card cannot show it. Placement waits for a reachable member route.
+3. **Leave league.** `MembersController.leave()` and the `membersLeave` key exist, but no button is placed. A non-owner member cannot reach the league page (item 1) and `ListMine` carries no role, so the dashboard card cannot show it. Placement waits for a reachable member route. (S133 made the league page reachable for members; the Leave placement itself is still open.)
 4. **Extra l10n keys.** `membersUnnamed` (name fallback) and `membersRowActions` (menu tooltip) were added beyond the spec's table.
 5. **`ownerRowLocked` text.** Kept on the generic `errorConflict`; no key was named by the spec for it. `userNotFound`, `alreadyMember` and `rateLimited` use the spec's `member*` keys.
 6. **Role menu.** Row menu items are the two grantable roles and Remove (the spec names no menu labels); the current role is disabled.

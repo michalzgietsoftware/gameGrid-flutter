@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/league_member.dart';
 import 'package:game_grid/models/league_summary.dart';
 import 'package:game_grid/services/league_service.dart';
 import 'package:game_grid/services/supabase/supabase_league_service.dart';
@@ -92,21 +93,33 @@ void main() {
   });
 
   group('getMine', () {
-    test('selects every column by id and owner, single row', () async {
-      server.reply = StubReply(200, _leagueRow(id: 'league-1'));
+    test('selects every column and the caller membership role by id, single row, no owner filter', () async {
+      server.reply = StubReply(200, _leagueRow(id: 'league-1', role: 'owner'));
 
       final result = await service.getMine('league-1');
 
       final request = server.single();
       expect(request.path, '/rest/v1/leagues');
-      expect(request.query['select'], '*');
+      expect(request.query['select'], '*,league_members!inner(user_id,role)');
       expect(request.query['id'], 'eq.league-1');
-      expect(request.query['user_id'], 'eq.user-1');
+      // Membership in any role (S133): the filter applies to the embedded membership row.
+      expect(request.query['league_members.user_id'], 'eq.user-1');
+      expect(request.query.containsKey('user_id'), isFalse);
       expect(request.accept, contains('application/vnd.pgrst.object+json'));
       expect((result as Ok<League>).value.id, 'league-1');
     });
 
-    test('no row (PGRST116) is NotFound', () async {
+    for (final role in ['owner', 'admin', 'viewer']) {
+      test('a $role membership sets myRole to $role', () async {
+        server.reply = StubReply(200, _leagueRow(id: 'league-1', role: role));
+
+        final league = (await service.getMine('league-1') as Ok<League>).value;
+
+        expect(league.myRole, LeagueRole.fromJson(role));
+      });
+    }
+
+    test('no row (PGRST116, not a member or unknown) is NotFound', () async {
       server.reply = StubReply(406, _pgrstNoRows);
 
       expect(_errorOf(await service.getMine('other')), isA<NotFound>());
@@ -439,9 +452,14 @@ Map<String, dynamic> _summaryRow({
   'version': 1,
 };
 
-Map<String, dynamic> _leagueRow({required String id}) => {
+/// A league row as `getMine` returns it: the embedded membership row of the caller carries [role].
+Map<String, dynamic> _leagueRow({required String id, String? role}) => {
   'id': id,
   'user_id': 'user-1',
+  if (role != null)
+    'league_members': [
+      {'role': role},
+    ],
   'name': 'Monday Cup',
   'season_name': '2026/27',
   'status': 'PLANNED',

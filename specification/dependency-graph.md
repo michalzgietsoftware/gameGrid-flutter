@@ -138,6 +138,7 @@ flowchart LR
     S132["S132 A league starts only when its start conditions are met"]
     S101["S101 GameGrid privacy policy pages and consent texts"]
     S131["S131 Tab bars without a background and a fixed profile rail"]
+    S133["S133 League members (admin, viewer) can open the league page"]
   end
   subgraph v0_9_0["v0.9.0 Referee integration"]
     S63["S63 Referee role, assignment confirmation states and RLS"]
@@ -376,6 +377,8 @@ flowchart LR
   S67 --> S101
   S90 --> S101
   S16 --> S131
+  S123 --> S133
+  S58 --> S133
   S95 --> S102
   S97 --> S102
   S45 --> S102
@@ -450,7 +453,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
 | 15 | S122 (v0.8.0), S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
 | 16 | S123 (v0.8.0), S124 (v0.8.0), S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
-| 17 | S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
+| 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
 | 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0) |
 | 19 | S111 (v0.9.0) |
 

@@ -10,6 +10,7 @@ import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/league_member.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/league/league_header.dart';
 import 'package:game_grid/pages/league/standings_tab.dart';
@@ -19,6 +20,7 @@ import 'package:game_grid/router/app_router.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../fakes/fake_league_member_service.dart';
 import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_match_service.dart';
 import '../../fakes/fake_team_service.dart';
@@ -41,6 +43,7 @@ League _league({
   LeagueStatus status = LeagueStatus.planned,
   DateTime? finishedAt,
   String userId = 'user-1',
+  LeagueRole? myRole,
 }) {
   return League(
     id: id,
@@ -54,6 +57,7 @@ League _league({
     createdAt: DateTime.utc(2026, 1, 1, 12),
     updatedAt: DateTime.utc(2026, 1, 1, 12),
     version: 1,
+    myRole: myRole,
   );
 }
 
@@ -64,6 +68,7 @@ Future<GoRouter> _pump(
   FakeLeagueService? leagues,
   FakeTeamService? teams,
   FakeMatchService? matches,
+  FakeLeagueMemberService? leagueMembers,
   FeatureFlags flags = _lifecycleOn,
   Locale locale = const Locale('en'),
 }) async {
@@ -74,6 +79,7 @@ Future<GoRouter> _pump(
     leagues: leagues ?? FakeLeagueService(leagues: [_league()]),
     teams: teams,
     matches: matches,
+    leagueMembers: leagueMembers,
   );
   final router = createRouter();
   await tester.pumpWidget(
@@ -192,6 +198,38 @@ void main() {
       expect(_tab('Standings'), findsOneWidget);
       expect(find.byType(TeamsTab), findsOneWidget);
     });
+
+    testWidgets(
+      'an admin member opens the league and sees the Members tab (S133)',
+      (tester) async {
+        await _pump(
+          tester,
+          location: '/leagues/l1?tab=members',
+          leagues: FakeLeagueService(
+            userId: 'user-1',
+            leagues: [_league(userId: 'owner-2', myRole: LeagueRole.admin)],
+          ),
+          leagueMembers: FakeLeagueMemberService(
+            membersByLeague: {
+              'l1': [
+                const LeagueMember(
+                  userId: 'ann',
+                  role: LeagueRole.viewer,
+                  fullName: 'Ann Viewer',
+                ),
+              ],
+            },
+          ),
+        );
+
+        expect(find.text('League not found.'), findsNothing);
+        expect(_tab('Members'), findsOneWidget);
+        // The members list is loaded and on screen, so the absence below is not a page still loading.
+        expect(find.text('Ann Viewer'), findsOneWidget);
+        // Management controls stay with the owner (S123): an admin gets no Add member button.
+        expect(find.text('Add member'), findsNothing);
+      },
+    );
 
     testWidgets('tapping a tab shows it and writes ?tab= with replace', (
       tester,
