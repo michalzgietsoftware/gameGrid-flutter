@@ -38,4 +38,24 @@ void main() {
       }
     });
   });
+
+  group('invitation routes (S62)', () {
+    test('invitationPath encodes the token', () {
+      expect(Routes.invitationPath('abc-_123'), '/invitations/abc-_123');
+      expect(Routes.invitationPath('a/b c'), '/invitations/a%2Fb%20c');
+    });
+
+    test('withRedirect adds the redirect query only when given', () {
+      expect(Routes.withRedirect(Routes.login, null), Routes.login);
+      expect(
+        Routes.withRedirect(Routes.login, '/invitations/abc'),
+        '/login?redirect=%2Finvitations%2Fabc',
+      );
+    });
+
+    test('the invitation pages have no back target', () {
+      expect(Routes.backPathFor(Routes.invitationPath('abc')), isNull);
+      expect(Routes.backPathFor(Routes.invitations), isNull);
+    });
+  });
 }

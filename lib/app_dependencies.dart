@@ -6,6 +6,8 @@ import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/auth_service.dart';
 import 'services/file_download.dart';
+import 'services/invitation_accept_service.dart';
+import 'services/invitation_service.dart';
 import 'services/league_member_service.dart';
 import 'services/league_service.dart';
 import 'services/match_live_service.dart';
@@ -31,8 +33,10 @@ class AppDependencies {
     required this.matches,
     required this.matchLive,
     required this.fileDownload,
+    required this.invitations,
     this.connectivity,
     this.leagueMembers,
+    this.leagueInvitations,
     this.siteUrl = '',
   });
 
@@ -59,6 +63,9 @@ class AppDependencies {
   /// test helper passes a fake. The league page's Members tab reads it (S123).
   final LeagueMemberService? leagueMembers;
 
+  /// Invitations by e-mail and the pending list (S61). Null in tests that do not use the Members invitations.
+  final InvitationService? leagueInvitations;
+
   /// Team data for a league (see `TeamService`, S25).
   final TeamService teams;
 
@@ -73,6 +80,9 @@ class AppDependencies {
 
   /// Saves and prints generated files (S116): the web implementation, a stub elsewhere.
   final FileDownloadService fileDownload;
+
+  /// Accepting a league invitation from its link (see `InvitationAcceptService`, S62).
+  final InvitationAcceptService invitations;
 
   /// Compile-time feature flags for the current environment (see `FeatureFlags.forEnv`).
   final FeatureFlags flags;

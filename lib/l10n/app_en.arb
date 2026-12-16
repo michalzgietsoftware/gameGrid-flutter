@@ -447,6 +447,16 @@
       }
     }
   },
+  "validationNoControlCharacters": "{field} cannot contain control characters",
+  "@validationNoControlCharacters": {
+    "description": "Field error when a text field holds a control character such as a tab or DEL (S126). Line breaks never reach it: the field turns them into spaces.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "League Name"
+      }
+    }
+  },
   "leagueTitle": "League",
   "@leagueTitle": {
     "description": "League detail page title (app bar) while the league is loading or unavailable."
@@ -937,5 +947,49 @@
   "roleAdmin": "Admin",
   "@roleAdmin": {"description": "Role name: admin (badge, row menu, role choice)."},
   "roleViewer": "Viewer",
-  "@roleViewer": {"description": "Role name: viewer (badge, row menu, role choice)."}
+  "@roleViewer": {"description": "Role name: viewer (badge, row menu, role choice)."},
+  "invitationTitle": "League invitation",
+  "@invitationTitle": {"description": "Accept invitation page: heading."},
+  "invitationAccepting": "Joining the league in SMYLE-volley...",
+  "@invitationAccepting": {"description": "Accept invitation page: text shown while the invitation is accepted."},
+  "invitationInvalid": "This invitation link is not valid.",
+  "@invitationInvalid": {"description": "Accept invitation page: the link matches no invitation (also an empty link)."},
+  "invitationRevoked": "This invitation was cancelled by the league.",
+  "@invitationRevoked": {"description": "Accept invitation page: an owner or admin cancelled the invitation."},
+  "invitationAlreadyAccepted": "This invitation has already been used.",
+  "@invitationAlreadyAccepted": {"description": "Accept invitation page: the invitation was accepted before."},
+  "invitationExpired": "This invitation has expired. Ask the league for a new one.",
+  "@invitationExpired": {"description": "Accept invitation page: the invitation passed its expiry date."},
+  "invitationEmailMismatch": "This invitation was sent to another e-mail address. Sign out and sign in with the address that received it.",
+  "@invitationEmailMismatch": {"description": "Accept invitation page: the signed-in account has another e-mail address than the invitation."},
+  "invitationGoToDashboard": "Go to dashboard",
+  "@invitationGoToDashboard": {"description": "Accept invitation page: button on a result screen that opens the dashboard."},
+  "registerInvitationHint": "After you confirm your address, open the invitation link in your e-mail again.",
+  "@registerInvitationHint": {"description": "Register page, check inbox state, when the sign-up came from an invitation link: the link must be opened again after confirmation."},
+  "membersInvite": "Invite",
+  "@membersInvite": {"description": "Members tab (owner): button and dialog title to invite a person by e-mail (S61)."},
+  "membersInviteHint": "We e-mail a link to this address. The link joins SMYLE-volley with the role you choose and expires after seven days.",
+  "@membersInviteHint": {"description": "Invite dialog: what happens after sending (S61)."},
+  "membersInviteEmail": "E-mail address",
+  "@membersInviteEmail": {"description": "Invite dialog: the address field label (S61)."},
+  "inviteSend": "Send invitation",
+  "@inviteSend": {"description": "Invite dialog: submit button (S61)."},
+  "inviteSent": "Invitation sent.",
+  "@inviteSent": {"description": "Snackbar after an invitation was created (S61)."},
+  "inviteDuplicatePending": "An invitation to this address is already waiting for an answer.",
+  "@inviteDuplicatePending": {"description": "Refusal when a pending invitation exists for the address (S61)."},
+  "invitePendingTitle": "Pending invitations",
+  "@invitePendingTitle": {"description": "Members tab: heading of the pending invitations list (S61)."},
+  "invitePendingEmpty": "No pending invitations.",
+  "@invitePendingEmpty": {"description": "Members tab: empty pending list (S61)."},
+  "inviteValidUntil": "Valid until {date}",
+  "@inviteValidUntil": {"description": "Pending invitation row: expiry day, formatted for the locale (S61).", "placeholders": {"date": {"type": "String"}}},
+  "inviteExpired": "Expired",
+  "@inviteExpired": {"description": "Pending invitation row: the link has expired (S61)."},
+  "inviteRevoke": "Revoke",
+  "@inviteRevoke": {"description": "Pending invitation row: revoke action and its tooltip (S61)."},
+  "inviteRevokeConfirm": "Revoke this invitation? The link will stop working.",
+  "@inviteRevokeConfirm": {"description": "Confirm dialog before a revoke (S61)."},
+  "inviteRevoked": "Invitation revoked.",
+  "@inviteRevoked": {"description": "Snackbar after a revoke (S61)."}
 }

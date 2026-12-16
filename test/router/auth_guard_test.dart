@@ -133,6 +133,61 @@ void main() {
       '/dashboard',
     ),
 
+    // Invitations (S62): protected like the league pages; the signed-out visitor returns to the link.
+    (
+      SessionStatus.signedOut,
+      '/invitations/abc123',
+      _allOn,
+      false,
+      '/login?redirect=%2Finvitations%2Fabc123',
+    ),
+    (
+      SessionStatus.signedOut,
+      '/invitations',
+      _allOn,
+      false,
+      '/login?redirect=%2Finvitations',
+    ),
+    (SessionStatus.signedIn, '/invitations/abc123', _allOn, false, null),
+    (SessionStatus.signedIn, '/invitations', _allOn, false, null),
+    // A signed-in visitor on the auth pages goes back to the carried invitation link (S62).
+    (
+      SessionStatus.signedIn,
+      '/login?redirect=%2Finvitations%2Fabc123',
+      _allOn,
+      false,
+      '/invitations/abc123',
+    ),
+    (
+      SessionStatus.signedIn,
+      '/register?redirect=%2Finvitations%2Fabc123',
+      _allOn,
+      false,
+      '/invitations/abc123',
+    ),
+    // The carried value must be an in-app path that is not an auth page; otherwise the dashboard.
+    (
+      SessionStatus.signedIn,
+      '/login?redirect=%2Flogin',
+      _allOn,
+      false,
+      '/dashboard',
+    ),
+    (
+      SessionStatus.signedIn,
+      '/register?redirect=%2Fregister',
+      _allOn,
+      false,
+      '/dashboard',
+    ),
+    (
+      SessionStatus.signedIn,
+      '/login?redirect=%2F%2Fevil.com',
+      _allOn,
+      false,
+      '/dashboard',
+    ),
+
     // Recovery: the callback page hands over to update-password; `/` and the auth pages are the fallback.
     (SessionStatus.signedIn, '/update-password', _allOn, true, null),
     (SessionStatus.signedIn, '/', _allOn, true, '/update-password'),

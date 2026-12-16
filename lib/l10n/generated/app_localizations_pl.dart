@@ -362,6 +362,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String validationNoControlCharacters(String field) {
+    return '$field nie może zawierać znaków sterujących';
+  }
+
+  @override
   String get leagueTitle => 'Liga';
 
   @override
@@ -988,4 +993,77 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get roleViewer => 'Obserwator';
+
+  @override
+  String get invitationTitle => 'Zaproszenie do ligi';
+
+  @override
+  String get invitationAccepting => 'Dołączamy do ligi w SMYLE-volley...';
+
+  @override
+  String get invitationInvalid => 'Ten link z zaproszeniem jest nieprawidłowy.';
+
+  @override
+  String get invitationRevoked => 'Zaproszenie zostało anulowane przez ligę.';
+
+  @override
+  String get invitationAlreadyAccepted =>
+      'To zaproszenie zostało już wykorzystane.';
+
+  @override
+  String get invitationExpired => 'Zaproszenie wygasło. Poproś ligę o nowe.';
+
+  @override
+  String get invitationEmailMismatch =>
+      'Zaproszenie wysłano na inny adres e-mail. Wyloguj się i zaloguj adresem, na który przyszło zaproszenie.';
+
+  @override
+  String get invitationGoToDashboard => 'Przejdź do pulpitu';
+
+  @override
+  String get registerInvitationHint =>
+      'Po potwierdzeniu adresu otwórz ponownie link z zaproszenia z wiadomości e-mail.';
+
+  @override
+  String get membersInvite => 'Zaproś';
+
+  @override
+  String get membersInviteHint =>
+      'Wyślemy link na ten adres. Link dołącza do SMYLE-volley z wybraną rolą i wygasa po siedmiu dniach.';
+
+  @override
+  String get membersInviteEmail => 'Adres e-mail';
+
+  @override
+  String get inviteSend => 'Wyślij zaproszenie';
+
+  @override
+  String get inviteSent => 'Zaproszenie wysłane.';
+
+  @override
+  String get inviteDuplicatePending => 'Na ten adres czeka już zaproszenie.';
+
+  @override
+  String get invitePendingTitle => 'Oczekujące zaproszenia';
+
+  @override
+  String get invitePendingEmpty => 'Brak oczekujących zaproszeń.';
+
+  @override
+  String inviteValidUntil(String date) {
+    return 'Ważne do $date';
+  }
+
+  @override
+  String get inviteExpired => 'Wygasło';
+
+  @override
+  String get inviteRevoke => 'Cofnij';
+
+  @override
+  String get inviteRevokeConfirm =>
+      'Cofnąć to zaproszenie? Link przestanie działać.';
+
+  @override
+  String get inviteRevoked => 'Zaproszenie cofnięte.';
 }

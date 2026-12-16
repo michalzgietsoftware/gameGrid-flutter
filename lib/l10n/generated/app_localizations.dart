@@ -728,6 +728,12 @@ abstract class AppLocalizations {
   /// **'{field} cannot exceed 100 characters'**
   String validationMaxLength100(String field);
 
+  /// Field error when a text field holds a control character such as a tab or DEL (S126). Line breaks never reach it: the field turns them into spaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} cannot contain control characters'**
+  String validationNoControlCharacters(String field);
+
   /// League detail page title (app bar) while the league is loading or unavailable.
   ///
   /// In en, this message translates to:
@@ -1758,6 +1764,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Viewer'**
   String get roleViewer;
+
+  /// Accept invitation page: heading.
+  ///
+  /// In en, this message translates to:
+  /// **'League invitation'**
+  String get invitationTitle;
+
+  /// Accept invitation page: text shown while the invitation is accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the league in SMYLE-volley...'**
+  String get invitationAccepting;
+
+  /// Accept invitation page: the link matches no invitation (also an empty link).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation link is not valid.'**
+  String get invitationInvalid;
+
+  /// Accept invitation page: an owner or admin cancelled the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was cancelled by the league.'**
+  String get invitationRevoked;
+
+  /// Accept invitation page: the invitation was accepted before.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has already been used.'**
+  String get invitationAlreadyAccepted;
+
+  /// Accept invitation page: the invitation passed its expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has expired. Ask the league for a new one.'**
+  String get invitationExpired;
+
+  /// Accept invitation page: the signed-in account has another e-mail address than the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was sent to another e-mail address. Sign out and sign in with the address that received it.'**
+  String get invitationEmailMismatch;
+
+  /// Accept invitation page: button on a result screen that opens the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to dashboard'**
+  String get invitationGoToDashboard;
+
+  /// Register page, check inbox state, when the sign-up came from an invitation link: the link must be opened again after confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'After you confirm your address, open the invitation link in your e-mail again.'**
+  String get registerInvitationHint;
+
+  /// Members tab (owner): button and dialog title to invite a person by e-mail (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get membersInvite;
+
+  /// Invite dialog: what happens after sending (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'We e-mail a link to this address. The link joins SMYLE-volley with the role you choose and expires after seven days.'**
+  String get membersInviteHint;
+
+  /// Invite dialog: the address field label (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address'**
+  String get membersInviteEmail;
+
+  /// Invite dialog: submit button (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get inviteSend;
+
+  /// Snackbar after an invitation was created (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent.'**
+  String get inviteSent;
+
+  /// Refusal when a pending invitation exists for the address (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'An invitation to this address is already waiting for an answer.'**
+  String get inviteDuplicatePending;
+
+  /// Members tab: heading of the pending invitations list (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Pending invitations'**
+  String get invitePendingTitle;
+
+  /// Members tab: empty pending list (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'No pending invitations.'**
+  String get invitePendingEmpty;
+
+  /// Pending invitation row: expiry day, formatted for the locale (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String inviteValidUntil(String date);
+
+  /// Pending invitation row: the link has expired (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get inviteExpired;
+
+  /// Pending invitation row: revoke action and its tooltip (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get inviteRevoke;
+
+  /// Confirm dialog before a revoke (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this invitation? The link will stop working.'**
+  String get inviteRevokeConfirm;
+
+  /// Snackbar after a revoke (S61).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation revoked.'**
+  String get inviteRevoked;
 }
 
 class _AppLocalizationsDelegate

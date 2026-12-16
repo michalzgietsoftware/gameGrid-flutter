@@ -54,7 +54,8 @@ String? authRedirect(
         path == Routes.login ||
         path == Routes.register;
     if (!isAuthPage) return null;
-    return recoveryPending ? Routes.updatePassword : Routes.dashboard;
+    if (recoveryPending) return Routes.updatePassword;
+    return _signedInTarget(uri);
   }
 
   if (_isProtected(path)) {
@@ -133,4 +134,23 @@ bool _isAlwaysOpen(String path) =>
 bool _isProtected(String path) =>
     path == Routes.dashboard ||
     path == Routes.profile ||
-    path.startsWith('/leagues/');
+    path.startsWith('/leagues/') ||
+    path == Routes.invitations ||
+    path.startsWith('/invitations/');
+
+/// Where a signed-in visitor of `/`, `/login` or `/register` goes (S62). A carried `redirect` (for
+/// example the invitation link a signed-out visitor was sent to) wins when it is an in-app path other
+/// than the auth pages; otherwise the dashboard.
+String _signedInTarget(Uri uri) {
+  final carried = safeRedirectPath(uri.queryParameters[Routes.redirectQuery]);
+  if (carried == null) return Routes.dashboard;
+  final path = _pathOf(Uri.decodeComponent(carried)) ?? '';
+  const authPages = {
+    Routes.landing,
+    Routes.login,
+    Routes.register,
+    Routes.splash,
+  };
+  if (authPages.contains(path)) return Routes.dashboard;
+  return carried;
+}

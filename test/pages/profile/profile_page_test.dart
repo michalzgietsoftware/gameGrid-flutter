@@ -29,6 +29,7 @@ import '../../fakes/fake_preferences_service.dart';
 import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_app.dart';
 import '../../fakes/fake_file_download_service.dart';
+import '../../fakes/fake_invitation_accept_service.dart';
 
 const _user = AppUser(id: 'user-1', email: 'player@example.com');
 
@@ -59,6 +60,7 @@ AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
   matchLive: FakeMatchLiveService(),
   matches: FakeMatchService(),
   fileDownload: FakeFileDownloadService(),
+  invitations: FakeInvitationAcceptService(),
 );
 
 void main() {

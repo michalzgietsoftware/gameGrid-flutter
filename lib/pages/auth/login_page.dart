@@ -108,7 +108,8 @@ class _LoginPageState extends State<LoginPage> {
     _navigated = true;
     _session.removeListener(_onSignedIn);
     _fallback?.cancel();
-    context.go(safeRedirectPath(widget.redirect) ?? Routes.dashboard);
+    // Replaces the login entry: a carried invitation link must not stay in the history (S62).
+    context.replace(safeRedirectPath(widget.redirect) ?? Routes.dashboard);
   }
 
   @override
@@ -202,7 +203,12 @@ class _LoginPageState extends State<LoginPage> {
               child: Text(l10n.loginForgotPassword),
             ),
             TextButton(
-              onPressed: () => context.go(Routes.register),
+              onPressed: () => context.go(
+                Routes.withRedirect(
+                  Routes.register,
+                  safeRedirectPath(widget.redirect),
+                ),
+              ),
               child: Text(l10n.loginNoAccount),
             ),
           ],

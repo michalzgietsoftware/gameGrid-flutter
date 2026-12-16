@@ -360,6 +360,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String validationNoControlCharacters(String field) {
+    return '$field cannot contain control characters';
+  }
+
+  @override
   String get leagueTitle => 'League';
 
   @override
@@ -984,4 +989,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleViewer => 'Viewer';
+
+  @override
+  String get invitationTitle => 'League invitation';
+
+  @override
+  String get invitationAccepting => 'Joining the league in SMYLE-volley...';
+
+  @override
+  String get invitationInvalid => 'This invitation link is not valid.';
+
+  @override
+  String get invitationRevoked =>
+      'This invitation was cancelled by the league.';
+
+  @override
+  String get invitationAlreadyAccepted =>
+      'This invitation has already been used.';
+
+  @override
+  String get invitationExpired =>
+      'This invitation has expired. Ask the league for a new one.';
+
+  @override
+  String get invitationEmailMismatch =>
+      'This invitation was sent to another e-mail address. Sign out and sign in with the address that received it.';
+
+  @override
+  String get invitationGoToDashboard => 'Go to dashboard';
+
+  @override
+  String get registerInvitationHint =>
+      'After you confirm your address, open the invitation link in your e-mail again.';
+
+  @override
+  String get membersInvite => 'Invite';
+
+  @override
+  String get membersInviteHint =>
+      'We e-mail a link to this address. The link joins SMYLE-volley with the role you choose and expires after seven days.';
+
+  @override
+  String get membersInviteEmail => 'E-mail address';
+
+  @override
+  String get inviteSend => 'Send invitation';
+
+  @override
+  String get inviteSent => 'Invitation sent.';
+
+  @override
+  String get inviteDuplicatePending =>
+      'An invitation to this address is already waiting for an answer.';
+
+  @override
+  String get invitePendingTitle => 'Pending invitations';
+
+  @override
+  String get invitePendingEmpty => 'No pending invitations.';
+
+  @override
+  String inviteValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get inviteExpired => 'Expired';
+
+  @override
+  String get inviteRevoke => 'Revoke';
+
+  @override
+  String get inviteRevokeConfirm =>
+      'Revoke this invitation? The link will stop working.';
+
+  @override
+  String get inviteRevoked => 'Invitation revoked.';
 }

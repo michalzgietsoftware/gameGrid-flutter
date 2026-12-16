@@ -97,11 +97,13 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: warn
 
-      # Edge functions (spec S68, netlify/edge-functions/) are Deno code with their own tests. The steps
-      # are skipped while the directory holds no TypeScript file. Version pins: setup-deno v2.0.5 and Deno
-      # 2.9.8 are both older than two weeks.
+      # Deno code with its own tests: edge functions (spec S68, netlify/edge-functions/) and Supabase
+      # functions (spec S127, supabase/functions/: email-worker, invite-member). Each test step is skipped
+      # while its directory holds no TypeScript file; Setup Deno runs when either does. Type check stays
+      # on (no --no-check). No secrets and no network: the tests use fakes. Version pins: setup-deno
+      # v2.0.5 and Deno 2.9.8 are both older than two weeks.
       - name: Setup Deno
-        if: ${{ hashFiles('netlify/edge-functions/*.ts') != '' }}
+        if: ${{ hashFiles('netlify/edge-functions/*.ts', 'supabase/functions/**/*.ts') != '' }}
         uses: denoland/setup-deno@v2.0.5
         with:
           deno-version: '2.9.8'
@@ -109,6 +111,10 @@ jobs:
       - name: Edge function tests
         if: ${{ hashFiles('netlify/edge-functions/*.ts') != '' }}
         run: deno test netlify/edge-functions/
+
+      - name: Supabase function tests
+        if: ${{ hashFiles('supabase/functions/**/*.ts') != '' }}
+        run: deno test supabase/functions/
 
   # Compile gate: the web build must succeed with placeholder defines, independent of secrets.
   # Deployment (Netlify) lives in build-web.yml, not here.

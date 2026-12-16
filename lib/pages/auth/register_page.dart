@@ -8,6 +8,7 @@ import '../../controllers/register_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/auth_validators.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../router/auth_guard.dart';
 import '../../router/routes.dart';
 import 'auth_error_banner.dart';
 
@@ -19,7 +20,11 @@ const double _formMaxWidth = 420;
 /// On success the form is replaced by the "check your inbox" state. There is no automatic sign-in:
 /// the user follows the link in the email, then signs in on the login page.
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  const RegisterPage({super.key, this.redirect});
+
+  /// The `?redirect=` value of the URL (S62): an invitation link the visitor came from. It is kept on
+  /// the links to sign-in and read through `safeRedirectPath`.
+  final String? redirect;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -47,6 +52,13 @@ class _RegisterPageState extends State<RegisterPage> {
     _password.dispose();
     _confirm.dispose();
     super.dispose();
+  }
+
+  /// Sign-in, keeping the carried redirect. Replaces this entry, so the link does not stay in history.
+  void _goToSignIn() {
+    context.replace(
+      Routes.withRedirect(Routes.login, safeRedirectPath(widget.redirect)),
+    );
   }
 
   Future<void> _submit() => _controller.submit(
@@ -147,7 +159,7 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(
-              onPressed: () => context.go(Routes.login),
+              onPressed: _goToSignIn,
               child: Text(l10n.registerGoToSignIn),
             ),
           ],
@@ -164,9 +176,19 @@ class _RegisterPageState extends State<RegisterPage> {
           l10n.registerCheckInbox(_controller.submittedEmail ?? ''),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
+        // The invitation link was not carried through the mail: it is opened again from the invitation.
+        if ((safeRedirectPath(widget.redirect) ?? '').startsWith(
+          '${Routes.invitations}/',
+        )) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.registerInvitationHint,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         FilledButton(
-          onPressed: () => context.go(Routes.login),
+          onPressed: _goToSignIn,
           child: Text(l10n.registerGoToSignIn),
         ),
       ],

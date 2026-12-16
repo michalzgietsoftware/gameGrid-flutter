@@ -107,6 +107,27 @@ AppError mapLeagueMemberRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps the error of `accept_league_invitation` (S62). The RPC returns its refusals as a value
+/// ([invitationConflictFor]); only a call without a user raises (42501 `not_authenticated`), which is
+/// Unauthenticated here. Anything else goes to [mapError].
+AppError mapInvitationRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException && e.message == 'not_authenticated') {
+    return const Unauthenticated();
+  }
+  return mapError(e, st);
+}
+
+/// The conflict kind of an `{error: key}` value of `accept_league_invitation` (S59), or null for a key
+/// the app does not know.
+ConflictKind? invitationConflictFor(String key) => switch (key) {
+  'invalid_token' => ConflictKind.invitationInvalid,
+  'revoked' => ConflictKind.invitationRevoked,
+  'already_accepted' => ConflictKind.invitationAlreadyAccepted,
+  'expired' => ConflictKind.invitationExpired,
+  'email_mismatch' => ConflictKind.invitationEmailMismatch,
+  _ => null,
+};
+
 AppError _fromAuth(AuthException e) {
   // Auth wraps every transport failure, including a timed-out request, in a retryable fetch error
   // (S52): no usable response, same as a lost connection.
