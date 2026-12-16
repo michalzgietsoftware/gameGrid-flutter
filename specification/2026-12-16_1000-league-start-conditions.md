@@ -55,7 +55,7 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
 
 - [x] A PLANNED league with a past start date and fewer than 4 teams or no matches stays PLANNED after the cron and after any match or team change; teams can still be added.
 - [x] With 4 or more teams, generating the schedule on a past start date starts the league in the same transaction; with a future date it starts when the cron runs on that day. (pgTAP `league_start_conditions`)
-- [ ] The repair migration puts started-but-empty leagues back to PLANNED and leaves leagues with a FINISHED match alone (checked on a copy of the production state: rollback SQL in the PR).
+- [x] The repair migration puts started-but-empty leagues back to PLANNED and leaves leagues with a FINISHED match alone (pgTAP; production check after the deploy on 2026-12-16: one league repaired, the owner's, rollback SQL in the PR).
 - [x] Owner and admin change the start date while PLANNED; a viewer, and anyone after the league started, cannot (RLS or guard, pgTAP).
 - [ ] The header explains why a league past its start date is still PLANNED (EN and PL), and offers the date edit.
 - [x] Existing S71 behaviour for FINISHED and the day boundary (`start_date <= current_date`) is unchanged. (pgTAP `lifecycle`, fixtures extended, see Backtrack)
@@ -74,7 +74,7 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
   - `league_start_conditions_met` is granted to `authenticated` and `service_role`, not only to what the policies need: the match trigger is SECURITY INVOKER (S71) and runs as the writer, and `generate_league_schedule` runs as the caller. PUBLIC and anon have no execute.
   - The 4-team constant lives in `LeagueRules.canGenerateSchedule` (Dart). The SQL generator `generate_league_schedule` does not check the count, so the SQL predicate is the only server-side 4. Noted in the migration comment.
   - The cron function's comment now names the conditions.
-  - The repair is a DO block that prints the affected ids in a `raise notice`. Not run against a copy of the production state (criterion 3 stays open).
+  - The repair is a DO block that prints the affected ids in a `raise notice`. The ids are not in the `Supabase deploy` log (`supabase db push` does not print server notices); after the deploy they were read from `leagues` (status PLANNED, past start date, `updated_at` after the deploy): one row, the owner's league.
   - The repair test is a copy of the migration's DO block, not a call to it (the migration runs once and has no function to call). The copy is kept identical by review; a change to one must change the other.
 - Verifier follow-up (iteration 1):
   - `league_start_conditions_met` is SECURITY INVOKER, not security definer as written in Behaviour. A definer function leaked team and match counts of private leagues to any signed-in caller. Invoker keeps search_path ''; the grant to authenticated and service_role is unchanged. The cron and the repair run as postgres and see every row. The match trigger runs as the writer, who sees the league through RLS.
