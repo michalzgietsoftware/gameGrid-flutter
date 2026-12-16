@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 import '../../components/status_badge.dart';
 import '../../components/visibility_badge.dart';
 import '../../design/tokens.dart';
+import '../../domain/start_readiness.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league.dart';
+import 'start_readiness_notice.dart';
 
 /// Header of the league page (S21, SCR-LEAGUE header): name, status badge, season and dates.
 ///
@@ -14,6 +16,9 @@ import '../../models/league.dart';
 /// [onVisibilityChanged] (owner only) adds the public switch under the dates, disabled while
 /// [visibilityBusy]. Null leaves the switch out (the public page). [shareSection] (S115, owner only)
 /// is placed under the switch: the copy link button or the private hint; null builds nothing.
+///
+/// With lifecycle, [onEditStartDate] (S132) adds an edit icon beside the start date; null hides it.
+/// [startReadiness] (S132) adds the waiting notice while it says the league is waiting; null shows none.
 class LeagueHeader extends StatelessWidget {
   const LeagueHeader({
     super.key,
@@ -22,6 +27,8 @@ class LeagueHeader extends StatelessWidget {
     this.onVisibilityChanged,
     this.visibilityBusy = false,
     this.shareSection,
+    this.onEditStartDate,
+    this.startReadiness,
   });
 
   final League league;
@@ -29,6 +36,8 @@ class LeagueHeader extends StatelessWidget {
   final ValueChanged<bool>? onVisibilityChanged;
   final bool visibilityBusy;
   final Widget? shareSection;
+  final VoidCallback? onEditStartDate;
+  final StartReadiness? startReadiness;
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +80,27 @@ class LeagueHeader extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
           if (showLifecycle) ...[
-            Text(
-              l10n.leagueStartDate(date(league.startDate)),
-              style: theme.textTheme.bodySmall,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.leagueStartDate(date(league.startDate)),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+                if (onEditStartDate != null)
+                  IconButton(
+                    tooltip: l10n.leagueStartDateEdit,
+                    icon: const Icon(Icons.edit_calendar_outlined),
+                    onPressed: onEditStartDate,
+                  ),
+              ],
             ),
+            if (startReadiness != null && startReadiness!.isWaiting) ...[
+              const SizedBox(height: AppSpacing.xs),
+              StartReadinessNotice(readiness: startReadiness!),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             if (finishedAt != null)
               Text(
                 l10n.leagueFinished(date(finishedAt)),

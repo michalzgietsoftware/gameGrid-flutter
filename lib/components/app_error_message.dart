@@ -30,6 +30,8 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
       l10n.conflictInvalidStatusTransition,
     ConflictKind.leagueStateForbidsDelete => l10n.conflictDeleteStarted,
     ConflictKind.leagueStateForbidsTeamChange => l10n.conflictTeamsFrozen,
+    ConflictKind.leagueStateForbidsStartDateChange =>
+      l10n.conflictStartDateLocked,
     ConflictKind.notEnoughTeams => l10n.conflictNotEnoughTeams,
     ConflictKind.tooManyTeams => l10n.conflictTooManyTeams,
     ConflictKind.scheduleAlreadyStarted => l10n.conflictScheduleStarted,

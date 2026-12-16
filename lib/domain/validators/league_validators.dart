@@ -63,7 +63,7 @@ abstract final class LeagueValidators {
     return CreateLeagueErrors(
       name: _name(draft.name),
       seasonName: _text(draft.seasonName),
-      startDate: _startDate(draft.startDate, now),
+      startDate: startDate(draft.startDate, now: now),
     );
   }
 
@@ -91,7 +91,9 @@ abstract final class LeagueValidators {
     return trimmed.length > maxTextLength ? LeagueFieldCode.tooLong : null;
   }
 
-  static LeagueFieldCode? _startDate(DateTime? day, DateTime now) {
+  /// The start date rule (S20, S132): a day is chosen and it is today or later. Used by the create form
+  /// and by the start date edit of a league (S132).
+  static LeagueFieldCode? startDate(DateTime? day, {required DateTime now}) {
     if (day == null) return LeagueFieldCode.required;
     final chosen = DateTime(day.year, day.month, day.day);
     final today = DateTime(now.year, now.month, now.day);

@@ -275,6 +275,46 @@ void main() {
       });
     }
 
+    testWidgets(
+      '$lang: league header with the waiting notice at 320 dp, text scale 2',
+      (tester) async {
+        await _pump(
+          tester,
+          location: Routes.leagueTabPath('l1', LeagueTab.teams),
+          path: Routes.league,
+          locale: locale,
+          deps: testAppDependencies(
+            leagues: FakeLeagueService(
+              leagues: [
+                League(
+                  id: 'l1',
+                  userId: 'user-1',
+                  name: 'Mistrzostwa Letniej Ligi Siatkówki Amatorskiej',
+                  seasonName: 'Sezon 2027/2028 jesienny',
+                  status: LeagueStatus.planned,
+                  startDate: DateTime.utc(2020, 3, 1, 18),
+                  isPublic: false,
+                  createdAt: DateTime.utc(2026, 1, 1),
+                  updatedAt: DateTime.utc(2026, 1, 1),
+                  version: 1,
+                ),
+              ],
+            ),
+            teams: FakeTeamService(teams: const []),
+            matches: FakeMatchService(matches: const []),
+          ),
+          builder: (state) => LeagueDetailPage(
+            leagueId: state.pathParameters['leagueId']!,
+            tab: LeagueTab.fromQuery(
+              state.uri.queryParameters[Routes.leagueTabQuery],
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      },
+    );
+
     testWidgets('$lang: public league at 320 dp, text scale 2', (tester) async {
       await _pump(
         tester,

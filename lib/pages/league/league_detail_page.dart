@@ -15,6 +15,7 @@ import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/league_detail_controller.dart';
 import '../../controllers/league_revision.dart';
+import '../../controllers/league_start_date_controller.dart';
 import '../../controllers/league_visibility_controller.dart';
 import '../../controllers/invitations_controller.dart';
 import '../../controllers/members_controller.dart';
@@ -22,10 +23,11 @@ import '../../controllers/schedule_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
 import '../../controllers/standings_controller.dart';
 import '../../controllers/teams_controller.dart';
-import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
+import '../../domain/feature_flags.dart';
 import '../../domain/league_rules.dart';
 import '../../domain/result.dart';
+import '../../domain/start_readiness.dart';
 import '../../models/league.dart';
 import '../../models/league_member.dart';
 import '../../models/team.dart';
@@ -33,10 +35,12 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
+import 'league_not_found_view.dart';
 import 'league_share_section.dart';
 import 'members_tab.dart';
 import 'schedule_tab.dart';
 import 'standings_tab.dart';
+import 'start_date_dialog.dart';
 import 'team_dialog.dart';
 import 'teams_tab.dart';
 
@@ -69,7 +73,7 @@ class LeagueDetailPage extends StatefulWidget {
 }
 
 class _LeagueDetailPageState extends State<LeagueDetailPage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   bool _initialised = false;
   late LeagueDetailController _controller;
   late TeamsController _teams;
@@ -78,6 +82,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late StandingsController _standings;
   late LeagueRevision _revision;
   late LeagueVisibilityController _visibility;
+  late LeagueStartDateController _startDate;
   MembersController? _members;
   // The pending invitations (S61), created with the Members tab for an owner only.
   InvitationsController? _invitations;
@@ -108,6 +113,10 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _standings = _createStandings();
     _revision = _createRevision();
     _visibility = LeagueVisibilityController(Dependencies.of(context).leagues);
+    _startDate = LeagueStartDateController(
+      Dependencies.of(context).leagues,
+      LeagueRules(Dependencies.of(context).flags),
+    );
   }
 
   @override
@@ -302,8 +311,26 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     return result.map((_) {});
   }
 
+  /// Edits the start date of a PLANNED league (S132). On success the loaded league is replaced and the
+  /// header (date, waiting notice) follows. The dialog completes with null when it was closed unsaved.
+  Future<void> _editStartDate(League league) async {
+    final updated = await showStartDateDialog(
+      context,
+      controller: _startDate,
+      league: league,
+    );
+    if (updated != null && mounted) {
+      const SnackbarService().showSuccess(
+        context,
+        AppLocalizations.of(context).startDateSaved,
+      );
+      _controller.replaceLeague(updated);
+    }
+  }
+
   @override
   void dispose() {
+    _startDate.dispose();
     _visibility.dispose();
     _revision.dispose();
     _members?.dispose();
@@ -320,7 +347,12 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_controller, _visibility]),
+      listenable: Listenable.merge([
+        _controller,
+        _visibility,
+        _teams,
+        _scheduleList,
+      ]),
       builder: (context, _) {
         final league = _controller.league;
         return AppScaffold(
@@ -333,11 +365,26 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     );
   }
 
+  /// Whether a PLANNED league waits for its start conditions (S132), from the teams and matches the
+  /// page has already loaded. Null until both are loaded, so the notice never shows a guessed count.
+  StartReadiness? _startReadiness(League league, FeatureFlags flags) {
+    if (_teams.state != ViewState.ready ||
+        _scheduleList.state != ViewState.ready) {
+      return null;
+    }
+    return LeagueRules(flags).startReadiness(
+      league,
+      teamCount: _teams.teams.length,
+      hasSchedule: _scheduleList.all.isNotEmpty,
+      now: DateTime.now(),
+    );
+  }
+
   Widget _body(BuildContext context, League? league) {
     final error = _controller.error;
     if (_controller.state == ViewState.error && error != null) {
       if (error is NotFound) {
-        return const TestId('league-not-found', child: _LeagueNotFoundView());
+        return const TestId('league-not-found', child: LeagueNotFoundView());
       }
       return ErrorView(error: error, onRetry: _controller.load);
     }
@@ -362,6 +409,10 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             onVisibilityChanged: (value) => _setVisibility(league, value),
             visibilityBusy: _visibility.busyIds.contains(league.id),
             shareSection: leagueShareSection(context, league),
+            onEditStartDate: rules.canEditStartDateAsRole(league, role)
+                ? () => _editStartDate(league)
+                : null,
+            startReadiness: _startReadiness(league, deps.flags),
           ),
         ),
         // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.
@@ -415,43 +466,6 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
               invitations: _invitationsFor(rules.canManageMembersAsRole(role)),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Not-found state. Same text for an unknown id and for another user's league (no existence hint).
-class _LeagueNotFoundView extends StatelessWidget {
-  const _LeagueNotFoundView();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: AppLayout.feedbackIconSize,
-              color: scheme.error,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.leagueNotFound,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(
-              onPressed: () => context.go(Routes.dashboard),
-              child: Text(l10n.leagueBackToDashboard),
-            ),
-          ],
-        ),
       ),
     );
   }

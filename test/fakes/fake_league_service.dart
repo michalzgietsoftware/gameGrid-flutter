@@ -41,6 +41,10 @@ class FakeLeagueService implements LeagueService {
   AppError? transitionError;
   AppError? deleteError;
   AppError? setPublicError;
+  AppError? updateStartDateError;
+
+  /// When set, [updateStartDate] waits for this completer before it answers (holds a request in flight).
+  Completer<void>? updateStartDateGate;
 
   /// When set, [setPublic] waits for this completer before it answers (holds a request in flight).
   Completer<void>? setPublicGate;
@@ -198,5 +202,28 @@ class FakeLeagueService implements LeagueService {
       (l) => l.id == leagueId && l.userId == userId,
     );
     return index == -1 ? null : index;
+  }
+
+  /// Mirrors the start date guard (S132): only a PLANNED league may change its date. The owner check is
+  /// dropped here, as in the service (RLS decides for admins).
+  @override
+  Future<Result<League>> updateStartDate(
+    String leagueId,
+    DateTime startDate,
+  ) async {
+    recorder.record('updateStartDate', [leagueId, startDate]);
+    final gate = updateStartDateGate;
+    if (gate != null) await gate.future;
+    if (updateStartDateError != null) return Err(updateStartDateError!);
+    final index = leagues.indexWhere((l) => l.id == leagueId);
+    if (index == -1) return const Err(NotFound());
+    final league = leagues[index];
+    if (league.status != LeagueStatus.planned) {
+      return const Err(
+        Conflict(ConflictKind.leagueStateForbidsStartDateChange),
+      );
+    }
+    leagues[index] = league.copyWith(startDate: startDate);
+    return Ok(leagues[index]);
   }
 }

@@ -59,4 +59,9 @@ abstract class LeagueService {
   /// Sets `is_public` on a league the signed-in user owns (S87). Returns the updated league. A league
   /// that is not the caller's, or does not exist, is NotFound.
   Future<Result<League>> setPublic(String leagueId, bool isPublic);
+
+  /// Sets `start_date` of a league the caller may change (owner or admin, S132). Only a PLANNED league
+  /// may change its date: any other state is refused with `Conflict(leagueStateForbidsStartDateChange)`
+  /// (the database guard). Returns the updated league. The date is sent as the instant given, like create.
+  Future<Result<League>> updateStartDate(String leagueId, DateTime startDate);
 }

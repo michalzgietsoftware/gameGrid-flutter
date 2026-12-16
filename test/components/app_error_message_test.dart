@@ -61,6 +61,10 @@ void main() {
           (l) => l.conflictTeamsFrozen,
           (l) => l.conflictTeamsFrozen,
         ),
+        ConflictKind.leagueStateForbidsStartDateChange: (
+          (l) => l.conflictStartDateLocked,
+          (l) => l.conflictStartDateLocked,
+        ),
         ConflictKind.notEnoughTeams: (
           (l) => l.conflictNotEnoughTeams,
           (l) => l.conflictNotEnoughTeams,

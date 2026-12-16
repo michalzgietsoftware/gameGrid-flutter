@@ -267,6 +267,36 @@ class SupabaseLeagueService implements LeagueService {
     }
   }
 
+  /// Owner and admin (S132). The row is not filtered by owner: `leagues_update` lets an admin change it
+  /// too, and RLS hides the row from anyone else (NotFound). The guard refuses a league that is no longer
+  /// PLANNED with 42501 and the message `league_start_date_locked`, mapped to a Conflict before the
+  /// generic 42501 mapping (Forbidden).
+  @override
+  Future<Result<League>> updateStartDate(
+    String leagueId,
+    DateTime startDate,
+  ) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final row = await provider.client
+          .from(_table)
+          .update({'start_date': startDate.toUtc().toIso8601String()})
+          .eq('id', leagueId)
+          .select()
+          .single();
+      return Ok(League.fromJson(row));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      if (_isStartDateLocked(e)) {
+        return const Err(
+          Conflict(ConflictKind.leagueStateForbidsStartDateChange),
+        );
+      }
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
   /// The status of a league owned by [me]; zero rows (missing or not owned) is NotFound. Throws
   /// like the other calls, so the caller's catch maps malformed ids and PostgREST errors.
   Future<Result<LeagueStatus>> _ownedStatus(String leagueId, String me) async {
@@ -282,3 +312,9 @@ class SupabaseLeagueService implements LeagueService {
 
 bool _isMalformedId(Object e) =>
     e is PostgrestException && e.code == SupabaseLeagueService._invalidUuid;
+
+/// The start date guard (S132): SQLSTATE 42501 with the message `league_start_date_locked`.
+bool _isStartDateLocked(Object e) =>
+    e is PostgrestException &&
+    e.code == '42501' &&
+    e.message == 'league_start_date_locked';
