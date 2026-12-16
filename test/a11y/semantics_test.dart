@@ -5,6 +5,7 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/models/league_invitation.dart';
 import 'package:game_grid/models/league_member.dart';
+import 'package:game_grid/models/team.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
@@ -17,6 +18,7 @@ import '../fakes/fake_invitation_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_match_service.dart';
 import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_team_service.dart';
 import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_app.dart';
 import '../helpers/pump_router.dart';
@@ -121,8 +123,13 @@ void main() {
         leagues: FakeLeagueService(
           leagues: [_league('l1', LeagueStatus.planned, isPublic: true)],
         ),
-        // The members tab has a top padding (S131) that moves the empty-state text onto the same
-        // swoosh, so it gets one pending invitation: a row, not the empty text.
+        // The tab gap (S131) moves the empty-state text of the teams and members tabs onto the
+        // swoosh, so those tabs get one row each (a team, a pending invitation), not the empty text.
+        teams: tab == LeagueTab.teams
+            ? FakeTeamService(
+                teams: const [Team(id: 't-1', leagueId: 'l1', name: 'Bears')],
+              )
+            : null,
         leagueInvitations: tab == LeagueTab.members
             ? FakeInvitationService(
                 invitations: [

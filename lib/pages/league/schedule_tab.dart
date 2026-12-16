@@ -156,7 +156,6 @@ class _Content extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(

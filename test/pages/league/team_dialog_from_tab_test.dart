@@ -67,6 +67,12 @@ void main() {
   testWidgets('Add team on the Teams tab opens the dialog and saves a team', (
     tester,
   ) async {
+    // S131: the tab gap moves the new card below the default 600 dp view; a taller view keeps it
+    // built and on screen (the list is lazy).
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1600);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await _pump(tester, FakeTeamService());
 
     await tester.tap(find.widgetWithText(FilledButton, 'Add team'));

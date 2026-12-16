@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/components/standings_table.dart';
 import 'package:game_grid/controllers/standings_controller.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/models/team.dart';
@@ -137,6 +139,44 @@ void main() {
     );
     expect(find.text('Aces'), findsOneWidget);
   });
+
+  testWidgets('the skipped notice starts AppSpacing.md below the tab top', (
+    tester,
+  ) async {
+    matches.matches.add(_match('bad', 'a', 'c', 3, 3));
+    final controller = await pumpTab(tester);
+
+    await controller.load();
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+              .getTopLeft(
+                find.text(
+                  'One result was ignored because its score is not valid.',
+                ),
+              )
+              .dy -
+          tester.getTopLeft(find.byType(StandingsTab)).dy,
+      AppSpacing.md,
+    );
+  });
+
+  testWidgets(
+    'the table without a notice starts AppSpacing.md below the tab top',
+    (tester) async {
+      final controller = await pumpTab(tester);
+
+      await controller.load();
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.byType(StandingsTable)).dy -
+            tester.getTopLeft(find.byType(StandingsTab)).dy,
+        AppSpacing.md,
+      );
+    },
+  );
 
   testWidgets('Polish skipped notice uses the plural forms', (tester) async {
     matches.matches.add(_match('bad', 'a', 'c', 3, 3));
