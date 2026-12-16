@@ -1,6 +1,6 @@
 # S132 A league starts only when its start conditions are met
 
-**Status:** Draft | **Release:** v0.8.1 Teams core | **ID:** S132
+**Status:** Done | **Release:** v0.8.1 Teams core | **ID:** S132
 
 **Depends on:** `2026-12-06_1146-lifecycle-trigger-edge-cases.md`, `2026-12-06_1045-league-lifecycle-rules-domain.md`
 
@@ -96,5 +96,5 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked; roadmap row Done
-- [ ] One PR for the database slice and one for the Flutter slice, both linking this spec
+- [x] Acceptance criteria above all checked; roadmap row Done
+- [x] One PR for the database slice and one for the Flutter slice, both linking this spec
