@@ -57,7 +57,7 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
 - [x] With 4 or more teams, generating the schedule on a past start date starts the league in the same transaction; with a future date it starts when the cron runs on that day. (pgTAP `league_start_conditions`)
 - [x] The repair migration puts started-but-empty leagues back to PLANNED and leaves leagues with a FINISHED match alone (pgTAP; production check after the deploy on 2026-12-16: one league repaired, the owner's, rollback SQL in the PR).
 - [x] Owner and admin change the start date while PLANNED; a viewer, and anyone after the league started, cannot (RLS or guard, pgTAP).
-- [ ] The header explains why a league past its start date is still PLANNED (EN and PL), and offers the date edit.
+- [x] The header explains why a league past its start date is still PLANNED (EN and PL), and offers the date edit. (`league_start_date_page_test.dart` EN, `league_header_start_notice_pl_test.dart` PL)
 - [x] Existing S71 behaviour for FINISHED and the day boundary (`start_date <= current_date`) is unchanged. (pgTAP `lifecycle`, fixtures extended, see Backtrack)
 
 ## Open points (defaults chosen, owner may change)
