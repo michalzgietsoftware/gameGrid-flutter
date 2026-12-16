@@ -186,6 +186,75 @@ void main() {
     );
   });
 
+  for (final locale in const [Locale('en'), Locale('pl')]) {
+    testWidgets(
+      'wide rail keeps one width for every section in ${locale.languageCode}',
+      (tester) async {
+        setSize(tester, const Size(1000, 800));
+        await pumpPage(tester, locale: locale);
+        final l10n = lookupAppLocalizations(locale);
+        final rail = find.byType(NavigationRail);
+        final labels = [
+          l10n.profileAccountInfo,
+          l10n.profileChangePassword,
+          l10n.commonLanguage,
+        ];
+
+        final widths = <double>[];
+        for (final label in labels) {
+          await tester.tap(
+            find.descendant(of: rail, matching: find.text(label)),
+          );
+          await tester.pumpAndSettle();
+          widths.add(tester.getSize(rail).width);
+        }
+
+        expect(tester.takeException(), isNull);
+        expect(widths.toSet(), hasLength(1));
+        expect(widths.first, greaterThan(0));
+      },
+    );
+  }
+
+  for (final locale in const [Locale('en'), Locale('pl')]) {
+    testWidgets(
+      'wide rail keeps its width at text scale 2 (${locale.languageCode})',
+      (tester) async {
+        setSize(tester, const Size(1000, 800));
+        final l10n = lookupAppLocalizations(locale);
+        final labels = [
+          l10n.profileAccountInfo,
+          l10n.profileChangePassword,
+          l10n.commonLanguage,
+        ];
+
+        // Measures the rail width in every section at the current text scale.
+        Future<List<double>> railWidths() async {
+          await pumpPage(tester, locale: locale);
+          final rail = find.byType(NavigationRail);
+          final widths = <double>[];
+          for (final label in labels) {
+            await tester.tap(
+              find.descendant(of: rail, matching: find.text(label)),
+            );
+            await tester.pumpAndSettle();
+            widths.add(tester.getSize(rail).width);
+          }
+          return widths;
+        }
+
+        final normal = await railWidths();
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final scaled = await railWidths();
+
+        expect(tester.takeException(), isNull);
+        expect(scaled.toSet(), hasLength(1));
+        expect(scaled, normal);
+      },
+    );
+  }
+
   testWidgets('wide rail switches the visible section', (tester) async {
     setSize(tester, const Size(1000, 800));
     await pumpPage(tester);

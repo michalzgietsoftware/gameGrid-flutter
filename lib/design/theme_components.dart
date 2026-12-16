@@ -197,10 +197,11 @@ abstract final class AppThemeComponents {
 
   // Navigation ----------------------------------------------------------------
 
-  /// Navigation rail: surface fill, selected item in navSelected on a pill.
+  /// Navigation rail: no fill (S131, the page background shows through), selected item in
+  /// navSelected on a pill.
   static NavigationRailThemeData navigationRail(AppComponentColors c) {
     return NavigationRailThemeData(
-      backgroundColor: c.surface,
+      backgroundColor: Colors.transparent,
       indicatorColor: c.navSelectedTint,
       selectedIconTheme: IconThemeData(
         color: c.navSelected,

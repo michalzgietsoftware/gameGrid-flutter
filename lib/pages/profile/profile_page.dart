@@ -6,11 +6,16 @@ import '../../components/breakpoints.dart';
 import '../../components/page_heading.dart';
 import '../../controllers/change_password_controller.dart';
 import '../../controllers/locale_controller.dart';
+import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_section.dart';
 import 'change_password_form.dart';
 import 'language_section.dart';
+
+/// Width of the wide-layout rail (S131): one width for every section, wide enough for the longest
+/// label in EN and PL. Labels wrap inside it and never widen it.
+const double _railWidth = 160;
 
 /// One section of the profile page: its navigation entry and its content.
 class _SectionEntry {
@@ -88,29 +93,44 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           PageHeading(l10n.profileTitle),
           Expanded(
-            child: isWide(context) ? _wide(sections) : _narrow(sections),
+            child: isWide(context)
+                ? _wide(context, sections)
+                : _narrow(sections),
           ),
         ],
       ),
     );
   }
 
-  Widget _wide(List<_SectionEntry> sections) {
+  Widget _wide(BuildContext context, List<_SectionEntry> sections) {
     final selected = _selected.clamp(0, sections.length - 1);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NavigationRail(
-          selectedIndex: selected,
-          labelType: NavigationRailLabelType.all,
-          onDestinationSelected: (index) => setState(() => _selected = index),
-          destinations: [
-            for (final section in sections)
-              NavigationRailDestination(
-                icon: Icon(section.icon),
-                label: Text(section.label),
+        SizedBox(
+          width: _railWidth,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: AppColors.border(context),
+                width: AppComponentTokens.outlineWidth,
               ),
-          ],
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: NavigationRail(
+              selectedIndex: selected,
+              labelType: NavigationRailLabelType.all,
+              onDestinationSelected: (index) =>
+                  setState(() => _selected = index),
+              destinations: [
+                for (final section in sections)
+                  NavigationRailDestination(
+                    icon: Icon(section.icon),
+                    label: Text(section.label),
+                  ),
+              ],
+            ),
+          ),
         ),
         const VerticalDivider(width: AppSpacing.lg),
         Expanded(

@@ -351,7 +351,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S97 | My teams page and team editor (description, roster, staff) | `2026-12-09_1335-my-teams-and-team-editor-ui.md` | Draft | deps: S96; NEW |
 | S98 | League side: add team with search, and link requests | `2026-12-09_1340-league-team-search-and-link-requests-ui.md` | Draft | deps: S94, S97, S58; NEW |
 | S101 | GameGrid privacy policy pages and consent texts | `2026-12-09_1355-gamegrid-privacy-policy-and-consent-texts.md` | Draft | deps: S67, S90; NEW; legal text from the owner (hitl) |
-| S131 | Tab bars without a background and a fixed profile rail | `2026-12-16_0900-tabs-and-profile-rail-ui.md` | Draft | deps: S16; NEW 2026-12-16 (owner UI review of v0.8.0 on production) |
+| S131 | Tab bars without a background and a fixed profile rail | `2026-12-16_0900-tabs-and-profile-rail-ui.md` | Done | deps: S16; NEW 2026-12-16 (owner UI review of v0.8.0 on production) |
 
 **Exit criteria:**
 

@@ -66,6 +66,7 @@ AppDependencies testAppDependencies({
   FakeMatchService? matches,
   FakeMatchLiveService? matchLive,
   FakeFileDownloadService? fileDownload,
+  FakeInvitationService? leagueInvitations,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -79,4 +80,5 @@ AppDependencies testAppDependencies({
   matches: matches,
   matchLive: matchLive,
   fileDownload: fileDownload,
+  leagueInvitations: leagueInvitations,
 );
