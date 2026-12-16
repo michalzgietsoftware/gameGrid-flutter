@@ -24,7 +24,7 @@ Production report (owner, 2026-12-16): a league with start date 2026-12-10 and n
 
 Database (new migration, never edit an applied one):
 
-- Shared predicate `league_start_conditions_met(p_league_id)` (stable, `security definer`, `set search_path = ''`, REVOKE ALL from anon/authenticated then grant only what policies need): `count(teams) >= 4 and exists (match)`. The 4 is the same constant the schedule generator uses (S30); keep one source in the SQL and name it in a comment.
+- Shared predicate `league_start_conditions_met(p_league_id)` (stable, `security invoker` so RLS still hides private leagues, `set search_path = ''`, REVOKE ALL from anon/authenticated then grant execute to authenticated and service_role; see Backtrack): `count(teams) >= 4 and exists (match)`. The 4 is the same constant the schedule generator uses (S30); keep one source in the SQL and name it in a comment.
 - `transition_planned_leagues_to_started()` (cron) adds `and league_start_conditions_met(id)`.
 - `update_league_status_from_matches()`: the PLANNED to STARTED step needs `(v_start_date <= current_date and conditions met) or v_has_finished`. Inserting the generated matches therefore starts a league whose date has already passed, in the same transaction.
 - One-off repair in the same migration: `STARTED` leagues with no FINISHED match and not meeting the conditions (not archived) are set back to PLANNED (`updated_at = now()`). The number of rows is returned in a `raise notice`. FINISHED and archived leagues are untouched.
@@ -54,11 +54,11 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
 ## Acceptance criteria
 
 - [ ] A PLANNED league with a past start date and fewer than 4 teams or no matches stays PLANNED after the cron and after any match or team change; teams can still be added.
-- [ ] With 4 or more teams, generating the schedule on a past start date starts the league in the same transaction; with a future date it starts when the cron runs on that day.
+- [x] With 4 or more teams, generating the schedule on a past start date starts the league in the same transaction; with a future date it starts when the cron runs on that day. (pgTAP `league_start_conditions`)
 - [ ] The repair migration puts started-but-empty leagues back to PLANNED and leaves leagues with a FINISHED match alone (checked on a copy of the production state: rollback SQL in the PR).
-- [ ] Owner and admin change the start date while PLANNED; a viewer, and anyone after the league started, cannot (RLS or guard, pgTAP).
+- [x] Owner and admin change the start date while PLANNED; a viewer, and anyone after the league started, cannot (RLS or guard, pgTAP).
 - [ ] The header explains why a league past its start date is still PLANNED (EN and PL), and offers the date edit.
-- [ ] Existing S71 behaviour for FINISHED and the day boundary (`start_date <= current_date`) is unchanged.
+- [x] Existing S71 behaviour for FINISHED and the day boundary (`start_date <= current_date`) is unchanged. (pgTAP `lifecycle`, fixtures extended, see Backtrack)
 
 ## Open points (defaults chosen, owner may change)
 
@@ -67,7 +67,19 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
 
 ## Backtrack
 
-- None yet.
+- Database slice (migration `20261216100000_league_start_conditions.sql`):
+  - `supabase/tests/lifecycle.test.sql` (not in the Files table): its fixtures had fewer than 4 teams or no match where the old rule started a league. Added teams (L1 4 teams, L6 4 teams, L7 4 teams and a match, reset to PLANNED before the cron check so the cron is still what starts it). Assertions unchanged.
+  - The start date guard raises SQLSTATE 42501 with message `league_start_date_locked`, not a new SQLSTATE. It mirrors `league_not_planned` of the team guard (same state-refusal family). The Flutter mapping matches on the message.
+  - The guard is a separate trigger `leagues_guard_start_date` (BEFORE UPDATE OF start_date), not an extension of `guard_league_owner_fields`.
+  - `league_start_conditions_met` is granted to `authenticated` and `service_role`, not only to what the policies need: the match trigger is SECURITY INVOKER (S71) and runs as the writer, and `generate_league_schedule` runs as the caller. PUBLIC and anon have no execute.
+  - The 4-team constant lives in `LeagueRules.canGenerateSchedule` (Dart). The SQL generator `generate_league_schedule` does not check the count, so the SQL predicate is the only server-side 4. Noted in the migration comment.
+  - The cron function's comment now names the conditions.
+  - The repair is a DO block that prints the affected ids in a `raise notice`. Not run against a copy of the production state (criterion 3 stays open).
+  - The repair test is a copy of the migration's DO block, not a call to it (the migration runs once and has no function to call). The copy is kept identical by review; a change to one must change the other.
+- Verifier follow-up (iteration 1):
+  - `league_start_conditions_met` is SECURITY INVOKER, not security definer as written in Behaviour. A definer function leaked team and match counts of private leagues to any signed-in caller. Invoker keeps search_path ''; the grant to authenticated and service_role is unchanged. The cron and the repair run as postgres and see every row. The match trigger runs as the writer, who sees the league through RLS.
+  - Caveat: a writer who cannot see all teams of a league gets false from the predicate. The status then stays PLANNED until the cron (it runs as postgres) starts the league. That is a delay, never a wrong start. pgTAP checks a signed-in non-member gets false for a private league with 4 teams and a match.
+  - The start date guard also refuses a single UPDATE that changes status and start_date together on a PLANNED league (the new status must be PLANNED too). Status-only updates (the repair, the trigger) still pass. pgTAP checks the combined update is refused.
 
 ## Done when
 
