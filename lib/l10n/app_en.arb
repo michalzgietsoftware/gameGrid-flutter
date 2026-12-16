@@ -991,5 +991,57 @@
   "inviteRevokeConfirm": "Revoke this invitation? The link will stop working.",
   "@inviteRevokeConfirm": {"description": "Confirm dialog before a revoke (S61)."},
   "inviteRevoked": "Invitation revoked.",
-  "@inviteRevoked": {"description": "Snackbar after a revoke (S61)."}
+  "@inviteRevoked": {"description": "Snackbar after a revoke (S61)."},
+  "conflictStartDateLocked": "The start date can only be changed before the league starts.",
+  "@conflictStartDateLocked": {
+    "description": "Conflict shown when the start date is changed in a league that is no longer PLANNED (S132)."
+  },
+  "leagueStartDateEdit": "Change start date",
+  "@leagueStartDateEdit": {
+    "description": "Tooltip and label of the icon button that opens the start date dialog (S132). Shown only while the league is PLANNED."
+  },
+  "startDateDialogTitle": "Change start date",
+  "@startDateDialogTitle": {
+    "description": "Title of the dialog that changes the start date of a PLANNED league (S132)."
+  },
+  "startDateDialogHint": "Matches already in the schedule keep their own dates.",
+  "@startDateDialogHint": {
+    "description": "One-line hint in the start date dialog (S132): changing the date does not move generated matches."
+  },
+  "startDateSaved": "Start date saved.",
+  "@startDateSaved": {
+    "description": "Snackbar after the start date of a league was changed (S132)."
+  },
+  "startNoticeTitle": "Start date reached. The league starts when it has at least {minTeams} teams and a schedule.",
+  "@startNoticeTitle": {
+    "description": "Notice in the league header while a PLANNED league waits for its start conditions (S132). {minTeams} is the team minimum (4).",
+    "placeholders": {
+      "minTeams": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "startNoticeTeams": "Teams: {count} of {minTeams}",
+  "@startNoticeTeams": {
+    "description": "Line of the waiting notice: how many teams the league has, against the minimum (S132).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "minTeams": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "startNoticeScheduleMissing": "Schedule: missing",
+  "@startNoticeScheduleMissing": {
+    "description": "Line of the waiting notice: the league has no schedule yet (S132)."
+  },
+  "startNoticeScheduleReady": "Schedule: ready",
+  "@startNoticeScheduleReady": {
+    "description": "Line of the waiting notice: the league has a schedule (S132)."
+  }
 }

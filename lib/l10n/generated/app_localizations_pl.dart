@@ -1066,4 +1066,37 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get inviteRevoked => 'Zaproszenie cofnięte.';
+
+  @override
+  String get conflictStartDateLocked =>
+      'Datę startu można zmienić tylko przed startem ligi.';
+
+  @override
+  String get leagueStartDateEdit => 'Zmień datę startu';
+
+  @override
+  String get startDateDialogTitle => 'Zmiana daty startu';
+
+  @override
+  String get startDateDialogHint =>
+      'Mecze już wpisane w terminarz zachowują swoje daty.';
+
+  @override
+  String get startDateSaved => 'Zapisano datę startu.';
+
+  @override
+  String startNoticeTitle(int minTeams) {
+    return 'Nadeszła data startu. Liga wystartuje, gdy będzie miała co najmniej $minTeams drużyny i terminarz.';
+  }
+
+  @override
+  String startNoticeTeams(int count, int minTeams) {
+    return 'Drużyny: $count z $minTeams';
+  }
+
+  @override
+  String get startNoticeScheduleMissing => 'Terminarz: brak';
+
+  @override
+  String get startNoticeScheduleReady => 'Terminarz: gotowy';
 }

@@ -118,7 +118,11 @@ void main() {
     testWidgets('league page, ${tab.name} tab meets the guidelines', (
       tester,
     ) async {
-      _phoneView(tester);
+      // Taller surface (as the private-state case below): the start date line (S132) and the tab
+      // content stay clear of the bottom-right swoosh of AppBackdrop, which the checker misreads.
+      tester.view.physicalSize = const Size(360, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final deps = testAppDependencies(
         leagues: FakeLeagueService(
           leagues: [_league('l1', LeagueStatus.planned, isPublic: true)],

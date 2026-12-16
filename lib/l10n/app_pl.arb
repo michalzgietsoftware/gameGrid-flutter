@@ -346,5 +346,14 @@
   "inviteExpired": "Wygasło",
   "inviteRevoke": "Cofnij",
   "inviteRevokeConfirm": "Cofnąć to zaproszenie? Link przestanie działać.",
-  "inviteRevoked": "Zaproszenie cofnięte."
+  "inviteRevoked": "Zaproszenie cofnięte.",
+  "conflictStartDateLocked": "Datę startu można zmienić tylko przed startem ligi.",
+  "leagueStartDateEdit": "Zmień datę startu",
+  "startDateDialogTitle": "Zmiana daty startu",
+  "startDateDialogHint": "Mecze już wpisane w terminarz zachowują swoje daty.",
+  "startDateSaved": "Zapisano datę startu.",
+  "startNoticeTitle": "Nadeszła data startu. Liga wystartuje, gdy będzie miała co najmniej {minTeams} drużyny i terminarz.",
+  "startNoticeTeams": "Drużyny: {count} z {minTeams}",
+  "startNoticeScheduleMissing": "Terminarz: brak",
+  "startNoticeScheduleReady": "Terminarz: gotowy"
 }

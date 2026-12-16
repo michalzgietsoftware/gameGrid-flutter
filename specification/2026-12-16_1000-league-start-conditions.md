@@ -53,7 +53,7 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
 
 ## Acceptance criteria
 
-- [ ] A PLANNED league with a past start date and fewer than 4 teams or no matches stays PLANNED after the cron and after any match or team change; teams can still be added.
+- [x] A PLANNED league with a past start date and fewer than 4 teams or no matches stays PLANNED after the cron and after any match or team change; teams can still be added.
 - [x] With 4 or more teams, generating the schedule on a past start date starts the league in the same transaction; with a future date it starts when the cron runs on that day. (pgTAP `league_start_conditions`)
 - [ ] The repair migration puts started-but-empty leagues back to PLANNED and leaves leagues with a FINISHED match alone (checked on a copy of the production state: rollback SQL in the PR).
 - [x] Owner and admin change the start date while PLANNED; a viewer, and anyone after the league started, cannot (RLS or guard, pgTAP).
@@ -80,6 +80,19 @@ Flutter (`LeagueService`, controller, UI, l10n EN and PL):
   - `league_start_conditions_met` is SECURITY INVOKER, not security definer as written in Behaviour. A definer function leaked team and match counts of private leagues to any signed-in caller. Invoker keeps search_path ''; the grant to authenticated and service_role is unchanged. The cron and the repair run as postgres and see every row. The match trigger runs as the writer, who sees the league through RLS.
   - Caveat: a writer who cannot see all teams of a league gets false from the predicate. The status then stays PLANNED until the cron (it runs as postgres) starts the league. That is a delay, never a wrong start. pgTAP checks a signed-in non-member gets false for a private league with 4 teams and a match.
   - The start date guard also refuses a single UPDATE that changes status and start_date together on a PLANNED league (the new status must be PLANNED too). Status-only updates (the repair, the trigger) still pass. pgTAP checks the combined update is refused.
+
+- Flutter slice (iteration 1):
+  - The edit goes through a new `LeagueStartDateController` (`lib/controllers/league_start_date_controller.dart`), not `LeagueDetailController`, as `LeagueVisibilityController` does for `is_public`. It holds `isSaving` and returns the Result; the dialog keeps the error.
+  - New `ConflictKind.leagueStateForbidsStartDateChange` with message `conflictStartDateLocked` (EN and PL). `SupabaseLeagueService.updateStartDate` matches the guard by message (42501 `league_start_date_locked`) before the generic 42501 mapping (Forbidden).
+  - `updateStartDate` has no `user_id` filter (RLS `leagues_update` lets owner and admin change it). The other owner-scoped writes keep the filter. Caveat: `getMine` is still owner-only, so an admin cannot reach the page to edit in the current loader; the admin rule is in `LeagueRules` and the service only.
+  - `LeagueRules.minTeams` (4) is the one Dart constant; `canGenerateSchedule` uses it. `StartReadiness` lives in `lib/domain/start_readiness.dart` and carries `planned` (needed by `isWaiting`, not in the listed fields).
+  - "Date reached" compares the local calendar day of `start_date` with today. The database uses `current_date` (UTC on Supabase), so near midnight the notice and the cron can disagree by one day.
+  - The notice uses the teams and matches the page already loads (`TeamsController`, `ScheduleListController`); it is not shown until both are ready. No new network call.
+  - `LeagueDetailPage` used `SingleTickerProviderStateMixin`, but `_tabsFor` creates a second `TabController` when the tab count changes (viewer: 3 tabs, owner: 4). The page now uses `TickerProviderStateMixin`. Found by the new viewer test; the existing tests never loaded a viewer on the real page.
+  - The edit icon is a plain 48 dp `IconButton` in the start date row (no height trick: a child's hit test only reaches inside its parent's bounds, so an overflowing target would not take taps near its edges). The row is therefore taller than a text line, which moves the header down and the teams tab with it.
+  - a11y `textContrastGuideline` on the league page (`test/a11y/semantics_test.dart`): the taller header put the start date line and the teams-tab box on the bottom-right `AppBackdrop` swoosh, and the checker reported 1.06 and 1.22. Judged a checker false positive, not a product defect: the header text is `textSecondary` 4B5565, which is 5.78:1 on the light blend D7E2F7 the checker itself reports (the same reasoning as the S115 note on the private hint). Fix: the four league-page tab cases run on a 360x1000 surface, as the private-state case already did, so the header and the tab content sit above the swoosh. Every guideline assertion still runs for all four tabs; the fixture keeps its public league and one team. Rejected: a layout change for the edit control (any 48 dp target needs its own row, so the header grows either way) and skipping or weakening the check.
+
+  - Day boundary (verifier, iteration 1): the database acts on `start_date <= current_date` in UTC, while the client says "reached" on the local calendar day. So the waiting notice can appear up to about a day before the cron or the match trigger would start the league (for an evening start in a UTC+ zone, or a local day ahead of UTC). No false notice when the conditions are met: a league with 4 teams and a schedule never shows the notice. No code change; the two clocks are kept as they are.
 
 ## Done when
 

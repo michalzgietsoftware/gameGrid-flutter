@@ -8,6 +8,7 @@ How raw backend errors become `AppError` (`lib/domain/app_error.dart`) in `lib/s
 |---|---|---|---|
 | `23505` | `unique_violation`: a unique or primary key already exists | `Conflict(duplicateTeamName)` | Only primary keys today, the schema has NO unique constraint on team name (see TODO below) |
 | `42501` | `insufficient_privilege`: RLS or grant rejected the statement | `Forbidden` | RLS policies, revoked grants |
+| `42501`, message `league_start_date_locked` | the start date of a league that is no longer PLANNED (S132, guard trigger `leagues_guard_start_date`) | `Conflict(leagueStateForbidsStartDateChange)`, matched by message in `SupabaseLeagueService.updateStartDate` before the generic mapping | `leagues` start date guard |
 | `PGRST116` | PostgREST: a single-row request (`.single()`) matched 0 or many rows | `NotFound` | `select ... .single()` on a missing id |
 | `P0001` | `raise_exception`: PL/pgSQL `raise exception` with no custom SQLSTATE; the message is the text from the function | `Conflict(businessRuleViolation)` (server message dropped, never shown) | `validate_set_scores` (set score rules), `created_by`/`updated_by` audit triggers, other `raise exception` in migrations |
 | message contains `row-level security` | RLS `with check` failure reported without a code | `Forbidden` | RLS policies |

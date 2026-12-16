@@ -1896,6 +1896,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invitation revoked.'**
   String get inviteRevoked;
+
+  /// Conflict shown when the start date is changed in a league that is no longer PLANNED (S132).
+  ///
+  /// In en, this message translates to:
+  /// **'The start date can only be changed before the league starts.'**
+  String get conflictStartDateLocked;
+
+  /// Tooltip and label of the icon button that opens the start date dialog (S132). Shown only while the league is PLANNED.
+  ///
+  /// In en, this message translates to:
+  /// **'Change start date'**
+  String get leagueStartDateEdit;
+
+  /// Title of the dialog that changes the start date of a PLANNED league (S132).
+  ///
+  /// In en, this message translates to:
+  /// **'Change start date'**
+  String get startDateDialogTitle;
+
+  /// One-line hint in the start date dialog (S132): changing the date does not move generated matches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches already in the schedule keep their own dates.'**
+  String get startDateDialogHint;
+
+  /// Snackbar after the start date of a league was changed (S132).
+  ///
+  /// In en, this message translates to:
+  /// **'Start date saved.'**
+  String get startDateSaved;
+
+  /// Notice in the league header while a PLANNED league waits for its start conditions (S132). {minTeams} is the team minimum (4).
+  ///
+  /// In en, this message translates to:
+  /// **'Start date reached. The league starts when it has at least {minTeams} teams and a schedule.'**
+  String startNoticeTitle(int minTeams);
+
+  /// Line of the waiting notice: how many teams the league has, against the minimum (S132).
+  ///
+  /// In en, this message translates to:
+  /// **'Teams: {count} of {minTeams}'**
+  String startNoticeTeams(int count, int minTeams);
+
+  /// Line of the waiting notice: the league has no schedule yet (S132).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule: missing'**
+  String get startNoticeScheduleMissing;
+
+  /// Line of the waiting notice: the league has a schedule (S132).
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule: ready'**
+  String get startNoticeScheduleReady;
 }
 
 class _AppLocalizationsDelegate
