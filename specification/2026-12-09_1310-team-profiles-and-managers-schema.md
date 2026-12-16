@@ -104,3 +104,7 @@ None. Decided 2026-12-09 (S90 D1, D3): any registered user with a confirmed emai
 - [ ] `supabase/CLAUDE.md` and the agent docs updated
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Notes from S91 (2026-12-16)
+
+- The limit trigger and any helper that reads `app_config` (for example `app_config_int('max_teams_per_manager', 3)`) must be `security definer` with `set search_path = ''`. `app_config_int` is executable by `service_role` only, and a security definer function runs as its owner, so the trigger needs no EXECUTE for `authenticated`. A security invoker trigger would fail for API roles.

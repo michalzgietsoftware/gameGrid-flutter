@@ -120,3 +120,7 @@ None (no UI).
 - [ ] `supabase/CLAUDE.md` and `agent_docs/error-codes.md` updated
 - [ ] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Notes from S91 (2026-12-16)
+
+- The minor-age trigger and any helper that reads `app_config` (for example `app_config_int('minor_age_threshold', 15)`) must be `security definer` with `set search_path = ''`. `app_config_int` is executable by `service_role` only, and a security definer function runs as its owner, so the trigger needs no EXECUTE for `authenticated`. A security invoker trigger would fail for API roles.
