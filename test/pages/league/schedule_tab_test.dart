@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/schedule_list_controller.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/models/set_scores.dart';
@@ -137,6 +138,18 @@ void main() {
       expect(find.text('Dec 10, 2026'), findsOneWidget);
     },
   );
+
+  testWidgets('the first date field starts AppSpacing.md below the tab top', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(
+      tester.getTopLeft(find.byType(InputDecorator).first).dy -
+          tester.getTopLeft(find.byType(ScheduleTab)).dy,
+      AppSpacing.md,
+    );
+  });
 
   testWidgets('dates and labels follow the Polish locale', (tester) async {
     await _pump(tester, locale: const Locale('pl'));
