@@ -1,0 +1,75 @@
+# S132 A league starts only when its start conditions are met
+
+**Status:** Draft | **Release:** v0.8.1 Teams core | **ID:** S132
+
+**Depends on:** `2026-12-06_1146-lifecycle-trigger-edge-cases.md`, `2026-12-06_1045-league-lifecycle-rules-domain.md`
+
+## TLDR
+
+Production report (owner, 2026-12-16): a league with start date 2026-12-10 and no teams was shown as started, and teams can no longer be added (teams are frozen once the status is not PLANNED). The cause is the status logic: the daily cron `transition_planned_leagues_to_started()` and the match trigger `update_league_status_from_matches()` move PLANNED to STARTED as soon as `start_date <= current_date`, whatever the league contains. That was the legacy behaviour (kept for parity, S71). It is wrong: a league without teams and a schedule cannot start.
+
+## Goal
+
+1. A PLANNED league becomes STARTED only when the start date has been reached AND the start conditions are met: at least 4 teams and a generated schedule (at least one match).
+2. Until it starts, the owner or an admin can change the start date. The league stays PLANNED and editable while it waits.
+3. Leagues that already started without meeting the conditions go back to PLANNED, once, by migration.
+
+## Non-goals
+
+- No change to PLANNED to FINISHED, archive or delete rules.
+- No automatic generation of a schedule.
+- The S56 FINISHED future-start bug stays in its own follow-up.
+
+## Behaviour
+
+Database (new migration, never edit an applied one):
+
+- Shared predicate `league_start_conditions_met(p_league_id)` (stable, `security definer`, `set search_path = ''`, REVOKE ALL from anon/authenticated then grant only what policies need): `count(teams) >= 4 and exists (match)`. The 4 is the same constant the schedule generator uses (S30); keep one source in the SQL and name it in a comment.
+- `transition_planned_leagues_to_started()` (cron) adds `and league_start_conditions_met(id)`.
+- `update_league_status_from_matches()`: the PLANNED to STARTED step needs `(v_start_date <= current_date and conditions met) or v_has_finished`. Inserting the generated matches therefore starts a league whose date has already passed, in the same transaction.
+- One-off repair in the same migration: `STARTED` leagues with no FINISHED match and not meeting the conditions (not archived) are set back to PLANNED (`updated_at = now()`). The number of rows is returned in a `raise notice`. FINISHED and archived leagues are untouched.
+- Start date edit: owner and admin may update `start_date` only while the league is PLANNED. Today `leagues_update` allows them to update any column in any state; add a guard (trigger or the existing `leagues_guard_owner_fields` function): changing `start_date` of a non-PLANNED league raises a conflict. The guard must not block the status transitions themselves (they run as the trigger, not as a start-date edit).
+- pgTAP: cron does not start a league with no teams, with 3 teams, with 4 teams and no matches; starts it with 4 teams and matches; generating the schedule on a past start date starts the league at once; repair migration case (a `STARTED` league without teams goes back to PLANNED, one with a FINISHED match stays STARTED); start date edit refused while STARTED/FINISHED, allowed while PLANNED, and refused for a viewer.
+
+Flutter (`LeagueService`, controller, UI, l10n EN and PL):
+
+- `LeagueService.updateStartDate(leagueId, DateTime)`: owner and admin, PLANNED only, returns the updated league; the DB guard error maps to the existing `ConflictKind.leagueStateForbidsTeamChange`-style conflict (add a dedicated kind and message if none fits).
+- League header: an edit action for the start date (date picker, same validation as the create dialog: `league_validators.dart`), visible only while PLANNED and when `LeagueRules` allows it (new `canEditStartDate(league)` and `canEditStartDateAsRole`).
+- League header notice while PLANNED and the start date is today or past: "Start date reached. The league starts when it has at least 4 teams and a schedule." with the missing items (teams n of 4, schedule missing). Dashboard card shows PLANNED as before (no new status).
+- `LeagueRules.canGenerateSchedule` is unchanged.
+
+## Files to create / change
+
+| Path | Action | Purpose |
+|---|---|---|
+| `supabase/migrations/<ts>_league_start_conditions.sql` | create | predicate, cron and trigger change, repair, start date guard |
+| `supabase/tests/league_start_conditions.test.sql` | create | pgTAP cases above |
+| `lib/domain/league_rules.dart` | change | `canEditStartDate`, role variant, start condition helper |
+| `lib/services/league_service.dart`, `lib/services/supabase/supabase_league_service.dart` | change | `updateStartDate` |
+| `lib/controllers/` (league detail) | change | edit flow, error mapping |
+| `lib/pages/league/league_header.dart` + a small edit dialog | change/create | edit action and "waiting to start" notice |
+| `lib/l10n/app_en.arb`, `app_pl.arb` | change | notice, dialog and error texts |
+| `supabase/CLAUDE.md`, `lib/*/CLAUDE.md`, `test/CLAUDE.md`, `docs/rbac.md` if the matrix lists start date | change | docs rule |
+
+## Acceptance criteria
+
+- [ ] A PLANNED league with a past start date and fewer than 4 teams or no matches stays PLANNED after the cron and after any match or team change; teams can still be added.
+- [ ] With 4 or more teams, generating the schedule on a past start date starts the league in the same transaction; with a future date it starts when the cron runs on that day.
+- [ ] The repair migration puts started-but-empty leagues back to PLANNED and leaves leagues with a FINISHED match alone (checked on a copy of the production state: rollback SQL in the PR).
+- [ ] Owner and admin change the start date while PLANNED; a viewer, and anyone after the league started, cannot (RLS or guard, pgTAP).
+- [ ] The header explains why a league past its start date is still PLANNED (EN and PL), and offers the date edit.
+- [ ] Existing S71 behaviour for FINISHED and the day boundary (`start_date <= current_date`) is unchanged.
+
+## Open points (defaults chosen, owner may change)
+
+- Changing the start date after a schedule exists does not move the generated matches; the schedule keeps its own dates (S83/S30 window). Default: allowed, with a one-line hint in the dialog. If the owner wants the matches shifted or the edit blocked once a schedule exists, change the guard and this spec.
+- `STARTED` leagues repaired to PLANNED are not announced to members (no e-mail).
+
+## Backtrack
+
+- None yet.
+
+## Done when
+
+- [ ] Acceptance criteria above all checked; roadmap row Done
+- [ ] One PR for the database slice and one for the Flutter slice, both linking this spec
