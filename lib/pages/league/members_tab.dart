@@ -56,26 +56,29 @@ class MembersTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (canManage)
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      if (invites != null)
-                        OutlinedButton.icon(
-                          onPressed: () => _invite(context, invites),
-                          icon: const Icon(Icons.mail_outline),
-                          label: Text(
-                            AppLocalizations.of(context).membersInvite,
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.md),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        if (invites != null)
+                          OutlinedButton.icon(
+                            onPressed: () => _invite(context, invites),
+                            icon: const Icon(Icons.mail_outline),
+                            label: Text(
+                              AppLocalizations.of(context).membersInvite,
+                            ),
                           ),
+                        FilledButton.icon(
+                          onPressed: () =>
+                              showAddMemberDialog(context, members: controller),
+                          icon: const Icon(Icons.person_add_alt_1),
+                          label: Text(AppLocalizations.of(context).membersAdd),
                         ),
-                      FilledButton.icon(
-                        onPressed: () =>
-                            showAddMemberDialog(context, members: controller),
-                        icon: const Icon(Icons.person_add_alt_1),
-                        label: Text(AppLocalizations.of(context).membersAdd),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 if (controller.refreshError case final refreshError?) ...[
                   const SizedBox(height: AppSpacing.xs),
