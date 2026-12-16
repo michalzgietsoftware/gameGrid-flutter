@@ -56,6 +56,10 @@ enum ConflictKind {
   /// The league state (for example STARTED) does not allow changing teams.
   leagueStateForbidsTeamChange,
 
+  /// The league is no longer PLANNED, so its start date may not change (S132, database guard
+  /// `league_start_date_locked`).
+  leagueStateForbidsStartDateChange,
+
   /// The league state does not allow deleting it.
   leagueStateForbidsDelete,
 

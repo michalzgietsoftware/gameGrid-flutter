@@ -2,6 +2,7 @@ import '../models/league.dart';
 import '../models/league_member.dart';
 import 'app_error.dart';
 import 'feature_flags.dart';
+import 'start_readiness.dart';
 
 /// Lifecycle gating for a league: what the owner may do given its status and the feature flags.
 ///
@@ -16,12 +17,55 @@ class LeagueRules {
 
   final FeatureFlags flags;
 
+  /// Minimum number of teams for a schedule (S30) and for a league to start (S132). The database
+  /// predicate `league_start_conditions_met` repeats this number; keep the two in step.
+  static const int minTeams = 4;
+
   /// Teams may be added, edited or deleted. With lifecycle on, only while PLANNED.
   bool canModifyTeams(League league) => teamChangeBlocker(league) == null;
 
-  /// The schedule may be generated: teams may be modified and there are at least 4 teams.
+  /// The schedule may be generated: teams may be modified and there are at least [minTeams] teams.
   bool canGenerateSchedule(League league, int teamCount) =>
-      canModifyTeams(league) && teamCount >= 4;
+      canModifyTeams(league) && teamCount >= minTeams;
+
+  /// The start date may be changed (S132): not archived, and PLANNED (with lifecycle on).
+  bool canEditStartDate(League league) =>
+      league.archivedAt == null && startDateBlocker(league) == null;
+
+  /// Owner and admin may change the start date (S132, state rule applies).
+  bool canEditStartDateAsRole(League league, LeagueRole? role) =>
+      _canEditAsRole(role) && canEditStartDate(league);
+
+  /// Why changing the start date is blocked by the league state, or null. Only applies with lifecycle
+  /// on. The database guard (`leagues_guard_start_date`) refuses a non-PLANNED change whatever the flag.
+  ConflictKind? startDateBlocker(League league) {
+    if (!flags.lifecycle) return null;
+    return league.status == LeagueStatus.planned
+        ? null
+        : ConflictKind.leagueStateForbidsStartDateChange;
+  }
+
+  /// Where a PLANNED league stands for its start (S132), from the loaded team count and schedule.
+  /// [now] is the clock; a start date is reached on its local calendar day or earlier.
+  StartReadiness startReadiness(
+    League league, {
+    required int teamCount,
+    required bool hasSchedule,
+    required DateTime now,
+  }) {
+    final startDay = league.startDate.toLocal();
+    final today = DateTime(now.year, now.month, now.day);
+    return StartReadiness(
+      planned: league.status == LeagueStatus.planned,
+      teamCount: teamCount,
+      hasSchedule: hasSchedule,
+      startDateReached: !DateTime(
+        startDay.year,
+        startDay.month,
+        startDay.day,
+      ).isAfter(today),
+    );
+  }
 
   /// Match results may be entered or corrected (S36): any match of a league that is not archived.
   /// Legacy DLG-ADD-RESULT opens for every match, FINISHED ones included (overwrite policy is S35).

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/members_controller.dart';
+import 'package:game_grid/design/tokens.dart';
+import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/league_rules.dart';
@@ -90,6 +92,91 @@ Future<MembersController> _pump(
 
 void main() {
   setUpAll(loadBundledRoboto);
+
+  testWidgets(
+    'a non-manager with loaded rows: the first row starts AppSpacing.md below the tab top',
+    (tester) async {
+      // Admins see the list and no action row: no spacer may sit above the first row.
+      await _pump(tester, role: LeagueRole.admin);
+
+      expect(
+        tester
+                .getTopLeft(
+                  find
+                      .descendant(
+                        of: find.byType(SliverList),
+                        matching: find.byType(Padding),
+                      )
+                      .first,
+                )
+                .dy -
+            tester.getTopLeft(find.byType(MembersTab)).dy,
+        AppSpacing.md,
+      );
+    },
+  );
+
+  testWidgets(
+    'an owner with loaded rows: the action row starts AppSpacing.md below the tab top',
+    (tester) async {
+      await _pump(tester, role: LeagueRole.owner);
+
+      expect(
+        tester
+                .getTopLeft(
+                  find.widgetWithText(
+                    FilledButton,
+                    lookupAppLocalizations(const Locale('en')).membersAdd,
+                  ),
+                )
+                .dy -
+            tester.getTopLeft(find.byType(MembersTab)).dy,
+        AppSpacing.md,
+      );
+    },
+  );
+
+  testWidgets(
+    'a non-manager with a refresh error: the error text starts AppSpacing.md below the tab top',
+    (tester) async {
+      // Admins see the list but no action row; a failed reload after a change shows the error.
+      final service = _service(withEmails: false);
+      final members = MembersController(
+        service,
+        _league,
+        callerRole: LeagueRole.admin,
+      );
+      await members.load();
+      service.listError = const Unknown('reload');
+      await members.remove('ann');
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: MembersTab(controller: members, rules: _rules),
+        ),
+        deps: fakeDependencies(
+          preferences: FakePreferencesService(),
+          flags: const FeatureFlags.allOn(),
+          buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
+          leagueMembers: service,
+        ),
+      );
+      await tester.pump();
+
+      final errorColor = Theme.of(tester.element(find.byType(MembersTab)))
+          .colorScheme
+          .error;
+      final errorText = find.byWidgetPredicate(
+        (w) => w is Text && w.style?.color == errorColor,
+      );
+      expect(errorText, findsOneWidget);
+      expect(
+        tester.getTopLeft(errorText).dy -
+            tester.getTopLeft(find.byType(MembersTab)).dy,
+        AppSpacing.md,
+      );
+    },
+  );
 
   final l10n = lookupAppLocalizations(const Locale('en'));
 

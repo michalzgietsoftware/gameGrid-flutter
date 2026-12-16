@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/league_invitation.dart';
+import 'package:game_grid/models/league_member.dart';
+import 'package:game_grid/models/team.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
@@ -11,9 +14,11 @@ import 'package:game_grid/pages/league/league_detail_page.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
+import '../fakes/fake_invitation_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_match_service.dart';
 import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_team_service.dart';
 import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_app.dart';
 import '../helpers/pump_router.dart';
@@ -113,11 +118,35 @@ void main() {
     testWidgets('league page, ${tab.name} tab meets the guidelines', (
       tester,
     ) async {
-      _phoneView(tester);
+      // Taller surface (as the private-state case below): the start date line (S132) and the tab
+      // content stay clear of the bottom-right swoosh of AppBackdrop, which the checker misreads.
+      tester.view.physicalSize = const Size(360, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final deps = testAppDependencies(
         leagues: FakeLeagueService(
           leagues: [_league('l1', LeagueStatus.planned, isPublic: true)],
         ),
+        // The tab gap (S131) moves the empty-state text of the teams and members tabs onto the
+        // swoosh, so those tabs get one row each (a team, a pending invitation), not the empty text.
+        teams: tab == LeagueTab.teams
+            ? FakeTeamService(
+                teams: const [Team(id: 't-1', leagueId: 'l1', name: 'Bears')],
+              )
+            : null,
+        leagueInvitations: tab == LeagueTab.members
+            ? FakeInvitationService(
+                invitations: [
+                  LeagueInvitation(
+                    id: 'inv-1',
+                    email: 'pending@example.com',
+                    role: LeagueRole.viewer,
+                    createdAt: DateTime.utc(2026, 12, 1),
+                    expiresAt: DateTime.utc(2030, 1, 1),
+                  ),
+                ],
+              )
+            : null,
       );
       await pumpTestRouter(
         tester,

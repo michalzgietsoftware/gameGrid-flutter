@@ -8,8 +8,10 @@ import 'package:game_grid/controllers/teams_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/league_rules.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/team_card.dart';
 import 'package:game_grid/pages/league/teams_tab.dart';
@@ -158,6 +160,58 @@ void main() {
 
       expect(find.byType(ErrorView), findsNothing);
       expect(find.text('Bears'), findsOneWidget);
+    });
+
+    testWidgets(
+      'with teams loaded the Add team button still starts AppSpacing.md below the tab top',
+      (tester) async {
+        final controller = TeamsController(
+          FakeTeamService(
+            teams: [Team(id: 't-1', leagueId: 'l1', name: 'Bears')],
+          ),
+          'l1',
+        );
+        addTearDown(controller.dispose);
+        await controller.load();
+        await _pump(
+          tester,
+          controller: controller,
+          league: _league(),
+          settle: false,
+        );
+        await tester.pump();
+
+        final l10n = lookupAppLocalizations(const Locale('en'));
+        expect(find.text('Bears'), findsOneWidget);
+        expect(
+          tester
+                  .getTopLeft(find.widgetWithText(FilledButton, l10n.teamsAdd))
+                  .dy -
+              tester.getTopLeft(find.byType(TeamsTab)).dy,
+          AppSpacing.md,
+        );
+      },
+    );
+
+    testWidgets('the Add team button starts AppSpacing.md below the tab top', (
+      tester,
+    ) async {
+      final controller = TeamsController(FakeTeamService(), 'l1');
+      addTearDown(controller.dispose);
+      await _pump(
+        tester,
+        controller: controller,
+        league: _league(),
+        settle: false,
+      );
+      await tester.pump();
+
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(
+        tester.getTopLeft(find.widgetWithText(FilledButton, l10n.teamsAdd)).dy -
+            tester.getTopLeft(find.byType(TeamsTab)).dy,
+        AppSpacing.md,
+      );
     });
 
     testWidgets('empty state shows the text and the Add button', (

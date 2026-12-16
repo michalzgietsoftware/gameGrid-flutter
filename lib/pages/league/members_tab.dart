@@ -78,14 +78,17 @@ class MembersTab extends StatelessWidget {
                     ],
                   ),
                 if (controller.refreshError case final refreshError?) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                  // The gap below the action row; without one the tab gap alone is above the text.
+                  if (canManage) const SizedBox(height: AppSpacing.xs),
                   Text(
                     appErrorMessage(context, refreshError),
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: Theme.of(context).colorScheme.error),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.sm),
+                // The gap above the list; only when a row above it is shown (no leading gap otherwise).
+                if (canManage || controller.refreshError != null)
+                  const SizedBox(height: AppSpacing.sm),
               ],
             ),
           ),

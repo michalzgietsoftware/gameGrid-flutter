@@ -1065,4 +1065,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteRevoked => 'Invitation revoked.';
+
+  @override
+  String get conflictStartDateLocked =>
+      'The start date can only be changed before the league starts.';
+
+  @override
+  String get leagueStartDateEdit => 'Change start date';
+
+  @override
+  String get startDateDialogTitle => 'Change start date';
+
+  @override
+  String get startDateDialogHint =>
+      'Matches already in the schedule keep their own dates.';
+
+  @override
+  String get startDateSaved => 'Start date saved.';
+
+  @override
+  String startNoticeTitle(int minTeams) {
+    return 'Start date reached. The league starts when it has at least $minTeams teams and a schedule.';
+  }
+
+  @override
+  String startNoticeTeams(int count, int minTeams) {
+    return 'Teams: $count of $minTeams';
+  }
+
+  @override
+  String get startNoticeScheduleMissing => 'Schedule: missing';
+
+  @override
+  String get startNoticeScheduleReady => 'Schedule: ready';
 }

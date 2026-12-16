@@ -135,7 +135,9 @@ flowchart LR
     S96["S96 Flutter models and services for team profiles"]
     S97["S97 My teams page and team editor"]
     S98["S98 League side: add team with search, link requests"]
+    S132["S132 A league starts only when its start conditions are met"]
     S101["S101 GameGrid privacy policy pages and consent texts"]
+    S131["S131 Tab bars without a background and a fixed profile rail"]
   end
   subgraph v0_9_0["v0.9.0 Referee integration"]
     S63["S63 Referee role, assignment confirmation states and RLS"]
@@ -369,8 +371,11 @@ flowchart LR
   S99 --> S100
   S98 --> S100
   S11 --> S100
+  S71 --> S132
+  S22 --> S132
   S67 --> S101
   S90 --> S101
+  S16 --> S131
   S95 --> S102
   S97 --> S102
   S45 --> S102
@@ -433,8 +438,8 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1), S83 (v0.4.0) |
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2), S101 (v0.8.1) |
 | 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0), S80 (v0.1.1) |
-| 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0) |
-| 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0) |
+| 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0), S132 (v0.8.1) |
+| 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0), S131 (v0.8.1) |
 | 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
 | 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0), S117 (v0.7.1) |
 | 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |

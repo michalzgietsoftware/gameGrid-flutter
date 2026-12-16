@@ -61,29 +61,33 @@ class StandingsTab extends StatelessWidget {
         return TabScrollView(
           onRefresh: controller.refresh,
           slivers: [
+            if (skipped > 0)
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _SkippedNotice(count: skipped),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                ),
+              ),
             SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Hidden live region: announces the loaded count, nothing is drawn.
+                  // Hidden live region: announces the loaded count, nothing is drawn. It sits with
+                  // the table: a zero-height first sliver would drop its semantics node.
                   Semantics(
                     liveRegion: true,
                     label: l10n.standingsLoaded(rows.length),
                     excludeSemantics: true,
                     child: const SizedBox.shrink(),
                   ),
-                  if (skipped > 0) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    _SkippedNotice(count: skipped),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
+                  TestId(
+                    'standings-table',
+                    child: StandingsTable(rows: rows, scrollVertically: false),
+                  ),
                 ],
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: TestId(
-                'standings-table',
-                child: StandingsTable(rows: rows, scrollVertically: false),
               ),
             ),
           ],
