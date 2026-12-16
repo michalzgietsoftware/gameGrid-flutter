@@ -42,7 +42,8 @@ void main() {
       expect(request.method, 'PATCH');
       expect(request.path, '/rest/v1/leagues');
       expect(request.query['id'], 'eq.league-1');
-      expect(request.query['user_id'], 'eq.owner-1');
+      // No owner filter (S133): an admin may change visibility, RLS decides.
+      expect(request.query.containsKey('user_id'), isFalse);
       expect(request.body, {'is_public': true});
       expect(request.accept, contains('application/vnd.pgrst.object+json'));
       expect((result as Ok<League>).value.isPublic, isTrue);

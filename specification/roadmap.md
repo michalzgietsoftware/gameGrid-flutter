@@ -353,7 +353,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S132 | A league starts only when its start conditions are met | `2026-12-16_1000-league-start-conditions.md` | Draft | deps: S71, S22; NEW 2026-12-16 (production bug: a league without teams was started by its start date; min 4 teams and a schedule, start date editable while PLANNED); both slices merged or in PR; Done after the production repair check and the PL header test |
 | S101 | GameGrid privacy policy pages and consent texts | `2026-12-09_1355-gamegrid-privacy-policy-and-consent-texts.md` | Draft | deps: S67, S90; NEW; legal text from the owner (hitl) |
 | S131 | Tab bars without a background and a fixed profile rail | `2026-12-16_0900-tabs-and-profile-rail-ui.md` | Done | deps: S16; NEW 2026-12-16 (owner UI review of v0.8.0 on production) |
-| S133 | League members (admin, viewer) can open the league page | `2026-12-16_1100-admin-league-access.md` | Draft | deps: S123, S58; NEW 2026-12-16 (bug: `getMine` filtered by `user_id`, so an admin got not found and no role; fix is client side, RLS already allows it) |
+| S133 | League members (admin, viewer) can open the league page | `2026-12-16_1100-admin-league-access.md` | Done | deps: S123, S58; NEW 2026-12-16 (bug: `getMine` filtered by `user_id`, so an admin got not found and no role; fix is client side, RLS already allows it) |
 
 **Exit criteria:**
 

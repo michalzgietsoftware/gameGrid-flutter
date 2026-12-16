@@ -39,6 +39,10 @@ class SupabaseLeagueService implements LeagueService {
   /// the list projection has no role field.
   static const String _membershipEmbed = 'league_members!inner(user_id)';
 
+  /// Inner join to the caller's membership row with its role (S133): `getMine` sets `League.myRole`.
+  static const String _membershipRoleEmbed =
+      'league_members!inner(user_id,role)';
+
   @override
   Future<Result<GroupedLeagues>> listMine() async {
     final me = currentUserId();
@@ -59,6 +63,9 @@ class SupabaseLeagueService implements LeagueService {
     }
   }
 
+  /// One league the caller is a member of, in any role (S133). The inner join on the caller's
+  /// membership row keeps only leagues with that row, and the embedded row sets `myRole`. A league
+  /// the caller does not belong to (or an unknown id) is NotFound.
   @override
   Future<Result<League>> getMine(String leagueId) async {
     final me = currentUserId();
@@ -67,9 +74,9 @@ class SupabaseLeagueService implements LeagueService {
       // single() answers PGRST116 when no row matches; mapError turns that into NotFound.
       final row = await provider.client
           .from(_table)
-          .select()
+          .select('*,$_membershipRoleEmbed')
           .eq('id', leagueId)
-          .eq('user_id', me)
+          .eq('$_membershipTable.user_id', me)
           .single();
       return Ok(League.fromJson(row));
     } catch (e, st) {
@@ -252,12 +259,12 @@ class SupabaseLeagueService implements LeagueService {
     final me = currentUserId();
     if (me == null) return const Err(Unauthenticated());
     try {
-      // The explicit owner filter plus RLS (leagues_update). No row (PGRST116) is mapped to NotFound.
+      // No owner filter (S133): leagues_update lets an admin change visibility too, and RLS hides the
+      // row from anyone else. No row (PGRST116) is mapped to NotFound.
       final row = await provider.client
           .from(_table)
           .update({'is_public': isPublic})
           .eq('id', leagueId)
-          .eq('user_id', me)
           .select()
           .single();
       return Ok(League.fromJson(row));

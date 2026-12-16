@@ -1,6 +1,6 @@
 # S133 League members (admin, viewer) can open the league page
 
-**Status:** Draft | **Release:** v0.8.1 Teams core | **ID:** S133
+**Status:** Done | **Release:** v0.8.1 Teams core | **ID:** S133
 
 **Depends on:** `2026-12-06_1358-members-tab-without-invitations.md`, `2026-12-06_1345-league-members-flutter-service.md`
 
@@ -46,17 +46,19 @@ Bug (owner report, 2026-12-16): a member with role admin (not owner) sees the le
 
 ## Acceptance criteria
 
-- [ ] `getMine` sends no `user_id` filter on `leagues`; it filters the embedded membership row by the caller and returns `myRole` for owner, admin and viewer.
-- [ ] A league the caller is not a member of is NotFound.
-- [ ] An admin opening the league page sees it with the admin tab set (Members tab visible, member management controls hidden), not the owner set.
-- [ ] `setPublic` has no `user_id` filter; no row is NotFound.
-- [ ] Existing owner flows are unchanged; tests updated; `flutter analyze`, `flutter test`, `scripts/check_specs.sh`, `scripts/audit_claude_md.sh` pass.
+- [x] `getMine` sends no `user_id` filter on `leagues`; it filters the embedded membership row by the caller and returns `myRole` for owner, admin and viewer. (`supabase_league_service_test.dart`)
+- [x] A league the caller is not a member of is NotFound. (`supabase_league_service_test.dart`, PGRST116 case)
+- [x] An admin opening the league page sees it with the admin tab set (Members tab visible, member management controls hidden), not the owner set. (`league_detail_page_test.dart`, admin case)
+- [x] `setPublic` has no `user_id` filter; no row is NotFound. (`supabase_league_set_public_test.dart`)
+- [x] Existing owner flows are unchanged; tests updated; `flutter analyze`, `flutter test`, `scripts/check_specs.sh`, `scripts/audit_claude_md.sh` pass.
 
 ## Backtrack
 
-(none yet)
+- Test fake: `FakeLeagueService.getMine` also returns a league whose `myRole` is set (the fake had owner-only lookup, so the admin page case could not load). `_ownedById` was removed as unused. Not in the Files table.
+- Page test: the admin case is one test in `league_detail_page_test.dart` (Members tab shown, no `Add member`), as the spec allows when cheap.
+- `lib/pages/league/league_detail_page.dart` and `lib/services/supabase/` comments may still say "getMine filtered by user_id" (the S69 `canCorrectResults` comment). Left unchanged: not in the Files table; the behaviour is unaffected.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked; roadmap row Done
+- [x] Acceptance criteria above all checked; roadmap row Done
 - [ ] One PR linking this spec

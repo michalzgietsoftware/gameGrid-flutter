@@ -80,8 +80,11 @@ class FakeLeagueService implements LeagueService {
   Future<Result<League>> getMine(String leagueId) async {
     recorder.record('getMine', [leagueId]);
     if (getMineError != null) return Err(getMineError!);
-    final league = _ownedById(leagueId);
-    return league == null ? const Err(NotFound()) : Ok(league);
+    // A league the caller is a member of (S133): its own leagues, or one with a role set on the fake.
+    final index = leagues.indexWhere(
+      (l) => l.id == leagueId && (l.userId == userId || l.myRole != null),
+    );
+    return index == -1 ? const Err(NotFound()) : Ok(leagues[index]);
   }
 
   /// Public read (S45): any user, signed in or not; a private league is NotFound.
@@ -190,11 +193,6 @@ class FakeLeagueService implements LeagueService {
     if (index == null) return const Err(NotFound());
     leagues[index] = leagues[index].copyWith(isPublic: isPublic);
     return Ok(leagues[index]);
-  }
-
-  League? _ownedById(String leagueId) {
-    final index = _indexOwned(leagueId);
-    return index == null ? null : leagues[index];
   }
 
   int? _indexOwned(String leagueId) {

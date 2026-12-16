@@ -26,7 +26,9 @@ abstract class LeagueService {
   /// The signed-in user's non-archived leagues, grouped by status.
   Future<Result<GroupedLeagues>> listMine();
 
-  /// One league owned by the signed-in user. Other users' leagues (even public ones) are NotFound.
+  /// One league the signed-in user is a member of, in any role (owner, admin, viewer; S133). The
+  /// caller's role is in `League.myRole`. A league without a membership of the caller (even a public
+  /// one) is NotFound.
   Future<Result<League>> getMine(String leagueId);
 
   /// One public league for anyone, signed in or not (S45). Private and unknown leagues (and a malformed
@@ -56,8 +58,9 @@ abstract class LeagueService {
   /// league may be deleted; any other status is refused with `Conflict(leagueStateForbidsDelete)` (S23).
   Future<Result<void>> delete(String leagueId);
 
-  /// Sets `is_public` on a league the signed-in user owns (S87). Returns the updated league. A league
-  /// that is not the caller's, or does not exist, is NotFound.
+  /// Sets `is_public` on a league the signed-in user may change: the owner or an admin (S87, S133; RLS
+  /// decides). Returns the updated league. A league that is not visible to the caller, or does not
+  /// exist, is NotFound.
   Future<Result<League>> setPublic(String leagueId, bool isPublic);
 
   /// Sets `start_date` of a league the caller may change (owner or admin, S132). Only a PLANNED league

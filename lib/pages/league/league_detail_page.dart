@@ -163,8 +163,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     return _tabs;
   }
 
-  /// The Members tab state (S123), created once per league. The role is the league's `myRole`; `getMine`
-  /// only returns the owner's league, so the owner is the default. Null without the membership service.
+  /// The Members tab state (S123), created once per league. The role is the league's `myRole`, set by
+  /// `getMine` for any member (S133); the owner is only the fallback when no role is set. Null without
+  /// the membership service.
   MembersController? _membersFor(LeagueRole role) {
     final service = Dependencies.of(context).leagueMembers;
     if (service == null) return null;
@@ -450,8 +451,8 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
           ScheduleTab(
             controller: _scheduleList,
             canEnterResults: LeagueRules(deps.flags).canEnterResults(league),
-            // S69: only the owner corrects a FINISHED result. The owner route loads the league with
-            // getMine (filtered by user_id), so the owner is the league's user_id, not a membership row.
+            // S69: only the owner corrects a FINISHED result. The owner is derived from the league's
+            // user_id against the signed-in user (getMine no longer filters by user_id, S133).
             canCorrectResults: LeagueRules(deps.flags).canCorrectResultAsRole(
               league,
               league.userId == deps.session.user?.id ? LeagueRole.owner : null,
