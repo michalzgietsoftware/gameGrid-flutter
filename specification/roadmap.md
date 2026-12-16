@@ -13,7 +13,7 @@ Current version: **v0.0.0** (scaffold: app shell, l10n pipeline, Supabase config
 ## Release plan
 
 ```
-v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client, branding and CI.  (11 specs)
+v0.1.0  <- Installable, localised, routable app skeleton with the service/fake/test pattern, Supabase client, branding and CI.  (12 specs)
 v0.1.1  <- Foundation follow-ups: VolleyRef launcher icon and favicon, real app wiring, the test gaps closed, a dev component gallery with a local run task and the referee app look (palette, bundled Roboto, component format).  (4 specs)
 v0.1.2  <- Version footer: every page shows the app version from the git tag of the built commit and the environment under test.  (1 spec)
 v0.2.0  <- Authentication and profile at parity with the old app, using supabase_flutter natively (no mobile API key).  (8 specs)
@@ -353,6 +353,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S132 | A league starts only when its start conditions are met | `2026-12-16_1000-league-start-conditions.md` | Draft | deps: S71, S22; NEW 2026-12-16 (production bug: a league without teams was started by its start date; min 4 teams and a schedule, start date editable while PLANNED); both slices merged or in PR; Done after the production repair check and the PL header test |
 | S101 | GameGrid privacy policy pages and consent texts | `2026-12-09_1355-gamegrid-privacy-policy-and-consent-texts.md` | Draft | deps: S67, S90; NEW; legal text from the owner (hitl) |
 | S131 | Tab bars without a background and a fixed profile rail | `2026-12-16_0900-tabs-and-profile-rail-ui.md` | Done | deps: S16; NEW 2026-12-16 (owner UI review of v0.8.0 on production) |
+| S133 | League members (admin, viewer) can open the league page | `2026-12-16_1100-admin-league-access.md` | Draft | deps: S123, S58; NEW 2026-12-16 (bug: `getMine` filtered by `user_id`, so an admin got not found and no role; fix is client side, RLS already allows it) |
 
 **Exit criteria:**
 
