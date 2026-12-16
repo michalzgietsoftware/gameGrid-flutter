@@ -80,7 +80,7 @@ jobs:
             echo "::notice::NETLIFY_AUTH_TOKEN / NETLIFY_SITE_ID not set (TODO); deploy skipped."
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: ${{ steps.cfg.outputs.configured == 'true' }}
         with:
           node-version: '20'
