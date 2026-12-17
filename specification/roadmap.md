@@ -406,6 +406,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S102 | Public team page and the visibility notice | `2026-12-09_1400-public-team-page-and-visibility-notice.md` | Draft | deps: S95, S97, S45, S101; NEW; release only after the lawyer items |
 | S103 | Player photos: private bucket, consent gate and signed URLs | `2026-12-09_1405-player-photos-storage.md` | Draft | deps: S102; NEW; first Storage use; release only after the lawyer items |
 | S129 | Referee app integration (VolleyRef with the web app) | `2026-12-15_1040-referee-app-integration-release.md` | Draft | deps: S86, S85; NEW 2026-12-15 (owner request): scanner and RPC client in the referee repo, real-device check, guide kept in sync |
+| S134 | SMYLE account web flows for VolleyRef: client hint and account deletion | `2026-12-17_1000-smyle-account-web-flows.md` | Draft | deps: S13, S14, S15, S67; NEW 2026-12-17 (owner, decision 0020): `client=volleyref` on register/reset/callback, `/account/delete` with Edge Function, VolleyRef policy update; contract v1 in `docs/referee-integration-guide.md` section 1a |
 
 **Exit criteria:**
 
@@ -463,7 +464,7 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 
 ### Cross-project thread: Referee app moves identity to Supabase Auth (GameGrid)
 
-Status: **Not started, needs its own brainstorming** (owner decision 2026-12-06: complete switch, referee app uses ONLY GameGrid/Supabase Auth; Firebase Auth dropped for users). Work happens in the referee app repo and is not part of this project's releases; this repo provides S66/S75/S76.
+Status: **Superseded 2026-12-17 by decision 0020** (this project is the SMYLE identity provider; the referee app signs in to it directly with e-mail and password, contract v1 in `docs/referee-integration-guide.md` section 1a, web side S134; Firebase stays in the referee app only for live shares and is no identity, so the bridge options below are not pursued). Original note: owner decision 2026-12-06: complete switch, referee app uses ONLY GameGrid/Supabase Auth; Firebase Auth dropped for users. Work happens in the referee app repo and is not part of this project's releases; this repo provides S66/S75/S76.
 
 **Inventory (read-only inspection of the referee app, facts):**
 

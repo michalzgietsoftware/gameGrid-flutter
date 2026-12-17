@@ -4,6 +4,8 @@
 
 **Depends on:** `2026-12-06_1420-referee-result-submission.md`, `2026-12-06_1235-match-qr-code.md`, `2026-12-06_1422-my-assigned-matches-rpc.md`, `2026-12-06_1423-auth-config-for-referee-app.md`
 
+
+> Identity superseded 2026-12-17 by decision 0020 (`docs/decisions/0020-smyle-identity-provider.md`): the referee app signs in to the SMYLE account of this project directly; Firebase is no identity. The contract content below is unchanged; the account flows are contract v1 in `docs/referee-integration-guide.md` section 1a.
 ## TLDR
 
 NEXT PHASE (after parity). DECIDED 2026-12-06 (owner): a COMPLETE SWITCH of identity. The referee app (VolleyRef) will use ONLY GameGrid (Supabase Auth) for sign-in; Firebase Auth is dropped for users. This spec records that decision and documents the contract between the two apps: same Supabase project and users, QR payload (S44), the RPCs the referee app may call (`my_assigned_matches` from S75, `submit_match_result` from S65), versioning rules. The referee-app side of the switch is a separate cross-project thread in the Backlog (not started, needs its own brainstorming) and nothing is changed in the referee repo from here. The legacy mobile API-key endpoint is not revived.

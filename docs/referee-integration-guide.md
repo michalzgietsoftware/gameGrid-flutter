@@ -7,7 +7,7 @@ The product shown to users is now called **SMYLE-volley** (decision 0018). The r
 
 ## 1. How the two apps fit together
 
-- ONE Supabase project and ONE set of Auth users. The referee app signs in with the same account system as the web app.
+- ONE Supabase project and ONE set of Auth users: the SMYLE account (decision [0020](decisions/0020-smyle-identity-provider.md), this project is the SMYLE identity provider). The referee app signs in to it directly with e-mail and password; see section 1a.
 - The referee app talks to Supabase directly, with the publishable (anon) key and the user's JWT. No Edge Function, no service-role key, no server code of ours in between. The referee app must never contain a service-role key.
 - The web app is the owner's tool: it creates the leagues, matches and the referee QR code. The referee app is the match tool: it claims one match, scores it live and submits the result.
 - The server is the source of truth for the league, the teams and the result. The referee app owns only the scoring session while a match is live.
@@ -22,6 +22,37 @@ public match page  <---------   match_live (rev)  <---------   push_match_live (
                                 submit_match_result  <------   final sets
 league standings   <---------   match FINISHED
 ```
+
+## 1a. SMYLE account — contract v1 (2026-12-17)
+
+Agreed between GameGrid and the referee app on 2026-12-17 (owner approved; GameGrid S134, refereeApp spec `2026-12-17_0946-league-account-sign-in.md`). A change of a path, a parameter or an error row below is a new contract version with its date; the referee app tests refer to this version.
+
+**Sign-in.** The referee app calls Supabase Auth `signInWithPassword` on this project with the publishable key. No OAuth, no Firebase token, no own sign-up or reset screens. Firebase stays in the referee app only for live shares and their quota; it is no identity (decision 0020).
+
+**Account pages (web only).** Every account action happens on the web app at `SITE_URL`. The referee app opens these pages in the browser:
+
+| Action | Path |
+|---|---|
+| Create an account | `/register?client=volleyref` |
+| Forgotten password | `/reset-password?client=volleyref` |
+| Delete the account | `/account/delete?client=volleyref` (S134) |
+
+**`client` parameter.** `client=<product>` names the product the user came from. For `volleyref` the web app (S134): after the e-mail confirmation or the password change it shows "Return to VolleyRef and sign in" instead of opening the league app, and an account created this way does not get the `league_organizer` capability (decision 0020; it can be switched on later in the profile). A missing or unknown value behaves exactly like the plain web flow, so other products can use the parameter later without a contract change. The value is carried through the confirmation and reset e-mails; it grants nothing.
+
+**Errors (Supabase Auth, match on `error_code`, never on the message).** Rows marked \* were verified on the local stack (GoTrue v2.198.0, 2026-12-17); an unknown e-mail gives the same `invalid_credentials` as a wrong password, and a wrong password on an unconfirmed account gives `invalid_credentials` too.
+
+| Call | Case | HTTP | `error_code` |
+|---|---|---|---|
+| `signInWithPassword` | wrong e-mail or password | 400 | `invalid_credentials` \* |
+| `signInWithPassword` | e-mail not confirmed yet | 400 | `email_not_confirmed` \* |
+| any auth call | too many requests | 429 | `over_request_rate_limit` (Supabase docs, not probed) |
+| `getUser` | the account was deleted | 403 | `user_not_found` \* |
+| refresh session | the account was deleted or the session revoked | 400 | `refresh_token_not_found` \* |
+| any | no connection | none | the client's network exception |
+
+**Deleted account.** PostgREST still accepts an issued access token until it expires (`jwt_expiry` 3600 s); it does not check that the user exists. The referee app therefore checks `getUser` when it returns to the foreground after opening the delete page (and on start) and signs out locally on `user_not_found`. The delete function of S134 also revokes every session of the account. League data of a deleted account is handed over or anonymised by the existing profile deletion trigger.
+
+**Host.** The production `SUPABASE_URL` is the Supabase custom subdomain of this project (decision 0020; owner BLOCKER in `hitl-todo.md`). Local and test builds use the local stack.
 
 ## 2. Decisions that shape the referee app (owner, 2026-12-15)
 
@@ -56,7 +87,7 @@ league standings   <---------   match FINISHED
 - [ ] QR scan screen with `mobile_scanner`; camera permission copy (EN and PL); store listing text updated.
 - [ ] Link parser for the QR URL, the App Link / Universal Link and the `volleyref://` form; shared test vectors green.
 - [ ] Android intent filter with `autoVerify` for `/referee/<uuid>`; iOS associated domains; the hosted association files (`web/.well-known/`) still have TODO values (owner step in `hitl-todo.md`).
-- [ ] Sign-in with the shared Auth, resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
+- [ ] Sign-in to the SMYLE account as in section 1a (refereeApp spec `2026-12-17_0946-league-account-sign-in.md`); the claim spec adds the resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
 - [ ] Claim, start, push, submit and the stats flag as in section 3; every error text of contract section 7 handled.
 - [ ] `rev` handling and an offline queue; restart recovery: if `start_match` says `match_already_started`, read the live row and continue with a higher `rev`.
 - [ ] Reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `ENV_NAME` from the dart-defines (S86 phase B); no service-role key anywhere.
