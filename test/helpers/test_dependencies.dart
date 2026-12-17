@@ -15,6 +15,8 @@ import '../fakes/fake_preferences_service.dart';
 import '../fakes/fake_remote_config_service.dart';
 import '../fakes/fake_match_service.dart';
 import '../fakes/fake_schedule_service.dart';
+import '../fakes/fake_team_profile_service.dart';
+import '../fakes/fake_team_roster_service.dart';
 import '../fakes/fake_team_service.dart';
 
 /// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
@@ -35,6 +37,8 @@ AppDependencies fakeDependencies({
   FakeInvitationAcceptService? invitations,
   FakeInvitationService? leagueInvitations,
   FakeRemoteConfigService? remoteConfig,
+  FakeTeamProfileService? teamProfiles,
+  FakeTeamRosterService? teamRoster,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -55,6 +59,8 @@ AppDependencies fakeDependencies({
     invitations: invitations ?? FakeInvitationAcceptService(),
     leagueInvitations: leagueInvitations ?? FakeInvitationService(),
     remoteConfig: remoteConfig ?? FakeRemoteConfigService(),
+    teamProfiles: teamProfiles ?? FakeTeamProfileService(),
+    teamRoster: teamRoster ?? FakeTeamRosterService(),
   );
 }
 
@@ -70,6 +76,9 @@ AppDependencies testAppDependencies({
   FakeMatchLiveService? matchLive,
   FakeFileDownloadService? fileDownload,
   FakeInvitationService? leagueInvitations,
+  FakeRemoteConfigService? remoteConfig,
+  FakeTeamProfileService? teamProfiles,
+  FakeTeamRosterService? teamRoster,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -84,4 +93,7 @@ AppDependencies testAppDependencies({
   matchLive: matchLive,
   fileDownload: fileDownload,
   leagueInvitations: leagueInvitations,
+  remoteConfig: remoteConfig,
+  teamProfiles: teamProfiles,
+  teamRoster: teamRoster,
 );

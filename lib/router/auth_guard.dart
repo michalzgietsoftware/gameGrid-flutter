@@ -134,6 +134,8 @@ bool _isAlwaysOpen(String path) =>
 bool _isProtected(String path) =>
     path == Routes.dashboard ||
     path == Routes.profile ||
+    path == Routes.myTeams ||
+    path.startsWith('/teams/') ||
     path.startsWith('/leagues/') ||
     path == Routes.invitations ||
     path.startsWith('/invitations/');

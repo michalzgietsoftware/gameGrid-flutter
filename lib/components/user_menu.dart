@@ -12,7 +12,7 @@ import 'snackbar_service.dart';
 /// Widest the email label gets in the button before it is cut with an ellipsis.
 const double _labelMaxWidth = 180;
 
-enum _UserMenuAction { profile, logout }
+enum _UserMenuAction { myTeams, profile, logout }
 
 /// Signed-in menu in the top bar (S17, SCR-TOPBAR): the email as the button label, a disabled
 /// email header, then Profile and Logout.
@@ -35,6 +35,8 @@ class _UserMenuState extends State<UserMenu> {
 
   void _onSelected(_UserMenuAction action) {
     switch (action) {
+      case _UserMenuAction.myTeams:
+        context.go(Routes.myTeams);
       case _UserMenuAction.profile:
         context.go(Routes.profile);
       case _UserMenuAction.logout:
@@ -82,6 +84,10 @@ class _UserMenuState extends State<UserMenu> {
           ),
         ),
         const PopupMenuDivider(),
+        PopupMenuItem<_UserMenuAction>(
+          value: _UserMenuAction.myTeams,
+          child: Text(l10n.myTeamsTitle),
+        ),
         PopupMenuItem<_UserMenuAction>(
           value: _UserMenuAction.profile,
           child: Text(l10n.profileTitle),
