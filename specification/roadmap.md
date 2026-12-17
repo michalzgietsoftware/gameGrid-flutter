@@ -349,7 +349,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S94 | Team search RPC and league link requests | `2026-12-09_1320-team-search-and-league-links.md` | Done | deps: S56, S104, S92; NEW: backend; pg_trgm; adds `teams.team_profile_id`; request email through S104 |
 | S96 | Flutter models and services for team profiles and roster | `2026-12-09_1330-team-profile-services.md` | Done | deps: S93, S91; NEW |
 | S97 | My teams page and team editor (description, roster, staff) | `2026-12-09_1335-my-teams-and-team-editor-ui.md` | Done | deps: S96; NEW |
-| S98 | League side: add team with search, and link requests | `2026-12-09_1340-league-team-search-and-link-requests-ui.md` | Draft | deps: S94, S97, S58; NEW |
+| S98 | League side: add team with search, and link requests | `2026-12-09_1340-league-team-search-and-link-requests-ui.md` | Done | deps: S94, S97, S58; NEW |
 | S132 | A league starts only when its start conditions are met | `2026-12-16_1000-league-start-conditions.md` | Done | deps: S71, S22; NEW 2026-12-16 (production bug: a league without teams was started by its start date; min 4 teams and a schedule, start date editable while PLANNED) |
 | S101 | GameGrid privacy policy pages and consent texts | `2026-12-09_1355-gamegrid-privacy-policy-and-consent-texts.md` | Draft | deps: S67, S90; NEW; legal text from the owner (hitl) |
 | S131 | Tab bars without a background and a fixed profile rail | `2026-12-16_0900-tabs-and-profile-rail-ui.md` | Done | deps: S16; NEW 2026-12-16 (owner UI review of v0.8.0 on production) |

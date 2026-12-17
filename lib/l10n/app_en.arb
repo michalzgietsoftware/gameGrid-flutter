@@ -631,6 +631,93 @@
   "@teamDeleted": {
     "description": "Success snackbar after a team was deleted (S28)."
   },
+  "teamSearchHint": "Type at least 3 letters to find a team",
+  "@teamSearchHint": {
+    "description": "Hint under the team name field of the add team dialog, before the search starts (S98)."
+  },
+  "teamSearchNewTeam": "Add \"{name}\" as a new team",
+  "@teamSearchNewTeam": {
+    "description": "First row of the team search suggestions: keeps the typed name as a new team (S98). {name} is the trimmed text.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "teamLinkedBadge": "Linked team",
+  "@teamLinkedBadge": {
+    "description": "Badge on a Teams tab card whose entry is linked to a team profile (S98)."
+  },
+  "teamLinkPendingBadge": "Waiting for the team manager",
+  "@teamLinkPendingBadge": {
+    "description": "Badge on a Teams tab card whose link request waits for the team manager (S98)."
+  },
+  "teamLinkRevoke": "Cancel request",
+  "@teamLinkRevoke": {
+    "description": "Button on a pending Teams tab card: cancels the link request (owner and admin, S98)."
+  },
+  "teamUnlink": "Unlink team",
+  "@teamUnlink": {
+    "description": "Button on a linked Teams tab card and title of its confirm dialog: removes the link (owner and admin, S98)."
+  },
+  "teamUnlinkNote": "The entry stays in the league, but it is no longer linked to the team profile.",
+  "@teamUnlinkNote": {
+    "description": "Unlink confirm dialog note: the league entry is kept (S98)."
+  },
+  "teamUnlinked": "Team unlinked.",
+  "@teamUnlinked": {
+    "description": "Success snackbar after a team was unlinked (S98)."
+  },
+  "teamLinkRevoked": "Request cancelled.",
+  "@teamLinkRevoked": {
+    "description": "Success snackbar after a pending link request was cancelled (S98)."
+  },
+  "teamLinkRequestFailed": "The team was added, but the link request failed.",
+  "@teamLinkRequestFailed": {
+    "description": "Error snackbar when the team was added but the link request after a suggestion pick failed (S98). The reason is shown after it."
+  },
+  "linkRequestsTitle": "League requests",
+  "@linkRequestsTitle": {
+    "description": "Heading of the manager inbox of link requests on the teams page (S98)."
+  },
+  "linkRequestText": "{league} ({season}) wants to add {team}. Confirm only if your team really takes part in this league.",
+  "@linkRequestText": {
+    "description": "Inbox row and accept dialog text of a link request (S98). {league} and {season} are the league name and season, {team} the team name.",
+    "placeholders": {
+      "league": {"type": "String"},
+      "season": {"type": "String"},
+      "team": {"type": "String"}
+    }
+  },
+  "linkRequestTextUnknownLeague": "A league wants to add {team}. Confirm only if your team really takes part in this league.",
+  "@linkRequestTextUnknownLeague": {
+    "description": "Inbox text when the league name is not readable (private league, RLS hides the embed) (S98). {team} is the team name.",
+    "placeholders": {
+      "team": {"type": "String"}
+    }
+  },
+  "teamLinkedNoManager": "Linked. The team has no manager yet; you can invite one.",
+  "@teamLinkedNoManager": {
+    "description": "Success snackbar when a picked team has no manager and the link was made at once (S98)."
+  },
+  "linkRequestAccept": "Accept",
+  "@linkRequestAccept": {
+    "description": "Button that accepts a league link request (S98)."
+  },
+  "linkRequestDecline": "Decline",
+  "@linkRequestDecline": {
+    "description": "Button that declines a league link request (S98)."
+  },
+  "linkRequestAcceptNote": "If the league is public, your team page becomes public.",
+  "@linkRequestAcceptNote": {
+    "description": "Accept dialog note, shown when the league is public (S98)."
+  },
+  "linkRequestAccepted": "Request accepted. The team is linked to the league.",
+  "@linkRequestAccepted": {
+    "description": "Success snackbar after a manager accepts a league link request (S98)."
+  },
+  "linkRequestDeclined": "Request declined.",
+  "@linkRequestDeclined": {
+    "description": "Success snackbar after a manager declines a league link request (S98)."
+  },
   "scheduleGenerate": "Generate schedule",
   "@scheduleGenerate": {
     "description": "Button on the Teams tab that generates the league schedule (S32)."
@@ -978,6 +1065,16 @@
   "@inviteSent": {"description": "Snackbar after an invitation was created (S61)."},
   "inviteDuplicatePending": "An invitation to this address is already waiting for an answer.",
   "@inviteDuplicatePending": {"description": "Refusal when a pending invitation exists for the address (S61)."},
+  "appErrorTeamAlreadyLinked": "This team is already linked to a team profile.",
+  "@appErrorTeamAlreadyLinked": {"description": "Team link refusal: the league entry is linked already (S98)."},
+  "appErrorLinkRequestPending": "A link request for this team is already waiting for an answer.",
+  "@appErrorLinkRequestPending": {"description": "Team link refusal: a request for the entry is pending (S98)."},
+  "appErrorLinkRequestNotPending": "This link request has already been answered.",
+  "@appErrorLinkRequestNotPending": {"description": "Team link refusal: the request is no longer pending (S98)."},
+  "appErrorTeamNotLinked": "This team is not linked to a team profile.",
+  "@appErrorTeamNotLinked": {"description": "Team link refusal: unlink of an entry that is not linked (S98)."},
+  "appErrorTeamProfileNotFound": "This team profile no longer exists.",
+  "@appErrorTeamProfileNotFound": {"description": "Team link refusal: the team profile to link was deleted (S98)."},
   "invitePendingTitle": "Pending invitations",
   "@invitePendingTitle": {"description": "Members tab: heading of the pending invitations list (S61)."},
   "invitePendingEmpty": "No pending invitations.",

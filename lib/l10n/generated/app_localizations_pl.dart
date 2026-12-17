@@ -485,6 +485,75 @@ class AppLocalizationsPl extends AppLocalizations {
   String get teamDeleted => 'Drużyna usunięta!';
 
   @override
+  String get teamSearchHint =>
+      'Wpisz co najmniej 3 litery, aby znaleźć drużynę';
+
+  @override
+  String teamSearchNewTeam(String name) {
+    return 'Dodaj „$name” jako nową drużynę';
+  }
+
+  @override
+  String get teamLinkedBadge => 'Powiązana drużyna';
+
+  @override
+  String get teamLinkPendingBadge => 'Czeka na menedżera drużyny';
+
+  @override
+  String get teamLinkRevoke => 'Anuluj prośbę';
+
+  @override
+  String get teamUnlink => 'Odłącz drużynę';
+
+  @override
+  String get teamUnlinkNote =>
+      'Wpis zostaje w lidze, ale nie jest już powiązany z drużyną.';
+
+  @override
+  String get teamUnlinked => 'Drużyna odłączona.';
+
+  @override
+  String get teamLinkRevoked => 'Prośba anulowana.';
+
+  @override
+  String get teamLinkRequestFailed =>
+      'Drużyna została dodana, ale prośba o powiązanie się nie udała.';
+
+  @override
+  String get linkRequestsTitle => 'Prośby lig';
+
+  @override
+  String linkRequestText(String league, String season, String team) {
+    return '$league ($season) chce dodać drużynę $team. Potwierdź tylko, jeśli Twoja drużyna naprawdę gra w tej lidze.';
+  }
+
+  @override
+  String linkRequestTextUnknownLeague(String team) {
+    return 'Liga chce dodać drużynę $team. Potwierdź tylko, jeśli Twoja drużyna naprawdę gra w tej lidze.';
+  }
+
+  @override
+  String get teamLinkedNoManager =>
+      'Powiązano. Drużyna nie ma jeszcze menedżera; możesz go zaprosić.';
+
+  @override
+  String get linkRequestAccept => 'Akceptuj';
+
+  @override
+  String get linkRequestDecline => 'Odrzuć';
+
+  @override
+  String get linkRequestAcceptNote =>
+      'Jeśli liga jest publiczna, strona drużyny stanie się publiczna.';
+
+  @override
+  String get linkRequestAccepted =>
+      'Prośba zaakceptowana. Drużyna jest powiązana z ligą.';
+
+  @override
+  String get linkRequestDeclined => 'Prośba odrzucona.';
+
+  @override
   String get scheduleGenerate => 'Generuj terminarz';
 
   @override
@@ -1042,6 +1111,26 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get inviteDuplicatePending => 'Na ten adres czeka już zaproszenie.';
+
+  @override
+  String get appErrorTeamAlreadyLinked =>
+      'Ta drużyna jest już powiązana z profilem drużyny.';
+
+  @override
+  String get appErrorLinkRequestPending =>
+      'Prośba o powiązanie tej drużyny czeka już na odpowiedź.';
+
+  @override
+  String get appErrorLinkRequestNotPending =>
+      'Na tę prośbę o powiązanie już odpowiedziano.';
+
+  @override
+  String get appErrorTeamNotLinked =>
+      'Ta drużyna nie jest powiązana z profilem drużyny.';
+
+  @override
+  String get appErrorTeamProfileNotFound =>
+      'Ten profil drużyny już nie istnieje.';
 
   @override
   String get invitePendingTitle => 'Oczekujące zaproszenia';

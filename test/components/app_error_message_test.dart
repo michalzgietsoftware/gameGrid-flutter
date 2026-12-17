@@ -32,7 +32,7 @@ final _en = AppLocalizationsEn();
 final _pl = AppLocalizationsPl();
 
 void main() {
-  // Lifecycle (S22), schedule (S31, S84) and result (S35) conflicts have their own text; every other kind shows the generic one.
+  // Lifecycle (S22), schedule (S31, S84), result (S35), member (S122) and team link (S98) conflicts have their own text; every other kind shows the generic one.
   final lifecycleCases =
       <
         ConflictKind,
@@ -96,6 +96,26 @@ void main() {
         ConflictKind.rateLimited: (
           (l) => l.memberRateLimited,
           (l) => l.memberRateLimited,
+        ),
+        ConflictKind.teamAlreadyLinked: (
+          (l) => l.appErrorTeamAlreadyLinked,
+          (l) => l.appErrorTeamAlreadyLinked,
+        ),
+        ConflictKind.linkRequestPending: (
+          (l) => l.appErrorLinkRequestPending,
+          (l) => l.appErrorLinkRequestPending,
+        ),
+        ConflictKind.linkRequestNotPending: (
+          (l) => l.appErrorLinkRequestNotPending,
+          (l) => l.appErrorLinkRequestNotPending,
+        ),
+        ConflictKind.teamNotLinked: (
+          (l) => l.appErrorTeamNotLinked,
+          (l) => l.appErrorTeamNotLinked,
+        ),
+        ConflictKind.teamProfileNotFound: (
+          (l) => l.appErrorTeamProfileNotFound,
+          (l) => l.appErrorTeamProfileNotFound,
         ),
       };
 

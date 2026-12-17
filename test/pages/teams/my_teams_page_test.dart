@@ -5,11 +5,13 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/team_declaration.dart';
 import 'package:game_grid/l10n/generated/app_localizations_en.dart';
 import 'package:game_grid/l10n/generated/app_localizations_pl.dart';
+import 'package:game_grid/models/team_link_request.dart';
 import 'package:game_grid/models/team_profile.dart';
 import 'package:game_grid/pages/teams/my_teams_page.dart';
 import 'package:game_grid/services/remote_config_service.dart';
 
 import '../../fakes/fake_remote_config_service.dart';
+import '../../fakes/fake_team_link_service.dart';
 import '../../fakes/fake_team_profile_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
@@ -31,6 +33,7 @@ Future<FakeTeamProfileService> _pumpPage(
   List<TeamProfile> teams = const [],
   int limit = 3,
   Locale locale = const Locale('en'),
+  FakeTeamLinkService? links,
 }) async {
   final profiles = FakeTeamProfileService(teams: [...teams], teamLimit: limit);
   final config = FakeRemoteConfigService()
@@ -38,7 +41,11 @@ Future<FakeTeamProfileService> _pumpPage(
   await pumpApp(
     tester,
     const MyTeamsPage(),
-    deps: testAppDependencies(teamProfiles: profiles, remoteConfig: config),
+    deps: testAppDependencies(
+      teamProfiles: profiles,
+      remoteConfig: config,
+      teamLinks: links,
+    ),
     locale: locale,
   );
   await tester.pumpAndSettle();
@@ -116,6 +123,49 @@ void main() {
     expect(create.args[3], TeamDeclaration.version);
     expect(find.text(_en.teamCreated), findsOneWidget);
     expect(find.text('Aces'), findsOneWidget);
+  });
+
+  testWidgets('a pending league request shows the inbox above the teams', (
+    tester,
+  ) async {
+    final links = FakeTeamLinkService(
+      requests: [
+        const TeamLinkRequest(
+          id: 'r1',
+          teamId: 'team-1',
+          teamProfileId: 'p1',
+          status: TeamLinkStatus.pending,
+          profileName: 'Aces',
+          leagueName: 'Summer Cup',
+          season: '2027',
+          leagueIsPublic: false,
+        ),
+      ],
+    );
+    await _pumpPage(tester, teams: [_team('p1', 'Aces')], links: links);
+
+    expect(find.text(_en.linkRequestsTitle), findsOneWidget);
+    expect(
+      find.text(_en.linkRequestText('Summer Cup', '2027', 'Aces')),
+      findsOneWidget,
+    );
+    expect(find.text('Aces'), findsOneWidget);
+    expect(
+      links.recorder.calls.map((c) => c.method),
+      contains('incomingRequests'),
+    );
+  });
+
+  testWidgets('an inbox load error keeps the teams list and offers Retry', (
+    tester,
+  ) async {
+    final links = FakeTeamLinkService()..incomingError = const Network();
+    await _pumpPage(tester, teams: [_team('p1', 'Aces')], links: links);
+
+    expect(find.text('Aces'), findsOneWidget);
+    expect(find.text(_en.errorNetwork), findsOneWidget);
+    expect(find.text(_en.commonRetry), findsOneWidget);
+    expect(find.text(_en.linkRequestsTitle), findsNothing);
   });
 
   testWidgets('a manager who is not the owner is told it cannot delete', (

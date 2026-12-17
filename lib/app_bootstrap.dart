@@ -19,6 +19,7 @@ import 'services/supabase/supabase_match_service.dart';
 import 'services/supabase/supabase_profile_service.dart';
 import 'services/supabase/supabase_remote_config_service.dart';
 import 'services/supabase/supabase_schedule_service.dart';
+import 'services/supabase/supabase_team_link_service.dart';
 import 'services/supabase/supabase_team_profile_service.dart';
 import 'services/supabase/supabase_team_roster_service.dart';
 import 'services/supabase/supabase_team_service.dart';
@@ -97,6 +98,10 @@ Future<AppBootstrap> bootstrapApp({
     currentUserId: () => auth.currentUser?.id,
   );
   final teams = SupabaseTeamService(provider: provider);
+  final teamLinks = SupabaseTeamLinkService(
+    provider: provider,
+    currentUserId: () => auth.currentUser?.id,
+  );
   final schedule = SupabaseScheduleService(provider: provider);
   final matches = SupabaseMatchService(
     provider: provider,
@@ -133,6 +138,7 @@ Future<AppBootstrap> bootstrapApp({
         currentUserId: () => auth.currentUser?.id,
       ),
       teams: teams,
+      teamLinks: teamLinks,
       schedule: schedule,
       matches: matches,
       matchLive: matchLive,

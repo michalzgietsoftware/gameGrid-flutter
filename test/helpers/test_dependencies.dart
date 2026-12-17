@@ -17,6 +17,7 @@ import '../fakes/fake_match_service.dart';
 import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_profile_service.dart';
 import '../fakes/fake_team_roster_service.dart';
+import '../fakes/fake_team_link_service.dart';
 import '../fakes/fake_team_service.dart';
 
 /// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
@@ -39,6 +40,7 @@ AppDependencies fakeDependencies({
   FakeRemoteConfigService? remoteConfig,
   FakeTeamProfileService? teamProfiles,
   FakeTeamRosterService? teamRoster,
+  FakeTeamLinkService? teamLinks,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -61,6 +63,7 @@ AppDependencies fakeDependencies({
     remoteConfig: remoteConfig ?? FakeRemoteConfigService(),
     teamProfiles: teamProfiles ?? FakeTeamProfileService(),
     teamRoster: teamRoster ?? FakeTeamRosterService(),
+    teamLinks: teamLinks ?? FakeTeamLinkService(),
   );
 }
 
@@ -79,6 +82,7 @@ AppDependencies testAppDependencies({
   FakeRemoteConfigService? remoteConfig,
   FakeTeamProfileService? teamProfiles,
   FakeTeamRosterService? teamRoster,
+  FakeTeamLinkService? teamLinks,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -96,4 +100,5 @@ AppDependencies testAppDependencies({
   remoteConfig: remoteConfig,
   teamProfiles: teamProfiles,
   teamRoster: teamRoster,
+  teamLinks: teamLinks,
 );

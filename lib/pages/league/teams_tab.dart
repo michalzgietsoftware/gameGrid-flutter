@@ -40,6 +40,9 @@ class TeamsTab extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onScheduleCreated,
+    this.canManageLink = false,
+    this.onRevoke,
+    this.onUnlink,
   });
 
   final TeamsController controller;
@@ -50,6 +53,11 @@ class TeamsTab extends StatelessWidget {
   final ValueChanged<Team> onEdit;
   final ValueChanged<Team> onDelete;
   final VoidCallback onScheduleCreated;
+
+  /// Owner and admin may cancel pending link requests and unlink teams (S98); a viewer sees badges only.
+  final bool canManageLink;
+  final ValueChanged<Team>? onRevoke;
+  final ValueChanged<Team>? onUnlink;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +185,10 @@ class TeamsTab extends StatelessWidget {
               frozenMessage: frozenMessage,
               onEdit: editable ? () => onEdit(team) : null,
               onDelete: editable ? () => onDelete(team) : null,
+              link: teamLinkStateOf(team, controller.pendingByTeam),
+              canManageLink: canManageLink,
+              onRevoke: onRevoke == null ? null : () => onRevoke!(team),
+              onUnlink: onUnlink == null ? null : () => onUnlink!(team),
             ),
           );
         },

@@ -42,6 +42,7 @@ import 'schedule_tab.dart';
 import 'standings_tab.dart';
 import 'start_date_dialog.dart';
 import 'team_dialog.dart';
+import 'team_link_actions.dart';
 import 'teams_tab.dart';
 
 /// Number of tabs without the Members tab: Teams, Schedule, Standings, in [LeagueTab] order.
@@ -191,8 +192,11 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     connectivity: Dependencies.of(context).connectivity,
   )..load();
 
-  TeamsController _createTeams() =>
-      TeamsController(Dependencies.of(context).teams, widget.leagueId)..load();
+  TeamsController _createTeams() => TeamsController(
+    Dependencies.of(context).teams,
+    widget.leagueId,
+    links: Dependencies.of(context).teamLinks,
+  )..load();
 
   /// Standings are computed from the teams and the FINISHED matches (S39).
   StandingsController _createStandings() {
@@ -244,13 +248,26 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   /// The team dialogs complete with true when a team was saved or deleted; the page bumps the
   /// revision. `mounted` is checked because the page may have gone while the dialog was open.
   Future<void> _addTeam() async {
-    final saved = await showTeamDialog(context, teams: _teams);
+    final saved = await showTeamDialog(
+      context,
+      teams: _teams,
+      links: Dependencies.of(context).teamLinks,
+    );
     if (saved && mounted) _revision.bump();
   }
 
   Future<void> _editTeam(Team team) async {
     final saved = await showTeamDialog(context, teams: _teams, team: team);
     if (saved && mounted) _revision.bump();
+  }
+
+  /// Cancels a pending link request (S98). The Teams tab refreshes its badges itself.
+  Future<void> _revokeTeamLink(Team team) =>
+      revokeTeamLink(context, teams: _teams, team: team);
+
+  /// Removes the link of a team after a confirm (S98).
+  Future<void> _unlinkTeam(Team team) async {
+    await showUnlinkTeamDialog(context, teams: _teams, team: team);
   }
 
   Future<void> _deleteTeam(Team team) async {
@@ -447,6 +464,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             onAdd: _addTeam,
             onEdit: _editTeam,
             onDelete: _deleteTeam,
+            canManageLink: rules.canManageTeamLinksAsRole(role),
+            onRevoke: _revokeTeamLink,
+            onUnlink: _unlinkTeam,
           ),
           ScheduleTab(
             controller: _scheduleList,

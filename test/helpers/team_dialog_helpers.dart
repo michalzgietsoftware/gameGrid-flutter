@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/teams_controller.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/team_dialog.dart';
+import 'package:game_grid/services/team_link_service.dart';
 
+import '../fakes/fake_team_link_service.dart';
 import '../fakes/fake_team_service.dart';
 import 'pump_app.dart';
 import 'test_dependencies.dart';
@@ -14,12 +16,20 @@ Team team(String id, String name, {String? logo}) =>
 /// Host page: a button that opens the dialog, and the names of the teams (refreshed by the
 /// controller), so tests can see the list update.
 class TeamDialogHost extends StatelessWidget {
-  const TeamDialogHost({super.key, required this.teams, this.editing});
+  const TeamDialogHost({
+    super.key,
+    required this.teams,
+    this.editing,
+    this.links,
+  });
 
   final TeamsController teams;
 
   /// The team to edit, or null for the add form.
   final Team? editing;
+
+  /// The link service of the suggestions (S98), or null for no search.
+  final TeamLinkService? links;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +39,12 @@ class TeamDialogHost extends StatelessWidget {
         builder: (context, _) => Column(
           children: [
             FilledButton(
-              onPressed: () =>
-                  showTeamDialog(context, teams: teams, team: editing),
+              onPressed: () => showTeamDialog(
+                context,
+                teams: teams,
+                team: editing,
+                links: links,
+              ),
               child: const Text('open'),
             ),
             for (final t in teams.teams) Text(t.name, key: ValueKey(t.id)),
@@ -41,19 +55,20 @@ class TeamDialogHost extends StatelessWidget {
   }
 }
 
-/// Mounts a [TeamDialogHost] for [teams] (loaded first) in [locale].
+/// Mounts a [TeamDialogHost] for [teams] (loaded first) in [locale]. [links] turns on the S98 search.
 Future<TeamsController> pumpHost(
   WidgetTester tester, {
   required FakeTeamService fake,
   Team? editing,
   Locale locale = const Locale('en'),
+  FakeTeamLinkService? links,
 }) async {
   final controller = TeamsController(fake, 'l1');
   await controller.load();
   addTearDown(controller.dispose);
   await pumpApp(
     tester,
-    TeamDialogHost(teams: controller, editing: editing),
+    TeamDialogHost(teams: controller, editing: editing, links: links),
     deps: testAppDependencies(),
     locale: locale,
   );

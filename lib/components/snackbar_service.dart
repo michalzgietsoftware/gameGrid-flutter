@@ -27,6 +27,17 @@ class SnackbarService {
     );
   }
 
+  /// Error message on an already captured [messenger] (colours from its theme).
+  void showErrorOn(ScaffoldMessengerState messenger, String message) {
+    final scheme = Theme.of(messenger.context).colorScheme;
+    _show(
+      messenger,
+      message,
+      background: scheme.error,
+      foreground: scheme.onError,
+    );
+  }
+
   void showError(BuildContext context, String message) {
     final scheme = Theme.of(context).colorScheme;
     _show(
