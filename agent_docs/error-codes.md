@@ -172,6 +172,10 @@ The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (
 | `P0002`, `link_request_not_found` | respond, revoke for a request id that does not exist | `NotFound` |
 | `22023`, `decision_required` | respond with a null decision | `Unknown` (the client always sends a boolean) |
 
+### Referee app sign-in (contract v1, decision 0020; no Dart caller in this app)
+
+The Supabase Auth `error_code` values the referee app maps (sign-in, `getUser` after account deletion, refresh) are listed and partly verified in `docs/referee-integration-guide.md` section 1a. That table is the shared reference for both apps; change it only with a new contract version.
+
 ## Transport
 
 | Exception | `AppError` |

@@ -163,6 +163,7 @@ flowchart LR
     S102["S102 Public team page and the visibility notice"]
     S103["S103 Player photos: private bucket, consent gate"]
     S129["S129 Referee app integration (VolleyRef with the web app)"]
+    S134["S134 SMYLE account web flows for VolleyRef"]
   end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
@@ -310,6 +311,10 @@ flowchart LR
   S86 --> S85
   S86 --> S129
   S85 --> S129
+  S13 --> S134
+  S14 --> S134
+  S15 --> S134
+  S67 --> S134
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -472,4 +477,4 @@ S03 -> S05 -> S10 -> S18 -> S19 -> S21 -> S33 -> S35 -> S36 -> S48 -> S50 -> S53
 - S24 (version handling) moved to v0.8.0; v0.8.0 and v0.9.0 start only after S53 (cutover).
 - v0.8.1 (S90-S94, S96-S98, S101, teams core) and v0.10.0 (S95, S99, S100, S102, S103): S91, S92, S93, S96, S97 and S101 do not touch league tables and can start right after the cutover, in parallel with v0.8.0; S94 and everything after it wait for S56 (`has_league_role`), S98 also for S58.
 - v0.9.0 additions of 2026-12-09: S104 (email outbox, v0.8.0) feeds S60, S65, S94 and S106. The statistician specs S108-S112 build on v0.8.1 (S93, S94, S97, S98), which comes before v0.9.0.
-- S66 (v0.9.0) records the identity decision (referee app uses Supabase Auth only); the referee-app side is a Backlog thread, not a spec here.
+- S66 (v0.9.0) records the identity decision (referee app uses Supabase Auth only); the referee-app side is a Backlog thread, not a spec here. Decision 0020 (2026-12-17) supersedes it: this project is the SMYLE identity provider; S134 builds the web account flows the referee app links to.

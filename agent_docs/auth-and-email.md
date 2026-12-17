@@ -29,7 +29,7 @@ Default Supabase SMTP is rate-limited and for testing only. Configure a provider
 
 ## Referee app sign-in
 
-Decision 2026-12-06 (`docs/decisions/0010-referee-app-identity-complete-switch.md`): the referee app will use only Supabase Auth (GameGrid accounts) for sign-in; Firebase Auth is dropped for users. Backend work: S75, S76. The referee-app side is a Backlog thread in `specification/roadmap.md`.
+Decision 0020 (2026-12-17, `docs/decisions/0020-smyle-identity-provider.md`, supersedes 0010): this project is the SMYLE identity provider. The referee app signs in directly with e-mail and password and sends users to the web app for sign-up, password reset and account deletion with `?client=volleyref` (contract v1: `docs/referee-integration-guide.md` section 1a; web side S134). Firebase stays in the referee app only for live shares and is no identity. Products with their own Supabase project (athleticRangers) will federate through the Supabase OAuth 2.1 / OIDC server later; it stays disabled until then. The production `SUPABASE_URL` is a custom subdomain (owner BLOCKER in `hitl-todo.md`).
 
 ## App email outbox (S104)
 

@@ -13,3 +13,5 @@ One identity across both apps. Inventory of what depends on Firebase identity in
 ## Consequences
 
 S66 becomes the contract and decision record; S75 (assigned matches RPC) and S76 (auth configuration for the referee app) are new small specs in v0.9.0. Nothing changes in the referee repo from this project.
+
+> Superseded 2026-12-17 by [0020](0020-smyle-identity-provider.md): this project is the SMYLE identity provider; VolleyRef signs in to it directly and Firebase is no identity.
