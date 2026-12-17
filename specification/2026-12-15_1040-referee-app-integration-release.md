@@ -2,7 +2,7 @@
 
 **Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S129
 
-**Depends on:** `2026-12-08_0950-referee-app-link-contract.md`, `2026-12-08_1000-referee-app-qr-handoff.md`
+**Depends on:** `2026-12-08_0950-referee-app-link-contract.md`, `2026-12-08_1000-referee-app-qr-handoff.md`, `2026-12-15_1035-claim-without-account-anonymous-referee.md`
 
 ## TLDR
 
@@ -24,7 +24,7 @@ Referee app repository (its own PR and roadmap; tracked here):
 
 - QR scan screen with `mobile_scanner` (Q-S85-3), camera permission copy EN and PL, store listing change.
 - Link parser for the QR URL, App Link / Universal Link and `volleyref://`; the shared test vectors pass.
-- Sign-in with the shared Auth, claim, start, push with `rev`, offline queue, submit, stats flag (guide section 3); all error texts of contract section 7 handled.
+- Sign-in to the SMYLE account of this project (contract v1, guide section 1a; decision 0020) or the claim without an account (anonymous referee, S130), claim, start, push with `rev`, offline queue, submit, stats flag (guide section 3); all error texts of contract section 7 handled.
 - "Starting" a match (Q-S85-1): open the server match when the claim succeeds; the local-match case needs the owner decision recorded in the guide (section 7): default is "match not found, no local match".
 - Dart defines `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `ENV_NAME` read (S86 phase B).
 

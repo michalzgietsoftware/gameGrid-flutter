@@ -1,6 +1,6 @@
 # 0020 GameGrid is the SMYLE identity provider
 
-**Date:** 2026-12-17 | **Decided by:** owner | **Specs:** S134, S130 (rescoped), S129, S76, S66; future specs listed below | **Supersedes:** [0010](0010-referee-app-identity-complete-switch.md) and 0019 (Firebase kept and linked to Supabase, branch `docs/s129-referee-integration-v010`, not merged)
+**Date:** 2026-12-17 | **Decided by:** owner | **Specs:** S134, S130 (rescoped), S129, S76, S66; future specs listed below | **Supersedes:** [0010](0010-referee-app-identity-complete-switch.md) and [0019](0019-referee-firebase-supabase-identity-link.md) (Firebase kept and linked to Supabase)
 
 ## Context
 

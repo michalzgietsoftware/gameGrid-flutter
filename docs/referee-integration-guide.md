@@ -54,6 +54,10 @@ Agreed between GameGrid and the referee app on 2026-12-17 (owner approved; GameG
 
 **Host.** The production `SUPABASE_URL` is the Supabase custom subdomain of this project (decision 0020; owner BLOCKER in `hitl-todo.md`). Local and test builds use the local stack.
 
+## 1b. Claim without an account (planned, S130, not part of contract v1)
+
+Draft, owner decisions of 2026-12-15 kept by decision 0020. Sign-in with an account is section 1a; this is only the path for a referee who has no SMYLE account yet. The app signs in anonymously to this project, claims the match, and the referee types an e-mail address at the claim; the app calls `updateUser({email})` and the referee sets a password from the confirmation mail, after which the account signs in as in section 1a (same uuid, the assignment stays). Until then the web shows the "anonymous referee". The app must warn that clearing app data before activation loses access to the match; unactivated accounts are deleted after 7 days. Anonymous accounts cannot delete themselves on `/account/delete` (403) and are never federated. Whether an anonymous claim passes the referee role check (`referee_role_required`, S63) is an open owner question in S130; do not build this path before S130 is approved.
+
 ## 2. Decisions that shape the referee app (owner, 2026-12-15)
 
 | Question | Decision | What it means for the referee app |
