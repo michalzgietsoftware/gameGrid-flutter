@@ -1,27 +1,29 @@
 import { baseUrl, compose, type TemplateDef } from "./common.ts";
 
-/** A team is asked to be linked to a league (S98). Sent to the league owner. */
+/**
+ * A league asks to add a team that has a manager (S94). Sent to every manager of the team profile, one row per
+ * manager. The manager confirms in GameGrid that the team takes part in the league. The payload carries text only
+ * (no ids): the league name, its season and the team name, each at most 200 characters (set by the RPC).
+ */
 export const teamLinkRequested: TemplateDef = {
-  fields: { teamName: "text", leagueName: "text", leagueId: "id" },
+  fields: { leagueName: "text", season: "text", teamName: "text" },
   render(p, locale, siteUrl) {
-    const url = `${baseUrl(siteUrl)}/leagues/${p.leagueId}`;
+    const url = `${baseUrl(siteUrl)}/teams`;
     if (locale === "pl") {
       return compose(locale, {
         subject: `Prośba o połączenie drużyny: ${p.teamName}`,
         paragraphs: [
-          `Drużyna ${p.teamName} prosi o dołączenie do ligi ${p.leagueName}.`,
-          "Otwórz ligę, aby zaakceptować lub odrzucić prośbę.",
+          `${p.leagueName} (${p.season}) chce dodać ${p.teamName}. Potwierdź w GameGrid, że Twoja drużyna bierze udział.`,
         ],
-        action: { label: "Otwórz ligę", url },
+        action: { label: "Otwórz swoje drużyny", url },
       });
     }
     return compose(locale, {
       subject: `Team link request: ${p.teamName}`,
       paragraphs: [
-        `The team ${p.teamName} asks to join league ${p.leagueName}.`,
-        "Open the league to accept or decline the request.",
+        `${p.leagueName} (${p.season}) wants to add ${p.teamName}. Confirm in GameGrid that your team takes part.`,
       ],
-      action: { label: "Open the league", url },
+      action: { label: "Open your teams", url },
     });
   },
 };

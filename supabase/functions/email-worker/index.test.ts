@@ -233,7 +233,7 @@ const SAMPLE: Record<string, Record<string, string>> = {
   referee_assignment_requested: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red", matchId: MATCH_ID },
   referee_assignment_cancelled: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red" },
   referee_assignment_declined: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red" },
-  team_link_requested: { teamName: "Blue", leagueName: "Spring Cup", leagueId: MATCH_ID },
+  team_link_requested: { teamName: "Blue", leagueName: "Spring Cup", season: "2027" },
   result_awaiting_approval: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red", matchId: MATCH_ID },
 };
 
@@ -275,7 +275,7 @@ Deno.test("malformed values are refused by kind", () => {
 Deno.test("payload text is escaped in the HTML part only", () => {
   const def = TEMPLATES.team_link_requested;
   const out = def.render(
-    { teamName: `<img src=x onerror="alert(1)">`, leagueName: "Cup & Co", leagueId: MATCH_ID },
+    { teamName: `<img src=x onerror="alert(1)">`, leagueName: "Cup & Co", season: "2027" },
     "en",
     SITE,
   );
@@ -283,6 +283,13 @@ Deno.test("payload text is escaped in the HTML part only", () => {
   ok(out.html.includes("&lt;img"), "escaped tag in html");
   ok(out.html.includes("Cup &amp; Co"), "escaped ampersand");
   ok(out.text.includes("<img"), "plain text keeps the value");
+});
+
+Deno.test("team link mail points to /teams in both locales", () => {
+  for (const locale of ["en", "pl"] as const) {
+    const out = TEMPLATES.team_link_requested.render(SAMPLE.team_link_requested, locale, `${SITE}/`);
+    ok(out.text.includes(`${SITE}/teams`), `${locale} link`);
+  }
 });
 
 Deno.test("the site URL trailing slash is not doubled in links", () => {

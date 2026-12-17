@@ -136,6 +136,26 @@ No Dart code reads these codes yet. The mapping to `AppError` is S96 (mapped in 
 | `42501`, message `team_declaration_immutable` or `team_creator_immutable` | an update of the declaration fields or of `created_by`; clients have no grant, only a trigger-level write reaches it | `Forbidden` |
 | `42501`, message containing `row-level security` | insert with another user's `created_by` or with an unconfirmed e-mail | `Forbidden` |
 
+### Team links (S94, migration `20261217110000_team_links.sql`, no Dart caller yet)
+
+No Dart code reads these codes yet (S98 and S96 map them). The five RPCs raise with the code shown; `not_authenticated` is 42501 for a call without a session.
+
+| Code, message | Meaning | Generic `AppError` today |
+|---|---|---|
+| `42501`, `not_league_admin` | request or revoke by a viewer, stranger or other user; the entry is not visible to them | `Forbidden` |
+| `42501`, `not_team_manager` | respond to a request by a user who does not manage the profile | `Forbidden` |
+| `42501`, `not_allowed` | unlink by someone who is neither league owner or admin of the entry nor manager of the linked profile | `Forbidden` |
+| `42501`, `not_authenticated` | an RPC call without a user id | `Forbidden` (`Unauthenticated` if S96 maps it) |
+| `42501`, `team_profile_link_forbidden` | a client `update` of `teams.team_profile_id` (any role, the league owner too); only the RPCs and the profile delete cascade may change it | `Forbidden` |
+| `P0001`, `team_already_linked` | request for an entry that is linked; accept when the entry was linked meanwhile (the request stays pending) | `Conflict(businessRuleViolation)` |
+| `P0001`, `link_request_pending` | a second request for an entry with a pending request | `Conflict(businessRuleViolation)` |
+| `P0001`, `team_profile_not_found` | request for a profile id that does not exist | `Conflict(businessRuleViolation)` |
+| `P0001`, `link_request_not_pending` | respond, revoke of a request that is not pending | `Conflict(businessRuleViolation)` |
+| `P0001`, `team_not_linked` | unlink of an entry that is not linked | `Conflict(businessRuleViolation)` |
+| `P0002`, `team_not_found` | request, unlink for an entry id that does not exist | `Unknown` today (the generic mapper has no `P0002` row); S96 or S98 maps it to `NotFound` |
+| `P0002`, `link_request_not_found` | respond, revoke for a request id that does not exist | `Unknown` today (same as above) |
+| `22023`, `decision_required` | respond with a null decision | `Unknown` (the client always sends a boolean) |
+
 ## Transport
 
 | Exception | `AppError` |
