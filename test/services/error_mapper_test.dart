@@ -69,6 +69,95 @@ void main() {
     'timeout': (TimeoutException('slow'), isA<Network>()),
     'anything else': (StateError('bad state'), isA<Unknown>()),
     'already an AppError passes through': (const NotFound(), isA<NotFound>()),
+    // S96: team profiles (S92), roster (S93) and team links (S94)
+    'P0001 team_limit_reached': (
+      _pg('P0001', 'team_limit_reached'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.teamLimitReached,
+      ),
+    ),
+    'P0001 team_roster_full': (
+      _pg('P0001', 'team_roster_full'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.teamRosterFull,
+      ),
+    ),
+    'last_team_owner (42501) is a conflict, not Forbidden': (
+      _pg('42501', 'last_team_owner'),
+      isA<Conflict>().having((e) => e.kind, 'kind', ConflictKind.lastTeamOwner),
+    ),
+    '23505 on team_people_jersey_unique': (
+      _pg(
+        '23505',
+        'duplicate key value violates unique constraint "team_people_jersey_unique"',
+      ),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.duplicateJerseyNumber,
+      ),
+    ),
+    '23505 on team_people_one_captain': (
+      _pg(
+        '23505',
+        'duplicate key value violates unique constraint "team_people_one_captain"',
+      ),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.duplicateCaptain,
+      ),
+    ),
+    'an unrelated 23505 is still duplicateTeamName': (
+      _pg(
+        '23505',
+        'duplicate key value violates unique constraint "teams_league_name_key"',
+      ),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.duplicateTeamName,
+      ),
+    ),
+    'not_authenticated (42501) is Unauthenticated': (
+      _pg('42501', 'not_authenticated'),
+      isA<Unauthenticated>(),
+    ),
+    'P0002 missing row (team_not_found) is NotFound': (
+      _pg('P0002', 'team_not_found'),
+      isA<NotFound>(),
+    ),
+    'other link P0001 stays the generic business rule conflict': (
+      _pg('P0001', 'team_already_linked'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+    ),
+    'P0001 team_profile_not_found stays generic': (
+      _pg('P0001', 'team_profile_not_found'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+    ),
+    '42501 team_profile_immutable stays Forbidden': (
+      _pg('42501', 'team_profile_immutable'),
+      isA<Forbidden>(),
+    ),
+    'a 23514 check violation stays Unknown (no kind yet)': (
+      _pg(
+        '23514',
+        'new row for relation "team_people" violates check constraint',
+      ),
+      isA<Unknown>(),
+    ),
   };
 
   for (final entry in cases.entries) {

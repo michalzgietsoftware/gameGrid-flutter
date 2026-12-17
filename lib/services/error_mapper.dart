@@ -26,8 +26,12 @@ AppError _fromPostgrest(PostgrestException e) {
   if (e.code == 'PGRST301' || e.message.contains('JWT expired')) {
     return const Unauthenticated();
   }
+  // Named refusals first: some share a code with others (23505 for every unique index, 42501 for RLS
+  // and for the team rules), so the constraint or raise message decides.
+  final named = _namedConflict(e);
+  if (named != null) return named;
   switch (e.code) {
-    // Unique violation. Placeholder kind: the schema has no team-name constraint yet, see agent_docs/error-codes.md.
+    // Unique violation. Only the unique indexes of the roster are named; any other index is a team name.
     case '23505':
       return const Conflict(ConflictKind.duplicateTeamName);
     // insufficient_privilege, also used for RLS rejections.
@@ -40,10 +44,43 @@ AppError _fromPostgrest(PostgrestException e) {
     // deliberately dropped: pages show localized text for the ConflictKind only.
     case 'P0001':
       return const Conflict(ConflictKind.businessRuleViolation);
+    // A missing row raised by an RPC (S94: team_not_found, link_request_not_found).
+    case 'P0002':
+      return const NotFound();
   }
   if (e.message.contains('row-level security')) return const Forbidden();
   return Unknown(e);
 }
+
+/// The conflict named by the raise message or the unique constraint in [e], or null. Covers the team
+/// profile (S92), roster (S93) and not-authenticated (S94) refusals; the codes stay as the caller sees them.
+AppError? _namedConflict(PostgrestException e) {
+  final message = e.message;
+  if (message == 'not_authenticated') return const Unauthenticated();
+  if (message == 'team_limit_reached') {
+    return const Conflict(ConflictKind.teamLimitReached);
+  }
+  if (message == 'team_roster_full') {
+    return const Conflict(ConflictKind.teamRosterFull);
+  }
+  if (message == 'last_team_owner') {
+    return const Conflict(ConflictKind.lastTeamOwner);
+  }
+  if (e.code == '23505') {
+    if (message.contains('team_people_jersey_unique')) {
+      return const Conflict(ConflictKind.duplicateJerseyNumber);
+    }
+    if (message.contains('team_people_one_captain')) {
+      return const Conflict(ConflictKind.duplicateCaptain);
+    }
+  }
+  return null;
+}
+
+/// True for an invalid uuid (22P02 whose message names the uuid type). Such an id cannot name a row, so
+/// the team services report it as NotFound. Other 22P02 errors (an unknown enum label) are not this.
+bool isInvalidUuid(Object e) =>
+    e is PostgrestException && e.code == '22P02' && e.message.contains('uuid');
 
 /// Maps an error of a referee RPC (S86, rows of `agent_docs/error-codes.md` "Referee RPCs").
 ///

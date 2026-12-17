@@ -144,4 +144,21 @@ enum ConflictKind {
 
   /// An invitation to this address is already pending for the league (S60, 409 duplicate_pending).
   invitationDuplicatePending,
+
+  /// The user already manages the maximum number of team profiles (S92, app_config
+  /// `max_teams_per_manager`, database message `team_limit_reached`).
+  teamLimitReached,
+
+  /// The team profile already has the maximum number of people in its roster (S93, 40, database
+  /// message `team_roster_full`).
+  teamRosterFull,
+
+  /// The only owner of a team profile tried to leave it (S92, database message `last_team_owner`).
+  lastTeamOwner,
+
+  /// Another person of the same roster already has this jersey number (S93, `team_people_jersey_unique`).
+  duplicateJerseyNumber,
+
+  /// Another person of the same roster is already the captain (S93, `team_people_one_captain`).
+  duplicateCaptain,
 }
