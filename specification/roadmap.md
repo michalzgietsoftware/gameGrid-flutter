@@ -346,7 +346,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S91 | Remote config values in an app_config table | `2026-12-09_1305-app-config-remote-values.md` | Done | deps: S53, S90; NEW: backend; no RBAC needed; moved from v0.10.0 (2026-12-09) |
 | S92 | Team profiles and team managers: schema, limit and RLS | `2026-12-09_1310-team-profiles-and-managers-schema.md` | Done | deps: S91; NEW: backend; no RBAC needed; moved from v0.10.0 (2026-12-09) |
 | S93 | Team roster and staff: schema, constraints and RLS | `2026-12-09_1315-team-roster-schema.md` | Done | deps: S92; NEW: backend; personal data (S90 section 8) |
-| S94 | Team search RPC and league link requests | `2026-12-09_1320-team-search-and-league-links.md` | Draft | deps: S56, S104, S92; NEW: backend; pg_trgm; adds `teams.team_profile_id`; request email through S104 |
+| S94 | Team search RPC and league link requests | `2026-12-09_1320-team-search-and-league-links.md` | Done | deps: S56, S104, S92; NEW: backend; pg_trgm; adds `teams.team_profile_id`; request email through S104 |
 | S96 | Flutter models and services for team profiles and roster | `2026-12-09_1330-team-profile-services.md` | Draft | deps: S93, S91; NEW |
 | S97 | My teams page and team editor (description, roster, staff) | `2026-12-09_1335-my-teams-and-team-editor-ui.md` | Draft | deps: S96; NEW |
 | S98 | League side: add team with search, and link requests | `2026-12-09_1340-league-team-search-and-link-requests-ui.md` | Draft | deps: S94, S97, S58; NEW |
