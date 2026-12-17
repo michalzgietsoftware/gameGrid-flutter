@@ -22,6 +22,7 @@ Implemented in S54 (`20261214120000_league_members.sql`):
 
 Implemented in S92 (`20261216120000_team_profiles.sql`): `team_profiles` and `team_managers` (team-scoped roles `owner` and `manager`, enum `team_manager_role`), not `league_members`. Helper `is_team_manager(team, roles)`. Rules in `supabase/CLAUDE.md`, spec `specification/2026-12-09_1310-team-profiles-and-managers-schema.md`.
 
+Implemented in S93 (`20261217100000_team_people.sql`): `team_people` (roster and staff of a team profile). Its only access rule is `is_team_manager(team_profile_id)` (owner or manager of that team); no league role reads or writes it. Spec `specification/2026-12-09_1315-team-roster-schema.md`.
 Implemented in S94 (`20261217110000_team_links.sql`): a league entry links to a team profile (`teams.team_profile_id`) through five RPCs only. The league owner or admin requests (`has_league_role`); a manager of the profile accepts or declines; the requester's league admin role decides revoke and unlink, a manager of the linked profile may also unlink. `team_link_requests` is readable by the league owner and admin of the entry and by the managers of the profile, and has no write grant. Spec `specification/2026-12-09_1320-team-search-and-league-links.md`.
 
 Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
