@@ -1,6 +1,6 @@
 # S93 Team roster and staff: schema, constraints and RLS
 
-**Status:** Draft | **Release:** v0.8.1 Teams core | **ID:** S93
+**Status:** Done | **Release:** v0.8.1 Teams core | **ID:** S93
 
 **Depends on:** `2026-12-09_1310-team-profiles-and-managers-schema.md`
 
@@ -93,15 +93,15 @@ None (no UI).
 
 ## Acceptance criteria
 
-- [ ] Insert with `player` and no number or no position fails `team_people_player_fields`; a number without `player` fails too.
-- [ ] Same number twice in one team fails `team_people_jersey_unique`; the same number in two teams is allowed.
-- [ ] A second captain fails `team_people_one_captain`; a captain without `player` fails.
-- [ ] Empty roles and duplicated roles fail.
-- [ ] A person with `{board_member, statistician, player}` and number + position is accepted (multi-role).
-- [ ] `public_consent_by` is always the caller, whatever the client sends.
-- [ ] Anon, stranger and league owners read nothing; managers of another team read nothing; deleting the team profile deletes its people.
-- [ ] The 41st person is refused.
-- [ ] `team_person_is_minor`: checkbox true = minor at any age; birth year giving age 15 with threshold 15 = minor; age 16 = not minor; threshold changed to 18 in `app_config` changes the result without a migration; no birth year and no checkbox = not minor.
+- [x] Insert with `player` and no number or no position fails `team_people_player_fields`; a number without `player` fails too.
+- [x] Same number twice in one team fails `team_people_jersey_unique`; the same number in two teams is allowed.
+- [x] A second captain fails `team_people_one_captain`; a captain without `player` fails.
+- [x] Empty roles and duplicated roles fail.
+- [x] A person with `{board_member, statistician, player}` and number + position is accepted (multi-role).
+- [x] `public_consent_by` is always the caller, whatever the client sends.
+- [x] Anon, stranger and league owners read nothing; managers of another team read nothing; deleting the team profile deletes its people.
+- [x] The 41st person is refused.
+- [x] `team_person_is_minor`: checkbox true = minor at any age; birth year giving age 15 with threshold 15 = minor; age 16 = not minor; threshold changed to 18 in `app_config` changes the result without a migration; no birth year and no checkbox = not minor.
 
 ## Tests to write
 
@@ -114,13 +114,36 @@ None (no UI).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `supabase db reset`, `supabase db lint`, `supabase test db` green
-- [ ] No new user-facing strings
-- [ ] `supabase/CLAUDE.md` and `agent_docs/error-codes.md` updated
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `supabase db reset`, `supabase db lint`, `supabase test db` green
+- [x] No new user-facing strings
+- [x] `supabase/CLAUDE.md` and `agent_docs/error-codes.md` updated
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
 
 ## Notes from S91 (2026-12-16)
 
 - The minor-age trigger and any helper that reads `app_config` (for example `app_config_int('minor_age_threshold', 15)`) must be `security definer` with `set search_path = ''`. `app_config_int` is executable by `service_role` only, and a security definer function runs as its owner, so the trigger needs no EXECUTE for `authenticated`. A security invoker trigger would fail for API roles.
+
+## Backtrack
+
+Deviations from this spec made during implementation (date 2026-12-17, migration `20261217100000_team_people.sql`, test `tests/team_people.test.sql`, 83 assertions):
+
+- Migration timestamp `20261217100000` (the spec leaves `<ts>` open; S92 is `20261216120000`).
+- `team_person_is_minor` is `security definer` with `set search_path = ''` (the spec gave only `stable`). Reason: it calls `app_config_int`, which is service_role only (S91), and the spec's own S91 note requires definer. Execute is revoked from PUBLIC and anon and granted to authenticated only.
+- `team_roles_distinct` has `search_path = ''` as well (immutable, pure).
+- Trigger names: `trigger_team_people_set_consent` (BEFORE INSERT OR UPDATE, spec: "before insert or update trigger"), `trigger_team_people_enforce_cap` (BEFORE INSERT), `trigger_team_people_guard_update` (BEFORE UPDATE, team_profile_id and updated_at). Functions `team_people_set_consent`, `team_people_enforce_cap`, `team_people_guard_update`.
+- Consent trigger: the spec set `public_consent_by` only when `public_consent_at` changes from null. The migration sets it to `auth.uid()` on insert and whenever `public_consent_at` changes (a new attestation by another manager replaces the old one), and clears it when `public_consent_at` is null (withdrawal). This follows the S93 brief for this slice.
+- Column-level grants instead of table-level writes: `authenticated` may insert and update the roster columns only. `public_consent_by`, `id`, `created_at` and `updated_at` have no client grant. `team_profile_id` is in the update grant on purpose, so the guard trigger raises `team_profile_immutable` (42501) and not a bare permission error. `select` and `delete` are table-level, with RLS.
+- Error codes not in the spec: `team_profile_immutable` (42501, same style as the S92 guard codes). `team_roster_full` is `P0001`, the same SQLSTATE as the S92 limit (the spec did not name one).
+- The cap is a constant 40 in the trigger (not an `app_config` value). The advisory lock is per team (`hashtextextended(team_profile_id::text, 0)`). The cap also holds for one multi-row insert (tested: 41 rows in one statement are refused).
+- The unnamed column checks have PostgreSQL's default names (for example `team_people_jersey_number_check`); only the constraints the spec names are named explicitly.
+- Four policies named `team_people_select`, `team_people_insert`, `team_people_update`, `team_people_delete`, all `to authenticated`.
+- Clients can change `team_profile_id` in the update grant, but the trigger refuses every change, so the column is effectively immutable.
+- Not in the spec, a plain function default: `team_roles_distinct` keeps the default EXECUTE for PUBLIC (a pure immutable check, used by a check constraint).
+
+Iteration 2 (2026-12-17, verifier findings; same migration file, not yet applied anywhere, so edited in place):
+
+- Major, NULL role elements: a CHECK passes when its expression is NULL, so `{NULL}`, `{NULL,captain}` and `{NULL,head_coach}` got through the role rules. Added the immutable helper `team_roles_no_null(team_role[])` (search_path '') and the named constraint `team_people_roles_no_null` (23514). Not in the spec; tested (three inserts refused). The verifier's example with jersey and position on `{NULL,head_coach}` would also fail `team_people_player_fields`; the test uses the no-jersey form so that only the NULL rule fails.
+- Minor, consent forgery: the trigger `team_people_set_consent` now stamps the attestation on the server. On insert with consent, or when `public_consent_at` or `consent_text_version` changes, it sets `public_consent_at = now()` and `public_consent_by = auth.uid()`, so a client-sent timestamp is replaced. Withdrawal (`public_consent_at` null) clears `public_consent_at` and `public_consent_by`. The spec gave no rule for a client timestamp; this is the S93 hardening. Tested: a past timestamp on insert is replaced, and a text version change by another manager re-attests.
+- Test plan count is now 83 (was 76). The S93 `supabase/CLAUDE.md` invariant and the error-codes row are updated.

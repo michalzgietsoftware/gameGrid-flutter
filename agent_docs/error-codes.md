@@ -136,6 +136,24 @@ No Dart code reads these codes yet. The mapping to `AppError` is S96 (mapped in 
 | `42501`, message `team_declaration_immutable` or `team_creator_immutable` | an update of the declaration fields or of `created_by`; clients have no grant, only a trigger-level write reaches it | `Forbidden` |
 | `42501`, message containing `row-level security` | insert with another user's `created_by` or with an unconfirmed e-mail | `Forbidden` |
 
+### Team roster (S93, migration `20261217100000_team_people.sql`, no Dart caller yet)
+
+No Dart code reads these codes yet. The roster service and its mapping come with S96; until then the generic rows apply. Constraint names come in `PostgrestException.message` (SQLSTATE in `code`), so map by name first, as the TODO below asks.
+
+| Signal | Meaning | Generic `AppError` today |
+|---|---|---|
+| `23514`, constraint `team_people_player_fields` | `player` without jersey number and position, or a number or position without `player` | `Unknown` (no `23514` row in the mapper; the UI checks first, S97) |
+| `23514`, constraint `team_people_captain_is_player` | `captain` without `player` | `Unknown` (same) |
+| `23514`, constraint `team_people_roles_not_empty`, `team_people_roles_distinct` or `team_people_roles_no_null` | no role, a role twice, or a NULL element in the role array | `Unknown` (same) |
+| `23514`, other check names (`team_people_consent_fields`, `*_check`) | consent without a text version, name, age, height, jersey range (0 to 99) | `Unknown` (same) |
+| `22P02` | a role, position or gender outside its enum | `Unknown` (same) |
+| `23505`, constraint `team_people_jersey_unique` | the same jersey number twice in one team | `Conflict(duplicateTeamName)` by code alone today: wrong kind, map by name in S96 |
+| `23505`, constraint `team_people_one_captain` | a second captain in one team | same as above; map by name in S96 |
+| `P0001`, message `team_roster_full` | the 41st person of a team (cap 40, also for one multi-row insert) | `Conflict(businessRuleViolation)` (generic `P0001` row, the message is dropped) |
+| `42501`, message `team_profile_immutable` | a change of `team_profile_id` of a roster row | `Forbidden` |
+| `42501`, message containing `row-level security` | insert or update of a roster of a team the caller does not manage | `Forbidden` |
+| `42501`, message `permission denied` | a client writes `public_consent_by`, `id`, `created_at` or `updated_at`, or reads with no privilege (anon) | `Forbidden` |
+
 ## Transport
 
 | Exception | `AppError` |
