@@ -56,6 +56,11 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.claimRateLimited ||
     ConflictKind.matchAlreadyHasReferee ||
     ConflictKind.statsWindowClosed ||
-    ConflictKind.ownerRowLocked => l10n.errorConflict,
+    ConflictKind.ownerRowLocked ||
+    ConflictKind.teamLimitReached ||
+    ConflictKind.teamRosterFull ||
+    ConflictKind.lastTeamOwner ||
+    ConflictKind.duplicateJerseyNumber ||
+    ConflictKind.duplicateCaptain => l10n.errorConflict,
   };
 }
