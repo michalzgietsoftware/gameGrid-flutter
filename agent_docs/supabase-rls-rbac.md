@@ -22,6 +22,8 @@ Implemented in S54 (`20261214120000_league_members.sql`):
 
 Implemented in S92 (`20261216120000_team_profiles.sql`): `team_profiles` and `team_managers` (team-scoped roles `owner` and `manager`, enum `team_manager_role`), not `league_members`. Helper `is_team_manager(team, roles)`. Rules in `supabase/CLAUDE.md`, spec `specification/2026-12-09_1310-team-profiles-and-managers-schema.md`.
 
+Implemented in S93 (`20261217100000_team_people.sql`): `team_people` (roster and staff of a team profile). Its only access rule is `is_team_manager(team_profile_id)` (owner or manager of that team); no league role reads or writes it. Spec `specification/2026-12-09_1315-team-roster-schema.md`.
+
 Implemented in S55 (`20261214130000_role_helpers.sql`): `is_league_member(uuid)`, `league_role(uuid)`, `has_league_role(uuid, league_role[])`. Call them with a uuid-typed argument (column or `::uuid`): an untyped literal in `league_role('...')` is parsed as a cast to the enum type.
 
 Implemented in S56 (`20261214140000_rls_league_members.sql`, `20261214140100_harden_league_rpcs.sql`): all league, team, match, result-log and referee-owner policies and the five league RPCs decide by role (`owner`/`admin` write; `leagues_select` also admits the creator, see `supabase/CLAUDE.md`). `leagues.user_id` stays the creator and is immutable. The permission matrix is in `docs/rbac.md`.
