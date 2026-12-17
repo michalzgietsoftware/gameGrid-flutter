@@ -18,9 +18,11 @@ import '../pages/league/league_detail_page.dart';
 import '../pages/match/match_page.dart';
 import '../pages/not_found_page.dart';
 import '../pages/policy/policy_redirect_page.dart';
-import '../pages/public/public_league_page.dart';
 import '../pages/profile/profile_page.dart';
+import '../pages/public/public_league_page.dart';
 import '../pages/splash_page.dart';
+import '../pages/teams/my_teams_page.dart';
+import '../pages/teams/team_editor_page.dart';
 import 'routes.dart';
 
 /// Same shape as go_router's redirect callback. The auth guard (S11) supplies one.
@@ -128,6 +130,15 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.dashboard,
         builder: (context, state) => const DashboardPage(),
+      ),
+      GoRoute(
+        path: Routes.myTeams,
+        builder: (context, state) => const MyTeamsPage(),
+      ),
+      GoRoute(
+        path: Routes.teamManage,
+        builder: (context, state) =>
+            TeamEditorPage(teamProfileId: state.pathParameters['teamId']!),
       ),
       GoRoute(
         path: Routes.league,

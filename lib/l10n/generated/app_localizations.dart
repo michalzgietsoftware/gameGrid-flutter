@@ -1950,6 +1950,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Schedule: ready'**
   String get startNoticeScheduleReady;
+
+  /// Title of the My teams page (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'My teams'**
+  String get myTeamsTitle;
+
+  /// Counter of the teams a manager has against the limit (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} teams'**
+  String myTeamsCounter(int count, int limit);
+
+  /// Message when the server refuses a new team at the limit (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the team limit.'**
+  String get myTeamsLimitReached;
+
+  /// Empty state of My teams (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'You do not manage any team yet.'**
+  String get myTeamsEmpty;
+
+  /// Shown when a manager who is not the owner tries to delete a team (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can delete this team.'**
+  String get myTeamsNotOwner;
+
+  /// Shown when the only owner of a team tries to leave it (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'The last owner cannot leave the team.'**
+  String get myTeamsLastOwner;
+
+  /// Button and dialog title to create a team profile (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Create team'**
+  String get teamCreate;
+
+  /// Label of the team name field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Team name'**
+  String get teamNameLabel;
+
+  /// Label of the optional city field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'City (optional)'**
+  String get teamCityLabel;
+
+  /// Label of the team description field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get teamDescriptionLabel;
+
+  /// Hint under the team description (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Do not include other people\'s personal data.'**
+  String get teamDescriptionHint;
+
+  /// Declaration checkbox required to create a team (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'I represent this team and may publish its data.'**
+  String get teamDeclarationCheckbox;
+
+  /// Heading of the players section of the roster (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get teamRosterPlayers;
+
+  /// Heading of the staff section of the roster (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get teamRosterStaff;
+
+  /// Button to add a person to the roster (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get teamPersonAdd;
+
+  /// Title of the add person dialog (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get teamPersonAddTitle;
+
+  /// Title of the edit person dialog (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit person'**
+  String get teamPersonEditTitle;
+
+  /// Heading of the team details section (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Team details'**
+  String get teamDetailsTitle;
+
+  /// Button to delete the team profile (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete team'**
+  String get teamDeleteAction;
+
+  /// Success snackbar after a team was created (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Team created.'**
+  String get teamCreated;
+
+  /// Success snackbar after the team details were saved (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Team saved.'**
+  String get teamSaved;
+
+  /// Success snackbar after a team profile was deleted (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Team deleted.'**
+  String get teamProfileDeleted;
+
+  /// Success snackbar after a person was saved (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Person saved.'**
+  String get personSaved;
+
+  /// Success snackbar after a person was deleted (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Person deleted.'**
+  String get personDeleted;
+
+  /// Label of the first name field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get personFirstName;
+
+  /// Label of the last name field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get personLastName;
+
+  /// Label of the optional nickname field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname (optional)'**
+  String get personAlias;
+
+  /// Label of the optional height field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Height in cm (optional)'**
+  String get personHeight;
+
+  /// Label of the optional gender field (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Gender (optional)'**
+  String get personGender;
+
+  /// Gender option (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get personGenderFemale;
+
+  /// Gender option (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get personGenderMale;
+
+  /// Gender option (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get personGenderOther;
+
+  /// Label of the optional age field; the form stores only the birth year (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Age (optional)'**
+  String get personAge;
+
+  /// Checkbox: the person is a minor (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Minor'**
+  String get personIsMinor;
+
+  /// Hint shown when the age makes the person a minor (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Counts as a minor because of the age.'**
+  String get personMinorByAge;
+
+  /// Label of the roles chips (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get personRoles;
+
+  /// Label of the jersey number field, players only (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get personJerseyNumber;
+
+  /// Label of the position field, players only (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get personPosition;
+
+  /// Public display consent checkbox (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'This person agreed to show their name or nickname, height and photo publicly. Without consent only the number and position are public.'**
+  String get personPublicConsent;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get teamRolePlayer;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Captain'**
+  String get teamRoleCaptain;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Head coach'**
+  String get teamRoleHeadCoach;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant coach'**
+  String get teamRoleAssistantCoach;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistician'**
+  String get teamRoleStatistician;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Physiotherapist'**
+  String get teamRolePhysiotherapist;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get teamRoleDoctor;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Team manager'**
+  String get teamRoleTeamManager;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Board member'**
+  String get teamRoleBoardMember;
+
+  /// Roster role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'President'**
+  String get teamRolePresident;
+
+  /// Volleyball position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Setter'**
+  String get positionSetter;
+
+  /// Volleyball position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Outside hitter'**
+  String get positionOutsideHitter;
+
+  /// Volleyball position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite'**
+  String get positionOpposite;
+
+  /// Volleyball position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Middle blocker'**
+  String get positionMiddleBlocker;
+
+  /// Volleyball position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Libero'**
+  String get positionLibero;
+
+  /// Volleyball position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Defensive specialist'**
+  String get positionDefensiveSpecialist;
+
+  /// Roster error: jersey number used by another person (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Number {number} is already taken.'**
+  String rosterErrorJerseyTaken(int number);
+
+  /// Roster error: another person is the captain (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'The team already has a captain.'**
+  String get rosterErrorCaptainTaken;
+
+  /// Roster error: player without number or position (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'A player needs a number and a position.'**
+  String get rosterErrorPlayerFields;
+
+  /// Roster error: no role chosen (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one role.'**
+  String get rosterErrorRolesEmpty;
+
+  /// Roster error: the team has 40 people (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'The roster is full (40 people).'**
+  String get rosterErrorFull;
+
+  /// Roster error: name missing or too long (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'First and last name are required (60 and 80 characters at most).'**
+  String get rosterErrorNames;
+
+  /// Roster error: nickname length (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'A nickname has 1 to 40 characters.'**
+  String get rosterErrorAlias;
+
+  /// Roster error: height out of range (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Height is 100 to 250 cm.'**
+  String get rosterErrorHeight;
+
+  /// Roster error: birth year out of range (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid age.'**
+  String get rosterErrorBirthYear;
+
+  /// Roster error: jersey number out of range (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'The number is 0 to 99.'**
+  String get rosterErrorJerseyRange;
+
+  /// Roster error: captain without the player role (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Only a player can be captain.'**
+  String get rosterErrorCaptainNeedsPlayer;
+
+  /// Roster error: a rule without its own message (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Check the marked fields.'**
+  String get rosterErrorInvalid;
+
+  /// Confirm question before a team profile is deleted (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this team with its roster? League entries keep their name.'**
+  String get teamDeleteConfirm;
+
+  /// Confirm question before a person is deleted (S97).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this person and all their data?'**
+  String get personDeleteConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -15,6 +15,8 @@ import 'services/match_service.dart';
 import 'services/preferences_service.dart';
 import 'services/remote_config_service.dart';
 import 'services/schedule_service.dart';
+import 'services/team_profile_service.dart';
+import 'services/team_roster_service.dart';
 import 'services/team_service.dart';
 
 /// Every service the UI may reach, built once in `main.dart` and passed down.
@@ -39,11 +41,21 @@ class AppDependencies {
     this.leagueMembers,
     this.leagueInvitations,
     this.remoteConfig,
+    this.teamProfiles,
+    this.teamRoster,
     this.siteUrl = '',
   });
 
   /// Tunable values from the `app_config` table (S91). Null in tests that do not read them.
   final RemoteConfigService? remoteConfig;
+
+  /// Team profiles of the signed-in manager (see `TeamProfileService`, S96). Optional so the existing
+  /// test constructions keep compiling; `bootstrapApp` passes the Supabase one. The My teams page and
+  /// the team editor (S97) read it.
+  final TeamProfileService? teamProfiles;
+
+  /// Roster and staff of a team profile (see `TeamRosterService`, S96). The team editor (S97) reads it.
+  final TeamRosterService? teamRoster;
 
   /// Offline banner state and the reconnect hook (S52). Null in tests that do not start it.
   final ConnectivityController? connectivity;

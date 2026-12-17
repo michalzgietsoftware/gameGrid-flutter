@@ -194,6 +194,31 @@ void main() {
     (SessionStatus.signedIn, '/login', _allOn, true, '/update-password'),
     (SessionStatus.signedIn, '/dashboard', _allOn, true, null),
     (SessionStatus.signedIn, '/splash', _allOn, true, '/update-password'),
+
+    // My teams (S97): protected like the dashboard, the redirect keeps the requested path.
+    (
+      SessionStatus.signedOut,
+      '/teams',
+      _allOn,
+      false,
+      '/login?redirect=%2Fteams',
+    ),
+    (
+      SessionStatus.signedOut,
+      '/teams/p1/manage',
+      _allOn,
+      false,
+      '/login?redirect=%2Fteams%2Fp1%2Fmanage',
+    ),
+    (SessionStatus.signedIn, '/teams', _allOn, false, null),
+    (SessionStatus.signedIn, '/teams/p1/manage', _allOn, false, null),
+    (
+      SessionStatus.unknown,
+      '/teams/p1/manage',
+      _allOn,
+      false,
+      '/splash?redirect=%2Fteams%2Fp1%2Fmanage',
+    ),
   ];
 
   for (final (status, path, flags, recovery, expected) in cases) {

@@ -1043,5 +1043,294 @@
   "startNoticeScheduleReady": "Schedule: ready",
   "@startNoticeScheduleReady": {
     "description": "Line of the waiting notice: the league has a schedule (S132)."
+  },
+  "myTeamsTitle": "My teams",
+  "@myTeamsTitle": {
+    "description": "Title of the My teams page (S97)."
+  },
+  "myTeamsCounter": "{count} of {limit} teams",
+  "@myTeamsCounter": {
+    "description": "Counter of the teams a manager has against the limit (S97).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "myTeamsLimitReached": "You have reached the team limit.",
+  "@myTeamsLimitReached": {
+    "description": "Message when the server refuses a new team at the limit (S97)."
+  },
+  "myTeamsEmpty": "You do not manage any team yet.",
+  "@myTeamsEmpty": {
+    "description": "Empty state of My teams (S97)."
+  },
+  "myTeamsNotOwner": "Only the owner can delete this team.",
+  "@myTeamsNotOwner": {
+    "description": "Shown when a manager who is not the owner tries to delete a team (S97)."
+  },
+  "myTeamsLastOwner": "The last owner cannot leave the team.",
+  "@myTeamsLastOwner": {
+    "description": "Shown when the only owner of a team tries to leave it (S97)."
+  },
+  "teamCreate": "Create team",
+  "@teamCreate": {
+    "description": "Button and dialog title to create a team profile (S97)."
+  },
+  "teamNameLabel": "Team name",
+  "@teamNameLabel": {
+    "description": "Label of the team name field (S97)."
+  },
+  "teamCityLabel": "City (optional)",
+  "@teamCityLabel": {
+    "description": "Label of the optional city field (S97)."
+  },
+  "teamDescriptionLabel": "Description",
+  "@teamDescriptionLabel": {
+    "description": "Label of the team description field (S97)."
+  },
+  "teamDescriptionHint": "Do not include other people's personal data.",
+  "@teamDescriptionHint": {
+    "description": "Hint under the team description (S97)."
+  },
+  "teamDeclarationCheckbox": "I represent this team and may publish its data.",
+  "@teamDeclarationCheckbox": {
+    "description": "Declaration checkbox required to create a team (S97)."
+  },
+  "teamRosterPlayers": "Players",
+  "@teamRosterPlayers": {
+    "description": "Heading of the players section of the roster (S97)."
+  },
+  "teamRosterStaff": "Staff",
+  "@teamRosterStaff": {
+    "description": "Heading of the staff section of the roster (S97)."
+  },
+  "teamPersonAdd": "Add person",
+  "@teamPersonAdd": {
+    "description": "Button to add a person to the roster (S97)."
+  },
+  "teamPersonAddTitle": "Add person",
+  "@teamPersonAddTitle": {
+    "description": "Title of the add person dialog (S97)."
+  },
+  "teamPersonEditTitle": "Edit person",
+  "@teamPersonEditTitle": {
+    "description": "Title of the edit person dialog (S97)."
+  },
+  "teamDetailsTitle": "Team details",
+  "@teamDetailsTitle": {
+    "description": "Heading of the team details section (S97)."
+  },
+  "teamDeleteAction": "Delete team",
+  "@teamDeleteAction": {
+    "description": "Button to delete the team profile (S97)."
+  },
+  "teamCreated": "Team created.",
+  "@teamCreated": {
+    "description": "Success snackbar after a team was created (S97)."
+  },
+  "teamSaved": "Team saved.",
+  "@teamSaved": {
+    "description": "Success snackbar after the team details were saved (S97)."
+  },
+  "teamProfileDeleted": "Team deleted.",
+  "@teamProfileDeleted": {
+    "description": "Success snackbar after a team profile was deleted (S97)."
+  },
+  "personSaved": "Person saved.",
+  "@personSaved": {
+    "description": "Success snackbar after a person was saved (S97)."
+  },
+  "personDeleted": "Person deleted.",
+  "@personDeleted": {
+    "description": "Success snackbar after a person was deleted (S97)."
+  },
+  "personFirstName": "First name",
+  "@personFirstName": {
+    "description": "Label of the first name field (S97)."
+  },
+  "personLastName": "Last name",
+  "@personLastName": {
+    "description": "Label of the last name field (S97)."
+  },
+  "personAlias": "Nickname (optional)",
+  "@personAlias": {
+    "description": "Label of the optional nickname field (S97)."
+  },
+  "personHeight": "Height in cm (optional)",
+  "@personHeight": {
+    "description": "Label of the optional height field (S97)."
+  },
+  "personGender": "Gender (optional)",
+  "@personGender": {
+    "description": "Label of the optional gender field (S97)."
+  },
+  "personGenderFemale": "Female",
+  "@personGenderFemale": {
+    "description": "Gender option (S97)."
+  },
+  "personGenderMale": "Male",
+  "@personGenderMale": {
+    "description": "Gender option (S97)."
+  },
+  "personGenderOther": "Other",
+  "@personGenderOther": {
+    "description": "Gender option (S97)."
+  },
+  "personAge": "Age (optional)",
+  "@personAge": {
+    "description": "Label of the optional age field; the form stores only the birth year (S97)."
+  },
+  "personIsMinor": "Minor",
+  "@personIsMinor": {
+    "description": "Checkbox: the person is a minor (S97)."
+  },
+  "personMinorByAge": "Counts as a minor because of the age.",
+  "@personMinorByAge": {
+    "description": "Hint shown when the age makes the person a minor (S97)."
+  },
+  "personRoles": "Roles",
+  "@personRoles": {
+    "description": "Label of the roles chips (S97)."
+  },
+  "personJerseyNumber": "Number",
+  "@personJerseyNumber": {
+    "description": "Label of the jersey number field, players only (S97)."
+  },
+  "personPosition": "Position",
+  "@personPosition": {
+    "description": "Label of the position field, players only (S97)."
+  },
+  "personPublicConsent": "This person agreed to show their name or nickname, height and photo publicly. Without consent only the number and position are public.",
+  "@personPublicConsent": {
+    "description": "Public display consent checkbox (S97)."
+  },
+  "teamRolePlayer": "Player",
+  "@teamRolePlayer": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleCaptain": "Captain",
+  "@teamRoleCaptain": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleHeadCoach": "Head coach",
+  "@teamRoleHeadCoach": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleAssistantCoach": "Assistant coach",
+  "@teamRoleAssistantCoach": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleStatistician": "Statistician",
+  "@teamRoleStatistician": {
+    "description": "Roster role (S97)."
+  },
+  "teamRolePhysiotherapist": "Physiotherapist",
+  "@teamRolePhysiotherapist": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleDoctor": "Doctor",
+  "@teamRoleDoctor": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleTeamManager": "Team manager",
+  "@teamRoleTeamManager": {
+    "description": "Roster role (S97)."
+  },
+  "teamRoleBoardMember": "Board member",
+  "@teamRoleBoardMember": {
+    "description": "Roster role (S97)."
+  },
+  "teamRolePresident": "President",
+  "@teamRolePresident": {
+    "description": "Roster role (S97)."
+  },
+  "positionSetter": "Setter",
+  "@positionSetter": {
+    "description": "Volleyball position (S97)."
+  },
+  "positionOutsideHitter": "Outside hitter",
+  "@positionOutsideHitter": {
+    "description": "Volleyball position (S97)."
+  },
+  "positionOpposite": "Opposite",
+  "@positionOpposite": {
+    "description": "Volleyball position (S97)."
+  },
+  "positionMiddleBlocker": "Middle blocker",
+  "@positionMiddleBlocker": {
+    "description": "Volleyball position (S97)."
+  },
+  "positionLibero": "Libero",
+  "@positionLibero": {
+    "description": "Volleyball position (S97)."
+  },
+  "positionDefensiveSpecialist": "Defensive specialist",
+  "@positionDefensiveSpecialist": {
+    "description": "Volleyball position (S97)."
+  },
+  "rosterErrorJerseyTaken": "Number {number} is already taken.",
+  "@rosterErrorJerseyTaken": {
+    "description": "Roster error: jersey number used by another person (S97).",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterErrorCaptainTaken": "The team already has a captain.",
+  "@rosterErrorCaptainTaken": {
+    "description": "Roster error: another person is the captain (S97)."
+  },
+  "rosterErrorPlayerFields": "A player needs a number and a position.",
+  "@rosterErrorPlayerFields": {
+    "description": "Roster error: player without number or position (S97)."
+  },
+  "rosterErrorRolesEmpty": "Choose at least one role.",
+  "@rosterErrorRolesEmpty": {
+    "description": "Roster error: no role chosen (S97)."
+  },
+  "rosterErrorFull": "The roster is full (40 people).",
+  "@rosterErrorFull": {
+    "description": "Roster error: the team has 40 people (S97)."
+  },
+  "rosterErrorNames": "First and last name are required (60 and 80 characters at most).",
+  "@rosterErrorNames": {
+    "description": "Roster error: name missing or too long (S97)."
+  },
+  "rosterErrorAlias": "A nickname has 1 to 40 characters.",
+  "@rosterErrorAlias": {
+    "description": "Roster error: nickname length (S97)."
+  },
+  "rosterErrorHeight": "Height is 100 to 250 cm.",
+  "@rosterErrorHeight": {
+    "description": "Roster error: height out of range (S97)."
+  },
+  "rosterErrorBirthYear": "Enter a valid age.",
+  "@rosterErrorBirthYear": {
+    "description": "Roster error: birth year out of range (S97)."
+  },
+  "rosterErrorJerseyRange": "The number is 0 to 99.",
+  "@rosterErrorJerseyRange": {
+    "description": "Roster error: jersey number out of range (S97)."
+  },
+  "rosterErrorCaptainNeedsPlayer": "Only a player can be captain.",
+  "@rosterErrorCaptainNeedsPlayer": {
+    "description": "Roster error: captain without the player role (S97)."
+  },
+  "rosterErrorInvalid": "Check the marked fields.",
+  "@rosterErrorInvalid": {
+    "description": "Roster error: a rule without its own message (S97)."
+  },
+  "teamDeleteConfirm": "Delete this team with its roster? League entries keep their name.",
+  "@teamDeleteConfirm": {
+    "description": "Confirm question before a team profile is deleted (S97)."
+  },
+  "personDeleteConfirm": "Delete this person and all their data?",
+  "@personDeleteConfirm": {
+    "description": "Confirm question before a person is deleted (S97)."
   }
 }

@@ -1098,4 +1098,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startNoticeScheduleReady => 'Schedule: ready';
+
+  @override
+  String get myTeamsTitle => 'My teams';
+
+  @override
+  String myTeamsCounter(int count, int limit) {
+    return '$count of $limit teams';
+  }
+
+  @override
+  String get myTeamsLimitReached => 'You have reached the team limit.';
+
+  @override
+  String get myTeamsEmpty => 'You do not manage any team yet.';
+
+  @override
+  String get myTeamsNotOwner => 'Only the owner can delete this team.';
+
+  @override
+  String get myTeamsLastOwner => 'The last owner cannot leave the team.';
+
+  @override
+  String get teamCreate => 'Create team';
+
+  @override
+  String get teamNameLabel => 'Team name';
+
+  @override
+  String get teamCityLabel => 'City (optional)';
+
+  @override
+  String get teamDescriptionLabel => 'Description';
+
+  @override
+  String get teamDescriptionHint =>
+      'Do not include other people\'s personal data.';
+
+  @override
+  String get teamDeclarationCheckbox =>
+      'I represent this team and may publish its data.';
+
+  @override
+  String get teamRosterPlayers => 'Players';
+
+  @override
+  String get teamRosterStaff => 'Staff';
+
+  @override
+  String get teamPersonAdd => 'Add person';
+
+  @override
+  String get teamPersonAddTitle => 'Add person';
+
+  @override
+  String get teamPersonEditTitle => 'Edit person';
+
+  @override
+  String get teamDetailsTitle => 'Team details';
+
+  @override
+  String get teamDeleteAction => 'Delete team';
+
+  @override
+  String get teamCreated => 'Team created.';
+
+  @override
+  String get teamSaved => 'Team saved.';
+
+  @override
+  String get teamProfileDeleted => 'Team deleted.';
+
+  @override
+  String get personSaved => 'Person saved.';
+
+  @override
+  String get personDeleted => 'Person deleted.';
+
+  @override
+  String get personFirstName => 'First name';
+
+  @override
+  String get personLastName => 'Last name';
+
+  @override
+  String get personAlias => 'Nickname (optional)';
+
+  @override
+  String get personHeight => 'Height in cm (optional)';
+
+  @override
+  String get personGender => 'Gender (optional)';
+
+  @override
+  String get personGenderFemale => 'Female';
+
+  @override
+  String get personGenderMale => 'Male';
+
+  @override
+  String get personGenderOther => 'Other';
+
+  @override
+  String get personAge => 'Age (optional)';
+
+  @override
+  String get personIsMinor => 'Minor';
+
+  @override
+  String get personMinorByAge => 'Counts as a minor because of the age.';
+
+  @override
+  String get personRoles => 'Roles';
+
+  @override
+  String get personJerseyNumber => 'Number';
+
+  @override
+  String get personPosition => 'Position';
+
+  @override
+  String get personPublicConsent =>
+      'This person agreed to show their name or nickname, height and photo publicly. Without consent only the number and position are public.';
+
+  @override
+  String get teamRolePlayer => 'Player';
+
+  @override
+  String get teamRoleCaptain => 'Captain';
+
+  @override
+  String get teamRoleHeadCoach => 'Head coach';
+
+  @override
+  String get teamRoleAssistantCoach => 'Assistant coach';
+
+  @override
+  String get teamRoleStatistician => 'Statistician';
+
+  @override
+  String get teamRolePhysiotherapist => 'Physiotherapist';
+
+  @override
+  String get teamRoleDoctor => 'Doctor';
+
+  @override
+  String get teamRoleTeamManager => 'Team manager';
+
+  @override
+  String get teamRoleBoardMember => 'Board member';
+
+  @override
+  String get teamRolePresident => 'President';
+
+  @override
+  String get positionSetter => 'Setter';
+
+  @override
+  String get positionOutsideHitter => 'Outside hitter';
+
+  @override
+  String get positionOpposite => 'Opposite';
+
+  @override
+  String get positionMiddleBlocker => 'Middle blocker';
+
+  @override
+  String get positionLibero => 'Libero';
+
+  @override
+  String get positionDefensiveSpecialist => 'Defensive specialist';
+
+  @override
+  String rosterErrorJerseyTaken(int number) {
+    return 'Number $number is already taken.';
+  }
+
+  @override
+  String get rosterErrorCaptainTaken => 'The team already has a captain.';
+
+  @override
+  String get rosterErrorPlayerFields =>
+      'A player needs a number and a position.';
+
+  @override
+  String get rosterErrorRolesEmpty => 'Choose at least one role.';
+
+  @override
+  String get rosterErrorFull => 'The roster is full (40 people).';
+
+  @override
+  String get rosterErrorNames =>
+      'First and last name are required (60 and 80 characters at most).';
+
+  @override
+  String get rosterErrorAlias => 'A nickname has 1 to 40 characters.';
+
+  @override
+  String get rosterErrorHeight => 'Height is 100 to 250 cm.';
+
+  @override
+  String get rosterErrorBirthYear => 'Enter a valid age.';
+
+  @override
+  String get rosterErrorJerseyRange => 'The number is 0 to 99.';
+
+  @override
+  String get rosterErrorCaptainNeedsPlayer => 'Only a player can be captain.';
+
+  @override
+  String get rosterErrorInvalid => 'Check the marked fields.';
+
+  @override
+  String get teamDeleteConfirm =>
+      'Delete this team with its roster? League entries keep their name.';
+
+  @override
+  String get personDeleteConfirm => 'Delete this person and all their data?';
 }

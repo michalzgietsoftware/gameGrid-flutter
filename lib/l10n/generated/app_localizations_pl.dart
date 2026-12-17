@@ -1099,4 +1099,221 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startNoticeScheduleReady => 'Terminarz: gotowy';
+
+  @override
+  String get myTeamsTitle => 'Moje drużyny';
+
+  @override
+  String myTeamsCounter(int count, int limit) {
+    return '$count z $limit drużyn';
+  }
+
+  @override
+  String get myTeamsLimitReached => 'Osiągnięto limit drużyn.';
+
+  @override
+  String get myTeamsEmpty => 'Nie zarządzasz jeszcze żadną drużyną.';
+
+  @override
+  String get myTeamsNotOwner => 'Tylko właściciel może usunąć tę drużynę.';
+
+  @override
+  String get myTeamsLastOwner => 'Ostatni właściciel nie może opuścić drużyny.';
+
+  @override
+  String get teamCreate => 'Utwórz drużynę';
+
+  @override
+  String get teamNameLabel => 'Nazwa drużyny';
+
+  @override
+  String get teamCityLabel => 'Miasto (opcjonalnie)';
+
+  @override
+  String get teamDescriptionLabel => 'Opis';
+
+  @override
+  String get teamDescriptionHint => 'Nie wpisuj danych osobowych innych osób.';
+
+  @override
+  String get teamDeclarationCheckbox =>
+      'Reprezentuję tę drużynę i mogę publikować jej dane.';
+
+  @override
+  String get teamRosterPlayers => 'Zawodnicy';
+
+  @override
+  String get teamRosterStaff => 'Sztab';
+
+  @override
+  String get teamPersonAdd => 'Dodaj osobę';
+
+  @override
+  String get teamPersonAddTitle => 'Dodaj osobę';
+
+  @override
+  String get teamPersonEditTitle => 'Edytuj osobę';
+
+  @override
+  String get teamDetailsTitle => 'Szczegóły drużyny';
+
+  @override
+  String get teamDeleteAction => 'Usuń drużynę';
+
+  @override
+  String get teamCreated => 'Drużyna utworzona.';
+
+  @override
+  String get teamSaved => 'Drużyna zapisana.';
+
+  @override
+  String get teamProfileDeleted => 'Drużyna usunięta.';
+
+  @override
+  String get personSaved => 'Osoba zapisana.';
+
+  @override
+  String get personDeleted => 'Osoba usunięta.';
+
+  @override
+  String get personFirstName => 'Imię';
+
+  @override
+  String get personLastName => 'Nazwisko';
+
+  @override
+  String get personAlias => 'Pseudonim (opcjonalnie)';
+
+  @override
+  String get personHeight => 'Wzrost w cm (opcjonalnie)';
+
+  @override
+  String get personGender => 'Płeć (opcjonalnie)';
+
+  @override
+  String get personGenderFemale => 'Kobieta';
+
+  @override
+  String get personGenderMale => 'Mężczyzna';
+
+  @override
+  String get personGenderOther => 'Inna';
+
+  @override
+  String get personAge => 'Wiek (opcjonalnie)';
+
+  @override
+  String get personIsMinor => 'Osoba niepełnoletnia';
+
+  @override
+  String get personMinorByAge =>
+      'Traktowana jako niepełnoletnia ze względu na wiek.';
+
+  @override
+  String get personRoles => 'Role';
+
+  @override
+  String get personJerseyNumber => 'Numer';
+
+  @override
+  String get personPosition => 'Pozycja';
+
+  @override
+  String get personPublicConsent =>
+      'Ta osoba zgodziła się na publiczne pokazanie imienia i nazwiska lub pseudonimu, wzrostu i zdjęcia. Bez zgody publiczne są tylko numer i pozycja.';
+
+  @override
+  String get teamRolePlayer => 'Zawodnik';
+
+  @override
+  String get teamRoleCaptain => 'Kapitan';
+
+  @override
+  String get teamRoleHeadCoach => 'Pierwszy trener';
+
+  @override
+  String get teamRoleAssistantCoach => 'Asystent trenera';
+
+  @override
+  String get teamRoleStatistician => 'Statystyk';
+
+  @override
+  String get teamRolePhysiotherapist => 'Fizjoterapeuta';
+
+  @override
+  String get teamRoleDoctor => 'Lekarz';
+
+  @override
+  String get teamRoleTeamManager => 'Kierownik drużyny';
+
+  @override
+  String get teamRoleBoardMember => 'Członek zarządu';
+
+  @override
+  String get teamRolePresident => 'Prezes';
+
+  @override
+  String get positionSetter => 'Rozgrywający';
+
+  @override
+  String get positionOutsideHitter => 'Przyjmujący';
+
+  @override
+  String get positionOpposite => 'Atakujący';
+
+  @override
+  String get positionMiddleBlocker => 'Środkowy';
+
+  @override
+  String get positionLibero => 'Libero';
+
+  @override
+  String get positionDefensiveSpecialist => 'Zawodnik defensywny';
+
+  @override
+  String rosterErrorJerseyTaken(int number) {
+    return 'Numer $number jest już zajęty.';
+  }
+
+  @override
+  String get rosterErrorCaptainTaken => 'Drużyna ma już kapitana.';
+
+  @override
+  String get rosterErrorPlayerFields => 'Zawodnik musi mieć numer i pozycję.';
+
+  @override
+  String get rosterErrorRolesEmpty => 'Wybierz co najmniej jedną rolę.';
+
+  @override
+  String get rosterErrorFull => 'Skład jest pełny (40 osób).';
+
+  @override
+  String get rosterErrorNames =>
+      'Imię i nazwisko są wymagane (najwyżej 60 i 80 znaków).';
+
+  @override
+  String get rosterErrorAlias => 'Pseudonim ma od 1 do 40 znaków.';
+
+  @override
+  String get rosterErrorHeight => 'Wzrost to od 100 do 250 cm.';
+
+  @override
+  String get rosterErrorBirthYear => 'Podaj prawidłowy wiek.';
+
+  @override
+  String get rosterErrorJerseyRange => 'Numer to od 0 do 99.';
+
+  @override
+  String get rosterErrorCaptainNeedsPlayer =>
+      'Kapitanem może być tylko zawodnik.';
+
+  @override
+  String get rosterErrorInvalid => 'Sprawdź zaznaczone pola.';
+
+  @override
+  String get teamDeleteConfirm =>
+      'Usunąć drużynę wraz ze składem? Wpisy w ligach zachowają nazwę.';
+
+  @override
+  String get personDeleteConfirm => 'Usunąć tę osobę i wszystkie jej dane?';
 }
