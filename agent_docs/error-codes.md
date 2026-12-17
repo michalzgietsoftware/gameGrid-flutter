@@ -125,6 +125,17 @@ The five RPCs share the codes 42501 and P0001, so `mapLeagueMemberRpcError` (`li
 
 The `userNotFound`, `alreadyMember`, `ownerRowLocked` and `rateLimited` kinds show the generic texts until S123 adds its own. `add_league_member_by_email` returns `user_not_found` and `already_member` as results, not errors, so the attempt's count row commits and every attempt past the owner and role checks counts toward the rate limit (see the S122 Backtrack).
 
+### Team profiles (S92, migration `20261216120000_team_profiles.sql`, no Dart caller yet)
+
+No Dart code reads these codes yet. The mapping to `AppError` is S96 (mapped in S96); until then the generic rows apply.
+
+| Signal | Meaning | Generic `AppError` today |
+|---|---|---|
+| `P0001`, message `team_limit_reached` | a team is created (or a manager row added) while the user already manages `max_teams_per_manager` teams (`app_config`, default 3; every managed team counts). The whole create is rolled back | `Conflict(businessRuleViolation)` (mapped in S96) |
+| `42501`, message `last_team_owner` | the only owner of a team that still exists and whose account still exists tries to leave (delete own `team_managers` row). Cascades from a deleted team or account pass | `Forbidden` (mapped in S96) |
+| `42501`, message `team_declaration_immutable` or `team_creator_immutable` | an update of the declaration fields or of `created_by`; clients have no grant, only a trigger-level write reaches it | `Forbidden` |
+| `42501`, message containing `row-level security` | insert with another user's `created_by` or with an unconfirmed e-mail | `Forbidden` |
+
 ## Transport
 
 | Exception | `AppError` |
