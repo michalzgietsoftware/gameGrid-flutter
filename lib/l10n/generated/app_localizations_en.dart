@@ -1403,4 +1403,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get personDeleteConfirm => 'Delete this person and all their data?';
+
+  @override
+  String get privacyPolicyLink => 'Privacy policy';
+
+  @override
+  String get registerPolicyNotice =>
+      'By creating an account you accept the privacy policy.';
+
+  @override
+  String get teamDataNotice =>
+      'You enter data of other people. Inform them and follow the privacy policy.';
 }

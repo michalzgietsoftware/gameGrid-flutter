@@ -1405,4 +1405,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get personDeleteConfirm => 'Usunąć tę osobę i wszystkie jej dane?';
+
+  @override
+  String get privacyPolicyLink => 'Polityka prywatności';
+
+  @override
+  String get registerPolicyNotice =>
+      'Zakładając konto, akceptujesz politykę prywatności.';
+
+  @override
+  String get teamDataNotice =>
+      'Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności.';
 }

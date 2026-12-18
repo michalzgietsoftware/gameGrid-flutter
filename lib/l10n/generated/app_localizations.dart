@@ -2508,6 +2508,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this person and all their data?'**
   String get personDeleteConfirm;
+
+  /// Link to the GameGrid privacy policy page: version footer, register page and team editor (S101).
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicyLink;
+
+  /// Text above the privacy policy link on the register page (S101).
+  ///
+  /// In en, this message translates to:
+  /// **'By creating an account you accept the privacy policy.'**
+  String get registerPolicyNotice;
+
+  /// Notice in the team editor: the manager enters data of people without accounts (S101).
+  ///
+  /// In en, this message translates to:
+  /// **'You enter data of other people. Inform them and follow the privacy policy.'**
+  String get teamDataNotice;
 }
 
 class _AppLocalizationsDelegate

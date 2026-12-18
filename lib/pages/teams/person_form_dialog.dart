@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../controllers/team_editor_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/result.dart';
-import '../../domain/team_declaration.dart';
+import '../../domain/consent_texts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team_person.dart';
 import 'team_messages.dart';

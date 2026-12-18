@@ -28,6 +28,10 @@ abstract class Routes {
   static const String policyVolleyref = '/policies/volleyref';
   static const String policyVolleyrefPl = '/policies/volleyref/pl';
 
+  /// Dev-only redirect routes of the GameGrid policy pages (S101), same rules as the VolleyRef pages.
+  static const String policyGamegrid = '/policies/gamegrid';
+  static const String policyGamegridPl = '/policies/gamegrid/pl';
+
   /// Shown while the session status is unknown (S11). Never a real destination.
   static const String splash = '/splash';
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Structure guard for the static policy pages (S67, decision 0017): web/policies/volleyref{,/pl}/index.html.
-# The HTML is the source of truth for the text (the legacy Astro pages in docs/legacy are history only and
-# are NOT compared any more). The script checks:
-#   - EN <-> PL parity: same number of <section> elements, same number of h1-h3 headings, same list of href values
-#     (except the language-toggle link)
+# Structure guard for the static policy pages (S67, decision 0017; S101 GameGrid): web/policies/volleyref{,/pl}/index.html
+# and web/policies/gamegrid{,/pl}/index.html. The HTML is the source of truth for the text (the legacy Astro pages in
+# docs/legacy are history only and are NOT compared any more). The script checks:
+#   - EN <-> PL parity per family: same number of <section> elements, same number of h2 and h3 headings, same list of
+#     href values (except the language toggle and the links to other /policies/ pages, which differ per language)
+#   - GameGrid pages (S101): the draft banner (div class="notice warn draft-banner") is the first element of <main>,
+#     and each page links to its VolleyRef counterpart
 #   - each page has <html lang>, <title>, a viewport meta, a charset meta, the stylesheet link, one h1, no <script>
 #   - each page has one <header class="app-header"> (S114) with a link to / and the SMYLE-volley text, and a logo
 #     image that exists under web/
@@ -17,7 +19,11 @@ import os, re, sys
 PAGES = [
     ('web/policies/volleyref/index.html', 'en'),
     ('web/policies/volleyref/pl/index.html', 'pl'),
+    ('web/policies/gamegrid/index.html', 'en'),
+    ('web/policies/gamegrid/pl/index.html', 'pl'),
 ]
+# Cross-link that each GameGrid page must carry (its VolleyRef counterpart).
+GAMEGRID_CROSS = {'en': '/policies/volleyref', 'pl': '/policies/volleyref/pl'}
 errors = []
 data = {}
 
@@ -39,20 +45,21 @@ for path, lang in PAGES:
     html = read(path)
     if html is None:
         continue
+    family = path.split('/')[2]  # volleyref or gamegrid
     block = main_block(html)
     if block is None:
         errors.append(f'{path}: no <main> block')
         continue
-    links = [h for h in re.findall(r'href="([^"]*)"', block) if not h.startswith('/policies/volleyref')]
-    data[lang] = {
+    links = [h for h in re.findall(r'href="([^"]*)"', block) if not h.startswith('/policies/')]
+    data[(family, lang)] = {
         'sections': len(re.findall(r'<section\b', block)),
         'h1': len(re.findall(r'<h1\b', block)),
         'h2': len(re.findall(r'<h2\b', block)),
         'h3': len(re.findall(r'<h3\b', block)),
         'links': links,
     }
-    if data[lang]['h1'] != 1:
-        errors.append(f'{path}: expected exactly one <h1>, found {data[lang]["h1"]}')
+    if data[(family, lang)]['h1'] != 1:
+        errors.append(f'{path}: expected exactly one <h1>, found {data[(family, lang)]["h1"]}')
 
     if not re.search(r'<html\b[^>]*\blang="%s"' % lang, html):
         errors.append(f'{path}: <html lang="{lang}"> missing')
@@ -66,6 +73,13 @@ for path, lang in PAGES:
         errors.append(f'{path}: stylesheet link to /policies/policy.css missing')
     if re.search(r'<script\b', html, re.I):
         errors.append(f'{path}: contains <script> (pages must work without JavaScript)')
+
+    if family == 'gamegrid':
+        # S101: the draft banner is the first element of <main> (the owner removes it when the text is final)
+        if not re.search(r'<main\b[^>]*>\s*<div class="notice warn draft-banner">', html):
+            errors.append(f'{path}: draft banner (div class="notice warn draft-banner") must be the first element of <main>')
+        if f'href="{GAMEGRID_CROSS[lang]}"' not in block:
+            errors.append(f'{path}: no cross-link to {GAMEGRID_CROSS[lang]} (VolleyRef counterpart)')
 
     # Header bar (S114): one <header class="app-header"> with a link to / and the brand text, and a logo
     # image that exists in web/ (the deployed site root).
@@ -84,13 +98,14 @@ for path, lang in PAGES:
         elif not os.path.exists(os.path.join('web', img.group(1).lstrip('/'))):
             errors.append(f'{path}: header logo {img.group(1)} not found under web/')
 
-if 'en' in data and 'pl' in data:
-    en, pl = data['en'], data['pl']
-    for key in ('sections', 'h2', 'h3'):
-        if en[key] != pl[key]:
-            errors.append(f'EN/PL parity: {key} differ (EN {en[key]}, PL {pl[key]})')
-    if en['links'] != pl['links']:
-        errors.append('EN/PL parity: href lists differ\n  EN: %s\n  PL: %s' % (en['links'], pl['links']))
+for family in ('volleyref', 'gamegrid'):
+    if (family, 'en') in data and (family, 'pl') in data:
+        en, pl = data[(family, 'en')], data[(family, 'pl')]
+        for key in ('sections', 'h2', 'h3'):
+            if en[key] != pl[key]:
+                errors.append(f'{family} EN/PL parity: {key} differ (EN {en[key]}, PL {pl[key]})')
+        if en['links'] != pl['links']:
+            errors.append(f'{family} EN/PL parity: href lists differ\n  EN: %s\n  PL: %s' % (en['links'], pl['links']))
 
 if not os.path.exists('web/policies/policy.css'):
     errors.append('web/policies/policy.css: missing')

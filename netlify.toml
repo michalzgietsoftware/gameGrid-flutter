@@ -26,6 +26,24 @@
   to = "/policies/volleyref/pl/index.html"
   status = 200
 
+# ---- GameGrid policy pages (spec S101): same rules as the VolleyRef pages above.
+[[redirects]]
+  from = "/policies/gamegrid"
+  to = "/policies/gamegrid/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/gamegrid/"
+  to = "/policies/gamegrid/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/gamegrid/pl"
+  to = "/policies/gamegrid/pl/index.html"
+  status = 200
+[[redirects]]
+  from = "/policies/gamegrid/pl/"
+  to = "/policies/gamegrid/pl/index.html"
+  status = 200
+
 # ---- Referee link fallback (S86 A3, decision 0015): /referee/<match uuid>#t=<token>&v=2 is an App Link /
 # Universal Link for VolleyRef. Without the app the static page web/referee/index.html is shown. The URL
 # stays unchanged (status 200). It must stay BEFORE the SPA fallback below (Netlify applies the first match).

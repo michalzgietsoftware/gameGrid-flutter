@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/page_heading.dart';
+import '../../components/policy_link.dart';
 import '../../controllers/register_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/auth_validators.dart';
@@ -162,6 +163,13 @@ class _RegisterPageState extends State<RegisterPage> {
               onPressed: _goToSignIn,
               child: Text(l10n.registerGoToSignIn),
             ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.registerPolicyNotice,
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+            const PolicyLink(),
           ],
         ),
       ),

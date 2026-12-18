@@ -3,7 +3,7 @@ import 'package:game_grid/controllers/base_controller.dart';
 import 'package:game_grid/controllers/my_teams_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
-import 'package:game_grid/domain/team_declaration.dart';
+import 'package:game_grid/domain/consent_texts.dart';
 import 'package:game_grid/models/team_profile.dart';
 import 'package:game_grid/services/remote_config_service.dart';
 

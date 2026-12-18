@@ -13,6 +13,8 @@ void main() {
   for (final target in [
     '/policies/volleyref/index.html',
     '/policies/volleyref/pl/index.html',
+    '/policies/gamegrid/index.html',
+    '/policies/gamegrid/pl/index.html',
   ]) {
     testWidgets('$target: off the web it shows the 404 page', (tester) async {
       await pumpApp(

@@ -1429,5 +1429,17 @@
   "personDeleteConfirm": "Delete this person and all their data?",
   "@personDeleteConfirm": {
     "description": "Confirm question before a person is deleted (S97)."
+  },
+  "privacyPolicyLink": "Privacy policy",
+  "@privacyPolicyLink": {
+    "description": "Link to the GameGrid privacy policy page: version footer, register page and team editor (S101)."
+  },
+  "registerPolicyNotice": "By creating an account you accept the privacy policy.",
+  "@registerPolicyNotice": {
+    "description": "Text above the privacy policy link on the register page (S101)."
+  },
+  "teamDataNotice": "You enter data of other people. Inform them and follow the privacy policy.",
+  "@teamDataNotice": {
+    "description": "Notice in the team editor: the manager enters data of people without accounts (S101)."
   }
 }
