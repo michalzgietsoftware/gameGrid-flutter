@@ -7,10 +7,14 @@ import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/team_link_request.dart';
+import 'package:game_grid/models/team_profile_suggestion.dart';
 import 'package:game_grid/router/app_router.dart';
 
 import '../../fakes/fake_league_service.dart';
+import '../../fakes/fake_team_link_service.dart';
 import '../../fakes/fake_preferences_service.dart';
+import '../../fakes/fake_supabase_helpers.dart';
 import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/team_dialog_helpers.dart';
@@ -30,13 +34,18 @@ League _league() => League(
 );
 
 /// Mounts the real route table on the league page's Teams tab.
-Future<void> _pump(WidgetTester tester, FakeTeamService teams) async {
+Future<void> _pump(
+  WidgetTester tester,
+  FakeTeamService teams, {
+  FakeTeamLinkService? links,
+}) async {
   final deps = fakeDependencies(
     preferences: FakePreferencesService(),
     flags: const FeatureFlags.allOn(),
     buildInfo: const BuildInfo(version: 'v0.4.0', envName: 'local'),
     leagues: FakeLeagueService(leagues: [_league()]),
     teams: teams,
+    teamLinks: links,
   );
   final router = createRouter();
   await tester.pumpWidget(
@@ -148,6 +157,78 @@ void main() {
       expect(find.text('Team deleted successfully!'), findsOneWidget);
       expect(find.text('Bears'), findsNothing);
       expect(fake.recorder.countOf('delete'), 1);
+    },
+  );
+
+  testWidgets(
+    'a picked suggestion shows its link badge on the card without a reload (S98 fix)',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final recorder = CallRecorder();
+      final fake = FakeTeamService(recorder: recorder);
+      final links = FakeTeamLinkService(
+        suggestions: const [
+          TeamProfileSuggestion(id: 'p1', name: 'Lions Club', hasManager: true),
+        ],
+        teams: fake,
+        recorder: recorder,
+      );
+      await _pump(tester, fake, links: links);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Add team'));
+      await tester.pumpAndSettle();
+      await enter(tester, name: 'Lions');
+      await tester.pump(const Duration(milliseconds: 310));
+      await tester.tap(find.text('Lions Club'));
+      await tester.pump();
+      await tapSave(tester);
+
+      expect(find.text('Waiting for the team manager'), findsOneWidget);
+      expect(find.text('Lions Club'), findsOneWidget);
+      final methods = recorder.calls.map((c) => c.method).toList();
+      final requestAt = methods.indexOf('requestLink');
+      expect(requestAt, greaterThan(methods.indexOf('add')));
+      // The team refresh comes first; the league page also reloads its standings after the save.
+      expect(methods.sublist(requestAt + 1, requestAt + 3), [
+        'list',
+        'pendingForLeague',
+      ]);
+    },
+  );
+
+  testWidgets(
+    'a team without a manager shows the linked badge at once (S98 fix)',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final fake = FakeTeamService();
+      final links = FakeTeamLinkService(
+        suggestions: const [
+          TeamProfileSuggestion(
+            id: 'p1',
+            name: 'Lions Club',
+            hasManager: false,
+          ),
+        ],
+        teams: fake,
+      )..nextLinkStatus = TeamLinkStatus.accepted;
+      await _pump(tester, fake, links: links);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Add team'));
+      await tester.pumpAndSettle();
+      await enter(tester, name: 'Lions');
+      await tester.pump(const Duration(milliseconds: 310));
+      await tester.tap(find.text('Lions Club'));
+      await tester.pump();
+      await tapSave(tester);
+
+      expect(find.text('Linked team'), findsOneWidget);
+      expect(find.text('Waiting for the team manager'), findsNothing);
     },
   );
 }

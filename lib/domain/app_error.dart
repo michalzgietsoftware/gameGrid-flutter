@@ -161,4 +161,20 @@ enum ConflictKind {
 
   /// Another person of the same roster is already the captain (S93, `team_people_one_captain`).
   duplicateCaptain,
+
+  /// The league entry is already linked to a team profile (S94, database message `team_already_linked`).
+  teamAlreadyLinked,
+
+  /// The league entry already has a pending link request (S94, `link_request_pending`).
+  linkRequestPending,
+
+  /// The link request is no longer pending, so it cannot be answered or revoked (S94,
+  /// `link_request_not_pending`).
+  linkRequestNotPending,
+
+  /// The league entry is not linked, so there is nothing to unlink (S94, `team_not_linked`).
+  teamNotLinked,
+
+  /// The team profile to link does not exist any more (S94, `team_profile_not_found`).
+  teamProfileNotFound,
 }

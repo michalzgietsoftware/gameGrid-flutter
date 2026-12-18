@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/base_controller.dart';
 import 'package:game_grid/controllers/teams_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/team.dart';
+import 'package:game_grid/models/team_link_request.dart';
 
+import '../fakes/fake_team_link_service.dart';
 import '../fakes/fake_team_service.dart';
 
 /// The arguments of the last recorded call to [method] (the reloads are recorded as `list`).
 List<Object?> _argsOf(FakeTeamService fake, String method) =>
+    fake.recorder.calls.lastWhere((c) => c.method == method).args;
+
+/// The arguments of the last recorded link call to [method].
+List<Object?> _linkArgs(FakeTeamLinkService fake, String method) =>
     fake.recorder.calls.lastWhere((c) => c.method == method).args;
 
 Team _team(String id, String name, {String leagueId = 'l1', String? logo}) =>
@@ -209,4 +217,227 @@ void main() {
       expect(controller.state, ViewState.idle);
     });
   });
+
+  group('links (S98)', () {
+    TeamLinkRequest request(String id, String teamId) => TeamLinkRequest(
+      id: id,
+      teamId: teamId,
+      teamProfileId: 'p1',
+      status: TeamLinkStatus.pending,
+    );
+
+    test('pendingByTeam is loaded with the list, keyed by team id', () async {
+      final links = FakeTeamLinkService(requests: [request('r1', 't1')]);
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears'), _team('t2', 'Lions')]),
+        'l1',
+        links: links,
+      );
+      await controller.load();
+
+      expect(controller.pendingByTeam.keys, ['t1']);
+      expect(controller.pendingByTeam['t1']!.id, 'r1');
+      expect(links.recorder.calls.single.args, ['l1']);
+      expect(() => controller.pendingByTeam.clear(), throwsUnsupportedError);
+      controller.dispose();
+    });
+
+    test('without links there is no read and the map is empty', () async {
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears')]),
+        'l1',
+      );
+      await controller.load();
+
+      expect(controller.pendingByTeam, isEmpty);
+      expect(controller.state, ViewState.ready);
+      controller.dispose();
+    });
+
+    test('a failed pending read is ignored: list ready, no map', () async {
+      final links = FakeTeamLinkService()..pendingError = const Forbidden();
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears')]),
+        'l1',
+        links: links,
+      );
+      await controller.load();
+
+      expect(controller.state, ViewState.ready);
+      expect(controller.error, isNull);
+      expect(controller.teams.map((t) => t.name), ['Bears']);
+      expect(controller.pendingByTeam, isEmpty);
+      controller.dispose();
+    });
+
+    test('revokeRequest cancels the pending request and refreshes', () async {
+      final links = FakeTeamLinkService(requests: [request('r1', 't1')]);
+      final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
+      final controller = TeamsController(fake, 'l1', links: links);
+      await controller.load();
+
+      final result = await controller.revokeRequest(controller.teams.single);
+
+      expect(result, isA<Ok<void>>());
+      expect(_linkArgs(links, 'revoke'), ['r1']);
+      expect(fake.recorder.countOf('list'), 2);
+      controller.dispose();
+    });
+
+    test('revokeRequest without a pending request makes no call', () async {
+      final links = FakeTeamLinkService();
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears')]),
+        'l1',
+        links: links,
+      );
+      await controller.load();
+
+      final result = await controller.revokeRequest(controller.teams.single);
+
+      final error = (result as Err<void>).error;
+      expect(error, isA<Conflict>());
+      expect((error as Conflict).kind, ConflictKind.linkRequestNotPending);
+      expect(links.recorder.countOf('revoke'), 0);
+      controller.dispose();
+    });
+
+    test('revokeRequest without links is refused with no call', () async {
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears')]),
+        'l1',
+      );
+      await controller.load();
+
+      final result = await controller.revokeRequest(controller.teams.single);
+
+      final error = (result as Err<void>).error;
+      expect(error, isA<Conflict>());
+      expect((error as Conflict).kind, ConflictKind.businessRuleViolation);
+      controller.dispose();
+    });
+
+    test('a failed revoke is returned and the list is kept', () async {
+      final links = FakeTeamLinkService(requests: [request('r1', 't1')])
+        ..revokeError = const Forbidden();
+      final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
+      final controller = TeamsController(fake, 'l1', links: links);
+      await controller.load();
+
+      final result = await controller.revokeRequest(controller.teams.single);
+
+      expect((result as Err<void>).error, isA<Forbidden>());
+      expect(controller.teams.map((t) => t.name), ['Bears']);
+      expect(fake.recorder.countOf('list'), 1);
+      controller.dispose();
+    });
+
+    test('unlink removes the link and refreshes', () async {
+      final links = FakeTeamLinkService();
+      final fake = FakeTeamService(teams: [_team('t1', 'Bears')]);
+      final controller = TeamsController(fake, 'l1', links: links);
+      await controller.load();
+
+      final result = await controller.unlink(controller.teams.single);
+
+      expect(result, isA<Ok<void>>());
+      expect(_linkArgs(links, 'unlink'), ['t1']);
+      expect(fake.recorder.countOf('list'), 2);
+      controller.dispose();
+    });
+
+    test('unlink without links is refused with no call', () async {
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears')]),
+        'l1',
+      );
+      await controller.load();
+
+      final result = await controller.unlink(controller.teams.single);
+
+      expect((result as Err<void>).error, isA<Conflict>());
+      controller.dispose();
+    });
+
+    test('a second unlink of the same team in flight is refused', () async {
+      final links = _GatedLinks()..gate = Completer<void>();
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears')]),
+        'l1',
+        links: links,
+      );
+      await controller.load();
+      final team = controller.teams.single;
+
+      final first = controller.unlink(team);
+      final second = await controller.unlink(team);
+
+      expect(second, isA<Err<void>>());
+      links.gate!.complete();
+      expect(await first, isA<Ok<void>>());
+      expect(links.recorder.countOf('unlink'), 1);
+      controller.dispose();
+    });
+  });
+
+  group('refresh (S98)', () {
+    test(
+      're-reads the list and the pending map without a loading state',
+      () async {
+        final teamService = FakeTeamService(teams: [_team('t1', 'Bears')]);
+        final links = FakeTeamLinkService(teams: teamService);
+        final controller = TeamsController(teamService, 'l1', links: links);
+        await controller.load();
+        expect(controller.pendingByTeam, isEmpty);
+
+        // The link request lands on the server after the add returned.
+        links.requests.add(
+          const TeamLinkRequest(
+            id: 'r1',
+            teamId: 't1',
+            teamProfileId: 'p1',
+            status: TeamLinkStatus.pending,
+          ),
+        );
+        final states = <ViewState>[];
+        controller.addListener(() => states.add(controller.state));
+
+        await controller.refresh();
+
+        expect(controller.pendingByTeam.keys, ['t1']);
+        expect(controller.state, ViewState.ready);
+        expect(states, everyElement(ViewState.ready));
+        expect(controller.refreshError, isNull);
+        controller.dispose();
+      },
+    );
+
+    test(
+      'a failed list keeps the teams and sets refreshError, no throw',
+      () async {
+        final teamService = FakeTeamService(teams: [_team('t1', 'Bears')]);
+        final controller = TeamsController(teamService, 'l1');
+        await controller.load();
+
+        teamService.listError = const Network();
+        await controller.refresh();
+
+        expect(controller.teams.map((t) => t.name), ['Bears']);
+        expect(controller.refreshError, isA<Network>());
+        expect(controller.state, ViewState.ready);
+        controller.dispose();
+      },
+    );
+  });
+}
+
+/// Holds the unlink until the test completes [gate].
+class _GatedLinks extends FakeTeamLinkService {
+  Completer<void>? gate;
+
+  @override
+  Future<Result<void>> unlink(String teamId) async {
+    await gate?.future;
+    return super.unlink(teamId);
+  }
 }

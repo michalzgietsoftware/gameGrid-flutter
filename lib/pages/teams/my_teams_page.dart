@@ -17,6 +17,7 @@ import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team_profile.dart';
 import '../../router/routes.dart';
+import 'link_requests_section.dart';
 import 'team_create_dialog.dart';
 import 'team_messages.dart';
 
@@ -160,6 +161,8 @@ class _Content extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.md),
+        // The inbox (S98) is hidden when it has nothing to show; it never hides the list below.
+        const LinkRequestsSection(),
         if (teams.isEmpty)
           EmptyView(
             icon: Icons.groups_outlined,

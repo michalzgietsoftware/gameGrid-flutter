@@ -6,15 +6,38 @@ import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team.dart';
+import '../../models/team_link_request.dart';
+
+/// Edge length of the logo circle on the card.
+const double _avatarSize = 40;
+
+/// Icon size of the link badge.
+const double _badgeIconSize = 18;
+
+/// Link state of a league entry (S98): linked to a team profile, a pending request, or neither.
+enum TeamLinkState { none, linked, pending }
+
+/// The link state of [team]: linked when it has a team profile (it wins), pending when [pendingByTeam]
+/// holds a request for it, otherwise none.
+TeamLinkState teamLinkStateOf(
+  Team team,
+  Map<String, TeamLinkRequest> pendingByTeam,
+) {
+  if (team.teamProfileId != null) return TeamLinkState.linked;
+  if (pendingByTeam.containsKey(team.id)) return TeamLinkState.pending;
+  return TeamLinkState.none;
+}
 
 /// One team on the Teams tab (S26, `TeamCard`): logo (or the default brand image), name, and the
 /// Edit and Delete buttons.
 ///
 /// When [editable] is false both buttons are disabled and show [frozenMessage] as a tooltip (a
 /// long press on touch). The callbacks are null-safe: a null callback also disables its button.
-/// Edge length of the logo circle on the card.
-const double _avatarSize = 40;
-
+///
+/// S98: [link] shows a badge (linked or waiting for the manager). [canManageLink] (owner and admin)
+/// adds Cancel request for a pending entry and Unlink for a linked one. The link actions are not
+/// disabled by [editable]: a link change is metadata only. A viewer sees the badges only. With
+/// [TeamLinkState.none] the card is the same as before S98.
 class TeamCard extends StatelessWidget {
   const TeamCard({
     super.key,
@@ -23,6 +46,10 @@ class TeamCard extends StatelessWidget {
     this.frozenMessage,
     this.onEdit,
     this.onDelete,
+    this.link = TeamLinkState.none,
+    this.canManageLink = false,
+    this.onRevoke,
+    this.onUnlink,
   });
 
   final Team team;
@@ -33,10 +60,20 @@ class TeamCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
+  /// The link state of the entry (S98).
+  final TeamLinkState link;
+
+  /// Owner and admin may cancel a pending request and unlink a linked entry.
+  final bool canManageLink;
+  final VoidCallback? onRevoke;
+  final VoidCallback? onUnlink;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final showRevoke = canManageLink && link == TeamLinkState.pending;
+    final showUnlink = canManageLink && link == TeamLinkState.linked;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -61,6 +98,10 @@ class TeamCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (link != TeamLinkState.none) ...[
+              const SizedBox(height: AppSpacing.xs),
+              _linkBadge(l10n, link),
+            ],
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               alignment: WrapAlignment.end,
@@ -80,9 +121,42 @@ class TeamCard extends StatelessWidget {
                     label: Text(l10n.commonDelete),
                   ),
                 ),
+                if (showRevoke)
+                  TextButton.icon(
+                    onPressed: onRevoke,
+                    icon: const Icon(Icons.close),
+                    label: Text(l10n.teamLinkRevoke),
+                  ),
+                if (showUnlink)
+                  TextButton.icon(
+                    onPressed: onUnlink,
+                    icon: const Icon(Icons.link_off),
+                    label: Text(l10n.teamUnlink),
+                  ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The badge of a linked or pending entry (S98).
+  Widget _linkBadge(AppLocalizations l10n, TeamLinkState state) {
+    final linked = state == TeamLinkState.linked;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TestId(
+        linked ? 'team-link-linked' : 'team-link-pending',
+        child: Chip(
+          avatar: Icon(
+            linked ? Icons.link : Icons.schedule,
+            size: _badgeIconSize,
+          ),
+          label: Text(
+            linked ? l10n.teamLinkedBadge : l10n.teamLinkPendingBadge,
+          ),
+          visualDensity: VisualDensity.compact,
         ),
       ),
     );

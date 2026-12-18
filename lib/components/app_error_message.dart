@@ -49,6 +49,11 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.invitationExpired => l10n.invitationExpired,
     ConflictKind.invitationEmailMismatch => l10n.invitationEmailMismatch,
     ConflictKind.invitationDuplicatePending => l10n.inviteDuplicatePending,
+    ConflictKind.teamAlreadyLinked => l10n.appErrorTeamAlreadyLinked,
+    ConflictKind.linkRequestPending => l10n.appErrorLinkRequestPending,
+    ConflictKind.linkRequestNotPending => l10n.appErrorLinkRequestNotPending,
+    ConflictKind.teamNotLinked => l10n.appErrorTeamNotLinked,
+    ConflictKind.teamProfileNotFound => l10n.appErrorTeamProfileNotFound,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||

@@ -31,6 +31,20 @@ void main() {
 
       expect(Team.fromJson(row).logoUrl, isNull);
     });
+
+    test('reads the linked team profile id (S94)', () {
+      final row = _row()..['team_profile_id'] = 'profile-1';
+
+      expect(Team.fromJson(row).teamProfileId, 'profile-1');
+    });
+
+    test('a null or missing team_profile_id is an unlinked entry', () {
+      expect(Team.fromJson(_row()).teamProfileId, isNull);
+      expect(
+        Team.fromJson(_row()..['team_profile_id'] = null).teamProfileId,
+        isNull,
+      );
+    });
   });
 
   group('Team.toJson', () {
@@ -42,7 +56,19 @@ void main() {
         'league_id': 'league-1',
         'name': 'Blue Foxes',
         'logo_url': null,
+        'team_profile_id': null,
       });
+    });
+
+    test('writes the linked team profile id', () {
+      const team = Team(
+        id: 'team-1',
+        leagueId: 'league-1',
+        name: 'Blue Foxes',
+        teamProfileId: 'profile-1',
+      );
+
+      expect(team.toJson()['team_profile_id'], 'profile-1');
     });
 
     test('round-trips through fromJson', () {
@@ -60,5 +86,13 @@ void main() {
     expect(a, b);
     expect(a.hashCode, b.hashCode);
     expect(a == c, isFalse);
+  });
+
+  test('a different team profile link is not equal', () {
+    final linked = Team.fromJson(_row()..['team_profile_id'] = 'profile-1');
+    final unlinked = Team.fromJson(_row());
+
+    expect(linked == unlinked, isFalse);
+    expect(linked.hashCode == unlinked.hashCode, isFalse);
   });
 }

@@ -154,7 +154,7 @@ Mapped in `error_mapper.dart` (S96). The client checks the same rules first in `
 
 ### Team links (S94, migration `20261217110000_team_links.sql`)
 
-The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (S96); the calls that use them come with S98.
+The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (S96; the five link kinds S98). The service is `SupabaseTeamLinkService` (S98): it reads the RPC answer as a list of one row or a single object.
 
 | Code, message | Meaning | `AppError` |
 |---|---|---|
@@ -163,11 +163,11 @@ The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (
 | `42501`, `not_allowed` | unlink by someone who is neither league owner or admin of the entry nor manager of the linked profile | `Forbidden` |
 | `42501`, `not_authenticated` | an RPC call without a user id | `Unauthenticated` |
 | `42501`, `team_profile_link_forbidden` | a client `update` of `teams.team_profile_id` (any role, the league owner too); only the RPCs and the profile delete cascade may change it | `Forbidden` |
-| `P0001`, `team_already_linked` | request for an entry that is linked; accept when the entry was linked meanwhile (the request stays pending) | `Conflict(businessRuleViolation)` |
-| `P0001`, `link_request_pending` | a second request for an entry with a pending request | `Conflict(businessRuleViolation)` |
-| `P0001`, `team_profile_not_found` | request for a profile id that does not exist | `Conflict(businessRuleViolation)` |
-| `P0001`, `link_request_not_pending` | respond, revoke of a request that is not pending | `Conflict(businessRuleViolation)` |
-| `P0001`, `team_not_linked` | unlink of an entry that is not linked | `Conflict(businessRuleViolation)` |
+| `P0001`, `team_already_linked` | request for an entry that is linked; accept when the entry was linked meanwhile (the request stays pending) | `Conflict(teamAlreadyLinked)` |
+| `P0001`, `link_request_pending` | a second request for an entry with a pending request | `Conflict(linkRequestPending)` |
+| `P0001`, `team_profile_not_found` | request for a profile id that does not exist | `Conflict(teamProfileNotFound)` |
+| `P0001`, `link_request_not_pending` | respond, revoke of a request that is not pending | `Conflict(linkRequestNotPending)` |
+| `P0001`, `team_not_linked` | unlink of an entry that is not linked | `Conflict(teamNotLinked)` |
 | `P0002`, `team_not_found` | request, unlink for an entry id that does not exist | `NotFound` |
 | `P0002`, `link_request_not_found` | respond, revoke for a request id that does not exist | `NotFound` |
 | `22023`, `decision_required` | respond with a null decision | `Unknown` (the client always sends a boolean) |

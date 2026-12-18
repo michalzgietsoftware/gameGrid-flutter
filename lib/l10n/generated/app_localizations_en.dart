@@ -483,6 +483,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamDeleted => 'Team deleted successfully!';
 
   @override
+  String get teamSearchHint => 'Type at least 3 letters to find a team';
+
+  @override
+  String teamSearchNewTeam(String name) {
+    return 'Add \"$name\" as a new team';
+  }
+
+  @override
+  String get teamLinkedBadge => 'Linked team';
+
+  @override
+  String get teamLinkPendingBadge => 'Waiting for the team manager';
+
+  @override
+  String get teamLinkRevoke => 'Cancel request';
+
+  @override
+  String get teamUnlink => 'Unlink team';
+
+  @override
+  String get teamUnlinkNote =>
+      'The entry stays in the league, but it is no longer linked to the team profile.';
+
+  @override
+  String get teamUnlinked => 'Team unlinked.';
+
+  @override
+  String get teamLinkRevoked => 'Request cancelled.';
+
+  @override
+  String get teamLinkRequestFailed =>
+      'The team was added, but the link request failed.';
+
+  @override
+  String get linkRequestsTitle => 'League requests';
+
+  @override
+  String linkRequestText(String league, String season, String team) {
+    return '$league ($season) wants to add $team. Confirm only if your team really takes part in this league.';
+  }
+
+  @override
+  String linkRequestTextUnknownLeague(String team) {
+    return 'A league wants to add $team. Confirm only if your team really takes part in this league.';
+  }
+
+  @override
+  String get teamLinkedNoManager =>
+      'Linked. The team has no manager yet; you can invite one.';
+
+  @override
+  String get linkRequestAccept => 'Accept';
+
+  @override
+  String get linkRequestDecline => 'Decline';
+
+  @override
+  String get linkRequestAcceptNote =>
+      'If the league is public, your team page becomes public.';
+
+  @override
+  String get linkRequestAccepted =>
+      'Request accepted. The team is linked to the league.';
+
+  @override
+  String get linkRequestDeclined => 'Request declined.';
+
+  @override
   String get scheduleGenerate => 'Generate schedule';
 
   @override
@@ -1041,6 +1109,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteDuplicatePending =>
       'An invitation to this address is already waiting for an answer.';
+
+  @override
+  String get appErrorTeamAlreadyLinked =>
+      'This team is already linked to a team profile.';
+
+  @override
+  String get appErrorLinkRequestPending =>
+      'A link request for this team is already waiting for an answer.';
+
+  @override
+  String get appErrorLinkRequestNotPending =>
+      'This link request has already been answered.';
+
+  @override
+  String get appErrorTeamNotLinked =>
+      'This team is not linked to a team profile.';
+
+  @override
+  String get appErrorTeamProfileNotFound =>
+      'This team profile no longer exists.';
 
   @override
   String get invitePendingTitle => 'Pending invitations';

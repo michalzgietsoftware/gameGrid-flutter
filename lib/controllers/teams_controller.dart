@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import '../domain/app_error.dart';
 import '../domain/result.dart';
 import '../models/team.dart';
+import '../models/team_link_request.dart';
+import '../services/team_link_service.dart';
 import '../services/team_service.dart';
 import 'base_controller.dart';
 
-/// Teams tab (S26): the teams of one league, and the mutations S27 and S28 use.
+/// Teams tab (S26): the teams of one league, and the mutations S27, S28 and S98 use.
 ///
 /// [load] is the first fetch and the retry after an error; it shows [ViewState.loading]. A successful
 /// add, update or remove refreshes the list in the background, so [teams] reflects the server. A
@@ -14,20 +16,34 @@ import 'base_controller.dart';
 /// the message. A failed background refresh after a successful mutation keeps the last list on screen
 /// (the state stays ready) and sets [refreshError]; it never replaces the list with the error view.
 /// The controller does not check the league status; the page consults `LeagueRules`.
+///
+/// With [links] (S98) each fetch also reads the pending link requests of the league into
+/// [pendingByTeam]. A failure of that read is ignored: the list still shows, without the pending badge.
 class TeamsController extends ChangeNotifier with LoadableController {
-  TeamsController(this._service, this.leagueId);
+  TeamsController(this._service, this.leagueId, {this.links});
 
   final TeamService _service;
+
+  /// The link service (S98), or null: link methods then refuse with no call and no pending map is read.
+  final TeamLinkService? links;
   final String leagueId;
 
   List<Team> _teamList = const [];
+  Map<String, TeamLinkRequest> _pending = const {};
   AppError? _refreshError;
 
   /// Team ids with a delete in flight (duplicate calls are refused).
   final Set<String> _removing = {};
 
+  /// Team ids with a link change (revoke or unlink) in flight (duplicate calls are refused).
+  final Set<String> _linkChanging = {};
+
   /// The teams of the last successful fetch, ordered by name (the service orders them).
   List<Team> get teams => List.unmodifiable(_teamList);
+
+  /// The pending link request of each team (team id to request), from the last successful read.
+  /// Empty for a viewer, who cannot read pending requests, and without [links].
+  Map<String, TeamLinkRequest> get pendingByTeam => Map.unmodifiable(_pending);
 
   /// The error of the last background refresh that failed, or null. Cleared by the next successful
   /// fetch. The list stays on screen while this is set.
@@ -79,13 +95,64 @@ class TeamsController extends ChangeNotifier with LoadableController {
     }
   }
 
+  /// Cancels the pending link request of [team] (S98, league owner or admin), then refreshes the list.
+  /// Without [links] or without a pending request there is nothing to revoke: the result is a Conflict
+  /// with no call. A second call for a team whose change is still in flight is refused the same way.
+  Future<Result<void>> revokeRequest(Team team) async {
+    final service = links;
+    if (service == null) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    final request = _pending[team.id];
+    if (request == null) {
+      return const Err(Conflict(ConflictKind.linkRequestNotPending));
+    }
+    if (!_linkChanging.add(team.id)) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    try {
+      final result = await service.revoke(request.id);
+      if (result is Ok<void>) await _refresh();
+      return result;
+    } finally {
+      _linkChanging.remove(team.id);
+    }
+  }
+
+  /// Removes the link of [team] (S98, league owner or admin), then refreshes the list. A second call
+  /// for a team whose change is still in flight is refused with no call.
+  Future<Result<void>> unlink(Team team) async {
+    final service = links;
+    if (service == null) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    if (!_linkChanging.add(team.id)) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    try {
+      final result = await service.unlink(team.id);
+      if (result is Ok<void>) await _refresh();
+      return result;
+    } finally {
+      _linkChanging.remove(team.id);
+    }
+  }
+
+  /// Quiet re-read of the list and the pending requests (S98), for a change made outside this
+  /// controller: a link request after an add changes the badges, not the list the add returned. Never
+  /// enters [ViewState.loading]; a failure is kept in [refreshError] and never thrown.
+  Future<void> refresh() => _refresh();
+
   /// Background refresh after a mutation. Never enters [ViewState.loading]. On failure the list and
   /// the state stay as they were and [refreshError] is set.
   Future<void> _refresh() async {
     final result = await _service.list(leagueId);
     switch (result) {
       case Ok<List<Team>>(:final value):
-        await run(() async => _apply(value), showLoading: false);
+        await run(() async {
+          await _loadPending();
+          return _apply(value);
+        }, showLoading: false);
       case Err<List<Team>>(:final error):
         _refreshError = error;
         notifyListeners();
@@ -95,9 +162,24 @@ class TeamsController extends ChangeNotifier with LoadableController {
   Future<Result<void>> _fetch() async {
     final result = await _service.list(leagueId);
     return switch (result) {
-      Ok<List<Team>>(:final value) => _apply(value),
+      Ok<List<Team>>(:final value) => await _fetched(value),
       Err<List<Team>>(:final error) => _fail(error),
     };
+  }
+
+  Future<Result<void>> _fetched(List<Team> value) async {
+    await _loadPending();
+    return _apply(value);
+  }
+
+  /// Reads the pending requests of the league. A failure is ignored: the map keeps its last value.
+  Future<void> _loadPending() async {
+    final service = links;
+    if (service == null) return;
+    final result = await service.pendingForLeague(leagueId);
+    if (result case Ok<List<TeamLinkRequest>>(:final value)) {
+      _pending = {for (final request in value) request.teamId: request};
+    }
   }
 
   Result<void> _apply(List<Team> value) {

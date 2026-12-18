@@ -16,6 +16,7 @@ import 'services/preferences_service.dart';
 import 'services/remote_config_service.dart';
 import 'services/schedule_service.dart';
 import 'services/team_profile_service.dart';
+import 'services/team_link_service.dart';
 import 'services/team_roster_service.dart';
 import 'services/team_service.dart';
 
@@ -43,6 +44,7 @@ class AppDependencies {
     this.remoteConfig,
     this.teamProfiles,
     this.teamRoster,
+    this.teamLinks,
     this.siteUrl = '',
   });
 
@@ -56,6 +58,10 @@ class AppDependencies {
 
   /// Roster and staff of a team profile (see `TeamRosterService`, S96). The team editor (S97) reads it.
   final TeamRosterService? teamRoster;
+
+  /// Links between league entries and team profiles (see `TeamLinkService`, S98). Optional so the existing
+  /// test constructions keep compiling; `bootstrapApp` passes the Supabase one. The league Teams tab reads it.
+  final TeamLinkService? teamLinks;
 
   /// Offline banner state and the reconnect hook (S52). Null in tests that do not start it.
   final ConnectivityController? connectivity;

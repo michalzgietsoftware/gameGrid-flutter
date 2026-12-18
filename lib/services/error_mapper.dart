@@ -53,7 +53,8 @@ AppError _fromPostgrest(PostgrestException e) {
 }
 
 /// The conflict named by the raise message or the unique constraint in [e], or null. Covers the team
-/// profile (S92), roster (S93) and not-authenticated (S94) refusals; the codes stay as the caller sees them.
+/// profile (S92), roster (S93) and link (S94) refusals; the codes stay as the caller sees them. The
+/// 42501 refusals of the link RPCs (not_league_admin, not_team_manager, not_allowed) stay Forbidden.
 AppError? _namedConflict(PostgrestException e) {
   final message = e.message;
   if (message == 'not_authenticated') return const Unauthenticated();
@@ -65,6 +66,21 @@ AppError? _namedConflict(PostgrestException e) {
   }
   if (message == 'last_team_owner') {
     return const Conflict(ConflictKind.lastTeamOwner);
+  }
+  if (message == 'team_already_linked') {
+    return const Conflict(ConflictKind.teamAlreadyLinked);
+  }
+  if (message == 'link_request_pending') {
+    return const Conflict(ConflictKind.linkRequestPending);
+  }
+  if (message == 'link_request_not_pending') {
+    return const Conflict(ConflictKind.linkRequestNotPending);
+  }
+  if (message == 'team_not_linked') {
+    return const Conflict(ConflictKind.teamNotLinked);
+  }
+  if (message == 'team_profile_not_found') {
+    return const Conflict(ConflictKind.teamProfileNotFound);
   }
   if (e.code == '23505') {
     if (message.contains('team_people_jersey_unique')) {

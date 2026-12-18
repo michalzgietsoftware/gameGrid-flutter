@@ -150,6 +150,10 @@ class LeagueRules {
   /// Owner and admin see the Members tab and the member list (S123). A viewer and a non-member do not.
   bool canViewMembersAsRole(LeagueRole? role) => _canEditAsRole(role);
 
+  /// Owner and admin link and unlink league entries to team profiles (S98). Not blocked by the league
+  /// status: a link change is metadata only (S94).
+  bool canManageTeamLinksAsRole(LeagueRole? role) => _canEditAsRole(role);
+
   /// Owner only: members are added, re-roled and removed (S123, `add_league_member_by_email` and the rest).
   bool canManageMembersAsRole(LeagueRole? role) => role == LeagueRole.owner;
 

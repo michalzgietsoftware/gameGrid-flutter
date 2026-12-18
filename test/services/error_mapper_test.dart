@@ -132,15 +132,7 @@ void main() {
       isA<NotFound>(),
     ),
     'other link P0001 stays the generic business rule conflict': (
-      _pg('P0001', 'team_already_linked'),
-      isA<Conflict>().having(
-        (e) => e.kind,
-        'kind',
-        ConflictKind.businessRuleViolation,
-      ),
-    ),
-    'P0001 team_profile_not_found stays generic': (
-      _pg('P0001', 'team_profile_not_found'),
+      _pg('P0001', 'link_request_unknown_refusal'),
       isA<Conflict>().having(
         (e) => e.kind,
         'kind',
@@ -150,6 +142,54 @@ void main() {
     '42501 team_profile_immutable stays Forbidden': (
       _pg('42501', 'team_profile_immutable'),
       isA<Forbidden>(),
+    ),
+    'P0001 team_already_linked': (
+      _pg('P0001', 'team_already_linked'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.teamAlreadyLinked,
+      ),
+    ),
+    'P0001 link_request_pending': (
+      _pg('P0001', 'link_request_pending'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.linkRequestPending,
+      ),
+    ),
+    'P0001 link_request_not_pending': (
+      _pg('P0001', 'link_request_not_pending'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.linkRequestNotPending,
+      ),
+    ),
+    'P0001 team_not_linked': (
+      _pg('P0001', 'team_not_linked'),
+      isA<Conflict>().having((e) => e.kind, 'kind', ConflictKind.teamNotLinked),
+    ),
+    'P0001 team_profile_not_found': (
+      _pg('P0001', 'team_profile_not_found'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.teamProfileNotFound,
+      ),
+    ),
+    'S98 not_league_admin (42501) stays Forbidden': (
+      _pg('42501', 'not_league_admin'),
+      isA<Forbidden>(),
+    ),
+    'S98 not_team_manager (42501) stays Forbidden': (
+      _pg('42501', 'not_team_manager'),
+      isA<Forbidden>(),
+    ),
+    'S98 team_not_found (P0002) is NotFound': (
+      _pg('P0002', 'team_not_found'),
+      isA<NotFound>(),
     ),
     'a 23514 check violation stays Unknown (no kind yet)': (
       _pg(

@@ -938,6 +938,120 @@ abstract class AppLocalizations {
   /// **'Team deleted successfully!'**
   String get teamDeleted;
 
+  /// Hint under the team name field of the add team dialog, before the search starts (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 3 letters to find a team'**
+  String get teamSearchHint;
+
+  /// First row of the team search suggestions: keeps the typed name as a new team (S98). {name} is the trimmed text.
+  ///
+  /// In en, this message translates to:
+  /// **'Add \"{name}\" as a new team'**
+  String teamSearchNewTeam(String name);
+
+  /// Badge on a Teams tab card whose entry is linked to a team profile (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Linked team'**
+  String get teamLinkedBadge;
+
+  /// Badge on a Teams tab card whose link request waits for the team manager (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the team manager'**
+  String get teamLinkPendingBadge;
+
+  /// Button on a pending Teams tab card: cancels the link request (owner and admin, S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get teamLinkRevoke;
+
+  /// Button on a linked Teams tab card and title of its confirm dialog: removes the link (owner and admin, S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink team'**
+  String get teamUnlink;
+
+  /// Unlink confirm dialog note: the league entry is kept (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'The entry stays in the league, but it is no longer linked to the team profile.'**
+  String get teamUnlinkNote;
+
+  /// Success snackbar after a team was unlinked (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Team unlinked.'**
+  String get teamUnlinked;
+
+  /// Success snackbar after a pending link request was cancelled (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled.'**
+  String get teamLinkRevoked;
+
+  /// Error snackbar when the team was added but the link request after a suggestion pick failed (S98). The reason is shown after it.
+  ///
+  /// In en, this message translates to:
+  /// **'The team was added, but the link request failed.'**
+  String get teamLinkRequestFailed;
+
+  /// Heading of the manager inbox of link requests on the teams page (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'League requests'**
+  String get linkRequestsTitle;
+
+  /// Inbox row and accept dialog text of a link request (S98). {league} and {season} are the league name and season, {team} the team name.
+  ///
+  /// In en, this message translates to:
+  /// **'{league} ({season}) wants to add {team}. Confirm only if your team really takes part in this league.'**
+  String linkRequestText(String league, String season, String team);
+
+  /// Inbox text when the league name is not readable (private league, RLS hides the embed) (S98). {team} is the team name.
+  ///
+  /// In en, this message translates to:
+  /// **'A league wants to add {team}. Confirm only if your team really takes part in this league.'**
+  String linkRequestTextUnknownLeague(String team);
+
+  /// Success snackbar when a picked team has no manager and the link was made at once (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Linked. The team has no manager yet; you can invite one.'**
+  String get teamLinkedNoManager;
+
+  /// Button that accepts a league link request (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get linkRequestAccept;
+
+  /// Button that declines a league link request (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get linkRequestDecline;
+
+  /// Accept dialog note, shown when the league is public (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'If the league is public, your team page becomes public.'**
+  String get linkRequestAcceptNote;
+
+  /// Success snackbar after a manager accepts a league link request (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Request accepted. The team is linked to the league.'**
+  String get linkRequestAccepted;
+
+  /// Success snackbar after a manager declines a league link request (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined.'**
+  String get linkRequestDeclined;
+
   /// Button on the Teams tab that generates the league schedule (S32).
   ///
   /// In en, this message translates to:
@@ -1854,6 +1968,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An invitation to this address is already waiting for an answer.'**
   String get inviteDuplicatePending;
+
+  /// Team link refusal: the league entry is linked already (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'This team is already linked to a team profile.'**
+  String get appErrorTeamAlreadyLinked;
+
+  /// Team link refusal: a request for the entry is pending (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'A link request for this team is already waiting for an answer.'**
+  String get appErrorLinkRequestPending;
+
+  /// Team link refusal: the request is no longer pending (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'This link request has already been answered.'**
+  String get appErrorLinkRequestNotPending;
+
+  /// Team link refusal: unlink of an entry that is not linked (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'This team is not linked to a team profile.'**
+  String get appErrorTeamNotLinked;
+
+  /// Team link refusal: the team profile to link was deleted (S98).
+  ///
+  /// In en, this message translates to:
+  /// **'This team profile no longer exists.'**
+  String get appErrorTeamProfileNotFound;
 
   /// Members tab: heading of the pending invitations list (S61).
   ///

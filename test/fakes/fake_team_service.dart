@@ -13,9 +13,12 @@ import 'fake_supabase_helpers.dart';
 /// Set [listError] and the other `*Error` fields to make a method fail with that [AppError].
 /// Every call is recorded in [recorder].
 class FakeTeamService implements TeamService {
-  FakeTeamService({List<Team>? teams}) : teams = teams ?? <Team>[];
+  FakeTeamService({List<Team>? teams, CallRecorder? recorder})
+    : teams = teams ?? <Team>[],
+      recorder = recorder ?? CallRecorder();
 
-  final CallRecorder recorder = CallRecorder();
+  /// Every call. Pass one recorder to the link fake too to see the order of both services.
+  final CallRecorder recorder;
 
   /// Every team, of every league.
   final List<Team> teams;
@@ -80,6 +83,7 @@ class FakeTeamService implements TeamService {
       leagueId: current.leagueId,
       name: name ?? current.name,
       logoUrl: clearLogo ? null : (logoUrl ?? current.logoUrl),
+      teamProfileId: current.teamProfileId,
     );
     teams[index] = updated;
     return Ok(updated);
@@ -93,6 +97,21 @@ class FakeTeamService implements TeamService {
     if (index == -1) return const Err(NotFound());
     teams.removeAt(index);
     return const Ok<void>(null);
+  }
+
+  /// Sets the link of the entry [teamId] to [teamProfileId], as an accepted link request does on the
+  /// server. Not a recorded call: the link fake calls it.
+  void linkProfile(String teamId, String teamProfileId) {
+    final index = teams.indexWhere((t) => t.id == teamId);
+    if (index == -1) return;
+    final current = teams[index];
+    teams[index] = Team(
+      id: current.id,
+      leagueId: current.leagueId,
+      name: current.name,
+      logoUrl: current.logoUrl,
+      teamProfileId: teamProfileId,
+    );
   }
 
   bool _nameTaken(String leagueId, String name, {String? exceptId}) => teams

@@ -13,6 +13,13 @@ void main() {
     expect(rules.canViewMembersAsRole(null), isFalse);
   });
 
+  test('linking and unlinking teams is owner and admin (S98)', () {
+    expect(rules.canManageTeamLinksAsRole(LeagueRole.owner), isTrue);
+    expect(rules.canManageTeamLinksAsRole(LeagueRole.admin), isTrue);
+    expect(rules.canManageTeamLinksAsRole(LeagueRole.viewer), isFalse);
+    expect(rules.canManageTeamLinksAsRole(null), isFalse);
+  });
+
   test('adding, re-roling and removing members is owner only (S123)', () {
     expect(rules.canManageMembersAsRole(LeagueRole.owner), isTrue);
     expect(rules.canManageMembersAsRole(LeagueRole.admin), isFalse);
