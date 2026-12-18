@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/team_editor_controller.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/domain/app_error.dart';
-import 'package:game_grid/domain/team_declaration.dart';
+import 'package:game_grid/domain/consent_texts.dart';
 import 'package:game_grid/l10n/generated/app_localizations_en.dart';
 import 'package:game_grid/l10n/generated/app_localizations_pl.dart';
 import 'package:game_grid/models/team_person.dart';

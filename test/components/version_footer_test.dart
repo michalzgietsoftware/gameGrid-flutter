@@ -70,4 +70,24 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('shows the privacy policy link beside the version (S101)', (
+    tester,
+  ) async {
+    await pumpApp(tester, const VersionFooter(), deps: _deps('v0.1.2'));
+
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('v0.1.2 · local'), findsOneWidget);
+  });
+
+  testWidgets('the policy link is Polish in Polish (S101)', (tester) async {
+    await pumpApp(
+      tester,
+      const VersionFooter(),
+      deps: _deps('v0.1.2'),
+      locale: const Locale('pl'),
+    );
+
+    expect(find.text('Polityka prywatności'), findsOneWidget);
+  });
 }

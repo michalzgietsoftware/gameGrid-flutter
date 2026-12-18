@@ -78,7 +78,7 @@ scripts/         # audit_claude_md.sh, loc_check.sh, check_specs.sh, check_parit
 assets/          # images (VolleyRef logo); registered in pubspec by spec S73
 config/          # env.example.json (committed); env.*.json (git-ignored) for --dart-define-from-file
 netlify.toml     # web hosting config (Netlify): policy rewrites, /referee/* link fallback, SPA redirect, headers, edge functions (S68)
-web/policies/    # static policy pages (S67): volleyref/ (EN) and volleyref/pl/ (PL) index.html, policy.css; plain HTML, no JavaScript
+web/policies/    # static policy pages (S67): volleyref/ (EN) and volleyref/pl/ (PL) index.html; gamegrid/ (EN) and gamegrid/pl/ (PL) index.html (S101, draft banner until the owner approves the text); policy.css; plain HTML, no JavaScript
 web/referee/       # S86 referee link fallback: index.html (EN + PL, plain HTML) and referee.js (reads the #t= fragment in the browser only)
 web/.well-known/  # S86 App Link / Universal Link association: assetlinks.json, apple-app-site-association (TODO values, hitl-todo.md)
 dart_test.yaml  # test tags: `integration` (integration_test_db/, excluded from plain flutter test)

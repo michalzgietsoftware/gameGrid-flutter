@@ -85,6 +85,17 @@ GoRouter createRouter({
         ),
       ),
       GoRoute(
+        path: Routes.policyGamegrid,
+        builder: (context, state) =>
+            const PolicyRedirectPage(target: '/policies/gamegrid/index.html'),
+      ),
+      GoRoute(
+        path: Routes.policyGamegridPl,
+        builder: (context, state) => const PolicyRedirectPage(
+          target: '/policies/gamegrid/pl/index.html',
+        ),
+      ),
+      GoRoute(
         path: Routes.login,
         builder: (context, state) => LoginPage(
           redirect: state.uri.queryParameters[Routes.redirectQuery],

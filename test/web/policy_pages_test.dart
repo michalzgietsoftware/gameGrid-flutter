@@ -191,6 +191,57 @@ void main() {
     });
   });
 
+  group('GameGrid policy pages (S101)', () {
+    const enPath = 'web/policies/gamegrid/index.html';
+    const plPath = 'web/policies/gamegrid/pl/index.html';
+
+    for (final entry in const [
+      (
+        path: enPath,
+        lang: 'en',
+        cross: '/policies/volleyref',
+        toggle: '/policies/gamegrid/pl',
+      ),
+      (
+        path: plPath,
+        lang: 'pl',
+        cross: '/policies/volleyref/pl',
+        toggle: '/policies/gamegrid',
+      ),
+    ]) {
+      test('${entry.path} has lang, title, draft banner and cross-links', () {
+        final html = _read(entry.path);
+        expect(html, contains('<html lang="${entry.lang}">'));
+        expect(RegExp(r'<h1>').allMatches(html).length, 1);
+        expect(html.toLowerCase(), isNot(contains('<script')));
+        expect(
+          html,
+          contains('<div class="notice warn draft-banner">'),
+          reason: 'draft banner marker',
+        );
+        expect(html, contains('<a href="${entry.cross}"'));
+        expect(html, contains('<a href="${entry.toggle}"'));
+        expect(
+          html,
+          contains('<link rel="stylesheet" href="/policies/policy.css">'),
+        );
+        expect(RegExp(r'<section\b').allMatches(html).length, greaterThan(0));
+      });
+    }
+
+    test('EN and PL have the same number of sections and headings', () {
+      final en = _read(enPath);
+      final pl = _read(plPath);
+      for (final re in [
+        RegExp(r'<section\b'),
+        RegExp(r'<h2>'),
+        RegExp(r'<h3>'),
+      ]) {
+        expect(_count(en, re), _count(pl, re));
+      }
+    });
+  });
+
   group('netlify.toml policy redirects', () {
     final toml = _read('netlify.toml');
     final spaFallback = toml.indexOf('from = "/*"');
@@ -199,13 +250,15 @@ void main() {
       expect(spaFallback, greaterThan(-1));
     });
 
-    for (final page in _pages) {
-      final from = page.path
-          .replaceFirst('web', '')
-          .replaceFirst('/index.html', '');
+    for (final path in [
+      for (final page in _pages) page.path,
+      'web/policies/gamegrid/index.html',
+      'web/policies/gamegrid/pl/index.html',
+    ]) {
+      final from = path.replaceFirst('web', '').replaceFirst('/index.html', '');
       test('$from is rewritten with status 200 before the SPA fallback', () {
         final rule = RegExp(
-          'from = "$from/?"\\s+to = "${page.path.replaceFirst('web', '')}"\\s+status = 200',
+          'from = "$from/?"\\s+to = "${path.replaceFirst('web', '')}"\\s+status = 200',
         );
         expect(rule.hasMatch(toml), isTrue, reason: '$from rule missing');
         expect(toml.indexOf('from = "$from"'), lessThan(spaFallback));

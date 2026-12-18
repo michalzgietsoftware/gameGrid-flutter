@@ -448,5 +448,8 @@
   "rosterErrorCaptainNeedsPlayer": "Kapitanem może być tylko zawodnik.",
   "rosterErrorInvalid": "Sprawdź zaznaczone pola.",
   "teamDeleteConfirm": "Usunąć drużynę wraz ze składem? Wpisy w ligach zachowają nazwę.",
-  "personDeleteConfirm": "Usunąć tę osobę i wszystkie jej dane?"
+  "personDeleteConfirm": "Usunąć tę osobę i wszystkie jej dane?",
+  "privacyPolicyLink": "Polityka prywatności",
+  "registerPolicyNotice": "Zakładając konto, akceptujesz politykę prywatności.",
+  "teamDataNotice": "Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności."
 }

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../app_dependencies.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'policy_link.dart';
 
-/// One selectable line under every `AppScaffold` page: `<version> · <env>` (S81).
+/// One selectable line under every `AppScaffold` page: `<version> · <env>` (S81), followed by the
+/// privacy policy link (S101).
 ///
 /// The version comes from the `APP_VERSION` define (`scripts/version.sh`, git describe) through
 /// `Dependencies.of(context).buildInfo`. The screen reader gets one localised label instead.
@@ -17,17 +19,27 @@ class VersionFooter extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final style = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: AppColors.textSecondary(context));
-    return Semantics(
-      label: l10n.versionFooterSemantics(info.displayVersion, info.displayEnv),
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: SelectableText(
-            info.label,
-            style: style,
-            textAlign: TextAlign.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            label: l10n.versionFooterSemantics(
+              info.displayVersion,
+              info.displayEnv,
+            ),
+            child: ExcludeSemantics(
+              child: SelectableText(
+                info.label,
+                style: style,
+                textAlign: TextAlign.center,
+              ),
+            ),
           ),
-        ),
+          const PolicyLink(),
+        ],
       ),
     );
   }

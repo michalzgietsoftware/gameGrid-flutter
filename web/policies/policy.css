@@ -106,6 +106,8 @@ li { margin: var(--space-xs) 0; }
 .notice.info { background: var(--info-bg); border-left: 4px solid var(--primary); }
 .notice.warn { background: var(--warn-bg); border-left: 4px solid var(--warn); }
 .table-wrap { overflow-x: auto; }
+/* S101: visible TODO marker for text that the owner still has to supply (GameGrid pages only) */
+.todo { background: var(--warn-bg); color: var(--warn); font-weight: 600; padding: 0 var(--space-xs); border-radius: var(--radius-sm); }
 table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .button { display: inline-block; padding: 12px var(--space-md); border-radius: var(--radius-md); background: var(--fill); color: var(--on-fill); text-decoration: none; font-weight: 600; }
 th, td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--divider); }
