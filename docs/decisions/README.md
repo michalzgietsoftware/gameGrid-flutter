@@ -22,4 +22,5 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0016 | [Greenfield production deploy: existing Netlify site, recreated database (2026-12-09)](0016-greenfield-production-deploy.md) | S53, S50, S89 |
 | 0017 | [VolleyRef policy content update (2026-12-10)](0017-volleyref-policy-content-update.md) | S67 |
 | 0018 | [Product name SMYLE-volley, temporary (2026-12-14)](0018-product-name-smyle.md) | S121 |
+| 0019 | [Referee app identity: Firebase kept, linked to Supabase on the server (2026-12-15); superseded by 0020](0019-referee-firebase-supabase-identity-link.md) | S130, S129, S66, S76 |
 | 0020 | [GameGrid is the SMYLE identity provider; supersedes 0010 and 0019 (2026-12-17)](0020-smyle-identity-provider.md) | S130, S129, S76, S66 |
