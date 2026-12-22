@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../controllers/session_controller.dart';
 import '../domain/app_error.dart';
+import '../domain/client_origin.dart';
 import '../domain/validators/auth_validators.dart';
 import '../services/auth_service.dart';
 
@@ -16,10 +17,13 @@ enum UpdatePasswordBanner { network, unknown }
 /// rejects the change (`Validation` or `Unauthenticated`), and [linkExpired] is set instead of a
 /// banner.
 class UpdatePasswordController extends ChangeNotifier {
-  UpdatePasswordController(this._auth, this._session);
+  UpdatePasswordController(this._auth, this._session, {this.client});
 
   final AuthService _auth;
   final SessionController _session;
+
+  /// The client app of the recovery link (`?client=`, S134). Null for the plain flow.
+  final ClientOrigin? client;
   AuthFieldError? _passwordError;
   AuthFieldError? _confirmError;
   UpdatePasswordBanner? _banner;
@@ -38,6 +42,10 @@ class UpdatePasswordController extends ChangeNotifier {
 
   /// True after the password was changed. The session stays signed in.
   bool get succeeded => _succeeded;
+
+  /// True after the password was changed in a client-origin flow (S134): the page shows the return
+  /// message instead of moving on to the dashboard.
+  bool get returnToClient => _succeeded && client != null;
 
   /// True when there is no valid recovery session: the page shows the expired-link text instead
   /// of the form.

@@ -5,7 +5,7 @@
 ## File map
 
 ```
-landing_page.dart - LandingPage (S17, `/`): logo, app title, tagline, Get Started (to /register, hidden when flags.registerAccount is off) and Sign In (to /login); AppScaffold(showTopBar: false)
+landing_page.dart - LandingPage (S17, `/`): logo, app title, tagline, Get Started (to /register, hidden when flags.registerAccount is off) and Sign In (to /login); AppScaffold(showTopBar: false); S134: `deleted` (`?deleted=1`) shows deleteAccountDone, `client` adds deleteAccountDoneClient
 config_error_page.dart - shown instead of the app when build-time config is missing or invalid; lists the define names; no top bar
 placeholder_page.dart - stand-in for a route whose screen is not built yet; shows the route pattern; no route uses it since S67 (the policy pages are static HTML)
 policy/policy_redirect_page.dart - PolicyRedirectPage(target) (S67 dev redirect for `/policies/volleyref*`): on the web a full-page replace to the static file (window.location.replace, after the first frame); off the web NotFoundPage
@@ -61,9 +61,11 @@ teams/roster_person_tile.dart - RosterPersonTile(person, onEdit, onDelete) (S97)
 teams/person_form_dialog.dart - showPersonFormDialog(context, controller, {person}) (S97): Future<bool>; AlertDialog with first and last name, nickname, height, gender, age (birth year computed), role FilterChips (captain only with player), number and position only with player, minor checkbox and the consent checkbox (locked for a minor by checkbox or age, S90 D5, helper personMinorByAge); validate() shows the rule messages before the save, savePerson() errors inline; sends PublicConsentText.version
 teams/team_messages.dart - team label helpers (teamRoleLabel, positionLabel, genderLabel), rosterRuleMessage(l10n, RosterRule, {jerseyNumber}) and teamErrorMessage(context, error) (the server conflicts teamLimitReached, teamRosterFull, duplicateJerseyNumber, duplicateCaptain and lastTeamOwner get their own text, others appErrorMessage)
 profile/profile_page.dart - ProfilePage (S16, `/profile`, protected): wide (>= 840 dp) side NavigationRail with one section, narrow stacked sections; state of the change password form in ChangePasswordController (created in State); language section only when a LocaleController is passed (router passes it)
-profile/account_section.dart - AccountSection: read-only email and user id (SelectableText), rebuilds from SessionController
+profile/account_section.dart - AccountSection: read-only email and user id (SelectableText), rebuilds from SessionController S134: a Delete account button (profileDeleteAccount) to `/account/delete`.
 profile/change_password_form.dart - ChangePasswordForm (S16): current, new, confirm; Enter submits; wrong current password clears that field (counter from the controller); success clears the form and shows the snackbar on a messenger captured before the submit (the sign-out moves the app to /login)
 profile/language_section.dart - LanguageSection (S16): SegmentedButton system / English / Polski on LocaleController (the dev gallery toggle is English dev text and is not reused)
+auth/return_to_client_view.dart - ReturnToClientView(client) (S134): the return-to-client heading and text (authReturnToClientTitle, authReturnToClientBody with the brand name); shown by AuthCallbackPage (client-origin verification) and UpdatePasswordPage (after success with a client)
+account/delete_account_page.dart - DeleteAccountPage(client?) (S134, `/account/delete`, signed in): explanation, obscured password field (wrong password error under it), 'cannot be undone' checkbox, submit disabled until both; banner for rate limit and failures (network text or generic); state in DeleteAccountController (created in State from Dependencies.auth); on deleted goes to Routes.landingDeleted(client)
 auth/auth_error_banner.dart - AuthErrorBanner: failure banner above an auth form, live region; shared by the auth pages
 splash_page.dart - shown by the auth guard while the session status is unknown (S11): a centred spinner (LoadingView, labelled commonLoading)
 not_found_page.dart - 404 for unknown paths, with a link to the landing page; no top bar (showTopBar false)

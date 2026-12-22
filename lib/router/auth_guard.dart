@@ -49,6 +49,12 @@ String? authRedirect(
   }
 
   if (status == SessionStatus.signedIn) {
+    // Right after an account deletion the landing page renders even while the local session is
+    // still there (S134): the controller signs out after the navigation.
+    if (path == Routes.landing &&
+        uri.queryParameters[Routes.deletedQuery] == '1') {
+      return null;
+    }
     final isAuthPage =
         path == Routes.landing ||
         path == Routes.login ||
@@ -134,6 +140,7 @@ bool _isAlwaysOpen(String path) =>
 bool _isProtected(String path) =>
     path == Routes.dashboard ||
     path == Routes.profile ||
+    path == Routes.accountDelete ||
     path == Routes.myTeams ||
     path.startsWith('/teams/') ||
     path.startsWith('/leagues/') ||

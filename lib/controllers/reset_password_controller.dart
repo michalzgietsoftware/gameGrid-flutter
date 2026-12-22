@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/app_error.dart';
+import '../domain/client_origin.dart';
 import '../domain/validators/auth_validators.dart';
 import '../services/auth_service.dart';
 
@@ -13,9 +14,13 @@ enum ResetBanner { network, unknown }
 /// The service answers the same way for known and unknown emails, so [sent] carries no
 /// information about whether the account exists. The page shows one fixed message for both.
 class ResetPasswordController extends ChangeNotifier {
-  ResetPasswordController(this._auth);
+  ResetPasswordController(this._auth, {this.client});
 
   final AuthService _auth;
+
+  /// The client app of the visit (`?client=`, S134), passed to the reset link. Null for the plain flow.
+  final ClientOrigin? client;
+
   AuthFieldError? _emailError;
   ResetBanner? _banner;
   bool _submitting = false;
@@ -46,7 +51,10 @@ class ResetPasswordController extends ChangeNotifier {
 
     _submitting = true;
     _notify();
-    final result = await _auth.requestPasswordReset(trimmedEmail);
+    final result = await _auth.requestPasswordReset(
+      trimmedEmail,
+      client: client,
+    );
     _submitting = false;
 
     result.when(

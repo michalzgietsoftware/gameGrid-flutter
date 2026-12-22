@@ -408,7 +408,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S103 | Player photos: private bucket, consent gate and signed URLs | `2026-12-09_1405-player-photos-storage.md` | Draft | deps: S102; NEW; first Storage use; release only after the lawyer items |
 | S129 | Referee app integration (VolleyRef with the web app) | `2026-12-15_1040-referee-app-integration-release.md` | Draft | deps: S86, S85, S130; NEW 2026-12-15 (owner request): scanner and RPC client in the referee repo, real-device check, guide kept in sync |
 | S130 | Claim without an account: anonymous referee and activation | `2026-12-15_1035-claim-without-account-anonymous-referee.md` | Draft | deps: S86, S76; NEW 2026-12-15 (owner), rescoped 2026-12-17 by decision 0020 (Firebase link dropped): anonymous sign-in, e-mail activation, 7-day cleanup, anonymous-user audit; open: S63 `referee_role_required` for anonymous claims |
-| S134 | SMYLE account web flows for VolleyRef: client hint and account deletion | `2026-12-17_1000-smyle-account-web-flows.md` | Draft | deps: S13, S14, S15, S67; NEW 2026-12-17 (owner, decision 0020): `client=volleyref` on register/reset/callback, `/account/delete` with Edge Function, VolleyRef policy update; contract v1 in `docs/referee-integration-guide.md` section 1a |
+| S134 | SMYLE account web flows for VolleyRef: client hint and account deletion | `2026-12-17_1000-smyle-account-web-flows.md` | Done | deps: S13, S14, S15, S67; NEW 2026-12-17 (owner, decision 0020): `client=volleyref` on register/reset/callback, `/account/delete` with Edge Function, VolleyRef policy update; contract v1 in `docs/referee-integration-guide.md` section 1a |
 
 **Exit criteria:**
 

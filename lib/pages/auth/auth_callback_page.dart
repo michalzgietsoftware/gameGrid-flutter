@@ -4,13 +4,16 @@ import 'package:go_router/go_router.dart';
 import '../../app_dependencies.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/auth_callback_controller.dart';
+import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
+import 'return_to_client_view.dart';
 
 /// Landing page of the verification and recovery links on web (S15, SCR-AUTH-CALLBACK).
 ///
 /// Shows a spinner while [AuthCallbackController] waits for the session that supabase_flutter
-/// builds from the link, then replaces itself with the destination. It never shows a form.
+/// builds from the link, then replaces itself with the destination. It never shows a form. A link
+/// with a client origin (S134) shows the return message instead of a destination.
 class AuthCallbackPage extends StatefulWidget {
   const AuthCallbackPage({super.key, required this.uri});
 
@@ -49,17 +52,24 @@ class _AuthCallbackPageState extends State<AuthCallbackPage> {
     super.dispose();
   }
 
-  /// Navigates once, when the outcome is decided.
+  /// Navigates once, when the outcome is decided. A client-origin return stays on this page.
   void _onOutcome() {
     final outcome = _controller.outcome;
     if (outcome == null || _navigated || !mounted) return;
+    final destination = _destination(outcome);
+    if (destination == null) return;
     _navigated = true;
-    context.go(_destination(outcome));
+    context.go(destination);
   }
 
-  String _destination(AuthCallbackOutcome outcome) => switch (outcome) {
-    AuthCallbackOutcome.recovery => Routes.updatePassword,
+  /// The location of [outcome], or null when the page stays (the return message).
+  String? _destination(AuthCallbackOutcome outcome) => switch (outcome) {
+    AuthCallbackOutcome.recovery => Routes.withClient(
+      Routes.updatePassword,
+      _controller.client,
+    ),
     AuthCallbackOutcome.dashboard => Routes.dashboard,
+    AuthCallbackOutcome.returnToClient => null,
     AuthCallbackOutcome.failed => Uri(
       path: Routes.login,
       queryParameters: {
@@ -71,5 +81,20 @@ class _AuthCallbackPageState extends State<AuthCallbackPage> {
   };
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: LoadingView());
+  Widget build(BuildContext context) => Scaffold(
+    body: ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final client = _controller.client;
+        if (_controller.outcome != AuthCallbackOutcome.returnToClient ||
+            client == null) {
+          return const LoadingView();
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: ReturnToClientView(client: client),
+        );
+      },
+    ),
+  );
 }

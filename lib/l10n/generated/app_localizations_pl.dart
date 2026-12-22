@@ -216,6 +216,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Link wygasł lub jest nieprawidłowy. Poproś o nowy link do resetu hasła.';
 
   @override
+  String get authReturnToClientTitle => 'Konto jest gotowe';
+
+  @override
+  String authReturnToClientBody(String client) {
+    return 'Wróć do aplikacji $client i zaloguj się.';
+  }
+
+  @override
   String get authCallbackFailed =>
       'Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link.';
 
@@ -1416,4 +1424,40 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get teamDataNotice =>
       'Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności.';
+
+  @override
+  String get deleteAccountTitle => 'Usuwanie konta';
+
+  @override
+  String get deleteAccountExplanation =>
+      'Konto i logowanie zostaną usunięte we wszystkich produktach SMYLE, także w VolleyRef. Ligi, których jesteś właścicielem, przejdą na konto archiwum. Wyniki i wpisy w dzienniku zmian zostaną bez nazwiska. Tej operacji nie da się cofnąć.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Obecne hasło';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'Rozumiem, że usunięcia konta nie da się cofnąć.';
+
+  @override
+  String get deleteAccountSubmit => 'Usuń konto';
+
+  @override
+  String get deleteAccountWrongPassword =>
+      'Hasło jest nieprawidłowe. Nic nie zostało usunięte.';
+
+  @override
+  String get deleteAccountRateLimited =>
+      'Zbyt wiele prób. Spróbuj ponownie za kilka minut.';
+
+  @override
+  String get deleteAccountDone => 'Konto zostało usunięte.';
+
+  @override
+  String deleteAccountDoneClient(String client) {
+    return 'Możesz zamknąć tę stronę. $client wyloguje Cię przy następnym otwarciu.';
+  }
+
+  @override
+  String get profileDeleteAccount => 'Usuń konto';
 }

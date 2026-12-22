@@ -42,6 +42,16 @@ supabase functions serve email-worker --env-file <scratch>/s104-dev.env --no-ver
 
 **Known limit:** the raw token sits in `email_outbox.payload` until the row is sent or dead (`complete_email` wipes the payload then, not while a row is `failed`). S125 limits this to 30 days: a daily cron job (`email-outbox-payload-purge`) wipes the payload of older rows and moves pending or failed ones to `dead` (`retention_expired`). See the S60 Backtrack and the S125 spec.
 
+### delete-account (S134)
+
+**Purpose:** a signed-in user deletes their own account on the web (`/account/delete`). The caller's access token is verified with Supabase Auth; anonymous accounts (S130) and accounts without an e-mail are refused. The attempt is rate limited per user (`note_account_deletion_attempt`, 5 per user per 10 minutes, table `account_deletion_attempts`, migration `20261222134100`) before any password check. The password is re-checked with a password sign-in for the caller's own e-mail (a temporary session). Then every session of the user is signed out (`/auth/v1/logout?scope=global`, the caller's token), and the auth user is hard-deleted (`DELETE /auth/v1/admin/users/<id>`, service role, `should_soft_delete` false). The rows of the account follow the database rules: owned leagues go to the archive user, as on any profile deletion.
+
+**Request:** `POST` with `Authorization: Bearer <access token>` and JSON `{"password"}` (a non-empty string). **Response:** `204` (deleted, no body); `400` `invalid_body`; `401` `missing_token`, `invalid_token`, `invalid_credentials` (wrong password: nothing is deleted); `403` `anonymous_not_allowed`, `no_email_account`; `405` `method_not_allowed`; `429` `rate_limited` (the password is not checked then); `500` `internal`, `not_configured`.
+
+**Configuration:** the runtime values `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` (provided by Supabase), and `SITE_URL` (plus the optional `CORS_ALLOWED_ORIGINS`) for the CORS allow-list, as for invite-member. The function keeps the default `verify_jwt` (no `[functions.delete-account]` block in `config.toml`). No secret is in the repo; the token, the password and the e-mail are never logged or returned, and the logs carry outcome codes only. Tests: `deno test supabase/functions/delete-account/` (no network). Local live check: `supabase functions serve delete-account --env-file <scratch>/delete-account.env`, with `SITE_URL` only in the scratch file.
+
+**Browser access:** CORS like invite-member (`cors.ts`, a copy of its module): every response carries the CORS headers, the preflight `OPTIONS` answers 204, the allowed origin is never `*`.
+
 ### transition-league-status
 
 **Purpose:** Automatically transitions leagues from PLANNED to STARTED status when their start_date is reached.

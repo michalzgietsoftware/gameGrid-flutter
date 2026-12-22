@@ -215,6 +215,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reset link has expired or is invalid. Please request a new password reset.';
 
   @override
+  String get authReturnToClientTitle => 'Your account is ready';
+
+  @override
+  String authReturnToClientBody(String client) {
+    return 'Return to $client and sign in.';
+  }
+
+  @override
   String get authCallbackFailed =>
       'This link is invalid or has expired. Try signing in, or request a new link.';
 
@@ -1414,4 +1422,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teamDataNotice =>
       'You enter data of other people. Inform them and follow the privacy policy.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountExplanation =>
+      'Your account and sign-in are removed for every SMYLE product, VolleyRef included. Leagues you own go to the archive account. Results and audit records stay, without your name. This cannot be undone.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Current password';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'I understand that deleting the account cannot be undone.';
+
+  @override
+  String get deleteAccountSubmit => 'Delete account';
+
+  @override
+  String get deleteAccountWrongPassword =>
+      'The password is incorrect. Nothing was deleted.';
+
+  @override
+  String get deleteAccountRateLimited =>
+      'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
+  String deleteAccountDoneClient(String client) {
+    return 'You can close this page; $client signs you out the next time you open it.';
+  }
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
 }

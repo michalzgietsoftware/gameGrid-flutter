@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/controllers/session_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/result.dart';
@@ -49,15 +50,21 @@ void main() {
     await auth.close();
   });
 
-  Future<void> pump(WidgetTester tester, {Locale? locale}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale? locale,
+    ClientOrigin? client,
+  }) async {
     router = await pumpTestRouter(
       tester,
       deps: deps,
-      location: '/update-password',
+      location: client == null
+          ? '/update-password'
+          : '/update-password?client=${client.name}',
       routes: [
         GoRoute(
           path: '/update-password',
-          builder: (context, state) => const UpdatePasswordPage(),
+          builder: (context, state) => UpdatePasswordPage(client: client),
         ),
         labelledRoute('/dashboard', 'dashboard page'),
         labelledRoute('/reset-password', 'reset password page'),
@@ -226,6 +233,39 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
     session.dispose();
+  });
+
+  testWidgets('client=volleyref: success shows the return message and stays', (
+    tester,
+  ) async {
+    await pump(tester, client: ClientOrigin.volleyref);
+
+    await fill(tester, 'new-secret-1', 'new-secret-1');
+    await tester.tap(submitButton('Update password'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Password successfully updated'), findsOneWidget);
+    expect(find.text('Your account is ready'), findsOneWidget);
+    expect(find.text('Return to VolleyRef and sign in.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+
+    expect(router.routeInformationProvider.value.uri.path, '/update-password');
+    expect(find.text('dashboard page'), findsNothing);
+  });
+
+  testWidgets('no client: success has no return message', (tester) async {
+    await pump(tester);
+
+    await fill(tester, 'new-secret-1', 'new-secret-1');
+    await tester.tap(submitButton('Update password'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Password successfully updated'), findsOneWidget);
+    expect(find.text('Return to VolleyRef and sign in.'), findsNothing);
   });
 
   testWidgets('success shows the confirmation, then goes to the dashboard', (

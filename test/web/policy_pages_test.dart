@@ -33,7 +33,7 @@ const _pages = [
     lang: 'en',
     title: 'Privacy Policy - VolleyRef',
     heading: 'Privacy Policy',
-    updated: 'Last updated: December 10, 2026',
+    updated: 'Last updated: December 22, 2026',
     otherHref: '/policies/volleyref/pl',
     otherLabel: 'Polski',
     sharingHeading: 'Live Match Sharing',
@@ -43,15 +43,15 @@ const _pages = [
     lang: 'pl',
     title: 'Polityka Prywatności - VolleyRef',
     heading: 'Polityka Prywatności',
-    updated: 'Ostatnia aktualizacja: 10 grudnia 2026',
+    updated: 'Ostatnia aktualizacja: 22 grudnia 2026',
     otherHref: '/policies/volleyref',
     otherLabel: 'English',
     sharingHeading: 'Udostępnianie meczów na żywo',
   ),
 ];
 
-/// Section count of both pages (sections 1 to 16 in both languages).
-const _sectionCount = 16;
+/// Section count of both pages (sections 1 to 17 in both languages; S134 added section 16, the league account).
+const _sectionCount = 17;
 
 const _falseClaims = [
   'Clear Local Data',
@@ -174,10 +174,13 @@ void main() {
 
     test('same list of links', () {
       final re = RegExp(r'href="([^"]*)"');
+      // Same rule as scripts/check_policy_pages.sh: links to other policy pages are
+      // language toggles or cross-links that differ per language, so only links outside
+      // /policies/ are compared. Every external and in-app link must still match.
       List<String> hrefs(String h) => re
           .allMatches(h)
           .map((m) => m.group(1)!)
-          .where((u) => !u.startsWith('/policies/volleyref'))
+          .where((u) => !u.startsWith('/policies/'))
           .toList();
       expect(hrefs(pl), hrefs(en));
     });

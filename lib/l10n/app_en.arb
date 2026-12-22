@@ -261,6 +261,17 @@
   "@updatePasswordExpired": {
     "description": "Shown on the update password page when the recovery session is missing or the link has expired. The text links to the reset password page."
   },
+  "authReturnToClientTitle": "Your account is ready",
+  "@authReturnToClientTitle": {
+    "description": "Heading of the return message after a client-origin sign-up confirmation or password reset (S134). Shown with authReturnToClientBody. Gender-neutral."
+  },
+  "authReturnToClientBody": "Return to {client} and sign in.",
+  "@authReturnToClientBody": {
+    "description": "Text of the return message (S134): the user goes back to the client app named in {client} and signs in there. {client} is the brand name, not translated.",
+    "placeholders": {
+      "client": {"type": "String", "example": "VolleyRef"}
+    }
+  },
   "authCallbackFailed": "This link is invalid or has expired. Try signing in, or request a new link.",
   "@authCallbackFailed": {
     "description": "Shown on the login page when a verification or recovery link could not be used and the provider gave no error text."
@@ -1441,5 +1452,25 @@
   "teamDataNotice": "You enter data of other people. Inform them and follow the privacy policy.",
   "@teamDataNotice": {
     "description": "Notice in the team editor: the manager enters data of people without accounts (S101)."
-  }
+  },
+  "deleteAccountTitle": "Delete account",
+  "@deleteAccountTitle": {"description": "Title of the account deletion page (S134)."},
+  "deleteAccountExplanation": "Your account and sign-in are removed for every SMYLE product, VolleyRef included. Leagues you own go to the archive account. Results and audit records stay, without your name. This cannot be undone.",
+  "@deleteAccountExplanation": {"description": "Explanation on the account deletion page (S134). Names the products and the league hand-over."},
+  "deleteAccountPasswordLabel": "Current password",
+  "@deleteAccountPasswordLabel": {"description": "Label of the password field on the account deletion page (S134)."},
+  "deleteAccountConfirmCheckbox": "I understand that deleting the account cannot be undone.",
+  "@deleteAccountConfirmCheckbox": {"description": "Checkbox the user ticks before the deletion button is enabled (S134)."},
+  "deleteAccountSubmit": "Delete account",
+  "@deleteAccountSubmit": {"description": "Button that deletes the account (S134)."},
+  "deleteAccountWrongPassword": "The password is incorrect. Nothing was deleted.",
+  "@deleteAccountWrongPassword": {"description": "Field error of the account deletion page when the password is wrong (S134)."},
+  "deleteAccountRateLimited": "Too many attempts. Try again in a few minutes.",
+  "@deleteAccountRateLimited": {"description": "Banner of the account deletion page after too many attempts (S134)."},
+  "deleteAccountDone": "Your account was deleted.",
+  "@deleteAccountDone": {"description": "Message on the landing page after an account deletion (S134)."},
+  "deleteAccountDoneClient": "You can close this page; {client} signs you out the next time you open it.",
+  "@deleteAccountDoneClient": {"description": "Second message on the landing page after a deletion started from a client app (S134). {client} is the brand name, not translated.", "placeholders": {"client": {"type": "String", "example": "VolleyRef"}}},
+  "profileDeleteAccount": "Delete account",
+  "@profileDeleteAccount": {"description": "Entry on the profile page that opens the account deletion page (S134)."}
 }

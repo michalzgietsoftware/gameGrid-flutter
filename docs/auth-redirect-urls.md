@@ -30,6 +30,8 @@ Three environments exist: `local`, `test` and `prod`. `prod` is decision 0016 (2
 
 The mobile scheme is the same in every environment because the app has one bundle per platform. The test row is set in the test project (owner step, `hitl-todo.md` S135); the preview pattern is a wildcard entry, so every PR preview of the test site is allowed. Replace `<test-site>` with the real site name.
 
+The callback with a client query, `http://127.0.0.1:3000/auth/callback?client=volleyref` (S134), is accepted as is on the local stack (checked 2026-12-22: the recovery mail link and the verify redirect keep the query); the hosted project is not checked yet and needs the same check before the referee flow relies on it.
+
 Local: `supabase/config.toml` (`[auth] additional_redirect_urls`) already lists the local callback, the older
 `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback` and `volleyref://auth-callback` (S86). Keep `site_url = "http://127.0.0.1:3000"`.
 
