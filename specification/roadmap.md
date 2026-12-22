@@ -370,7 +370,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S63 | Referee role, assignment confirmation states and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Draft | deps: S56; rescoped 2026-12-09 (table shipped early in S86): referee role, pending/confirmed/declined/expired/revoked |
+| S63 | Referee role, assignment confirmation states and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Done | deps: S56; rescoped 2026-12-09 (table shipped early in S86): referee role, pending/confirmed/declined/expired/revoked |
 | S105 | Favourite referees per league and referee search | `2026-12-06_1410a-favourite-referees-and-picker.md` | Draft | deps: S63; NEW 2026-12-09 (requirement A) |
 | S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Draft | deps: S63, S105, S58, S33; updated 2026-12-09: favourites first, greyed avatar until confirmed, profile referee switch |
 | S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Draft | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |

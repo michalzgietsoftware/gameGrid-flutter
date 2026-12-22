@@ -80,8 +80,8 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('e2222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'a3333333-3333-3333-3333-333333333333', 'a4444444-4444-4444-4444-444444444444', now() + interval '3 days', 'SCHEDULED', null, null, null),
   ('e3333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-111111111111', 'a3333333-3333-3333-3333-333333333333', now() + interval '4 days', 'SCHEDULED', null, null, null),
   ('e5555555-5555-5555-5555-555555555555', '11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-111111111111', 'a4444444-4444-4444-4444-444444444444', now() + interval '5 days', 'SCHEDULED', null, null, null);
-insert into public.match_referees (match_id, referee_user_id, source)
-  values ('e5555555-5555-5555-5555-555555555555', 'eeeeeeee-0000-0000-0000-000000000005', 'owner');
+insert into public.match_referees (match_id, referee_user_id, source, status)
+  values ('e5555555-5555-5555-5555-555555555555', 'eeeeeeee-0000-0000-0000-000000000005', 'owner', 'confirmed');
 
 -- LD: a FINISHED match (cascade by the league delete). LP: a FINISHED match of a profile that gets deleted.
 insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled_at, status, home_score, away_score) values
