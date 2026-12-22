@@ -6,12 +6,14 @@ import '../../components/breakpoints.dart';
 import '../../components/page_heading.dart';
 import '../../controllers/change_password_controller.dart';
 import '../../controllers/locale_controller.dart';
+import '../../controllers/referee_capability_controller.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_section.dart';
 import 'change_password_form.dart';
 import 'language_section.dart';
+import 'referee_section.dart';
 
 /// Width of the wide-layout rail (S131): one width for every section, wide enough for the longest
 /// label in EN and PL. Labels wrap inside it and never widen it.
@@ -47,6 +49,7 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   bool _initialised = false;
   late ChangePasswordController _password;
+  RefereeCapabilityController? _referee;
   int _selected = 0;
 
   @override
@@ -54,12 +57,19 @@ class _ProfilePageState extends State<ProfilePage> {
     super.didChangeDependencies();
     if (_initialised) return;
     _initialised = true;
-    _password = ChangePasswordController(Dependencies.of(context).auth);
+    final deps = Dependencies.of(context);
+    _password = ChangePasswordController(deps.auth);
+    // The referee switch (S64) is left out without the referee service.
+    final matchReferees = deps.matchReferees;
+    if (matchReferees != null) {
+      _referee = RefereeCapabilityController(matchReferees)..load();
+    }
   }
 
   @override
   void dispose() {
     _password.dispose();
+    _referee?.dispose();
     super.dispose();
   }
 
@@ -72,7 +82,16 @@ class _ProfilePageState extends State<ProfilePage> {
       _SectionEntry(
         icon: Icons.person_outline,
         label: l10n.profileAccountInfo,
-        child: AccountSection(session: session),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AccountSection(session: session),
+            if (_referee case final referee?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              RefereeSection(controller: referee),
+            ],
+          ],
+        ),
       ),
       _SectionEntry(
         icon: Icons.lock_outline,

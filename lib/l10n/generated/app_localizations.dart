@@ -2598,6 +2598,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get profileDeleteAccount;
+
+  /// Assign referee: the owner or an admin picks the referee of the match (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Assign referee'**
+  String get refereeAssign;
+
+  /// Referee picker: removes the active referee of the match (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove referee'**
+  String get refereeUnassign;
+
+  /// Referee picker: the favourites of the league, listed first (S64, S105).
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite referees'**
+  String get refereeFavourites;
+
+  /// Referee picker: the search field hint (S64). Name prefix of 3 or more letters, or an exact e-mail.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 3 letters or an email'**
+  String get refereeSearchHint;
+
+  /// Referee avatar, pending assignment: greyed out, also the screen reader label (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation'**
+  String get refereePending;
+
+  /// Referee avatar, confirmed assignment: screen reader label (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get refereeConfirmed;
+
+  /// Referee chip: the referee declined the match (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get refereeDeclined;
+
+  /// Referee chip: no answer before the match start, the assignment expired (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get refereeExpired;
+
+  /// Referee picker: the database refused to assign a user without the referee role (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'This person has not turned on the referee role.'**
+  String get refereeNotAReferee;
+
+  /// Profile: switch that turns on the referee role (S64, set_referee_capability).
+  ///
+  /// In en, this message translates to:
+  /// **'I am a referee (league admins can find me and assign me to matches)'**
+  String get profileIAmReferee;
+
+  /// Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack).
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get refereeFavouriteAdd;
+
+  /// Referee picker: star button tooltip and label to remove the referee from the league favourites (S64, extra key, see the spec Backtrack).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get refereeFavouriteRemove;
+
+  /// Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack).
+  ///
+  /// In en, this message translates to:
+  /// **'No referees found'**
+  String get refereeNoResults;
 }
 
 class _AppLocalizationsDelegate

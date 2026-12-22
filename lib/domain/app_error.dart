@@ -103,6 +103,12 @@ enum ConflictKind {
   /// Another user is already the active referee of the match (S86, one referee per match).
   matchAlreadyHasReferee,
 
+  /// The user has not turned on the referee role, so cannot be assigned (S64, database `not_a_referee`).
+  notAReferee,
+
+  /// The match is live, so its referee cannot be removed (S64, database `match_is_live`).
+  matchIsLive,
+
   /// The match has already started (S86): an invite or a start was refused.
   matchAlreadyStarted,
 

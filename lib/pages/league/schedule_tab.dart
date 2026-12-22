@@ -5,11 +5,13 @@ import '../../app_dependencies.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
+import '../../controllers/match_referee_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 import 'add_result_dialog.dart';
+import 'assign_referee_sheet.dart';
 import 'correct_result_dialog.dart';
 import 'match_row.dart';
 import 'tab_scroll_view.dart';
@@ -34,7 +36,15 @@ class ScheduleTab extends StatelessWidget {
     this.canCorrectResults = false,
     this.onResultSaved,
     this.readOnly = false,
+    this.referees,
+    this.canAssignReferee = false,
   });
+
+  /// Referee assignments of the league (S64): the avatar of each row. Null on the public page.
+  final MatchRefereeController? referees;
+
+  /// Whether the caller may pick the referee of a scheduled match (owner and admin, S64).
+  final bool canAssignReferee;
 
   final ScheduleListController controller;
 
@@ -81,8 +91,11 @@ class ScheduleTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final referees = this.referees;
     return ListenableBuilder(
-      listenable: controller,
+      listenable: referees == null
+          ? controller
+          : Listenable.merge([controller, referees]),
       builder: (context, _) {
         final error = controller.error;
         if (controller.state == ViewState.error && error != null) {
@@ -104,6 +117,8 @@ class ScheduleTab extends StatelessWidget {
               ? !readOnly && canCorrectResults
               : !readOnly && canEnterResults,
           readOnly: readOnly,
+          referees: readOnly ? null : referees,
+          canAssignReferee: canAssignReferee && !readOnly,
         );
       },
     );
@@ -133,11 +148,15 @@ class _Content extends StatelessWidget {
     required this.onMatchTap,
     required this.canOpen,
     required this.readOnly,
+    required this.referees,
+    required this.canAssignReferee,
   });
 
   final ScheduleListController controller;
   final DateTimeRange fullRange;
   final ValueChanged<Match>? onMatchTap;
+  final MatchRefereeController? referees;
+  final bool canAssignReferee;
 
   /// Whether the caller may open the dialog of this row (a FINISHED row needs the correction right).
   final bool Function(Match match) canOpen;
@@ -208,6 +227,8 @@ class _Content extends StatelessWidget {
             onMatchTap: onMatchTap,
             canOpen: canOpen,
             readOnly: readOnly,
+            referees: referees,
+            canAssignReferee: canAssignReferee,
           ),
       ],
     );
@@ -256,12 +277,16 @@ class _MatchSliver extends StatelessWidget {
     required this.onMatchTap,
     required this.canOpen,
     required this.readOnly,
+    required this.referees,
+    required this.canAssignReferee,
   });
 
   final List<Match> matches;
   final ValueChanged<Match>? onMatchTap;
   final bool Function(Match match) canOpen;
   final bool readOnly;
+  final MatchRefereeController? referees;
+  final bool canAssignReferee;
 
   @override
   Widget build(BuildContext context) => SliverPadding(
@@ -280,6 +305,14 @@ class _MatchSliver extends StatelessWidget {
                 ? null
                 : () => onMatchTap!(match),
             readOnly: readOnly,
+            referee: referees?.refereeFor(match.id),
+            onReferee: canAssignReferee && match.status == MatchStatus.scheduled
+                ? () => showAssignRefereeSheet(
+                    context,
+                    referees: referees!,
+                    matchId: match.id,
+                  )
+                : null,
           ),
         );
       },

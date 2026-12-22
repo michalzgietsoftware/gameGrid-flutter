@@ -184,6 +184,21 @@ The Supabase Auth `error_code` values the referee app maps (sign-in, `getUser` a
 | `http.RequestAbortedException` (S52: a request past the 15 s `requestTimeout` in `TimedHttpClient`) | `Network` |
 | `AuthRetryableFetchException` (S52: auth transport failure, timeout or 5xx) | `Network` |
 
+### Referee assignment (S64, `assign_match_referee`, `unassign_match_referee`, S63 migration `20261222100000_referee_role_and_assignment_states.sql`)
+
+Mapped by `mapMatchRefereeRpcError` in `lib/services/error_mapper.dart`: the message is read first, then `mapError`.
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `P0001`, `not_a_referee` | assign of a user without the referee role | `Conflict(notAReferee)` (text `refereeNotAReferee`) |
+| `P0001`, `match_already_has_referee` | the match has an active (pending or confirmed) referee | `Conflict(matchAlreadyHasReferee)` (generic text) |
+| `P0001`, `match_is_live` | unassign of a live match | `Conflict(matchIsLive)` (generic text) |
+| `P0001`, `match_already_started` / `match_finished` | assign or unassign on a started or finished match | `Conflict(matchAlreadyStarted)` / `Conflict(matchFinished)` |
+| `P0001`, `no_active_referee` | unassign with no active row | `Conflict(businessRuleViolation)` (generic) |
+| `42501`, `not_league_admin` / `not_league_member` | owner-admin RPC by a viewer or stranger | `Forbidden` |
+
+`list_league_match_referees` (migration `20261222120000_list_league_match_referees.sql`) raises `not_authenticated` and `not_league_member` (42501), mapped by `mapError`.
+
 ## TODO
 
 - `23505` maps by constraint name for the roster indexes (S96: `team_people_jersey_unique`, `team_people_one_captain`); every other unique violation is `duplicateTeamName`. A new unique index that needs its own kind goes into `_namedConflict` in `error_mapper.dart`, matched by name, not by code alone.
