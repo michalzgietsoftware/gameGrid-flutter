@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/app_error.dart';
 import '../domain/result.dart';
-import '../domain/team_declaration.dart';
+import '../domain/consent_texts.dart';
 import '../domain/validators/team_validators.dart';
 import '../models/team_profile.dart';
 import '../services/remote_config_service.dart';

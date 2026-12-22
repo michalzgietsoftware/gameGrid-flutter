@@ -6,6 +6,7 @@ import '../../components/confirm_dialog.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/page_heading.dart';
+import '../../components/policy_link.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/team_editor_controller.dart';
@@ -148,6 +149,12 @@ class _TeamEditorPageState extends State<TeamEditorPage> {
                   onPressed: _addPerson,
                   child: Text(l10n.teamPersonAdd),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.teamDataNotice,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const PolicyLink(),
                 if (_controller.refreshError != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(

@@ -7,6 +7,7 @@ import 'package:game_grid/components/app_top_bar.dart';
 import 'package:game_grid/components/back_overlay_button.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/design/backdrop.dart';
+import 'package:game_grid/design/backdrop_painter.dart';
 import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
@@ -65,6 +66,15 @@ Future<void> _pumpAt(
   await tester.pumpAndSettle();
 }
 
+/// The backdrop's own painter. The footer's text button paints ink with CustomPaint too (S101),
+/// so the backdrop is counted by its painter, not by every CustomPaint under it.
+final _backdropPaints = find.descendant(
+  of: find.byType(AppBackdrop),
+  matching: find.byWidgetPredicate(
+    (w) => w is CustomPaint && w.painter is AppBackdropPainter,
+  ),
+);
+
 void main() {
   setUpAll(loadBundledRoboto);
 
@@ -93,13 +103,7 @@ void main() {
         await _pumpAt(tester, const Size(800, 800), brightness: brightness);
 
         expect(find.byType(AppBackdrop), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byType(AppBackdrop),
-            matching: find.byType(CustomPaint),
-          ),
-          findsOneWidget,
-        );
+        expect(_backdropPaints, findsOneWidget);
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
         expect(scaffold.backgroundColor, Colors.transparent);
       },
@@ -115,13 +119,7 @@ void main() {
         brightness: brightness,
       );
 
-      expect(
-        find.descendant(
-          of: find.byType(AppBackdrop),
-          matching: find.byType(CustomPaint),
-        ),
-        findsNothing,
-      );
+      expect(_backdropPaints, findsNothing);
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
       expect(scaffold.backgroundColor, isNull);
     });

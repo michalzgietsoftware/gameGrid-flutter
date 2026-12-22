@@ -134,4 +134,47 @@ void main() {
     expect(find.text(_en.errorNotFound), findsOneWidget);
     expect(find.text(_en.teamDetailsTitle), findsNothing);
   });
+
+  testWidgets('shows the data notice and the privacy policy link (S101)', (
+    tester,
+  ) async {
+    final teams = FakeTeamProfileService(
+      teams: const [
+        TeamProfile(
+          id: _teamId,
+          name: 'Aces',
+          city: null,
+          description: null,
+          isPublic: false,
+          myRole: TeamManagerRole.owner,
+        ),
+      ],
+    );
+
+    await pumpApp(
+      tester,
+      const TeamEditorPage(teamProfileId: _teamId),
+      deps: testAppDependencies(
+        teamProfiles: teams,
+        teamRoster: FakeTeamRosterService(),
+        remoteConfig: FakeRemoteConfigService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final notice = find.text(_en.teamDataNotice);
+    await tester.scrollUntilVisible(
+      notice,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(notice, findsOneWidget);
+    // One in the version footer, one under the editor's notice.
+    expect(find.text(_en.privacyPolicyLink), findsNWidgets(2));
+  });
 }

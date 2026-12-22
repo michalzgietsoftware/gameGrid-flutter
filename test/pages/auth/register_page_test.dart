@@ -180,6 +180,44 @@ void main() {
     );
   });
 
+  testWidgets('shows the policy notice and the privacy policy link (S101)', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(
+      find.text('By creating an account you accept the privacy policy.'),
+      findsOneWidget,
+    );
+    // One in the version footer, one under the form.
+    expect(find.widgetWithText(TextButton, 'Privacy policy'), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(Form),
+        matching: find.widgetWithText(TextButton, 'Privacy policy'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the policy notice and link are Polish in Polish', (
+    tester,
+  ) async {
+    await pump(tester, locale: const Locale('pl'));
+
+    expect(
+      find.text('Zakładając konto, akceptujesz politykę prywatności.'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Form),
+        matching: find.widgetWithText(TextButton, 'Polityka prywatności'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Enter in the confirmation field submits', (tester) async {
     await pump(tester);
 

@@ -62,6 +62,10 @@ void main() {
       '/policies/volleyref/',
       '/policies/volleyref/pl',
       '/policies/volleyref/pl/',
+      '/policies/gamegrid',
+      '/policies/gamegrid/',
+      '/policies/gamegrid/pl',
+      '/policies/gamegrid/pl/',
     ]) {
       testWidgets(
         '$location shows the policy redirect route, 404 off the web',
@@ -327,7 +331,7 @@ void main() {
 
     testWidgets('404 link goes back to the landing page', (tester) async {
       await pumpRouter(tester, '/no/such/page');
-      await tester.tap(find.byType(TextButton));
+      await tester.tap(find.widgetWithText(TextButton, 'Go to home page'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LandingPage), findsOneWidget);
