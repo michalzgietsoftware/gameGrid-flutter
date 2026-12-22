@@ -12,7 +12,7 @@ import 'snackbar_service.dart';
 /// Widest the email label gets in the button before it is cut with an ellipsis.
 const double _labelMaxWidth = 180;
 
-enum _UserMenuAction { myTeams, profile, logout }
+enum _UserMenuAction { myTeams, myRefereeing, profile, logout }
 
 /// Signed-in menu in the top bar (S17, SCR-TOPBAR): the email as the button label, a disabled
 /// email header, then Profile and Logout.
@@ -32,11 +32,33 @@ class UserMenu extends StatefulWidget {
 
 class _UserMenuState extends State<UserMenu> {
   bool _loggingOut = false;
+  bool _initialised = false;
+
+  /// True when the signed-in user holds the referee role (S106): the "My refereeing" entry shows. A failed
+  /// read hides the entry; the page itself reports errors.
+  bool _isReferee = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialised) return;
+    _initialised = true;
+    final service = Dependencies.of(context).matchReferees;
+    if (service == null) return;
+    service.hasRefereeCapability().then((result) {
+      if (!mounted) return;
+      if (result case Ok<bool>(:final value)) {
+        setState(() => _isReferee = value);
+      }
+    });
+  }
 
   void _onSelected(_UserMenuAction action) {
     switch (action) {
       case _UserMenuAction.myTeams:
         context.go(Routes.myTeams);
+      case _UserMenuAction.myRefereeing:
+        context.go(Routes.myRefereeing);
       case _UserMenuAction.profile:
         context.go(Routes.profile);
       case _UserMenuAction.logout:
@@ -88,6 +110,11 @@ class _UserMenuState extends State<UserMenu> {
           value: _UserMenuAction.myTeams,
           child: Text(l10n.myTeamsTitle),
         ),
+        if (_isReferee)
+          PopupMenuItem<_UserMenuAction>(
+            value: _UserMenuAction.myRefereeing,
+            child: Text(l10n.myRefereeingTitle),
+          ),
         PopupMenuItem<_UserMenuAction>(
           value: _UserMenuAction.profile,
           child: Text(l10n.profileTitle),

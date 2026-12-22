@@ -498,5 +498,12 @@
   "refereeFavouriteRemove": "Usuń z ulubionych",
   "@refereeFavouriteRemove": {"description": "Referee picker: star button tooltip and label to remove the referee from the league favourites (S64, extra key, see the spec Backtrack)."},
   "refereeNoResults": "Nie znaleziono sędziów",
-  "@refereeNoResults": {"description": "Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack)."}
+  "@refereeNoResults": {"description": "Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack)."},
+  "myRefereeingTitle": "Moje sędziowanie",
+  "myRefereeingPending": "Czekają na Twoją odpowiedź",
+  "myRefereeingConfirmed": "Potwierdzone mecze",
+  "myRefereeingConfirm": "Potwierdź",
+  "myRefereeingDecline": "Odmów",
+  "myRefereeingWithdrawConfirm": "Zrezygnować z tego meczu? Administrator ligi zostanie powiadomiony.",
+  "myRefereeingEmpty": "Brak przypisań."
 }

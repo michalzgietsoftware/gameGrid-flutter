@@ -1,6 +1,7 @@
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/match_referee.dart';
+import 'package:game_grid/models/my_referee_assignment.dart';
 import 'package:game_grid/services/match_referee_service.dart';
 
 import 'fake_supabase_helpers.dart';
@@ -32,6 +33,11 @@ class FakeMatchRefereeService implements MatchRefereeService {
   AppError? unassignError;
   AppError? capabilityError;
   AppError? setCapabilityError;
+  AppError? myAssignmentsError;
+  AppError? respondError;
+
+  /// The rows [myAssignments] returns (the signed-in referee's list).
+  List<MyRefereeAssignment> myRows = <MyRefereeAssignment>[];
 
   @override
   Future<Result<List<MatchReferee>>> listForLeague(String leagueId) async {
@@ -89,6 +95,37 @@ class FakeMatchRefereeService implements MatchRefereeService {
     recorder.record('setRefereeCapability', [on]);
     if (setCapabilityError != null) return Err(setCapabilityError!);
     capability = on;
+    return okVoid();
+  }
+
+  @override
+  Future<Result<List<MyRefereeAssignment>>> myAssignments() async {
+    recorder.record('myAssignments');
+    if (myAssignmentsError != null) return Err(myAssignmentsError!);
+    return Ok(List.of(myRows));
+  }
+
+  /// Accepting keeps the row as confirmed; declining removes it from the list (the database hides
+  /// declined rows from `my_referee_assignments`).
+  @override
+  Future<Result<void>> respond(String matchId, {required bool accept}) async {
+    recorder.record('respond', [matchId, accept]);
+    if (respondError != null) return Err(respondError!);
+    myRows = [
+      for (final r in myRows)
+        if (r.matchId != matchId)
+          r
+        else if (accept)
+          MyRefereeAssignment(
+            matchId: r.matchId,
+            leagueName: r.leagueName,
+            seasonName: r.seasonName,
+            homeTeamName: r.homeTeamName,
+            awayTeamName: r.awayTeamName,
+            scheduledAt: r.scheduledAt,
+            status: RefereeStatus.confirmed,
+          ),
+    ];
     return okVoid();
   }
 }

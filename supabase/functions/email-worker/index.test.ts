@@ -228,11 +228,19 @@ Deno.test("unknown template and unknown locale are permanent", async () => {
 
 // ---------- templates ----------
 
+const REFEREE_PAYLOAD: Record<string, string> = {
+  leagueName: "Spring Cup",
+  season: "2027",
+  teamA: "Blue",
+  teamB: "Red",
+  scheduledAt: "2027-01-10T17:00Z",
+};
+
 const SAMPLE: Record<string, Record<string, string>> = {
   league_invitation: { leagueName: "Spring Cup", role: "admin", token: TOKEN },
-  referee_assignment_requested: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red", matchId: MATCH_ID },
-  referee_assignment_cancelled: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red" },
-  referee_assignment_declined: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red" },
+  referee_assignment_requested: REFEREE_PAYLOAD,
+  referee_assignment_cancelled: REFEREE_PAYLOAD,
+  referee_assignment_declined: { ...REFEREE_PAYLOAD, outcome: "declined" },
   team_link_requested: { teamName: "Blue", leagueName: "Spring Cup", season: "2027" },
   result_awaiting_approval: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red", matchId: MATCH_ID },
 };
@@ -293,12 +301,47 @@ Deno.test("team link mail points to /teams in both locales", () => {
 });
 
 Deno.test("the site URL trailing slash is not doubled in links", () => {
-  const out = TEMPLATES.referee_assignment_requested.render(
-    { leagueName: "Cup", teamA: "A", teamB: "B", matchId: MATCH_ID },
-    "pl",
-    `${SITE}/`,
+  const out = TEMPLATES.referee_assignment_requested.render(REFEREE_PAYLOAD, "pl", `${SITE}/`);
+  ok(out.text.includes(`${SITE}/referee-assignments`), "single slash");
+  ok(!out.text.includes(`${SITE}//`), "no double slash");
+});
+
+Deno.test("referee mails link to My refereeing in both locales", () => {
+  for (const name of ["referee_assignment_requested", "referee_assignment_cancelled"]) {
+    for (const locale of ["en", "pl"] as const) {
+      const out = TEMPLATES[name].render(REFEREE_PAYLOAD, locale, SITE);
+      ok(out.text.includes(`${SITE}/referee-assignments`), `${name} ${locale} link`);
+    }
+  }
+});
+
+Deno.test("referee mails show the start in Warsaw time (17:00 UTC is 18:00 in January)", () => {
+  for (const name of ["referee_assignment_requested", "referee_assignment_cancelled", "referee_assignment_declined"]) {
+    for (const locale of ["en", "pl"] as const) {
+      const out = TEMPLATES[name].render(SAMPLE[name], locale, SITE);
+      ok(out.text.includes("18:00"), `${name} ${locale} local time`);
+      ok(!out.text.includes("17:00"), `${name} ${locale} no UTC time`);
+    }
+  }
+});
+
+Deno.test("the declined mail words an expired assignment differently in both locales", () => {
+  const def = TEMPLATES.referee_assignment_declined;
+  for (const locale of ["en", "pl"] as const) {
+    const declined = def.render({ ...REFEREE_PAYLOAD, outcome: "declined" }, locale, SITE);
+    const expired = def.render({ ...REFEREE_PAYLOAD, outcome: "expired" }, locale, SITE);
+    ok(declined.subject !== expired.subject, `${locale} subjects differ`);
+    ok(declined.text !== expired.text, `${locale} bodies differ`);
+  }
+  eq(payloadProblems(def, { ...REFEREE_PAYLOAD, outcome: "revoked" }), ["invalid:outcome"], "outcome kind");
+});
+
+Deno.test("a malformed scheduledAt is refused", () => {
+  eq(
+    payloadProblems(TEMPLATES.referee_assignment_requested, { ...REFEREE_PAYLOAD, scheduledAt: "tomorrow" }),
+    ["invalid:scheduledAt"],
+    "timestamp kind",
   );
-  ok(out.text.includes(`${SITE}/matches/${MATCH_ID}`), "single slash");
 });
 
 // ---------- transports and protocol ----------

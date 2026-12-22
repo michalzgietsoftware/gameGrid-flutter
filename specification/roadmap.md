@@ -373,7 +373,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S63 | Referee role, assignment confirmation states and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Done | deps: S56; rescoped 2026-12-09 (table shipped early in S86): referee role, pending/confirmed/declined/expired/revoked |
 | S105 | Favourite referees per league and referee search | `2026-12-06_1410a-favourite-referees-and-picker.md` | Done | deps: S63; NEW 2026-12-09 (requirement A) |
 | S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Done | deps: S63, S105, S58, S33; updated 2026-12-09: favourites first, greyed avatar until confirmed, profile referee switch |
-| S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Draft | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |
+| S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Done | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |
 | S65 | Referee result proposal and approval in GameGrid | `2026-12-06_1420-referee-result-submission.md` | Draft | deps: S63, S34, S35, S69, S104; rescoped 2026-12-09 (requirement D): submission is a proposal, owner/admin approves |
 | S107 | Result approval UI for referee proposals | `2026-12-06_1420a-referee-result-approval-ui.md` | Draft | deps: S65, S36; NEW 2026-12-09 (requirement D) |
 | S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Draft | deps: S63, S65; NEW (split from S66); 2026-12-09: pending assignments with status |

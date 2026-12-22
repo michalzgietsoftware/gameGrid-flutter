@@ -1500,4 +1500,26 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get refereeNoResults => 'Nie znaleziono sędziów';
+
+  @override
+  String get myRefereeingTitle => 'Moje sędziowanie';
+
+  @override
+  String get myRefereeingPending => 'Czekają na Twoją odpowiedź';
+
+  @override
+  String get myRefereeingConfirmed => 'Potwierdzone mecze';
+
+  @override
+  String get myRefereeingConfirm => 'Potwierdź';
+
+  @override
+  String get myRefereeingDecline => 'Odmów';
+
+  @override
+  String get myRefereeingWithdrawConfirm =>
+      'Zrezygnować z tego meczu? Administrator ligi zostanie powiadomiony.';
+
+  @override
+  String get myRefereeingEmpty => 'Brak przypisań.';
 }

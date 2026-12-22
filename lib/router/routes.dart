@@ -20,6 +20,9 @@ abstract class Routes {
   /// My teams (S97, signed in): the team profiles the user manages.
   static const String myTeams = '/teams';
 
+  /// My refereeing (S106, signed in): the matches the user is assigned to as a referee.
+  static const String myRefereeing = '/referee-assignments';
+
   /// Route pattern with the `:teamId` path parameter of the team editor (S97).
   static const String teamManage = '/teams/:teamId/manage';
 
