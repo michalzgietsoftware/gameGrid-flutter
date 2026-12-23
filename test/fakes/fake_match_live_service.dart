@@ -38,6 +38,15 @@ class FakeMatchLiveService implements MatchLiveService {
     return liveResult;
   }
 
+  /// Answer of every `isAwaitingConfirmation` call. Default: nothing awaits.
+  Result<bool> awaitingResult = const Ok<bool>(false);
+
+  @override
+  Future<Result<bool>> isAwaitingConfirmation(String matchId) async {
+    recorder.record('isAwaitingConfirmation', [matchId]);
+    return awaitingResult;
+  }
+
   @override
   Future<Result<RefereeInvite>> createRefereeInvite(String matchId) async {
     recorder.record('createRefereeInvite', [matchId]);

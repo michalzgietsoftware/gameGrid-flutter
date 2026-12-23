@@ -139,6 +139,21 @@ AppError mapRefereeRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of the result approval RPCs (S107, S65 functions). Refusals are raised with a plain message:
+/// `result_not_pending` is a conflict, `invalid_reject_reason` a business refusal; anything else (42501
+/// `not_league_admin`, `not_authenticated`) goes to [mapError].
+AppError mapResultProposalRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'result_not_pending':
+        return const Conflict(ConflictKind.resultNotPending);
+      case 'invalid_reject_reason':
+        return const Conflict(ConflictKind.businessRuleViolation);
+    }
+  }
+  return mapError(e, st);
+}
+
 /// Maps an error of the referee assignment RPCs (S64, the S63 functions). They raise with a plain message,
 /// so the message is read first; anything else goes to [mapError] (42501 becomes Forbidden).
 AppError mapMatchRefereeRpcError(Object e, StackTrace st) {

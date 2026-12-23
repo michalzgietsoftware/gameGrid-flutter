@@ -31,6 +31,7 @@ class MatchRow extends StatelessWidget {
     this.readOnly = false,
     this.referee,
     this.onReferee,
+    this.awaitingApproval = false,
   });
 
   final Match match;
@@ -46,6 +47,9 @@ class MatchRow extends StatelessWidget {
 
   /// Opens the referee picker (S64, owner and admin); null hides the entry.
   final VoidCallback? onReferee;
+
+  /// A referee result of this match waits for the owner's decision (S107): the Awaiting approval badge.
+  final bool awaitingApproval;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +78,7 @@ class MatchRow extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               MatchStatusPill(match.status),
+              if (awaitingApproval) const _AwaitingBadge(),
               if (referee != null) RefereeAvatar(referee: referee!),
               if (onReferee != null)
                 IconButton(
@@ -181,6 +186,52 @@ class _TeamSide extends StatelessWidget {
       children: alignEnd
           ? [name, const SizedBox(width: AppSpacing.xs), avatar]
           : [avatar, const SizedBox(width: AppSpacing.xs), name],
+    );
+  }
+}
+
+/// The Awaiting approval badge of a match with a pending referee result (S107): an hourglass and the
+/// label, so it reads without colour.
+class _AwaitingBadge extends StatelessWidget {
+  const _AwaitingBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: l10n.resultAwaitingApproval,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.tertiaryContainer,
+          borderRadius: BorderRadius.circular(AppComponentTokens.chipRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.hourglass_top,
+                size: 16,
+                color: scheme.onTertiaryContainer,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                l10n.resultAwaitingApproval,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.onTertiaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

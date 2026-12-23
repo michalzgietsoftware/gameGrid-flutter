@@ -55,6 +55,9 @@ No Dart code deletes a match, moves its teams or inserts a match with a result: 
 |---|---|
 | `finished_match_protected` (P0001): delete of a FINISHED match by authenticated or anon | `Conflict(businessRuleViolation)` |
 | `finished_match_teams_locked` (P0001): home or away team of a FINISHED match changed | `Conflict(businessRuleViolation)` |
+| `result_not_pending` (P0001, S107 `approve_match_result` and `reject_match_result`: the proposal was already decided) | `Conflict(resultNotPending)` (`mapResultProposalRpcError`) |
+| `invalid_reject_reason` (P0001, S107 `reject_match_result`: reason over 500 characters) | `Conflict(businessRuleViolation)` |
+| `not_league_admin` (42501, S107 approval read and decisions, non owner or admin) | `Forbidden` (generic 42501 mapping) |
 | `match_insert_not_scheduled` (P0001): insert of a match that is not SCHEDULED or carries a score or set list | `Conflict(businessRuleViolation)` |
 | `match_league_immutable` (42501): `league_id` of a match changed | `Forbidden` |
 

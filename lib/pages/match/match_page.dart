@@ -20,6 +20,7 @@ import '../not_found_page.dart';
 import 'match_centre.dart';
 import 'match_owner_section.dart';
 import 'match_team_block.dart';
+import 'result_approval_dialog.dart';
 
 /// Public match page (S43, `/matches/:matchId`): reachable without a session.
 ///
@@ -184,6 +185,21 @@ String leagueLocation(String leagueId, {required bool isOwner}) =>
     isOwner ? Routes.leaguePath(leagueId) : Routes.publicLeaguePath(leagueId);
 
 /// League link, the teams on both sides, the centre column and, for the league owner, the owner section.
+/// Opens the pending result for the owner (S107). A saved result or an approval refreshes the match page.
+Future<void> _reviewResult(
+  BuildContext context,
+  MatchDetail detail,
+  MatchLiveController live,
+) async {
+  final saved = await reviewPendingResult(
+    context,
+    matches: Dependencies.of(context).matches,
+    leagueId: detail.league.id,
+    match: detail.match,
+  );
+  if (saved && context.mounted) await live.detail.refresh();
+}
+
 class _MatchBody extends StatelessWidget {
   const _MatchBody({
     required this.detail,
@@ -237,7 +253,14 @@ class _MatchBody extends StatelessWidget {
               ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 96, maxWidth: 144),
-                child: MatchCentre(match: match, live: live),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: liveController.awaitingConfirmation,
+                  builder: (context, awaiting, _) => MatchCentre(
+                    match: match,
+                    live: live,
+                    awaitingConfirmation: awaiting,
+                  ),
+                ),
               ),
               Expanded(
                 child: TestId(
@@ -248,13 +271,19 @@ class _MatchBody extends StatelessWidget {
             ],
           ),
           if (isOwner)
-            MatchOwnerSection(
-              match: match,
-              controller: liveController,
-              siteUrl: liveController.siteUrl,
-              leagueIsPublic: league.isPublic,
-              leagueIsArchived: league.isArchived,
-              referees: referees,
+            ValueListenableBuilder<bool>(
+              valueListenable: liveController.awaitingConfirmation,
+              builder: (context, awaiting, _) => MatchOwnerSection(
+                match: match,
+                controller: liveController,
+                siteUrl: liveController.siteUrl,
+                leagueIsPublic: league.isPublic,
+                leagueIsArchived: league.isArchived,
+                referees: referees,
+                onReviewResult: awaiting
+                    ? () => _reviewResult(context, detail, liveController)
+                    : null,
+              ),
             ),
         ],
       ),

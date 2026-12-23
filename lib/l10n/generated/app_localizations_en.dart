@@ -1521,4 +1521,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myRefereeingEmpty => 'No assignments.';
+
+  @override
+  String get resultAwaitingApproval => 'Awaiting approval';
+
+  @override
+  String resultProposalBy(String name, String time) {
+    return 'Result from referee $name, $time';
+  }
+
+  @override
+  String resultProposalByUnnamed(String time) {
+    return 'Result from a referee, $time';
+  }
+
+  @override
+  String get resultApprove => 'Approve result';
+
+  @override
+  String get resultReject => 'Reject';
+
+  @override
+  String get resultRejectReason => 'Reason (optional)';
+
+  @override
+  String get resultRejectedEnterManually =>
+      'Result rejected. Enter the correct result.';
+
+  @override
+  String get publicAwaitingConfirmation => 'Awaiting confirmation';
+
+  @override
+  String get resultReviewButton => 'Review result';
+
+  @override
+  String get resultApprovalTitle => 'Check the result';
+
+  @override
+  String get conflictResultNotPending =>
+      'This result is no longer waiting for approval.';
 }

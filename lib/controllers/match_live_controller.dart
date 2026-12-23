@@ -55,6 +55,10 @@ class MatchLiveController extends ChangeNotifier {
   /// The live row of the match, null when it is not live (or not loaded yet). The page listens to it.
   final ValueNotifier<MatchLive?> live = ValueNotifier<MatchLive?>(null);
 
+  /// True while a referee result of the match awaits the owner's decision (S107): the public page shows
+  /// the "awaiting confirmation" label. Read with the live row, only while the match is live.
+  final ValueNotifier<bool> awaitingConfirmation = ValueNotifier<bool>(false);
+
   Timer? _timer;
   bool _pollInFlight = false;
   bool _disposed = false;
@@ -197,16 +201,23 @@ class MatchLiveController extends ChangeNotifier {
       if (status == MatchDisplayStatus.finished) {
         stopLivePolling();
         live.value = null;
+        awaitingConfirmation.value = false;
         return;
       }
       if (status != MatchDisplayStatus.live) {
         live.value = null;
+        awaitingConfirmation.value = false;
         return;
       }
       final result = await _service.getLive(detail.matchId);
       if (_disposed) return;
       // A failed read keeps the last live row on screen; the next tick tries again.
       if (result case Ok<MatchLive?>(:final value)) live.value = value;
+      final awaiting = await _service.isAwaitingConfirmation(detail.matchId);
+      if (_disposed) return;
+      if (awaiting case Ok<bool>(:final value)) {
+        awaitingConfirmation.value = value;
+      }
     } finally {
       _pollInFlight = false;
     }
@@ -221,6 +232,7 @@ class MatchLiveController extends ChangeNotifier {
     _disposed = true;
     stopLivePolling();
     live.dispose();
+    awaitingConfirmation.dispose();
     super.dispose();
   }
 }
