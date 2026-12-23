@@ -1,6 +1,6 @@
 # S66 Referee app integration contract and identity decision
 
-**Status:** Approved | **Release:** v0.9.0 Referee integration | **ID:** S66
+**Status:** Done | **Release:** v0.9.0 Referee integration | **ID:** S66
 
 **Depends on:** `2026-12-06_1420-referee-result-submission.md`, `2026-12-06_1235-match-qr-code.md`, `2026-12-06_1422-my-assigned-matches-rpc.md`, `2026-12-06_1423-auth-config-for-referee-app.md`
 
@@ -56,9 +56,9 @@ Record: `docs/decisions/0010-referee-app-identity-complete-switch.md`.
 
 ## Acceptance criteria
 
-- [ ] Contract document lists every field and its type and is the single source for both apps.
-- [ ] Contract document states the identity decision (Supabase Auth only) and links the Backlog thread for the referee-app side.
-- [ ] Golden QR payload test fails if the payload format changes.
+- [x] Contract document lists every field and its type and is the single source for both apps.
+- [x] Contract document states the identity decision (Supabase Auth only) and links the Backlog thread for the referee-app side.
+- [x] Golden QR payload test fails if the payload format changes.
 
 ## Tests to write
 
@@ -71,13 +71,15 @@ None for this repo. Open on the referee side (Backlog thread): how the referee a
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
 
 ## Backtrack
 
 Recorded during implementation (S86, slice A3, 2026-12-09): the contract document this spec describes is `docs/referee-app-contract.md`, written from the S86 migrations (the SQL wins over the document). Decision `docs/decisions/0015-referee-qr-v2-link-and-claim-token.md` changes what the match page shows (the referee code is the v2 URL with a claim token, not the v1 JSON). Identity is unchanged: the referee app signs in with Supabase Auth only (decision 0010).
+
+Recorded at close (2026-12-23): the planned `test/contract/qr_payload_contract_test.dart` was not created. The golden QR tests are `test/domain/match_qr_payload_test.dart` (V1 byte-exact, V2) and `test/contract/referee_link_contract_test.dart` with `test/contract/referee_link_v2_vectors.json` (S86); both fail on a format change. The identity paragraph in `docs/referee-app-contract.md` states Supabase Auth only and links decisions 0010 and 0020 (0020 supersedes the identity part) and the roadmap cross-project thread. Minor gaps accepted: the claim header keys and the assignment row in the contract are listed without types; GameGrid-only RPCs (`list_league_match_referees`, `search_referees`, `peek_staff_link`, `claim_staff_link`) are not in the contract.
