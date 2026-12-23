@@ -6,12 +6,16 @@ import '../../components/confirm_dialog.dart';
 import '../../components/copy_link_button.dart';
 import '../../components/match_qr_code.dart';
 import '../../components/qr_actions.dart';
+import '../../components/referee_avatar.dart';
+import '../../controllers/match_referee_controller.dart';
 import '../../controllers/match_live_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/match_display_status.dart';
 import '../../domain/match_public_url.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
+import '../../models/match_referee.dart';
+import '../league/assign_referee_sheet.dart';
 
 /// The owner's block under the teams (S44, S86, S88). Built only for the league owner.
 ///
@@ -28,6 +32,7 @@ class MatchOwnerSection extends StatelessWidget {
     required this.siteUrl,
     required this.leagueIsPublic,
     required this.leagueIsArchived,
+    this.referees,
   });
 
   final Match match;
@@ -42,12 +47,21 @@ class MatchOwnerSection extends StatelessWidget {
   /// An archived league shows no share control and no hint (S115).
   final bool leagueIsArchived;
 
+  /// The league's referee assignments (S64). Null hides the referee avatar and the picker entry.
+  final MatchRefereeController? referees;
+
   @override
   Widget build(BuildContext context) {
+    final referees = this.referees;
     return ListenableBuilder(
-      listenable: controller,
+      listenable: referees == null
+          ? controller
+          : Listenable.merge([controller, referees]),
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
+        final referee = referees?.refereeFor(match.id);
+        final showPicker =
+            referees != null && match.status == MatchStatus.scheduled;
         final spectatorUrl = siteUrl.isEmpty
             ? null
             : matchPublicUrl(siteUrl, match.id);
@@ -60,7 +74,9 @@ class MatchOwnerSection extends StatelessWidget {
             refereeData == null &&
             !showButton &&
             !showHint &&
-            !live) {
+            !live &&
+            referee == null &&
+            !showPicker) {
           return const SizedBox.shrink();
         }
         return Padding(
@@ -73,6 +89,17 @@ class MatchOwnerSection extends StatelessWidget {
                 spacing: AppSpacing.lg,
                 runSpacing: AppSpacing.lg,
                 children: [
+                  if (referee != null || showPicker)
+                    _RefereeEntry(
+                      referee: referee,
+                      onPick: showPicker
+                          ? () => showAssignRefereeSheet(
+                              context,
+                              referees: referees,
+                              matchId: match.id,
+                            )
+                          : null,
+                    ),
                   if (spectatorUrl != null)
                     _SpectatorCode(
                       url: spectatorUrl,
@@ -277,6 +304,37 @@ class _ErrorText extends StatelessWidget {
         style: Theme.of(context).textTheme.bodyMedium
             ?.copyWith(color: Theme.of(context).colorScheme.error),
       ),
+    );
+  }
+}
+
+/// The assigned referee of the match as an avatar, and the button that opens the picker (S64).
+class _RefereeEntry extends StatelessWidget {
+  const _RefereeEntry({required this.referee, required this.onPick});
+
+  final MatchReferee? referee;
+
+  /// Null when the match cannot take a new referee (not scheduled), so only the avatar shows.
+  final VoidCallback? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (referee != null)
+          RefereeAvatar(referee: referee!, size: MatchQrCode.size / 2),
+        if (onPick != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: onPick,
+            icon: const Icon(Icons.sports_outlined),
+            label: Text(l10n.refereeAssign),
+          ),
+        ],
+      ],
     );
   }
 }

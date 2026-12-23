@@ -30,6 +30,7 @@ qr_dialog.dart - showQrDialog(context, {url, caption, title, fileBaseName, displ
 match_qr_code.dart - MatchQrCode({data, semanticsLabel, caption}) (S44, S88): QrImageView 200 px, quiet zone 2 modules (padding computed from the module count), error correction M, black modules on white in every theme; optional caption under the code (labelLarge, 200 px wide, wraps); the match page builds it for the owner only
 test_id.dart - TestId(id, child) (S48): `Semantics(identifier:)` wrapper; on the web the id is the `flt-semantics-identifier` attribute the e2e tests (e2e/) locate by; no layout, no text; the ids are the legacy data-testid names (table in e2e/README.md)
 team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)
+referee_avatar.dart - RefereeAvatar(referee: MatchReferee, size) (S64): pending = greyscale and dimmed (label refereePending), confirmed = normal picture (refereeConfirmed), declined and expired = a text chip, revoked = nothing; image falls back to a person icon
 ```
 
 ## Who calls whom

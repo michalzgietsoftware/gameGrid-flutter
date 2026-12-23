@@ -1460,4 +1460,44 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profileDeleteAccount => 'Usuń konto';
+
+  @override
+  String get refereeAssign => 'Przypisz sędziego';
+
+  @override
+  String get refereeUnassign => 'Usuń sędziego';
+
+  @override
+  String get refereeFavourites => 'Ulubieni sędziowie';
+
+  @override
+  String get refereeSearchHint => 'Wpisz co najmniej 3 litery lub e-mail';
+
+  @override
+  String get refereePending => 'Czeka na potwierdzenie';
+
+  @override
+  String get refereeConfirmed => 'Potwierdzony';
+
+  @override
+  String get refereeDeclined => 'Odmówił';
+
+  @override
+  String get refereeExpired => 'Brak odpowiedzi';
+
+  @override
+  String get refereeNotAReferee => 'Ta osoba nie włączyła roli sędziego.';
+
+  @override
+  String get profileIAmReferee =>
+      'Jestem sędzią (administratorzy lig mogą mnie znaleźć i przypisać do meczu)';
+
+  @override
+  String get refereeFavouriteAdd => 'Dodaj do ulubionych';
+
+  @override
+  String get refereeFavouriteRemove => 'Usuń z ulubionych';
+
+  @override
+  String get refereeNoResults => 'Nie znaleziono sędziów';
 }

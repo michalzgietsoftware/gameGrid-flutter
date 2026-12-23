@@ -11,6 +11,8 @@ import 'services/invitation_service.dart';
 import 'services/league_member_service.dart';
 import 'services/league_service.dart';
 import 'services/match_live_service.dart';
+import 'services/favourite_referee_service.dart';
+import 'services/match_referee_service.dart';
 import 'services/match_service.dart';
 import 'services/preferences_service.dart';
 import 'services/remote_config_service.dart';
@@ -45,6 +47,8 @@ class AppDependencies {
     this.teamProfiles,
     this.teamRoster,
     this.teamLinks,
+    this.matchReferees,
+    this.favouriteReferees,
     this.siteUrl = '',
   });
 
@@ -58,6 +62,15 @@ class AppDependencies {
 
   /// Roster and staff of a team profile (see `TeamRosterService`, S96). The team editor (S97) reads it.
   final TeamRosterService? teamRoster;
+
+  /// Referee assignments of matches and the referee role (see `MatchRefereeService`, S64). Optional so the
+  /// existing test constructions keep compiling; `bootstrapApp` passes the Supabase one. The schedule and the
+  /// match page read it.
+  final MatchRefereeService? matchReferees;
+
+  /// Favourite referees of a league and the referee search (see `FavouriteRefereeService`, S105). Optional;
+  /// `bootstrapApp` passes the Supabase one. The referee picker (S64) reads it.
+  final FavouriteRefereeService? favouriteReferees;
 
   /// Links between league entries and team profiles (see `TeamLinkService`, S98). Optional so the existing
   /// test constructions keep compiling; `bootstrapApp` passes the Supabase one. The league Teams tab reads it.

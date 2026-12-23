@@ -139,6 +139,26 @@ AppError mapRefereeRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of the referee assignment RPCs (S64, the S63 functions). They raise with a plain message,
+/// so the message is read first; anything else goes to [mapError] (42501 becomes Forbidden).
+AppError mapMatchRefereeRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'not_a_referee':
+        return const Conflict(ConflictKind.notAReferee);
+      case 'match_already_has_referee':
+        return const Conflict(ConflictKind.matchAlreadyHasReferee);
+      case 'match_is_live':
+        return const Conflict(ConflictKind.matchIsLive);
+      case 'match_already_started':
+        return const Conflict(ConflictKind.matchAlreadyStarted);
+      case 'match_finished':
+        return const Conflict(ConflictKind.matchFinished);
+    }
+  }
+  return mapError(e, st);
+}
+
 /// Maps an error of a league member RPC (S122). The RPCs share the codes 42501 and P0001, so the
 /// message decides first; anything else goes to [mapError] (42501 becomes Forbidden).
 /// `member_not_found` (P0002) is a row that is not there: NotFound.

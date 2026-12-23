@@ -3,12 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app_dependencies.dart';
+import '../../components/referee_avatar.dart';
 import '../../components/team_avatar.dart';
 import '../../components/test_id.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
+import '../../models/match_referee.dart';
 import '../../router/routes.dart';
 
 /// One match on the Schedule tab (S33): local date and time, home team, score or "vs" (with the set
@@ -27,6 +29,8 @@ class MatchRow extends StatelessWidget {
     required this.match,
     this.onTap,
     this.readOnly = false,
+    this.referee,
+    this.onReferee,
   });
 
   final Match match;
@@ -36,6 +40,12 @@ class MatchRow extends StatelessWidget {
 
   /// Read-only variant for the public league page (S45): no result dialog, the match link is shown.
   final bool readOnly;
+
+  /// The assigned referee, shown as an avatar (S64); null when the match has none or the list is not loaded.
+  final MatchReferee? referee;
+
+  /// Opens the referee picker (S64, owner and admin); null hides the entry.
+  final VoidCallback? onReferee;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +74,13 @@ class MatchRow extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               MatchStatusPill(match.status),
+              if (referee != null) RefereeAvatar(referee: referee!),
+              if (onReferee != null)
+                IconButton(
+                  tooltip: l10n.refereeAssign,
+                  icon: const Icon(Icons.sports_outlined),
+                  onPressed: onReferee,
+                ),
               if (onTap != null)
                 ExcludeSemantics(
                   child: Icon(

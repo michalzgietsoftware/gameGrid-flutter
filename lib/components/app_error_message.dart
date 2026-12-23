@@ -40,6 +40,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.matchAlreadyStarted => l10n.conflictMatchAlreadyStarted,
     ConflictKind.matchNotStarted => l10n.conflictMatchNotStarted,
     ConflictKind.matchFinished => l10n.conflictMatchFinished,
+    ConflictKind.notAReferee => l10n.refereeNotAReferee,
     ConflictKind.userNotFound => l10n.memberUserNotFound,
     ConflictKind.alreadyMember => l10n.memberAlreadyMember,
     ConflictKind.rateLimited => l10n.memberRateLimited,
@@ -60,6 +61,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.claimInvalid ||
     ConflictKind.claimRateLimited ||
     ConflictKind.matchAlreadyHasReferee ||
+    ConflictKind.matchIsLive ||
     ConflictKind.statsWindowClosed ||
     ConflictKind.ownerRowLocked ||
     ConflictKind.teamLimitReached ||

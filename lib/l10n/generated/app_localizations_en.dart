@@ -1458,4 +1458,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get refereeAssign => 'Assign referee';
+
+  @override
+  String get refereeUnassign => 'Remove referee';
+
+  @override
+  String get refereeFavourites => 'Favourite referees';
+
+  @override
+  String get refereeSearchHint => 'Type at least 3 letters or an email';
+
+  @override
+  String get refereePending => 'Waiting for confirmation';
+
+  @override
+  String get refereeConfirmed => 'Confirmed';
+
+  @override
+  String get refereeDeclined => 'Declined';
+
+  @override
+  String get refereeExpired => 'No answer';
+
+  @override
+  String get refereeNotAReferee =>
+      'This person has not turned on the referee role.';
+
+  @override
+  String get profileIAmReferee =>
+      'I am a referee (league admins can find me and assign me to matches)';
+
+  @override
+  String get refereeFavouriteAdd => 'Add to favourites';
+
+  @override
+  String get refereeFavouriteRemove => 'Remove from favourites';
+
+  @override
+  String get refereeNoResults => 'No referees found';
 }
