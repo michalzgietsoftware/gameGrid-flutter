@@ -3,7 +3,7 @@
 -- Roles are switched with set local role; the caller is the request.jwt.claims sub (auth.uid()).
 -- Tokens and expiry times travel between statements in custom settings (test.*), read with current_setting.
 begin;
-select plan(131);
+select plan(132);
 
 -- users: O owns L1 (public), X owns L2 (private), S stranger, R and D referees
 insert into auth.users (id, email) values
@@ -36,6 +36,15 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('c0000000-0000-0000-0000-00000000000e', '11111111-1111-1111-1111-111111111111', 'a1000000-0000-0000-0000-000000000002', 'a1000000-0000-0000-0000-000000000004', now() + interval '1 day'),
   ('c0000000-0000-0000-0000-00000000000f', '11111111-1111-1111-1111-111111111111', 'a1000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000004', now() + interval '2 hours'),
   ('c0000000-0000-0000-0000-000000000010', '11111111-1111-1111-1111-111111111111', 'a1000000-0000-0000-0000-000000000002', 'a1000000-0000-0000-0000-000000000003', now() - interval '6 hours');
+
+-- S63: a claim needs the referee role. R, D, S (token-path checks), and the two later referees hold it here;
+-- the no-role refusal and the pending states are tested in referee_assignment_states.test.sql.
+insert into public.user_capabilities (user_id, capability) values
+  ('cccccccc-0000-0000-0000-000000000003', 'referee'),
+  ('dddddddd-0000-0000-0000-000000000004', 'referee'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'referee'),
+  ('ffffffff-0000-0000-0000-000000000006', 'referee'),
+  ('ffffffff-0000-0000-0000-000000000007', 'referee');
 
 -- shared test inputs: a valid live payload and the expected generic error
 select set_config('test.base', '{"current_set":2,"home_points":10,"away_points":8,"home_sets":1,"away_sets":0,"completed_sets":[{"home":25,"away":20}],"serving":"home"}', true);
@@ -113,6 +122,8 @@ select is(public.claim_match_referee('c0000000-0000-0000-0000-00000000000a', cur
   'Public Cup', 'a repeated claim by the same user is idempotent and returns the header');
 select is(public.claim_match_referee('c0000000-0000-0000-0000-00000000000a', current_setting('test.inv_ma')::jsonb ->> 'token') -> 'home' ->> 'name',
   'Alpha', 'the header names the home team');
+select is((select status::text from public.match_referees where match_id = 'c0000000-0000-0000-0000-00000000000a' and referee_user_id = 'cccccccc-0000-0000-0000-000000000003'),
+  'confirmed', 'a claim creates a confirmed assignment (S63)');
 select is((public.start_match('c0000000-0000-0000-0000-00000000000a', true) ->> 'rev')::int, 0, 'the referee starts the match and gets the live row at rev 0');
 select is((select started_by from public.matches where id = 'c0000000-0000-0000-0000-00000000000a'), 'cccccccc-0000-0000-0000-000000000003'::uuid, 'started_by is the referee');
 select throws_ok($$ select public.start_match('c0000000-0000-0000-0000-00000000000a', true) $$, 'P0001', 'match_already_started', 'a double start is refused');

@@ -65,6 +65,7 @@ REF=$(login demo-empty@example.com)
 INVITE=$(rpc create_referee_invite "$OWNER" "{\"p_match_id\":\"$MATCH\"}")
 TOKEN=$(echo "$INVITE" | jq -r .token)        # returned once; the owner's QR carries the same value
 
+rpc set_referee_capability "$REF" '{"p_on":true}'   # S63: the referee role is declared in the profile first (returns nothing)
 rpc claim_match_referee "$REF" "{\"p_match_id\":\"$MATCH\",\"p_token\":\"$TOKEN\"}"   # header, or {"error": ...}
 rpc start_match "$REF" "{\"p_match_id\":\"$MATCH\",\"p_home_is_team_a\":true}"
 rpc push_match_live "$REF" "{\"p_match_id\":\"$MATCH\",\"p_rev\":1,\"p_live\":{\"current_set\":1,\"home_points\":5,\"away_points\":3,\"home_sets\":0,\"away_sets\":0,\"completed_sets\":[],\"serving\":\"home\"}}"
@@ -74,6 +75,7 @@ Check each result against the contract (section 3): the claim returns the header
 
 - a wrong token, or a random match uuid: `{"error":"invalid_or_expired_claim"}` (returned, not raised);
 - a sixth failed claim within 10 minutes: `claim_rate_limited`;
+- a claim by a user without the referee role (run it before `set_referee_capability`): `{"error":"referee_role_required"}`, no attempt recorded, the same token still works afterwards;
 - a second referee on the same match: `match_already_has_referee`;
 - `push_match_live` with `p_rev` not greater than the stored one: the stored row comes back and nothing changes.
 

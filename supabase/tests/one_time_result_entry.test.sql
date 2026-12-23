@@ -70,8 +70,8 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('e3333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 'a1111111-1111-1111-1111-111111111111', 'a3333333-3333-3333-3333-333333333333', now() + interval '4 days'),
   ('e4444444-4444-4444-4444-444444444444', '11111111-1111-1111-1111-111111111111', 'a2222222-2222-2222-2222-222222222222', 'a4444444-4444-4444-4444-444444444444', now() + interval '5 days');
 
-insert into public.match_referees (match_id, referee_user_id, source)
-  values ('e2222222-2222-2222-2222-222222222222', 'eeeeeeee-0000-0000-0000-000000000005', 'owner');
+insert into public.match_referees (match_id, referee_user_id, source, status)
+  values ('e2222222-2222-2222-2222-222222222222', 'eeeeeeee-0000-0000-0000-000000000005', 'owner', 'confirmed');
 
 -- kind is checked by the S70 table (corrected added by S69)
 select throws_ok($$ insert into public.match_result_log (match_id, league_id, kind, new_status) values

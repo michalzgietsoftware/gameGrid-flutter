@@ -92,8 +92,9 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
 update public.matches set home_score = 3, away_score = 1 where id = 'e1111111-1111-1111-1111-111111111111';
 
 -- referee R is assigned to MS (league SL, which R cannot read as a league member)
-insert into public.match_referees (match_id, referee_user_id, source)
-  values ('e2222222-2222-2222-2222-222222222222', 'eeeeeeee-0000-0000-0000-000000000005', 'owner');
+-- status set explicitly: the column default is pending since S63 (this assignment is confirmed)
+insert into public.match_referees (match_id, referee_user_id, source, status)
+  values ('e2222222-2222-2222-2222-222222222222', 'eeeeeeee-0000-0000-0000-000000000005', 'owner', 'confirmed');
 
 -- the actors, in the column order of the expected arrays below
 create temp table actors (ord int, label text, uid text, dbrole text);
@@ -160,8 +161,9 @@ insert into ops (area, op, mode, sql, exp) values
 -- match_referees
 ('match_referees', 'select assignment of MS', 'read', $q$select match_id from public.match_referees where match_id = 'e2222222-2222-2222-2222-222222222222'$q$,
   array['error:42501', 'rows:0', 'rows:0', 'rows:1', 'rows:1', 'rows:1']),
+-- S63: no delete privilege for any client (unassign sets revoked; history is kept)
 ('match_referees', 'delete assignment of MS (owner or admin of the league)', 'dml', $q$delete from public.match_referees where match_id = 'e2222222-2222-2222-2222-222222222222'$q$,
-  array['error:42501', 'rows:0', 'rows:0', 'rows:1', 'rows:1', 'rows:0']),
+  array['error:42501', 'error:42501', 'error:42501', 'error:42501', 'error:42501', 'error:42501']),
 ('match_referees', 'insert assignment', 'dml', $q$insert into public.match_referees (match_id, referee_user_id, source) select match_id, referee_user_id, source from public.match_referees where false$q$,
   array['error:42501', 'error:42501', 'error:42501', 'error:42501', 'error:42501', 'error:42501']),
 ('match_referees', 'update assignment', 'dml', $q$update public.match_referees set source = source$q$,
@@ -190,7 +192,7 @@ insert into ops (area, op, mode, sql, exp) values
 ('league_standings', 'select standings of PUB', 'read', $q$select team_id from public.league_standings where league_id = '33333333-3333-3333-3333-333333333333'$q$,
   array['rows:2', 'rows:2', 'rows:2', 'rows:2', 'rows:2', 'rows:2']);
 
-select plan((select count(*)::int from ops) * 6 + 54);
+select plan((select count(*)::int from ops) * 6 + 53);
 
 -- matrix: every role x table x operation cell
 select is(pg_temp.attempt(o.mode, a.dbrole, a.uid, o.sql), o.exp[a.ord], o.area || ' / ' || o.op || ' / ' || a.label)
@@ -208,7 +210,6 @@ insert into expected_policies values
   ('matches', 'matches_insert', 'INSERT'), ('matches', 'matches_update', 'UPDATE'), ('matches', 'matches_delete', 'DELETE'),
   ('match_result_log', 'match_result_log_select', 'SELECT'),
   ('match_referees', 'match_referees_select_self', 'SELECT'), ('match_referees', 'match_referees_select_owner', 'SELECT'),
-  ('match_referees', 'match_referees_delete_owner', 'DELETE'),
   ('league_members', 'league_members_select_own', 'SELECT'), ('league_members', 'league_members_select_admin', 'SELECT');
 
 select ok(exists (select 1 from pg_policies p
@@ -219,7 +220,7 @@ from expected_policies e;
 select is((select count(*)::int from pg_policies where schemaname = 'public' and tablename = c.tbl), c.n,
   'policy count on ' || c.tbl || ' (no policy dropped or added silently)')
 from (values ('leagues', 4), ('teams', 4), ('matches', 5), ('match_result_log', 1),
-             ('match_referees', 3), ('league_members', 2)) as c(tbl, n);
+             ('match_referees', 2), ('league_members', 2)) as c(tbl, n);
 
 select ok(r.relrowsecurity, 'RLS enabled on ' || r.relname)
 from pg_class r join pg_namespace n on n.oid = r.relnamespace
