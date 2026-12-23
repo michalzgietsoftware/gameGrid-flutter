@@ -7,6 +7,7 @@ If this page and the SQL disagree, the SQL wins; open an issue in GameGrid.
 Both apps use ONE Supabase project and its Auth users. The referee app calls the RPCs below directly with the
 publishable (anon) key and the signed-in user's JWT. There is no Edge Function, no service-role key and no
 GameGrid server code in between. The referee app must never contain a service-role key.
+Auth settings (redirect scheme, token lifetime, refresh rotation, rate limits): `docs/auth-redirect-urls.md`, section "Referee app (VolleyRef)" (S76).
 
 ## 1. Referee QR (payload version 2)
 
