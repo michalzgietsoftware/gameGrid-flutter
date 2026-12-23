@@ -18,6 +18,19 @@ Decision 0016 kept two environments, `local` and `prod`. S134 (account deletion 
 - **Demo data on test.** A manual workflow loads `supabase/demo_data.sql` into the test project (owner, 2026-12-23). The demo password comes from a secret of the `test` Environment, never the local `devpassword123`. The demo data never goes to production.
 - Release tags (`vX.Y.Z` on `master`, `-dev` tags) are unchanged.
 
+## Interim: one shared database (owner, 2026-12-23)
+
+Until the owner creates the test Supabase project, the test environment has its own Netlify site but uses the **production** Supabase project. The workflows do not change; only the values do:
+
+- `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY` and the test site's `SUPABASE_URL` / `SUPABASE_ANON_KEY` hold the production project's URL and anon key.
+- Environment `test` holds **no** Supabase secrets (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `TEST_DB_URL`, `TEST_DEMO_PASSWORD`), so the `test` job of `supabase-deploy.yml` and `test-demo-data.yml` skip with a notice. Demo accounts with a known password never reach production.
+- Database changes (migrations, Edge Functions) are deployed to production by hand (`supabase-deploy.yml`, `target = production`, owner approval) when a change is promoted to `test`, not only at `master`.
+- Every migration in that window must work with the app version on `master` (expand only: add tables, columns, functions; no drop, rename or changed meaning until the app that needs it is on `master`).
+- The test site and the PR previews write production data. Tests use dedicated test accounts, never real users' accounts (account deletion, S134, cannot be undone).
+- The production Auth allow-list also gets the test site entries (`docs/auth-redirect-urls.md`, interim note).
+
+The interim mode ends when the owner sets the test project's values (S135 owner steps); nothing in the repository changes then.
+
 ## Reasoning
 
 - A hosted copy of production is the only place where Auth e-mails, Edge Functions, Netlify edge functions and the referee app link can be checked together before a release.

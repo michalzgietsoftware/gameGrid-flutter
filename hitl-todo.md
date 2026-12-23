@@ -88,6 +88,13 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 
 ## Test environment (S135, decision 0021): owner items
 
+**Interim, one shared database (owner, 2026-12-23):** the test Supabase project is postponed. Do steps 1, 3 and 5 now with the PRODUCTION project's URL and anon key in `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY` and the test site's `SUPABASE_URL` / `SUPABASE_ANON_KEY`; skip step 2; in step 4 create Environment `test` WITHOUT any Supabase or demo secrets; in step 6 skip the test database deploy and `test-demo-data.yml`.
+
+- [ ] S135 interim (owner): add `<TEST_SITE_URL>/auth/callback` and `https://pr-*--<test-site>.netlify.app/**` to the PRODUCTION Supabase Auth redirect URLs (`docs/auth-redirect-urls.md`, interim note); remove them when the test project exists.
+- [ ] S135 interim (owner): when promoting a change with migrations or Edge Functions to `test`, run `supabase-deploy.yml` with `target = production` (approve in Environment `production`); migrations must be expand-only until the app that needs them is on `master`.
+- [ ] S135 interim (owner): test on the test site and PR previews only with dedicated test accounts (production data). S134 account deletion: a throwaway account only.
+- [ ] S135 (owner, later): create the test Supabase project and do steps 2, 4 and 6 in full; then replace the `TEST_SUPABASE_*` values and the test site's variables with the test project's, and remove the test entries from the production Auth allow-list.
+
 - [ ] S135 step 1 (owner): create the test Netlify site (no Git link, no builds; deploys from Actions only) and set its environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the test project (anon key only; S68 edge function).
 - [ ] S135 step 2 (owner): create the test Supabase project (EU region). Auth: Site URL and redirect URLs of the `test` row in `docs/auth-redirect-urls.md`.
 - [ ] S135 step 3 (owner): repository secrets `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY`, `TEST_NETLIFY_SITE_ID`; repository variable `TEST_SITE_URL`.
