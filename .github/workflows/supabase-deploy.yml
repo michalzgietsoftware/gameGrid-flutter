@@ -76,7 +76,7 @@ jobs:
       group: supabase-deploy-test
       cancel-in-progress: false
     # No reviewers on this Environment; deployment branches master and test (a workflow_run job runs with ref master, decision 0021).
-    environment: test
+    environment: integration
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}

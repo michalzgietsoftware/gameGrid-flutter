@@ -30,8 +30,6 @@ Three environments exist: `local`, `test` and `prod`. `prod` is decision 0016 (2
 
 The mobile scheme is the same in every environment because the app has one bundle per platform. The test row is set in the test project (owner step, `hitl-todo.md` S135); the preview pattern is a wildcard entry, so every PR preview of the test site is allowed. Replace `<test-site>` with the real site name.
 
-**Interim (decision 0021, one shared database):** until the test project exists, the test site uses the production project, so the test row's redirect URLs (`<TEST_SITE_URL>/auth/callback` and the `pr-*` preview pattern) are added to the **production** allow-list as well. The production Site URL stays `https://gamegrid-volley.netlify.app`. Remove the test entries from production when the test project takes over.
-
 Local: `supabase/config.toml` (`[auth] additional_redirect_urls`) already lists the local callback, the older
 `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback` and `volleyref://auth-callback` (S86). Keep `site_url = "http://127.0.0.1:3000"`.
 
