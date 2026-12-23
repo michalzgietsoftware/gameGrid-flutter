@@ -71,6 +71,14 @@ rpc start_match "$REF" "{\"p_match_id\":\"$MATCH\",\"p_home_is_team_a\":true}"
 rpc push_match_live "$REF" "{\"p_match_id\":\"$MATCH\",\"p_rev\":1,\"p_live\":{\"current_set\":1,\"home_points\":5,\"away_points\":3,\"home_sets\":0,\"away_sets\":0,\"completed_sets\":[],\"serving\":\"home\"}}"
 ```
 
+The referee's result is a proposal (S65): `submit_match_result` returns `{"status":"pending_approval"}`, the match stays unfinished and the standings do not change until the league owner or an admin decides. Approve (or reject, with an optional reason) through the owner's session:
+
+```bash
+rpc submit_match_result "$REF" "{\"p_match_id\":\"$MATCH\",\"p_home_score\":3,\"p_away_score\":0,\"p_set_scores\":{\"sets\":[{\"home\":25,\"away\":20},{\"home\":25,\"away\":22},{\"home\":25,\"away\":18}]}}"
+rpc approve_match_result "$OWNER" "{\"p_match_id\":\"$MATCH\"}"                     # match FINISHED, standings and log updated
+# or: rpc reject_match_result "$OWNER" "{\"p_match_id\":\"$MATCH\",\"p_reason\":\"wrong set order\"}"
+```
+
 Check each result against the contract (section 3): the claim returns the header, `start_match` returns the live row with `rev` 0, and the match page in the browser shows the live state after its next poll (about 10 seconds). Negative cases to try, with the error texts from contract section 3.1 and section 7:
 
 - a wrong token, or a random match uuid: `{"error":"invalid_or_expired_claim"}` (returned, not raised);
@@ -78,6 +86,7 @@ Check each result against the contract (section 3): the claim returns the header
 - a claim by a user without the referee role (run it before `set_referee_capability`): `{"error":"referee_role_required"}`, no attempt recorded, the same token still works afterwards;
 - a second referee on the same match: `match_already_has_referee`;
 - `push_match_live` with `p_rev` not greater than the stored one: the stored row comes back and nothing changes.
+- a second `submit_match_result` while the proposal is pending: `result_pending`; after a rejection `result_rejected` (the referee may not resubmit); after approval `match_finished`.
 
 ### B. Scan on a device or emulator (after VolleyRef phase B)
 

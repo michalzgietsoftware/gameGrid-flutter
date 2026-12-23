@@ -6,7 +6,7 @@
 -- Matrix cells run as the real database role with request.jwt.claims (pg_temp.attempt); writes are rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(89);
+select plan(90);
 
 -- one attempt as a database role; writes never persist. Returns rows:N, ok:<value> or error:<SQLSTATE>.
 create function pg_temp.attempt(p_mode text, p_role text, p_uid text, p_sql text)
@@ -195,8 +195,9 @@ select lives_ok($$ select public.start_match('e2222222-2222-2222-2222-2222222222
 select lives_ok($$ select public.submit_match_result('e2222222-2222-2222-2222-222222222222', 3::smallint, 0::smallint,
   '{"sets":[{"home":25,"away":10},{"home":25,"away":12},{"home":25,"away":14}]}'::jsonb) $$, 'the referee submits the M2 result');
 select throws_ok($$ select public.submit_match_result('e2222222-2222-2222-2222-222222222222', 3::smallint, 0::smallint,
-  '{"sets":[{"home":25,"away":10},{"home":25,"away":12},{"home":25,"away":14}]}'::jsonb) $$, 'P0001', 'match_finished', 'the referee cannot submit a second result');
+  '{"sets":[{"home":25,"away":10},{"home":25,"away":12},{"home":25,"away":14}]}'::jsonb) $$, 'P0001', 'result_pending', 'the referee cannot submit a second result while it is pending (S65)');
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select lives_ok($$ select public.approve_match_result('e2222222-2222-2222-2222-222222222222') $$, 'the owner approves the M2 result');
 select throws_ok($$ update public.matches set home_score = 0 where id = 'e2222222-2222-2222-2222-222222222222' $$,
   'P0001', 'result_already_submitted', 'the owner cannot change the referee result of M2 directly');
 reset role;
