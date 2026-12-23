@@ -1,6 +1,6 @@
 # S110 VolleyRef match access check and statistics from statisticians
 
-**Status:** Draft | **Release:** v0.9.0 Referee integration | **ID:** S110
+**Status:** Done | **Release:** v0.9.0 Referee integration | **ID:** S110
 
 **Depends on:** `2026-12-09_1410-statistician-role-schema.md`, `2026-12-06_1420-referee-result-submission.md`
 
@@ -94,14 +94,14 @@ None.
 
 ## Acceptance criteria
 
-- [ ] `my_match_access` returns the right pair for: confirmed referee, pending referee (`false`, status `pending`), statistician of home, of away, of an unrelated team, owner, stranger.
-- [ ] `submit_match_statistics` is refused for referees who are not statisticians, for statisticians of the other team, before the start and after the window; a stale `rev` changes nothing.
-- [ ] Payload over 256 KB or not an object is refused.
-- [ ] Removing the statistician role (S108) blocks the next submission at once.
-- [ ] Anon cannot execute any of the RPCs.
-- [ ] Statistics read matrix (pgTAP): statistician of the team, team owner, team manager (role `manager`), team-wide grantee and match grantee can read; a match grantee cannot read another match; a manager or statistician of the other team, the league owner/admin, the referee and a stranger (not a member of the team) cannot; a manager removed from `team_managers` loses access at once; revoking a grant or deleting the grantee's account removes access at once.
-- [ ] Only a statistician of the team or its owner can grant or revoke (a plain manager reads but cannot grant); a grantee can remove their own grant; unknown or unconfirmed emails return `user_not_found`; a match not involving the team is refused.
-- [ ] `my_match_access.can_view_stats_team_ids` matches `can_view_team_statistics` for every case above.
+- [x] `my_match_access` returns the right pair for: confirmed referee, pending referee (`false`, status `pending`), statistician of home, of away, of an unrelated team, owner, stranger.
+- [x] `submit_match_statistics` is refused for referees who are not statisticians, for statisticians of the other team, before the start and after the window; a stale `rev` changes nothing.
+- [x] Payload over 256 KB or not an object is refused.
+- [x] Removing the statistician role (S108) blocks the next submission at once.
+- [x] Anon cannot execute any of the RPCs.
+- [x] Statistics read matrix (pgTAP): statistician of the team, team owner, team manager (role `manager`), team-wide grantee and match grantee can read; a match grantee cannot read another match; a manager or statistician of the other team, the league owner/admin, the referee and a stranger (not a member of the team) cannot; a manager removed from `team_managers` loses access at once; revoking a grant or deleting the grantee's account removes access at once.
+- [x] Only a statistician of the team or its owner can grant or revoke (a plain manager reads but cannot grant); a grantee can remove their own grant; unknown or unconfirmed emails return `user_not_found`; a match not involving the team is refused.
+- [x] `my_match_access.can_view_stats_team_ids` matches `can_view_team_statistics` for every case above.
 
 ## Tests to write
 
@@ -113,9 +113,25 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `supabase db reset`, `supabase db lint`, `supabase test db` green
-- [ ] No new user-facing strings
-- [ ] `supabase/CLAUDE.md` updated
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `supabase db reset`, `supabase db lint`, `supabase test db` green
+- [x] No new user-facing strings
+- [x] `supabase/CLAUDE.md` updated
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Implementation in `supabase/migrations/20261222190000_match_statistics.sql` (iteration 1) deviates from the design notes as follows.
+
+1. `set_match_stats_status` refused a non-participant with `not_match_referee` (S63/S65 text), not `not_match_statistician` as the table says. The new refusal is `not_match_participant` (42501). Assertions updated in `supabase/tests/referee_link_rpcs.test.sql` (stranger and referee of match E) and `supabase/tests/referee_assignment_states.test.sql` (pending referee).
+2. `set_match_stats_status` keeps `set search_path = public`: the S86 catalogue test in `referee_link_rpcs.test.sql` pins it for the seven referee RPCs. The body uses fully qualified names. The new functions use `search_path = ''`.
+3. The window logic moved into the internal helper `match_stats_window_open(matches)`, shared by `set_match_stats_status` and `submit_match_statistics`. A FINISHED match with neither a pending or approved proposal nor a FINISHED log now closes the window. The S65 code let a NULL window start pass the refusal (`if not (... null)` does not raise), so this is a tightening.
+4. `match_statistics.submitted_by` and `team_statistics_grants.granted_by` are nullable with `on delete set null`, not `not null`. A `not null` foreign key without an action would block deleting the account of the statistician or the owner who made the row or grant. Same reasoning as `match_result_proposals.submitted_by` (S65).
+5. `team_statistics_grants` uniqueness is a unique index on `(team_profile_id, user_id, coalesce(match_id, '00000000-...'))`. A table constraint with an expression is not valid SQL.
+6. The grant refusals `user_not_found` and `already_has_access` are returned as `{"error": ...}` (jsonb), not raised, following the S108 claim and S122 probe pattern. The spec only says "returns".
+7. Grantee lookup also excludes banned accounts (`banned_until`), as the S122 e-mail rule does. The spec only required confirmed accounts.
+8. Payload size is checked in the RPC with `pg_column_size(p_payload)`, the same measure as the table check, so the refusal and the constraint agree.
+9. Additional internal helper `is_team_statistician(team_profile_id, user)` (team-scoped statistician test, S108 rules). The spec names only `can_view_team_statistics`. No API execute.
+10. `get_match_statistics` and `submit_match_statistics` return jsonb (`{format_version, rev, payload, updated_at}`), and `null` when no row exists for `get_match_statistics`.
+- Verifier minors (accepted, follow-up candidates): `grant_statistics_access` has no rate limit, so a team statistician or owner can probe which confirmed e-mail addresses have accounts (a hit returns a grant, a miss `user_not_found`; `match_not_for_team` is checked after the e-mail lookup). Deferred: a follow-up can reuse the S122 limiter and check the match first. `list_statistics_access` lists a user twice when they hold both a grant and a manager or statistician role (the rows differ by `grant_id` / `via_role`).

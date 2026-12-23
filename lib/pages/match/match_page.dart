@@ -10,6 +10,7 @@ import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/match_detail_controller.dart';
 import '../../controllers/match_live_controller.dart';
+import '../../controllers/match_referee_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match_detail.dart';
@@ -19,6 +20,7 @@ import '../not_found_page.dart';
 import 'match_centre.dart';
 import 'match_owner_section.dart';
 import 'match_team_block.dart';
+import 'result_approval_dialog.dart';
 
 /// Public match page (S43, `/matches/:matchId`): reachable without a session.
 ///
@@ -40,6 +42,9 @@ class _MatchPageState extends State<MatchPage> with WidgetsBindingObserver {
   bool _initialised = false;
   late MatchDetailController _detail;
   late MatchLiveController _live;
+
+  /// Referee assignments of the match's league (S64), created for the owner once the match is loaded.
+  MatchRefereeController? _referees;
 
   @override
   void initState() {
@@ -102,6 +107,19 @@ class _MatchPageState extends State<MatchPage> with WidgetsBindingObserver {
   void _disposeControllers() {
     _live.dispose();
     _detail.dispose();
+    _referees?.dispose();
+    _referees = null;
+  }
+
+  /// The owner's referee controller (S64, one per page): the picker is owner and admin only, and the
+  /// public visitor gets no referee data. Null without the referee services.
+  MatchRefereeController? _refereesFor(String leagueId) {
+    final deps = Dependencies.of(context);
+    final service = deps.matchReferees;
+    final favourites = deps.favouriteReferees;
+    if (service == null || favourites == null) return null;
+    return _referees ??= MatchRefereeController(leagueId, service, favourites)
+      ..load();
   }
 
   @override
@@ -133,6 +151,7 @@ class _MatchPageState extends State<MatchPage> with WidgetsBindingObserver {
           detail.match.awayTeam.name,
         );
         final isOwner = _detail.isOwner;
+        final referees = isOwner ? _refereesFor(detail.league.id) : null;
         return AppScaffold(
           title: title,
           // The league is the parent of a match; the route table cannot name it, so the page does.
@@ -147,6 +166,7 @@ class _MatchPageState extends State<MatchPage> with WidgetsBindingObserver {
                   live: _live.live.value,
                   isOwner: isOwner,
                   liveController: _live,
+                  referees: referees,
                 ),
               ),
             ],
@@ -165,12 +185,28 @@ String leagueLocation(String leagueId, {required bool isOwner}) =>
     isOwner ? Routes.leaguePath(leagueId) : Routes.publicLeaguePath(leagueId);
 
 /// League link, the teams on both sides, the centre column and, for the league owner, the owner section.
+/// Opens the pending result for the owner (S107). A saved result or an approval refreshes the match page.
+Future<void> _reviewResult(
+  BuildContext context,
+  MatchDetail detail,
+  MatchLiveController live,
+) async {
+  final saved = await reviewPendingResult(
+    context,
+    matches: Dependencies.of(context).matches,
+    leagueId: detail.league.id,
+    match: detail.match,
+  );
+  if (saved && context.mounted) await live.detail.refresh();
+}
+
 class _MatchBody extends StatelessWidget {
   const _MatchBody({
     required this.detail,
     required this.live,
     required this.isOwner,
     required this.liveController,
+    this.referees,
   });
 
   final MatchDetail detail;
@@ -179,6 +215,9 @@ class _MatchBody extends StatelessWidget {
   /// Only the owner gets the QR codes and the abort button: the widgets are not built for anyone else.
   final bool isOwner;
   final MatchLiveController liveController;
+
+  /// The referee assignments for the owner's picker (S64); null for everyone else.
+  final MatchRefereeController? referees;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +253,14 @@ class _MatchBody extends StatelessWidget {
               ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 96, maxWidth: 144),
-                child: MatchCentre(match: match, live: live),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: liveController.awaitingConfirmation,
+                  builder: (context, awaiting, _) => MatchCentre(
+                    match: match,
+                    live: live,
+                    awaitingConfirmation: awaiting,
+                  ),
+                ),
               ),
               Expanded(
                 child: TestId(
@@ -225,12 +271,19 @@ class _MatchBody extends StatelessWidget {
             ],
           ),
           if (isOwner)
-            MatchOwnerSection(
-              match: match,
-              controller: liveController,
-              siteUrl: liveController.siteUrl,
-              leagueIsPublic: league.isPublic,
-              leagueIsArchived: league.isArchived,
+            ValueListenableBuilder<bool>(
+              valueListenable: liveController.awaitingConfirmation,
+              builder: (context, awaiting, _) => MatchOwnerSection(
+                match: match,
+                controller: liveController,
+                siteUrl: liveController.siteUrl,
+                leagueIsPublic: league.isPublic,
+                leagueIsArchived: league.isArchived,
+                referees: referees,
+                onReviewResult: awaiting
+                    ? () => _reviewResult(context, detail, liveController)
+                    : null,
+              ),
             ),
         ],
       ),

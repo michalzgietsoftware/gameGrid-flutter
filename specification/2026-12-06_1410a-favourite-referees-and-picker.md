@@ -1,6 +1,6 @@
 # S105 Favourite referees per league and referee search
 
-**Status:** Draft | **Release:** v0.9.0 Referee integration | **ID:** S105
+**Status:** Done | **Release:** v0.9.0 Referee integration | **ID:** S105
 
 **Depends on:** `2026-12-06_1410-match-referee-assignment-schema.md`
 
@@ -57,15 +57,27 @@ None (S64 owns the keys).
 
 ## Acceptance criteria
 
-- [ ] Viewers and strangers cannot read or change favourites; owner and admin can.
-- [ ] A user without the referee role cannot be added; a favourite who drops the role is not returned.
-- [ ] Search: favourites first; name prefix needs 3+ characters; exact email match works; no email in the result.
-- [ ] Execute denied to anon.
+- [x] Viewers and strangers cannot read or change favourites; owner and admin can.
+- [x] A user without the referee role cannot be added; a favourite who drops the role is not returned.
+- [x] Search: favourites first; name prefix needs 3+ characters; exact email match works; no email in the result.
+- [x] Execute denied to anon.
 
 ## Tests to write
 
 - `supabase/tests/league_favourite_referees.test.sql`
 - `test/services/supabase/supabase_favourite_referee_service_test.dart`
+
+## Backtrack
+
+Implementation decisions taken where the spec is silent or narrower (S105 iteration 1):
+
+- Insert policy also requires `added_by = auth.uid()`, so a client cannot record another user as the adder.
+- `guard_favourite_referee` is security definer (search_path public). `user_capabilities` is readable by its own user only, so the check cannot run as the caller.
+- `search_referees` escapes the LIKE wildcards (`%`, `_`, `\`) in the typed prefix, so they match themselves.
+- `search_referees` returns the league's favourites for every non-empty query too, as the spec's "favourites plus ..." reads. The picker (S64) may want the favourites filtered by the query; open for the owner.
+- Index `league_favourite_referees_referee_idx (referee_user_id)` for the cascade from `auth.users`.
+- Service `add` treats a duplicate (23505) as success; a user without the role surfaces as `Conflict(businessRuleViolation)` (the generic P0001 mapping, no new ConflictKind).
+- `RefereeCandidate` has `toJson` and the field `userId` (named by the model convention). `FakeFavouriteRefereeService` refuses an `add` for a user who is not in its candidates.
 
 ## Open questions
 
@@ -73,9 +85,9 @@ None.
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `supabase test db` and `flutter test` green
-- [ ] No new user-facing strings
-- [ ] Relevant `CLAUDE.md` maps updated
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `supabase test db` and `flutter test` green
+- [x] No new user-facing strings
+- [x] Relevant `CLAUDE.md` maps updated
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only

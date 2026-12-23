@@ -371,27 +371,29 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S63 | Referee role, assignment confirmation states and RLS | `2026-12-06_1410-match-referee-assignment-schema.md` | Done | deps: S56; rescoped 2026-12-09 (table shipped early in S86): referee role, pending/confirmed/declined/expired/revoked |
-| S105 | Favourite referees per league and referee search | `2026-12-06_1410a-favourite-referees-and-picker.md` | Draft | deps: S63; NEW 2026-12-09 (requirement A) |
-| S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Draft | deps: S63, S105, S58, S33; updated 2026-12-09: favourites first, greyed avatar until confirmed, profile referee switch |
-| S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Draft | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |
-| S65 | Referee result proposal and approval in GameGrid | `2026-12-06_1420-referee-result-submission.md` | Draft | deps: S63, S34, S35, S69, S104; rescoped 2026-12-09 (requirement D): submission is a proposal, owner/admin approves |
-| S107 | Result approval UI for referee proposals | `2026-12-06_1420a-referee-result-approval-ui.md` | Draft | deps: S65, S36; NEW 2026-12-09 (requirement D) |
-| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Draft | deps: S63, S65; NEW (split from S66); 2026-12-09: pending assignments with status |
-| S76 | Supabase Auth configuration for the referee app clients | `2026-12-06_1423-auth-config-for-referee-app.md` | Draft | deps: S65; NEW (from S66 decision) |
-| S66 | Referee app integration contract and identity decision | `2026-12-06_1425-referee-app-integration-contract.md` | Approved | deps: S65, S44, S75, S76; Decision record: complete switch to Supabase Auth (2026-12-06) |
-| S108 | Statistician role from a team staff declaration: schema and RPCs | `2026-12-09_1410-statistician-role-schema.md` | Draft | deps: S93, S94, S63; NEW 2026-12-09 (requirement C); S93 and S94 are in v0.8.1 |
-| S109 | Statistician link UI: declare, invite and accept | `2026-12-09_1415-statistician-link-ui.md` | Draft | deps: S108, S97; NEW 2026-12-09 (requirement C); S97 is in v0.8.1 |
-| S110 | VolleyRef match access check and statistics from statisticians | `2026-12-09_1420-match-statistics-and-volleyref-access.md` | Draft | deps: S108, S65; NEW 2026-12-09 (requirement C); statistics access list `team_statistics_grants` (owner decision 2026-12-09) |
-| S111 | VolleyRef contract update for assignments, approval and statistics | `2026-12-09_1425-referee-app-contract-v3.md` | Draft | deps: S66, S63, S75, S110; NEW 2026-12-09: the only spec that edits `docs/referee-app-contract.md` for v0.9.0 |
-| S112 | Statistics access list UI | `2026-12-09_1430-statistics-access-grants-ui.md` | Draft | deps: S110, S109; NEW 2026-12-09 (owner decision: statistics readable only by users authorised by the statistician or team owner) |
+| S105 | Favourite referees per league and referee search | `2026-12-06_1410a-favourite-referees-and-picker.md` | Done | deps: S63; NEW 2026-12-09 (requirement A) |
+| S64 | Assign referee to match (UI) | `2026-12-06_1415-referee-assignment-ui.md` | Done | deps: S63, S105, S58, S33; updated 2026-12-09: favourites first, greyed avatar until confirmed, profile referee switch |
+| S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Done | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |
+| S65 | Referee result proposal and approval in GameGrid | `2026-12-06_1420-referee-result-submission.md` | Done | deps: S63, S34, S35, S69, S104; rescoped 2026-12-09 (requirement D): submission is a proposal, owner/admin approves |
+| S107 | Result approval UI for referee proposals | `2026-12-06_1420a-referee-result-approval-ui.md` | Done | deps: S65, S36; NEW 2026-12-09 (requirement D) |
+| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Done | deps: S63, S65; NEW (split from S66); 2026-12-09: pending assignments with status |
+| S76 | Supabase Auth configuration for the referee app clients | `2026-12-06_1423-auth-config-for-referee-app.md` | Done | deps: S65; NEW (from S66 decision) |
+| S66 | Referee app integration contract and identity decision | `2026-12-06_1425-referee-app-integration-contract.md` | Done | deps: S65, S44, S75, S76; Decision record: complete switch to Supabase Auth (2026-12-06) |
+| S108 | Statistician role from a team staff declaration: schema and RPCs | `2026-12-09_1410-statistician-role-schema.md` | Done | deps: S93, S94, S63; NEW 2026-12-09 (requirement C); S93 and S94 are in v0.8.1 |
+| S109 | Statistician link UI: declare, invite and accept | `2026-12-09_1415-statistician-link-ui.md` | Done | deps: S108, S97; NEW 2026-12-09 (requirement C); S97 is in v0.8.1 |
+| S110 | VolleyRef match access check and statistics from statisticians | `2026-12-09_1420-match-statistics-and-volleyref-access.md` | Done | deps: S108, S65; NEW 2026-12-09 (requirement C); statistics access list `team_statistics_grants` (owner decision 2026-12-09) |
+| S111 | VolleyRef contract update for assignments, approval and statistics | `2026-12-09_1425-referee-app-contract-v3.md` | Done | deps: S66, S63, S75, S110; NEW 2026-12-09: the only spec that edits `docs/referee-app-contract.md` for v0.9.0 |
+| S112 | Statistics access list UI | `2026-12-09_1430-statistics-access-grants-ui.md` | Done | deps: S110, S109; NEW 2026-12-09 (owner decision: statistics readable only by users authorised by the statistician or team owner) |
 
 **Exit criteria:**
 
 - [ ] Owner/admin assigns a referee (favourites first); the referee confirms or declines (email + in-app); pending shows a greyed avatar; only a confirmed referee can start, push or submit.
-- [ ] A VolleyRef result from the confirmed referee waits for approval in GameGrid; standings change only after approval; anyone else's submission is refused and stores nothing.
-- [ ] Referee role only from the profile declaration; a QR claim without it is refused with `referee_role_required` and never creates the role.
+- [x] A VolleyRef result from the confirmed referee waits for approval in GameGrid; standings change only after approval; anyone else's submission is refused and stores nothing.
+- [x] Referee role only from the profile declaration; a QR claim without it is refused with `referee_role_required` and never creates the role.
 - [ ] Statistician role exists only while a linked statistician staff entry exists; statistics are accepted only from statisticians of the two teams and readable only by the team's statisticians, its owner and users on the access list; `my_match_access` gates the VolleyRef tabs. No statistics display in GameGrid.
-- [ ] Contract document and golden QR test in place; identity decision recorded (complete switch to Supabase Auth, S66); `my_assigned_matches` (S75) and auth configuration (S76) done. The referee-app side is a Backlog thread.
+- [x] Contract document and golden QR test in place; identity decision recorded (complete switch to Supabase Auth, S66); `my_assigned_matches` (S75) and auth configuration (S76) done. The referee-app side is a Backlog thread.
+
+Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db` 2220 passed): boxes 2, 3 and 5 are proven by pgTAP and Dart tests (standings follow from the match becoming finished only on approval; S76 is documentation, its hosted values are owner steps in `hitl-todo.md`). Boxes 1 and 4 stay open until a manual check: real e-mail delivery of the assignment notices and the in-app notice in the running app (the outbox rows and the greyed avatar widget are tested); `my_match_access` gating of the VolleyRef tabs needs the referee app (the RPC is tested).
 
 ---
 

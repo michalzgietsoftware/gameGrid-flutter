@@ -20,12 +20,27 @@ abstract class Routes {
   /// My teams (S97, signed in): the team profiles the user manages.
   static const String myTeams = '/teams';
 
+  /// My refereeing (S106, signed in): the matches the user is assigned to as a referee.
+  static const String myRefereeing = '/referee-assignments';
+
+  /// The statistician link landing page (S109, `/staff/claim#t=<token>`). The token is read from the
+  /// fragment only, never from the query, so it never reaches a log or a redirect value.
+  static const String staffClaim = '/staff/claim';
+
   /// Route pattern with the `:teamId` path parameter of the team editor (S97).
   static const String teamManage = '/teams/:teamId/manage';
 
   /// The team editor location for [teamId] (fills [teamManage]).
   static String teamManagePath(String teamId) =>
       '/teams/${Uri.encodeComponent(teamId)}/manage';
+
+  /// Route pattern of the statistics access page of a team (S112): the owner, managers and statisticians
+  /// of the team (the page shows the controls to the owner and the statisticians only).
+  static const String teamStatistics = '/teams/:teamId/statistics';
+
+  /// The statistics access location for [teamId] (fills [teamStatistics]).
+  static String teamStatisticsPath(String teamId) =>
+      '/teams/${Uri.encodeComponent(teamId)}/statistics';
 
   /// Dev-only redirect routes of the static policy pages (S67). Netlify serves the files before
   /// the SPA fallback; the Flutter dev server does not, so these routes replace the document with

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../controllers/accept_invitation_controller.dart';
 import '../controllers/locale_controller.dart';
+import '../controllers/staff_link_token_store.dart';
 import '../domain/client_origin.dart';
 import '../pages/auth/auth_callback_page.dart';
 import '../pages/account/delete_account_page.dart';
@@ -22,9 +23,12 @@ import '../pages/not_found_page.dart';
 import '../pages/policy/policy_redirect_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/public/public_league_page.dart';
+import '../pages/referee/my_referee_assignments_page.dart';
 import '../pages/splash_page.dart';
+import '../pages/teams/accept_staff_link_page.dart';
 import '../pages/teams/my_teams_page.dart';
 import '../pages/teams/team_editor_page.dart';
+import '../pages/teams/statistics_access_page.dart';
 import 'routes.dart';
 
 /// Same shape as go_router's redirect callback. The auth guard (S11) supplies one.
@@ -54,6 +58,9 @@ GoRouter createRouter({
     !enableDevGallery || localeController != null,
     'The dev gallery needs the LocaleController for its language toggle',
   );
+  // One store for the life of the router: the statistician link token survives the sign-in redirect
+  // in memory, never in the query string (S109).
+  final staffLinkTokens = StaffLinkTokenStore();
   return GoRouter(
     refreshListenable: refresh,
     redirect: redirect,
@@ -152,6 +159,13 @@ GoRouter createRouter({
         ),
       ),
       GoRoute(
+        path: Routes.staffClaim,
+        builder: (context, state) => AcceptStaffLinkPage(
+          store: staffLinkTokens,
+          fragment: state.uri.fragment,
+        ),
+      ),
+      GoRoute(
         path: Routes.profile,
         builder: (context, state) =>
             ProfilePage(localeController: localeController),
@@ -173,9 +187,19 @@ GoRouter createRouter({
         builder: (context, state) => const MyTeamsPage(),
       ),
       GoRoute(
+        path: Routes.myRefereeing,
+        builder: (context, state) => const MyRefereeAssignmentsPage(),
+      ),
+      GoRoute(
         path: Routes.teamManage,
         builder: (context, state) =>
             TeamEditorPage(teamProfileId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: Routes.teamStatistics,
+        builder: (context, state) => StatisticsAccessPage(
+          teamProfileId: state.pathParameters['teamId']!,
+        ),
       ),
       GoRoute(
         path: Routes.league,

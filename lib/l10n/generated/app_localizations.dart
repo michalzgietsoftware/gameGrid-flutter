@@ -2598,6 +2598,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get profileDeleteAccount;
+
+  /// Assign referee: the owner or an admin picks the referee of the match (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Assign referee'**
+  String get refereeAssign;
+
+  /// Referee picker: removes the active referee of the match (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove referee'**
+  String get refereeUnassign;
+
+  /// Referee picker: the favourites of the league, listed first (S64, S105).
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite referees'**
+  String get refereeFavourites;
+
+  /// Referee picker: the search field hint (S64). Name prefix of 3 or more letters, or an exact e-mail.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 3 letters or an email'**
+  String get refereeSearchHint;
+
+  /// Referee avatar, pending assignment: greyed out, also the screen reader label (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation'**
+  String get refereePending;
+
+  /// Referee avatar, confirmed assignment: screen reader label (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get refereeConfirmed;
+
+  /// Referee chip: the referee declined the match (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get refereeDeclined;
+
+  /// Referee chip: no answer before the match start, the assignment expired (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get refereeExpired;
+
+  /// Referee picker: the database refused to assign a user without the referee role (S64).
+  ///
+  /// In en, this message translates to:
+  /// **'This person has not turned on the referee role.'**
+  String get refereeNotAReferee;
+
+  /// Profile: switch that turns on the referee role (S64, set_referee_capability).
+  ///
+  /// In en, this message translates to:
+  /// **'I am a referee (league admins can find me and assign me to matches)'**
+  String get profileIAmReferee;
+
+  /// Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack).
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get refereeFavouriteAdd;
+
+  /// Referee picker: star button tooltip and label to remove the referee from the league favourites (S64, extra key, see the spec Backtrack).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get refereeFavouriteRemove;
+
+  /// Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack).
+  ///
+  /// In en, this message translates to:
+  /// **'No referees found'**
+  String get refereeNoResults;
+
+  /// Title of the My refereeing page and its menu entry (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'My refereeing'**
+  String get myRefereeingTitle;
+
+  /// My refereeing: section of matches waiting for the referee's answer (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get myRefereeingPending;
+
+  /// My refereeing: section of matches the referee has confirmed (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed matches'**
+  String get myRefereeingConfirmed;
+
+  /// My refereeing: button that accepts a pending match (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get myRefereeingConfirm;
+
+  /// My refereeing: button that declines a pending match; also the confirm button of the withdraw dialog (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get myRefereeingDecline;
+
+  /// My refereeing: question in the dialog before a confirmed referee withdraws (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw from this match? The league admin will be told.'**
+  String get myRefereeingWithdrawConfirm;
+
+  /// My refereeing: empty state when the referee has no pending or confirmed match (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments.'**
+  String get myRefereeingEmpty;
+
+  /// Badge on a match with a pending referee result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting approval'**
+  String get resultAwaitingApproval;
+
+  /// Who sent the pending result and when (S107). time is a formatted date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Result from referee {name}, {time}'**
+  String resultProposalBy(String name, String time);
+
+  /// Pending result whose referee has no display name (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Result from a referee, {time}'**
+  String resultProposalByUnnamed(String time);
+
+  /// Button: the owner or admin approves the pending result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Approve result'**
+  String get resultApprove;
+
+  /// Button: the owner or admin rejects the pending result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get resultReject;
+
+  /// Label of the optional reason field when rejecting (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get resultRejectReason;
+
+  /// Shown after a rejected referee result, before the result dialog opens (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Result rejected. Enter the correct result.'**
+  String get resultRejectedEnterManually;
+
+  /// Public match page: the live score is shown, the result is not confirmed yet (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get publicAwaitingConfirmation;
+
+  /// Owner button on the match page to open the pending result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Review result'**
+  String get resultReviewButton;
+
+  /// Title of the approval dialog (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Check the result'**
+  String get resultApprovalTitle;
+
+  /// Conflict: the proposal was already decided (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'This result is no longer waiting for approval.'**
+  String get conflictResultNotPending;
+
+  /// Team editor: the manager links their own account to a statistician entry (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'This is me'**
+  String get staffLinkThisIsMe;
+
+  /// Team editor: creates a single-use link for a statistician entry (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to the statistician role'**
+  String get staffLinkInvite;
+
+  /// Under the invite link and QR code (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Send this link to the statistician. It works once and expires in 7 days.'**
+  String get staffLinkInviteHint;
+
+  /// Declaration checkbox of the statistician role, with the team name (S109). Its version is StatisticianDeclaration.version.
+  ///
+  /// In en, this message translates to:
+  /// **'I am the statistician of {team} and will record statistics for its matches.'**
+  String staffLinkDeclaration(String team);
+
+  /// Shown when the declaration checkbox is not ticked before the link is confirmed (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the declaration to continue.'**
+  String get staffLinkDeclarationRequired;
+
+  /// Success text after a statistician link is accepted or linked (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You are now the statistician of {team}.'**
+  String staffLinkAccepted(String team);
+
+  /// Accept page: confirms the declaration and claims the link (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the role'**
+  String get staffLinkAcceptButton;
+
+  /// Title of the accept page of a statistician link (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistician role'**
+  String get staffLinkTitle;
+
+  /// Accept page, signed out: the invitee signs in first; the token is kept (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to accept the statistician role.'**
+  String get staffLinkSignInPrompt;
+
+  /// Accept page, signed out: opens sign-in (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get staffLinkSignIn;
+
+  /// Accept page, signed out: opens registration (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get staffLinkRegister;
+
+  /// Accept page: the token is unknown, used, revoked, expired or the entry is not a statistician entry (S109). One text for all causes.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid or has expired. Ask the team manager for a new one.'**
+  String get staffLinkInvalid;
+
+  /// Accept page: more than 5 failed claims in 10 minutes (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Try again in a few minutes.'**
+  String get staffLinkRateLimited;
+
+  /// Profile: removes the statistician link and the role at once (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this role'**
+  String get staffLinkLeave;
+
+  /// Snackbar after leaving a statistician role (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You left the statistician role of {team}.'**
+  String staffLinkLeft(String team);
+
+  /// Profile: a statistician link of a team without a manager (S109, is_active false).
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the team has no manager.'**
+  String get staffLinkPaused;
+
+  /// Team editor: tooltip and semantics of the account icon on a linked statistician entry (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to an account'**
+  String get staffLinkLinkedBadge;
+
+  /// Profile: section with the statistician links of the signed-in user (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'My statistician roles'**
+  String get profileStatisticianRoles;
+
+  /// Profile: empty state of the statistician roles section (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You are not the statistician of any team.'**
+  String get profileStatisticianRolesEmpty;
+
+  /// Conflict: the entry does not have the statistician role (S108, not_a_statistician_entry).
+  ///
+  /// In en, this message translates to:
+  /// **'This person is not in the statistician role.'**
+  String get appErrorStaffNotStatistician;
+
+  /// Conflict: the entry is linked, or the account already holds an entry of this team (S108, already_linked).
+  ///
+  /// In en, this message translates to:
+  /// **'This team already has an account for this person, or the entry is already linked.'**
+  String get appErrorStaffAlreadyLinked;
+
+  /// Conflict: leave of an entry that is not linked (S108, not_linked).
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is not linked to an account.'**
+  String get appErrorStaffNotLinked;
+
+  /// Profile: confirmation text before leaving a statistician role (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You will lose the statistician role of {team} and its access to the match statistics.'**
+  String staffLinkLeaveConfirm(String team);
+
+  /// Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.'**
+  String get staffLinkOpenAgain;
+
+  /// Team editor: title of the statistics access section (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics access'**
+  String get statsAccessTitle;
+
+  /// Team editor: what the statistics access section means (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s managers and statisticians can always open this team\'s match statistics. Other people need to be added here.'**
+  String get statsAccessExplain;
+
+  /// Statistics access: a manager or statistician reads through their role, no grant row (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'via role'**
+  String get statsAccessViaRole;
+
+  /// Grant refused: the person is a manager or statistician, or already holds the grant (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'This person already has access through their role.'**
+  String get statsAccessAlreadyHasAccess;
+
+  /// Statistics access: opens the add dialog and confirms it (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get statsAccessAdd;
+
+  /// Statistics access dialog: e-mail field (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Email of a registered user'**
+  String get statsAccessEmail;
+
+  /// Statistics access: a grant for every match of the team (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'All matches'**
+  String get statsAccessScopeAll;
+
+  /// Statistics access: a grant for one match of the team (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'One match'**
+  String get statsAccessScopeMatch;
+
+  /// Grant refused: no confirmed registered account has this address (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'No registered user with this email.'**
+  String get statsAccessUserNotFound;
+
+  /// Statistics access: removes a grant (team section and profile) (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get statsAccessRemove;
+
+  /// Profile section: the grants the signed-in user holds (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics I can read'**
+  String get profileStatsICanRead;
+
+  /// Statistics access: the team has no grant rows (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else has access yet.'**
+  String get statsAccessNone;
+
+  /// Statistics access dialog: one-match scope with no match of the team's linked leagues (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'This team has no matches yet.'**
+  String get statsAccessNoMatches;
+
+  /// Profile section: the signed-in user holds no grant (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics are shared with you.'**
+  String get profileStatsICanReadEmpty;
 }
 
 class _AppLocalizationsDelegate

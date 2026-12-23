@@ -158,6 +158,10 @@ class TeamEditorController extends ChangeNotifier with LoadableController {
     }
   }
 
+  /// Reloads the roster in the background, for changes made outside the editor's own saves (S109: a
+  /// statistician link). Never enters [ViewState.loading].
+  Future<void> refreshRoster() => _refreshPeople();
+
   /// Hard-deletes a person (GDPR erasure), then refreshes the roster. The page asks for confirmation.
   Future<Result<void>> deletePerson(String personId) async {
     final result = await _roster.delete(personId);

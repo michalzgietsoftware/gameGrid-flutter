@@ -55,6 +55,9 @@ No Dart code deletes a match, moves its teams or inserts a match with a result: 
 |---|---|
 | `finished_match_protected` (P0001): delete of a FINISHED match by authenticated or anon | `Conflict(businessRuleViolation)` |
 | `finished_match_teams_locked` (P0001): home or away team of a FINISHED match changed | `Conflict(businessRuleViolation)` |
+| `result_not_pending` (P0001, S107 `approve_match_result` and `reject_match_result`: the proposal was already decided) | `Conflict(resultNotPending)` (`mapResultProposalRpcError`) |
+| `invalid_reject_reason` (P0001, S107 `reject_match_result`: reason over 500 characters) | `Conflict(businessRuleViolation)` |
+| `not_league_admin` (42501, S107 approval read and decisions, non owner or admin) | `Forbidden` (generic 42501 mapping) |
 | `match_insert_not_scheduled` (P0001): insert of a match that is not SCHEDULED or carries a score or set list | `Conflict(businessRuleViolation)` |
 | `match_league_immutable` (42501): `league_id` of a match changed | `Forbidden` |
 
@@ -172,6 +175,20 @@ The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (
 | `P0002`, `link_request_not_found` | respond, revoke for a request id that does not exist | `NotFound` |
 | `22023`, `decision_required` | respond with a null decision | `Unknown` (the client always sends a boolean) |
 
+### Statistics access (S112 client over S110, migration `20261222200000_my_statistics_grants.sql` for the two reads)
+
+Mapped by `mapStatsAccessRpcError` and `statsGrantConflictFor` in `lib/services/error_mapper.dart`. The service is `SupabaseStatisticsAccessService`.
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_authenticated` | an RPC call without a user id | `Unauthenticated` |
+| `42501`, `not_allowed` | list, grant, revoke or the match list by someone who is not a manager, statistician or owner of the team (or a grantee who is not the grantee) | `Forbidden` (generic 42501 mapping) |
+| `P0002`, `team_profile_not_found` / `grant_not_found` | grant of an unknown team, or revoke of an unknown grant | `NotFound` |
+| `22023`, `email_required` | the grant got a blank address (the client trims and checks first) | `Unknown` (a bug report) |
+| `P0001`, `match_not_for_team` | a one-match grant for a match of another team | `Conflict(businessRuleViolation)` (generic) |
+| result `{"error": "user_not_found"}` (returned, NOT raised) | unknown, unconfirmed, banned or ambiguous e-mail | `Conflict(statsUserNotFound)` (text `statsAccessUserNotFound`) |
+| result `{"error": "already_has_access"}` (returned, NOT raised) | the person is a manager or statistician of the team, or already holds the grant | `Conflict(statsAlreadyHasAccess)` (text `statsAccessAlreadyHasAccess`) |
+
 ### Referee app sign-in (contract v1, decision 0020; no Dart caller in this app)
 
 The Supabase Auth `error_code` values the referee app maps (sign-in, `getUser` after account deletion, refresh) are listed and partly verified in `docs/referee-integration-guide.md` section 1a. That table is the shared reference for both apps; change it only with a new contract version.
@@ -183,6 +200,41 @@ The Supabase Auth `error_code` values the referee app maps (sign-in, `getUser` a
 | `TimeoutException`, `SocketException`, `ClientException` (matched by `toString()` prefix, see mapper comment) | `Network` |
 | `http.RequestAbortedException` (S52: a request past the 15 s `requestTimeout` in `TimedHttpClient`) | `Network` |
 | `AuthRetryableFetchException` (S52: auth transport failure, timeout or 5xx) | `Network` |
+
+### Referee assignment (S64, `assign_match_referee`, `unassign_match_referee`, S63 migration `20261222100000_referee_role_and_assignment_states.sql`)
+
+Mapped by `mapMatchRefereeRpcError` in `lib/services/error_mapper.dart`: the message is read first, then `mapError`.
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `P0001`, `not_a_referee` | assign of a user without the referee role | `Conflict(notAReferee)` (text `refereeNotAReferee`) |
+| `P0001`, `match_already_has_referee` | the match has an active (pending or confirmed) referee | `Conflict(matchAlreadyHasReferee)` (generic text) |
+| `P0001`, `match_is_live` | unassign of a live match | `Conflict(matchIsLive)` (generic text) |
+| `P0001`, `match_already_started` / `match_finished` | assign or unassign on a started or finished match | `Conflict(matchAlreadyStarted)` / `Conflict(matchFinished)` |
+| `P0001`, `no_active_referee` | unassign with no active row | `Conflict(businessRuleViolation)` (generic) |
+| `42501`, `not_league_admin` / `not_league_member` | owner-admin RPC by a viewer or stranger | `Forbidden` |
+
+`list_league_match_referees` (migration `20261222120000_list_league_match_referees.sql`) raises `not_authenticated` and `not_league_member` (42501), mapped by `mapError`.
+
+### Statistician link (S108 RPCs, S109 client; migration `20261222170000_statistician_role.sql`)
+
+Mapped by `mapStaffLinkRpcError` in `lib/services/error_mapper.dart`: the raised message is read first, then `mapError`. The two returned values of `claim_staff_link` (not exceptions) go through `staffClaimConflictFor`. The service is `SupabaseTeamRosterService` (`link_staff_self`, `create_staff_link`, `claim_staff_link`, `unlink_staff`, `my_staff_links`).
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_authenticated` | an RPC call without a user id | `Unauthenticated` |
+| `42501`, `not_team_manager` | link, invite or create by a user who does not manage the team | `Forbidden` |
+| `42501`, `not_allowed` | unlink by someone who is neither the linked account nor a manager of the team | `Forbidden` |
+| `22023`, `declaration_version_required` | the declaration version is missing or empty (the app always sends `StatisticianDeclaration.version`) | `Unknown` (a bug report, no user text) |
+| `P0002`, `person_not_found` | the entry does not exist or is not visible | `NotFound` |
+| `P0001`, `not_a_statistician_entry` | link or invite of an entry without the statistician role | `Conflict(notAStatisticianEntry)` (`appErrorStaffNotStatistician`) |
+| `P0001`, `already_linked` | the entry is linked, or the account already holds an entry of the team | `Conflict(staffAlreadyLinked)` (`appErrorStaffAlreadyLinked`) |
+| `P0001`, `not_linked` | leave of an entry that is not linked | `Conflict(staffNotLinked)` (`appErrorStaffNotLinked`) |
+| JSON `{"error": "invalid_or_expired_claim"}` (returned, NOT raised) | `claim_staff_link`: unknown, used, revoked or expired token, or an entry without the statistician role (attempt recorded) | `Conflict(claimInvalid)` (`staffLinkInvalid`), via `staffClaimConflictFor` |
+| JSON `{"error": "rate_limited"}` (returned, NOT raised) | `claim_staff_link`: more than 5 failed attempts in 10 minutes (no new attempt recorded) | `Conflict(claimRateLimited)` (`staffLinkRateLimited`), via `staffClaimConflictFor` |
+| `22P02`, message names `uuid` | a malformed person id | `NotFound` (`isInvalidUuid` in the roster service) |
+| JSON `{"team_name": ...}` from `peek_staff_link` (S109 iteration 2, read-only, NOT raised) | the team name of a token, for the declaration; claims nothing and spends nothing | `Ok(team name)` (`peekStaffLink`) |
+| JSON `{"error": "invalid_or_expired_claim"}` or `{"error": "rate_limited"}` from `peek_staff_link` | the same refusals as the claim, sharing its attempts bucket; a failed preview is recorded | `Conflict(claimInvalid)` / `Conflict(claimRateLimited)` (as above) |
 
 ## TODO
 

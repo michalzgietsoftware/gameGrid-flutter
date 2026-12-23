@@ -22,6 +22,13 @@ class ScheduleListController extends ChangeNotifier with LoadableController {
 
   List<Match> _matches = const [];
 
+  /// Matches with a referee result awaiting the owner's decision (S107). Empty for anyone who is not
+  /// owner or admin.
+  Set<String> _awaiting = const <String>{};
+
+  /// The ids of the matches with a pending referee result (S107, the Awaiting approval badge).
+  Set<String> get awaitingApproval => Set.unmodifiable(_awaiting);
+
   /// The range the user chose, or null for the default [fullRange].
   DateTimeRange? _chosenFilter;
 
@@ -88,28 +95,46 @@ class ScheduleListController extends ChangeNotifier with LoadableController {
   Future<void> refresh() async {
     if (state == ViewState.loading) return;
     final started = _loadToken;
-    final result = await _service.listByLeague(leagueId);
+    final result = await _readAll();
     if (started != _loadToken) return;
-    if (result case Ok<List<Match>>(:final value)) {
+    if (result case Ok<(List<Match>, Set<String>)>(:final value)) {
       _loadToken++;
-      _matches = value;
+      _matches = value.$1;
+      _awaiting = value.$2;
       notifyListeners();
     }
   }
 
   Future<Result<void>> _fetch(int token) async {
-    final result = await _service.listByLeague(leagueId);
+    final result = await _readAll();
     return switch (result) {
-      Ok<List<Match>>(:final value) => _apply(token, value),
-      Err<List<Match>>(:final error) => Err<void>(error),
+      Ok<(List<Match>, Set<String>)>(:final value) => _apply(token, value),
+      Err<(List<Match>, Set<String>)>(:final error) => Err<void>(error),
     };
+  }
+
+  /// The matches and the pending-result ids of the league. Either read failing fails the load.
+  Future<Result<(List<Match>, Set<String>)>> _readAll() async {
+    final matches = await _service.listByLeague(leagueId);
+    if (matches case Err<List<Match>>(:final error)) {
+      return Err(error);
+    }
+    final pending = await _service.pendingProposalMatchIds(leagueId);
+    if (pending case Err<Set<String>>(:final error)) {
+      return Err(error);
+    }
+    return Ok((
+      (matches as Ok<List<Match>>).value,
+      (pending as Ok<Set<String>>).value,
+    ));
   }
 
   /// Commits the list only for the newest load call. A stale call returns Ok without changing the
   /// data; [LoadableController.run] already ignores its state change.
-  Result<void> _apply(int token, List<Match> value) {
+  Result<void> _apply(int token, (List<Match>, Set<String>) value) {
     if (token == _loadToken) {
-      _matches = value;
+      _matches = value.$1;
+      _awaiting = value.$2;
       _chosenFilter = null;
     }
     return const Ok<void>(null);

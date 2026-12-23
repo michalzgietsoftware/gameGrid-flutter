@@ -1,4 +1,5 @@
 import '../domain/result.dart';
+import '../models/staff_link.dart';
 import '../models/team_person.dart';
 
 /// The roster and staff of a team profile (S93): list, add, update and delete people.
@@ -23,4 +24,31 @@ abstract class TeamRosterService {
 
   /// Hard delete (GDPR erasure, S90 section 8). A person that does not exist is `NotFound`.
   Future<Result<void>> delete(String personId);
+
+  /// The manager links their own account to a statistician entry ("This is me", S108 `link_staff_self`).
+  /// [declarationVersion] is `StatisticianDeclaration.version`, the statement the account accepts.
+  Future<Result<void>> linkSelf(String personId, String declarationVersion);
+
+  /// The manager creates a single-use statistician link for the entry (S108 `create_staff_link`). Open
+  /// links of the entry are revoked. The token in the result is shown once.
+  Future<Result<ClaimLink>> createStaffLink(String personId);
+
+  /// The team name of a statistician link, for the declaration, without claiming it (S109 iteration 2,
+  /// `peek_staff_link`). Refusals are the same as [claimStaffLink]; a failed attempt is recorded.
+  Future<Result<String>> peekStaffLink(String token);
+
+  /// The signed-in user accepts a statistician link (S108 `claim_staff_link`) and returns the team name.
+  /// An invalid, used, revoked or expired token, or the rate limit, is `Err(Conflict(claimInvalid))` or
+  /// `Err(Conflict(claimRateLimited))`. [declarationVersion] is `StatisticianDeclaration.version`.
+  Future<Result<String>> claimStaffLink(
+    String token,
+    String declarationVersion,
+  );
+
+  /// Leaves a statistician role: removes the link and the role at once (S108 `unlink_staff`). The
+  /// account of the entry, or a manager of the team, may call it.
+  Future<Result<void>> unlinkStaff(String personId);
+
+  /// The statistician links of the signed-in user (S108 `my_staff_links`), one per entry.
+  Future<Result<List<StaffLink>>> myStaffLinks();
 }

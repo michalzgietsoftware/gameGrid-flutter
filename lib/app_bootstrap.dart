@@ -8,6 +8,8 @@ import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/file_download_factory.dart';
 import 'services/supabase/supabase_connectivity_probe.dart';
+import 'services/supabase/supabase_favourite_referee_service.dart';
+import 'services/supabase/supabase_match_referee_service.dart';
 import 'services/preferences_service.dart';
 import 'services/supabase/supabase_auth_service.dart';
 import 'services/supabase/supabase_invitation_accept_service.dart';
@@ -21,6 +23,7 @@ import 'services/supabase/supabase_remote_config_service.dart';
 import 'services/supabase/supabase_schedule_service.dart';
 import 'services/supabase/supabase_team_link_service.dart';
 import 'services/supabase/supabase_team_profile_service.dart';
+import 'services/supabase/supabase_statistics_access_service.dart';
 import 'services/supabase/supabase_team_roster_service.dart';
 import 'services/supabase/supabase_team_service.dart';
 import 'services/supabase_provider.dart';
@@ -151,6 +154,15 @@ Future<AppBootstrap> bootstrapApp({
         currentUserId: () => auth.currentUser?.id,
       ),
       teamRoster: SupabaseTeamRosterService(provider: provider),
+      statisticsAccess: SupabaseStatisticsAccessService(provider: provider),
+      matchReferees: SupabaseMatchRefereeService(
+        provider: provider,
+        currentUserId: () => auth.currentUser?.id,
+      ),
+      favouriteReferees: SupabaseFavouriteRefereeService(
+        provider: provider,
+        currentUserId: () => auth.currentUser?.id,
+      ),
     ),
     localeController: localeController,
     supabase: supabase,

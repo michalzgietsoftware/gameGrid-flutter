@@ -103,6 +103,12 @@ enum ConflictKind {
   /// Another user is already the active referee of the match (S86, one referee per match).
   matchAlreadyHasReferee,
 
+  /// The user has not turned on the referee role, so cannot be assigned (S64, database `not_a_referee`).
+  notAReferee,
+
+  /// The match is live, so its referee cannot be removed (S64, database `match_is_live`).
+  matchIsLive,
+
   /// The match has already started (S86): an invite or a start was refused.
   matchAlreadyStarted,
 
@@ -111,6 +117,9 @@ enum ConflictKind {
 
   /// The match is FINISHED (S86): no live write is possible any more.
   matchFinished,
+
+  /// The pending result was already approved or rejected (S107, database `result_not_pending`).
+  resultNotPending,
 
   /// The statistics flag may only change while live or in the 24 hours after the finish (S86).
   statsWindowClosed,
@@ -177,4 +186,22 @@ enum ConflictKind {
 
   /// The team profile to link does not exist any more (S94, `team_profile_not_found`).
   teamProfileNotFound,
+
+  /// The team entry does not have the statistician role, so no statistician link can be made (S108,
+  /// database message `not_a_statistician_entry`).
+  notAStatisticianEntry,
+
+  /// The entry or the account already has a statistician link in this team (S108, `already_linked`).
+  staffAlreadyLinked,
+
+  /// The statistician entry is not linked to an account, so there is nothing to leave (S108, `not_linked`).
+  staffNotLinked,
+
+  /// No confirmed, not banned account has the e-mail address given to a statistics grant (S112, the
+  /// `user_not_found` result of `grant_statistics_access`). Also an ambiguous address.
+  statsUserNotFound,
+
+  /// The person already reads the statistics through a role, or already holds the grant (S112, the
+  /// `already_has_access` result of `grant_statistics_access`).
+  statsAlreadyHasAccess,
 }

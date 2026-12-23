@@ -228,7 +228,7 @@ select throws_ok($$ select public.push_match_live('c0000000-0000-0000-0000-00000
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-000000000003', 3::smallint, 0::smallint, '{"sets":[]}'::jsonb) $$,
   '42501', 'not_match_referee', 'a pending referee cannot submit a result');
 select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-000000000003', 'recording') $$,
-  '42501', 'not_match_referee', 'a pending referee cannot flag statistics');
+  '42501', 'not_match_participant', 'a pending referee cannot flag statistics');
 select throws_ok($$ update public.match_referees set status = 'confirmed' where match_id = 'c0000000-0000-0000-0000-000000000003' $$,
   '42501', null, 'a referee cannot confirm an assignment by a direct update');
 select is(public.respond_match_referee('c0000000-0000-0000-0000-000000000003', true) ->> 'status', 'confirmed', 'P accepts M3');

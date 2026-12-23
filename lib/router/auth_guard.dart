@@ -11,8 +11,9 @@ final _controlOrSpace = RegExp(r'[\x00-\x20\x7F\s]');
 /// The auth redirect for [uri] (go_router `redirect`), or null when the location may render.
 ///
 /// Rules (S11, decision 0005):
-/// - `/matches/*`, `/public/*`, `/policies/*`, `/dev/gallery` and `/auth/callback` are never
-///   redirected, whatever the status. The callback page waits for the session itself (S15).
+/// - `/matches/*`, `/public/*`, `/policies/*`, `/dev/gallery`, `/auth/callback` and `/staff/claim` are
+///   never redirected, whatever the status. The callback page waits for the session itself (S15); the
+///   statistician link page reads its token from the fragment and shows sign-in itself (S109).
 /// - Unknown status: every other path goes to `/splash`, carrying the requested path.
 /// - `/splash` with a known status resolves to the carried path (or `/`) with the same rules.
 /// - Signed in on `/`, `/login` or `/register` goes to `/dashboard`; with [recoveryPending] to
@@ -135,6 +136,9 @@ String _requested(Uri uri) =>
 bool _isAlwaysOpen(String path) =>
     path == Routes.devGallery ||
     path == Routes.authCallback ||
+    // The statistician link page (S109) shows its own sign-in prompt: the fragment token must not be
+    // redirected away, because a redirect would drop the fragment.
+    path == Routes.staffClaim ||
     _alwaysOpenPrefixes.any(path.startsWith);
 
 bool _isProtected(String path) =>
@@ -142,6 +146,7 @@ bool _isProtected(String path) =>
     path == Routes.profile ||
     path == Routes.accountDelete ||
     path == Routes.myTeams ||
+    path == Routes.myRefereeing ||
     path.startsWith('/teams/') ||
     path.startsWith('/leagues/') ||
     path == Routes.invitations ||

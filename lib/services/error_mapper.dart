@@ -139,6 +139,41 @@ AppError mapRefereeRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of the result approval RPCs (S107, S65 functions). Refusals are raised with a plain message:
+/// `result_not_pending` is a conflict, `invalid_reject_reason` a business refusal; anything else (42501
+/// `not_league_admin`, `not_authenticated`) goes to [mapError].
+AppError mapResultProposalRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'result_not_pending':
+        return const Conflict(ConflictKind.resultNotPending);
+      case 'invalid_reject_reason':
+        return const Conflict(ConflictKind.businessRuleViolation);
+    }
+  }
+  return mapError(e, st);
+}
+
+/// Maps an error of the referee assignment RPCs (S64, the S63 functions). They raise with a plain message,
+/// so the message is read first; anything else goes to [mapError] (42501 becomes Forbidden).
+AppError mapMatchRefereeRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'not_a_referee':
+        return const Conflict(ConflictKind.notAReferee);
+      case 'match_already_has_referee':
+        return const Conflict(ConflictKind.matchAlreadyHasReferee);
+      case 'match_is_live':
+        return const Conflict(ConflictKind.matchIsLive);
+      case 'match_already_started':
+        return const Conflict(ConflictKind.matchAlreadyStarted);
+      case 'match_finished':
+        return const Conflict(ConflictKind.matchFinished);
+    }
+  }
+  return mapError(e, st);
+}
+
 /// Maps an error of a league member RPC (S122). The RPCs share the codes 42501 and P0001, so the
 /// message decides first; anything else goes to [mapError] (42501 becomes Forbidden).
 /// `member_not_found` (P0002) is a row that is not there: NotFound.
@@ -181,6 +216,36 @@ ConflictKind? invitationConflictFor(String key) => switch (key) {
   _ => null,
 };
 
+/// Maps an error of the statistician link RPCs (S108: `link_staff_self`, `create_staff_link`,
+/// `claim_staff_link`, `unlink_staff`, `my_staff_links`). The refusals are raised with a plain message,
+/// so the message is read first: `already_linked` and `not_linked` (P0001) and `not_a_statistician_entry`
+/// (P0001) get their kinds. `not_authenticated`, `not_team_manager` and `not_allowed` (42501),
+/// `person_not_found` (P0002) and the rest go to [mapError]. A `declaration_version_required` (22023) is a
+/// client bug and stays Unknown. The claim's `invalid_or_expired_claim` and `rate_limited` are returned
+/// values, not errors: the service maps them with [staffClaimConflictFor].
+AppError mapStaffLinkRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'not_a_statistician_entry':
+        return const Conflict(ConflictKind.notAStatisticianEntry);
+      case 'already_linked':
+        return const Conflict(ConflictKind.staffAlreadyLinked);
+      case 'not_linked':
+        return const Conflict(ConflictKind.staffNotLinked);
+    }
+  }
+  return mapError(e, st);
+}
+
+/// The conflict kind of the `{error: key}` value of `claim_staff_link` (S108): an invalid, used, revoked
+/// or expired token (also a missing role) is `claimInvalid`; five failed attempts in ten minutes is
+/// `claimRateLimited`. Any other key is null.
+ConflictKind? staffClaimConflictFor(String key) => switch (key) {
+  'invalid_or_expired_claim' => ConflictKind.claimInvalid,
+  'rate_limited' => ConflictKind.claimRateLimited,
+  _ => null,
+};
+
 AppError _fromAuth(AuthException e) {
   // Auth wraps every transport failure, including a timed-out request, in a retryable fetch error
   // (S52): no usable response, same as a lost connection.
@@ -206,3 +271,25 @@ bool _isSocketOrHttpClientError(Object e) {
   return text.startsWith('SocketException') ||
       text.startsWith('ClientException');
 }
+
+/// Maps an error of the statistics access RPCs (S112 over S110: `grant_statistics_access`,
+/// `revoke_statistics_access`, `list_statistics_access`, `my_statistics_grants`,
+/// `list_team_statistics_matches`). The refusals are raised with a plain message (`not_allowed`,
+/// `not_authenticated`, `team_profile_not_found`, `grant_not_found`, `match_not_for_team`); the 42501 and
+/// P0001/P0002 codes go to [mapError], only `not_authenticated` needs its own kind (42501 would be Forbidden).
+/// The two grant answers `user_not_found` and `already_has_access` are returned values, not errors: the
+/// service maps them with [statsGrantConflictFor].
+AppError mapStatsAccessRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException && e.message == 'not_authenticated') {
+    return const Unauthenticated();
+  }
+  return mapError(e, st);
+}
+
+/// The conflict kind of the `{error: key}` value of `grant_statistics_access` (S112), or null for a key
+/// the app does not know.
+ConflictKind? statsGrantConflictFor(String key) => switch (key) {
+  'user_not_found' => ConflictKind.statsUserNotFound,
+  'already_has_access' => ConflictKind.statsAlreadyHasAccess,
+  _ => null,
+};
