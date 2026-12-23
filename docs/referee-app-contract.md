@@ -7,6 +7,8 @@ If this page and the SQL disagree, the SQL wins; open an issue in GameGrid. The 
 Both apps use ONE Supabase project and its Auth users. The referee app calls the RPCs below directly with the
 publishable (anon) key and the signed-in user's JWT. There is no Edge Function, no service-role key and no
 GameGrid server code in between. The referee app must never contain a service-role key.
+
+**Identity.** The referee app signs in only with GameGrid (Supabase Auth) accounts. Firebase Auth is not an identity; Firebase stays in VolleyRef only for live shares. Decisions: [0010](decisions/0010-referee-app-identity-complete-switch.md) (2026-12-06, S66, complete switch to Supabase Auth) and [0020](decisions/0020-smyle-identity-provider.md) (2026-12-17: GameGrid is the SMYLE identity provider; VolleyRef signs in directly with e-mail and password; account flows are contract v1 in [referee-integration-guide.md](referee-integration-guide.md) section 1a). The referee-app side is the thread [Referee app moves identity to Supabase Auth](../specification/roadmap.md#cross-project-thread-referee-app-moves-identity-to-supabase-auth-gamegrid), superseded by 0020 for the bridge options.
 Auth settings (redirect scheme, token lifetime, refresh rotation, rate limits): `docs/auth-redirect-urls.md`, section "Referee app (VolleyRef)" (S76).
 
 ## 1. Referee QR (payload version 2)
@@ -371,3 +373,4 @@ Version names are GameGrid release labels (`v0.X.0`, see the roadmap). The refer
     `set_match_stats_status` also accepts statisticians and refuses others with `not_match_participant`.
   - Unchanged: the QR v2 format and `test/contract/referee_link_v2_vectors.json`, the payload version `v=2`, and the argument
     names of the S86 rows.
+- **S66 (docs, 2026-12-23):** added the Identity paragraph under the header (Supabase Auth only; decisions 0010 and 0020; link to the referee-app thread in the roadmap). No change to the RPCs or the QR format.
