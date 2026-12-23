@@ -88,6 +88,43 @@ Check each result against the contract (section 3): the claim returns the header
 - `push_match_live` with `p_rev` not greater than the stored one: the stored row comes back and nothing changes.
 - a second `submit_match_result` while the proposal is pending: `result_pending`; after a rejection `result_rejected` (the referee may not resubmit); after approval `match_finished`.
 
+### A2. Assignment by the owner, confirmation by the referee (S63, S106)
+
+The QR claim is one way to become a referee; the owner can also assign a registered referee, who then accepts or declines.
+Use a second SCHEDULED match of the same league that has no active referee (`MATCH2`): the first match has the confirmed referee from step A.
+Run these in the same shell (`login` and `rpc` from step A):
+
+```bash
+REF_ID=$(curl -s -X POST "$API_URL/auth/v1/token?grant_type=password" \
+  -H "apikey: $ANON_KEY" -H "Content-Type: application/json" \
+  -d '{"email":"demo-empty@example.com","password":"devpassword123"}' | jq -r .user.id)
+MATCH2=<another SCHEDULED match uuid of the same league, not yet claimed>
+rpc assign_match_referee "$OWNER" "{\"p_match_id\":\"$MATCH2\",\"p_referee_user_id\":\"$REF_ID\"}"    # assignment row, status pending
+rpc my_assigned_matches "$REF" '{}'                                                                    # MATCH2 with referee_status pending
+rpc respond_match_referee "$REF" "{\"p_match_id\":\"$MATCH2\",\"p_accept\":true}"                      # status confirmed
+```
+
+Expected: `assign_match_referee` returns the row with `status` `pending`, and `respond_match_referee` with `p_accept` true
+returns it as `confirmed`. Negative cases (run them at the step named in brackets):
+
+- `start_match` for `MATCH2` while still pending (after assign, before respond): `not_match_referee`;
+- `respond_match_referee` with `p_accept` true a second time: `assignment_not_pending`;
+- `respond_match_referee` by the owner, who has no assignment row: `not_match_referee`;
+- `assign_match_referee` on `MATCH` (it has started in step A): `match_already_started` (`match_finished` if the result was approved). `match_already_has_referee` needs a second, unstarted match that already has an active referee;
+- `set_referee_capability` with `{"p_on":false}` declines the pending and confirmed assignments of unstarted matches (run it last, then set it back to `true`);
+- `respond_match_referee` with `p_accept` false declines the assignment, `my_assigned_matches` no longer lists it, and the owner can assign another referee.
+
+Assignments are refused for a match whose scheduled start has passed (`match_already_started`), so use a match that starts later.
+
+### A3. Result approval (S65)
+
+After the result of step A is submitted, the owner decides it in GameGrid or with the owner's session as above. Expected results:
+
+- after `approve_match_result`: the match is FINISHED, its standings include the score, and it no longer appears in `my_assigned_matches`; `push_match_live` and a second `submit_match_result` then give `match_finished`;
+- after `reject_match_result`: the match stays SCHEDULED with its start time and no live row. `push_match_live` and `submit_match_result` give `result_rejected`; `start_match` gives `match_already_started`; `set_match_stats_status` is still allowed while the match is started and not FINISHED. The owner enters the result in GameGrid, which the owner may do because the client lock does not apply after a rejection.
+
+Test the decision of each proposal once: a proposal is approved or rejected, not both (a second decision raises `result_not_pending`).
+
 ### B. Scan on a device or emulator (after VolleyRef phase B)
 
 Create a fresh invite first (step A, up to `INVITE`), because the scan is the claim. Then open the custom-scheme form that the referee app must accept (contract section 1):
