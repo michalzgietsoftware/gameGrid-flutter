@@ -225,6 +225,15 @@ void main() {
       '/login?redirect=%2Freferee-assignments',
     ),
     (SessionStatus.signedIn, '/referee-assignments', _allOn, false, null),
+    // Statistics access (S112): protected like the team editor (the statisticians need it too).
+    (
+      SessionStatus.signedOut,
+      '/teams/p1/statistics',
+      _allOn,
+      false,
+      '/login?redirect=%2Fteams%2Fp1%2Fstatistics',
+    ),
+    (SessionStatus.signedIn, '/teams/p1/statistics', _allOn, false, null),
     (
       SessionStatus.unknown,
       '/teams/p1/manage',

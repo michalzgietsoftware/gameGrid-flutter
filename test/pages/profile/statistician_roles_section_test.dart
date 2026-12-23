@@ -138,4 +138,20 @@ void main() {
       expect(find.text(strings.staffLinkPaused), findsOneWidget);
     });
   }
+
+  testWidgets(
+    'an active team has the statistics button; a paused one does not (S112)',
+    (tester) async {
+      final roster = FakeTeamRosterService()
+        ..staffLinks = [
+          _link('p1', 'Aces'),
+          _link('p2', 'Wolves', active: false),
+        ];
+
+      await _load(tester, roster);
+
+      expect(find.text(_en.statsAccessTitle), findsOneWidget);
+      expect(find.text(_en.staffLinkLeave), findsNWidgets(2));
+    },
+  );
 }

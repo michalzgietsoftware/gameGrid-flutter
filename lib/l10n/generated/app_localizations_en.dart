@@ -1650,4 +1650,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffLinkOpenAgain =>
       'Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.';
+
+  @override
+  String get statsAccessTitle => 'Statistics access';
+
+  @override
+  String get statsAccessExplain =>
+      'The team\'s managers and statisticians can always open this team\'s match statistics. Other people need to be added here.';
+
+  @override
+  String get statsAccessViaRole => 'via role';
+
+  @override
+  String get statsAccessAlreadyHasAccess =>
+      'This person already has access through their role.';
+
+  @override
+  String get statsAccessAdd => 'Add person';
+
+  @override
+  String get statsAccessEmail => 'Email of a registered user';
+
+  @override
+  String get statsAccessScopeAll => 'All matches';
+
+  @override
+  String get statsAccessScopeMatch => 'One match';
+
+  @override
+  String get statsAccessUserNotFound => 'No registered user with this email.';
+
+  @override
+  String get statsAccessRemove => 'Remove';
+
+  @override
+  String get profileStatsICanRead => 'Statistics I can read';
+
+  @override
+  String get statsAccessNone => 'Nobody else has access yet.';
+
+  @override
+  String get statsAccessNoMatches => 'This team has no matches yet.';
+
+  @override
+  String get profileStatsICanReadEmpty => 'No statistics are shared with you.';
 }

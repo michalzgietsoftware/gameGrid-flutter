@@ -28,6 +28,7 @@ import '../pages/splash_page.dart';
 import '../pages/teams/accept_staff_link_page.dart';
 import '../pages/teams/my_teams_page.dart';
 import '../pages/teams/team_editor_page.dart';
+import '../pages/teams/statistics_access_page.dart';
 import 'routes.dart';
 
 /// Same shape as go_router's redirect callback. The auth guard (S11) supplies one.
@@ -193,6 +194,12 @@ GoRouter createRouter({
         path: Routes.teamManage,
         builder: (context, state) =>
             TeamEditorPage(teamProfileId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: Routes.teamStatistics,
+        builder: (context, state) => StatisticsAccessPage(
+          teamProfileId: state.pathParameters['teamId']!,
+        ),
       ),
       GoRoute(
         path: Routes.league,

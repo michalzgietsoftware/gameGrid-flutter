@@ -1678,5 +1678,61 @@
   "staffLinkOpenAgain": "Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.",
   "@staffLinkOpenAgain": {
     "description": "Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration."
+  },
+  "statsAccessTitle": "Statistics access",
+  "@statsAccessTitle": {
+    "description": "Team editor: title of the statistics access section (S112)."
+  },
+  "statsAccessExplain": "The team's managers and statisticians can always open this team's match statistics. Other people need to be added here.",
+  "@statsAccessExplain": {
+    "description": "Team editor: what the statistics access section means (S112)."
+  },
+  "statsAccessViaRole": "via role",
+  "@statsAccessViaRole": {
+    "description": "Statistics access: a manager or statistician reads through their role, no grant row (S112)."
+  },
+  "statsAccessAlreadyHasAccess": "This person already has access through their role.",
+  "@statsAccessAlreadyHasAccess": {
+    "description": "Grant refused: the person is a manager or statistician, or already holds the grant (S112)."
+  },
+  "statsAccessAdd": "Add person",
+  "@statsAccessAdd": {
+    "description": "Statistics access: opens the add dialog and confirms it (S112)."
+  },
+  "statsAccessEmail": "Email of a registered user",
+  "@statsAccessEmail": {
+    "description": "Statistics access dialog: e-mail field (S112)."
+  },
+  "statsAccessScopeAll": "All matches",
+  "@statsAccessScopeAll": {
+    "description": "Statistics access: a grant for every match of the team (S112)."
+  },
+  "statsAccessScopeMatch": "One match",
+  "@statsAccessScopeMatch": {
+    "description": "Statistics access: a grant for one match of the team (S112)."
+  },
+  "statsAccessUserNotFound": "No registered user with this email.",
+  "@statsAccessUserNotFound": {
+    "description": "Grant refused: no confirmed registered account has this address (S112)."
+  },
+  "statsAccessRemove": "Remove",
+  "@statsAccessRemove": {
+    "description": "Statistics access: removes a grant (team section and profile) (S112)."
+  },
+  "profileStatsICanRead": "Statistics I can read",
+  "@profileStatsICanRead": {
+    "description": "Profile section: the grants the signed-in user holds (S112)."
+  },
+  "statsAccessNone": "Nobody else has access yet.",
+  "@statsAccessNone": {
+    "description": "Statistics access: the team has no grant rows (S112)."
+  },
+  "statsAccessNoMatches": "This team has no matches yet.",
+  "@statsAccessNoMatches": {
+    "description": "Statistics access dialog: one-match scope with no match of the team's linked leagues (S112)."
+  },
+  "profileStatsICanReadEmpty": "No statistics are shared with you.",
+  "@profileStatsICanReadEmpty": {
+    "description": "Profile section: the signed-in user holds no grant (S112)."
   }
 }

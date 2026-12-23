@@ -271,3 +271,25 @@ bool _isSocketOrHttpClientError(Object e) {
   return text.startsWith('SocketException') ||
       text.startsWith('ClientException');
 }
+
+/// Maps an error of the statistics access RPCs (S112 over S110: `grant_statistics_access`,
+/// `revoke_statistics_access`, `list_statistics_access`, `my_statistics_grants`,
+/// `list_team_statistics_matches`). The refusals are raised with a plain message (`not_allowed`,
+/// `not_authenticated`, `team_profile_not_found`, `grant_not_found`, `match_not_for_team`); the 42501 and
+/// P0001/P0002 codes go to [mapError], only `not_authenticated` needs its own kind (42501 would be Forbidden).
+/// The two grant answers `user_not_found` and `already_has_access` are returned values, not errors: the
+/// service maps them with [statsGrantConflictFor].
+AppError mapStatsAccessRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException && e.message == 'not_authenticated') {
+    return const Unauthenticated();
+  }
+  return mapError(e, st);
+}
+
+/// The conflict kind of the `{error: key}` value of `grant_statistics_access` (S112), or null for a key
+/// the app does not know.
+ConflictKind? statsGrantConflictFor(String key) => switch (key) {
+  'user_not_found' => ConflictKind.statsUserNotFound,
+  'already_has_access' => ConflictKind.statsAlreadyHasAccess,
+  _ => null,
+};

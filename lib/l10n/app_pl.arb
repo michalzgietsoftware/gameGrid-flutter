@@ -671,5 +671,19 @@
   "staffLinkOpenAgain": "Otwórz ponownie link z zaproszeniem, aby przyjąć rolę statystyka. Link zgubił się przy przeładowaniu strony albo powrocie z logowania.",
   "@staffLinkOpenAgain": {
     "description": "Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration."
-  }
+  },
+  "statsAccessTitle": "Dostęp do statystyk",
+  "statsAccessExplain": "Menedżerowie i statystycy drużyny zawsze mogą otwierać statystyki jej meczów. Inne osoby trzeba dodać tutaj.",
+  "statsAccessViaRole": "z racji roli",
+  "statsAccessAlreadyHasAccess": "Ta osoba ma już dostęp z racji swojej roli.",
+  "statsAccessAdd": "Dodaj osobę",
+  "statsAccessEmail": "E-mail zarejestrowanego użytkownika",
+  "statsAccessScopeAll": "Wszystkie mecze",
+  "statsAccessScopeMatch": "Jeden mecz",
+  "statsAccessUserNotFound": "Brak zarejestrowanego użytkownika z tym adresem e-mail.",
+  "statsAccessRemove": "Usuń",
+  "profileStatsICanRead": "Statystyki, które mogę czytać",
+  "statsAccessNone": "Nikt inny nie ma jeszcze dostępu.",
+  "statsAccessNoMatches": "Ta drużyna nie ma jeszcze meczów.",
+  "profileStatsICanReadEmpty": "Nikt nie udostępnił Ci statystyk."
 }

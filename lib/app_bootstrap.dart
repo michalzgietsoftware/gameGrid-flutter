@@ -23,6 +23,7 @@ import 'services/supabase/supabase_remote_config_service.dart';
 import 'services/supabase/supabase_schedule_service.dart';
 import 'services/supabase/supabase_team_link_service.dart';
 import 'services/supabase/supabase_team_profile_service.dart';
+import 'services/supabase/supabase_statistics_access_service.dart';
 import 'services/supabase/supabase_team_roster_service.dart';
 import 'services/supabase/supabase_team_service.dart';
 import 'services/supabase_provider.dart';
@@ -153,6 +154,7 @@ Future<AppBootstrap> bootstrapApp({
         currentUserId: () => auth.currentUser?.id,
       ),
       teamRoster: SupabaseTeamRosterService(provider: provider),
+      statisticsAccess: SupabaseStatisticsAccessService(provider: provider),
       matchReferees: SupabaseMatchRefereeService(
         provider: provider,
         currentUserId: () => auth.currentUser?.id,

@@ -6,6 +6,7 @@ import '../../components/breakpoints.dart';
 import '../../components/page_heading.dart';
 import '../../controllers/change_password_controller.dart';
 import '../../controllers/locale_controller.dart';
+import '../../controllers/my_statistics_grants_controller.dart';
 import '../../controllers/referee_capability_controller.dart';
 import '../../controllers/statistician_roles_controller.dart';
 import '../../design/component_tokens.dart';
@@ -16,6 +17,7 @@ import 'change_password_form.dart';
 import 'language_section.dart';
 import 'referee_section.dart';
 import 'statistician_roles_section.dart';
+import 'statistics_grants_section.dart';
 
 /// Width of the wide-layout rail (S131): one width for every section, wide enough for the longest
 /// label in EN and PL. Labels wrap inside it and never widen it.
@@ -53,6 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
   late ChangePasswordController _password;
   RefereeCapabilityController? _referee;
   StatisticianRolesController? _statisticianRoles;
+  MyStatisticsGrantsController? _statisticsGrants;
   int _selected = 0;
 
   @override
@@ -72,6 +75,12 @@ class _ProfilePageState extends State<ProfilePage> {
     if (teamRoster != null) {
       _statisticianRoles = StatisticianRolesController(teamRoster)..load();
     }
+    // The statistics this user can read (S112) are left out without the statistics access service.
+    final statisticsAccess = deps.statisticsAccess;
+    if (statisticsAccess != null) {
+      _statisticsGrants = MyStatisticsGrantsController(statisticsAccess)
+        ..load();
+    }
   }
 
   @override
@@ -79,6 +88,7 @@ class _ProfilePageState extends State<ProfilePage> {
     _password.dispose();
     _referee?.dispose();
     _statisticianRoles?.dispose();
+    _statisticsGrants?.dispose();
     super.dispose();
   }
 
@@ -112,6 +122,12 @@ class _ProfilePageState extends State<ProfilePage> {
           icon: Icons.assignment_ind_outlined,
           label: l10n.profileStatisticianRoles,
           child: StatisticianRolesSection(controller: roles),
+        ),
+      if (_statisticsGrants case final grants?)
+        _SectionEntry(
+          icon: Icons.visibility_outlined,
+          label: l10n.profileStatsICanRead,
+          child: StatisticsGrantsSection(controller: grants),
         ),
       if (localeController != null)
         _SectionEntry(

@@ -2928,6 +2928,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.'**
   String get staffLinkOpenAgain;
+
+  /// Team editor: title of the statistics access section (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics access'**
+  String get statsAccessTitle;
+
+  /// Team editor: what the statistics access section means (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s managers and statisticians can always open this team\'s match statistics. Other people need to be added here.'**
+  String get statsAccessExplain;
+
+  /// Statistics access: a manager or statistician reads through their role, no grant row (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'via role'**
+  String get statsAccessViaRole;
+
+  /// Grant refused: the person is a manager or statistician, or already holds the grant (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'This person already has access through their role.'**
+  String get statsAccessAlreadyHasAccess;
+
+  /// Statistics access: opens the add dialog and confirms it (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get statsAccessAdd;
+
+  /// Statistics access dialog: e-mail field (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Email of a registered user'**
+  String get statsAccessEmail;
+
+  /// Statistics access: a grant for every match of the team (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'All matches'**
+  String get statsAccessScopeAll;
+
+  /// Statistics access: a grant for one match of the team (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'One match'**
+  String get statsAccessScopeMatch;
+
+  /// Grant refused: no confirmed registered account has this address (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'No registered user with this email.'**
+  String get statsAccessUserNotFound;
+
+  /// Statistics access: removes a grant (team section and profile) (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get statsAccessRemove;
+
+  /// Profile section: the grants the signed-in user holds (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics I can read'**
+  String get profileStatsICanRead;
+
+  /// Statistics access: the team has no grant rows (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else has access yet.'**
+  String get statsAccessNone;
+
+  /// Statistics access dialog: one-match scope with no match of the team's linked leagues (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'This team has no matches yet.'**
+  String get statsAccessNoMatches;
+
+  /// Profile section: the signed-in user holds no grant (S112).
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics are shared with you.'**
+  String get profileStatsICanReadEmpty;
 }
 
 class _AppLocalizationsDelegate

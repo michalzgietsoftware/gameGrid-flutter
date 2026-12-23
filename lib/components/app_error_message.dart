@@ -59,6 +59,8 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.notAStatisticianEntry => l10n.appErrorStaffNotStatistician,
     ConflictKind.staffAlreadyLinked => l10n.appErrorStaffAlreadyLinked,
     ConflictKind.staffNotLinked => l10n.appErrorStaffNotLinked,
+    ConflictKind.statsUserNotFound => l10n.statsAccessUserNotFound,
+    ConflictKind.statsAlreadyHasAccess => l10n.statsAccessAlreadyHasAccess,
     ConflictKind.claimInvalid => l10n.staffLinkInvalid,
     ConflictKind.claimRateLimited => l10n.staffLinkRateLimited,
     ConflictKind.duplicateTeamName ||

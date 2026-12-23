@@ -383,7 +383,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S109 | Statistician link UI: declare, invite and accept | `2026-12-09_1415-statistician-link-ui.md` | Done | deps: S108, S97; NEW 2026-12-09 (requirement C); S97 is in v0.8.1 |
 | S110 | VolleyRef match access check and statistics from statisticians | `2026-12-09_1420-match-statistics-and-volleyref-access.md` | Done | deps: S108, S65; NEW 2026-12-09 (requirement C); statistics access list `team_statistics_grants` (owner decision 2026-12-09) |
 | S111 | VolleyRef contract update for assignments, approval and statistics | `2026-12-09_1425-referee-app-contract-v3.md` | Done | deps: S66, S63, S75, S110; NEW 2026-12-09: the only spec that edits `docs/referee-app-contract.md` for v0.9.0 |
-| S112 | Statistics access list UI | `2026-12-09_1430-statistics-access-grants-ui.md` | Draft | deps: S110, S109; NEW 2026-12-09 (owner decision: statistics readable only by users authorised by the statistician or team owner) |
+| S112 | Statistics access list UI | `2026-12-09_1430-statistics-access-grants-ui.md` | Done | deps: S110, S109; NEW 2026-12-09 (owner decision: statistics readable only by users authorised by the statistician or team owner) |
 
 **Exit criteria:**
 
