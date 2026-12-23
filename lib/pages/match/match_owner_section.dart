@@ -33,6 +33,7 @@ class MatchOwnerSection extends StatelessWidget {
     required this.leagueIsPublic,
     required this.leagueIsArchived,
     this.referees,
+    this.onReviewResult,
   });
 
   final Match match;
@@ -49,6 +50,9 @@ class MatchOwnerSection extends StatelessWidget {
 
   /// The league's referee assignments (S64). Null hides the referee avatar and the picker entry.
   final MatchRefereeController? referees;
+
+  /// Opens the pending referee result (S107); null when no result awaits the decision.
+  final VoidCallback? onReviewResult;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +80,8 @@ class MatchOwnerSection extends StatelessWidget {
             !showHint &&
             !live &&
             referee == null &&
-            !showPicker) {
+            !showPicker &&
+            onReviewResult == null) {
           return const SizedBox.shrink();
         }
         return Padding(
@@ -89,6 +94,11 @@ class MatchOwnerSection extends StatelessWidget {
                 spacing: AppSpacing.lg,
                 runSpacing: AppSpacing.lg,
                 children: [
+                  if (onReviewResult != null)
+                    FilledButton.tonal(
+                      onPressed: onReviewResult,
+                      child: Text(l10n.resultReviewButton),
+                    ),
                   if (referee != null || showPicker)
                     _RefereeEntry(
                       referee: referee,

@@ -1512,5 +1512,51 @@
   "myRefereeingWithdrawConfirm": "Withdraw from this match? The league admin will be told.",
   "@myRefereeingWithdrawConfirm": {"description": "My refereeing: question in the dialog before a confirmed referee withdraws (S106)."},
   "myRefereeingEmpty": "No assignments.",
-  "@myRefereeingEmpty": {"description": "My refereeing: empty state when the referee has no pending or confirmed match (S106)."}
+  "@myRefereeingEmpty": {"description": "My refereeing: empty state when the referee has no pending or confirmed match (S106)."},
+  "resultAwaitingApproval": "Awaiting approval",
+  "@resultAwaitingApproval": {
+    "description": "Badge on a match with a pending referee result (S107)."
+  },
+  "resultProposalBy": "Result from referee {name}, {time}",
+  "@resultProposalBy": {
+    "description": "Who sent the pending result and when (S107). time is a formatted date and time.",
+    "placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "resultProposalByUnnamed": "Result from a referee, {time}",
+  "@resultProposalByUnnamed": {
+    "description": "Pending result whose referee has no display name (S107).",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "resultApprove": "Approve result",
+  "@resultApprove": {
+    "description": "Button: the owner or admin approves the pending result (S107)."
+  },
+  "resultReject": "Reject",
+  "@resultReject": {
+    "description": "Button: the owner or admin rejects the pending result (S107)."
+  },
+  "resultRejectReason": "Reason (optional)",
+  "@resultRejectReason": {
+    "description": "Label of the optional reason field when rejecting (S107)."
+  },
+  "resultRejectedEnterManually": "Result rejected. Enter the correct result.",
+  "@resultRejectedEnterManually": {
+    "description": "Shown after a rejected referee result, before the result dialog opens (S107)."
+  },
+  "publicAwaitingConfirmation": "Awaiting confirmation",
+  "@publicAwaitingConfirmation": {
+    "description": "Public match page: the live score is shown, the result is not confirmed yet (S107)."
+  },
+  "resultReviewButton": "Review result",
+  "@resultReviewButton": {
+    "description": "Owner button on the match page to open the pending result (S107)."
+  },
+  "resultApprovalTitle": "Check the result",
+  "@resultApprovalTitle": {
+    "description": "Title of the approval dialog (S107)."
+  },
+  "conflictResultNotPending": "This result is no longer waiting for approval.",
+  "@conflictResultNotPending": {
+    "description": "Conflict: the proposal was already decided (S107)."
+  }
 }

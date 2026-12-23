@@ -118,6 +118,9 @@ enum ConflictKind {
   /// The match is FINISHED (S86): no live write is possible any more.
   matchFinished,
 
+  /// The pending result was already approved or rejected (S107, database `result_not_pending`).
+  resultNotPending,
+
   /// The statistics flag may only change while live or in the 24 hours after the finish (S86).
   statsWindowClosed,
 

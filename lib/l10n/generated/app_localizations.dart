@@ -2718,6 +2718,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No assignments.'**
   String get myRefereeingEmpty;
+
+  /// Badge on a match with a pending referee result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting approval'**
+  String get resultAwaitingApproval;
+
+  /// Who sent the pending result and when (S107). time is a formatted date and time.
+  ///
+  /// In en, this message translates to:
+  /// **'Result from referee {name}, {time}'**
+  String resultProposalBy(String name, String time);
+
+  /// Pending result whose referee has no display name (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Result from a referee, {time}'**
+  String resultProposalByUnnamed(String time);
+
+  /// Button: the owner or admin approves the pending result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Approve result'**
+  String get resultApprove;
+
+  /// Button: the owner or admin rejects the pending result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get resultReject;
+
+  /// Label of the optional reason field when rejecting (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get resultRejectReason;
+
+  /// Shown after a rejected referee result, before the result dialog opens (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Result rejected. Enter the correct result.'**
+  String get resultRejectedEnterManually;
+
+  /// Public match page: the live score is shown, the result is not confirmed yet (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get publicAwaitingConfirmation;
+
+  /// Owner button on the match page to open the pending result (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Review result'**
+  String get resultReviewButton;
+
+  /// Title of the approval dialog (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'Check the result'**
+  String get resultApprovalTitle;
+
+  /// Conflict: the proposal was already decided (S107).
+  ///
+  /// In en, this message translates to:
+  /// **'This result is no longer waiting for approval.'**
+  String get conflictResultNotPending;
 }
 
 class _AppLocalizationsDelegate

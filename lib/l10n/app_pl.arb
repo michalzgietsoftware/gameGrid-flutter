@@ -505,5 +505,51 @@
   "myRefereeingConfirm": "Potwierdź",
   "myRefereeingDecline": "Odmów",
   "myRefereeingWithdrawConfirm": "Zrezygnować z tego meczu? Administrator ligi zostanie powiadomiony.",
-  "myRefereeingEmpty": "Brak przypisań."
+  "myRefereeingEmpty": "Brak przypisań.",
+  "resultAwaitingApproval": "Czeka na zatwierdzenie",
+  "@resultAwaitingApproval": {
+    "description": "Badge on a match with a pending referee result (S107)."
+  },
+  "resultProposalBy": "Wynik od sędziego {name}, {time}",
+  "@resultProposalBy": {
+    "description": "Who sent the pending result and when (S107). time is a formatted date and time.",
+    "placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "resultProposalByUnnamed": "Wynik od sędziego, {time}",
+  "@resultProposalByUnnamed": {
+    "description": "Pending result whose referee has no display name (S107).",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "resultApprove": "Zatwierdź wynik",
+  "@resultApprove": {
+    "description": "Button: the owner or admin approves the pending result (S107)."
+  },
+  "resultReject": "Odrzuć",
+  "@resultReject": {
+    "description": "Button: the owner or admin rejects the pending result (S107)."
+  },
+  "resultRejectReason": "Powód (opcjonalnie)",
+  "@resultRejectReason": {
+    "description": "Label of the optional reason field when rejecting (S107)."
+  },
+  "resultRejectedEnterManually": "Wynik odrzucony. Wpisz poprawny wynik.",
+  "@resultRejectedEnterManually": {
+    "description": "Shown after a rejected referee result, before the result dialog opens (S107)."
+  },
+  "publicAwaitingConfirmation": "Czeka na potwierdzenie",
+  "@publicAwaitingConfirmation": {
+    "description": "Public match page: the live score is shown, the result is not confirmed yet (S107)."
+  },
+  "resultReviewButton": "Sprawdź wynik",
+  "@resultReviewButton": {
+    "description": "Owner button on the match page to open the pending result (S107)."
+  },
+  "resultApprovalTitle": "Sprawdź wynik",
+  "@resultApprovalTitle": {
+    "description": "Title of the approval dialog (S107)."
+  },
+  "conflictResultNotPending": "Ten wynik nie czeka już na zatwierdzenie.",
+  "@conflictResultNotPending": {
+    "description": "Conflict: the proposal was already decided (S107)."
+  }
 }

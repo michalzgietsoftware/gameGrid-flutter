@@ -15,7 +15,12 @@ import '../../models/set_scores.dart';
 /// finished (score and set chips) and scheduled (the local date and time). The status text ends the
 /// scheduled and finished looks.
 class MatchCentre extends StatelessWidget {
-  const MatchCentre({super.key, required this.match, this.live});
+  const MatchCentre({
+    super.key,
+    required this.match,
+    this.live,
+    this.awaitingConfirmation = false,
+  });
 
   final Match match;
 
@@ -23,10 +28,18 @@ class MatchCentre extends StatelessWidget {
   /// badge and the labels only.
   final MatchLive? live;
 
+  /// A referee result awaits the owner's decision (S107): the live score is shown with the
+  /// "awaiting confirmation" label, and the standings do not count it yet.
+  final bool awaitingConfirmation;
+
   @override
   Widget build(BuildContext context) {
     if (matchDisplayStatus(match) == MatchDisplayStatus.live) {
-      return _LiveCentre(match: match, live: live);
+      return _LiveCentre(
+        match: match,
+        live: live,
+        awaitingConfirmation: awaitingConfirmation,
+      );
     }
     return _ResultCentre(match: match);
   }
@@ -98,10 +111,15 @@ class _ResultCentre extends StatelessWidget {
 /// The LIVE look (S86). The big score is the sets won; under it the set in play and its points, then
 /// the sets already finished. Both sides are SMYLE home and away.
 class _LiveCentre extends StatelessWidget {
-  const _LiveCentre({required this.match, required this.live});
+  const _LiveCentre({
+    required this.match,
+    required this.live,
+    required this.awaitingConfirmation,
+  });
 
   final Match match;
   final MatchLive? live;
+  final bool awaitingConfirmation;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +129,14 @@ class _LiveCentre extends StatelessWidget {
     return Column(
       children: [
         _LiveBadge(text: l10n.matchStatusLive),
+        if (awaitingConfirmation) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.publicAwaitingConfirmation,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelLarge,
+          ),
+        ],
         if (state != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Semantics(

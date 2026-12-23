@@ -22,6 +22,7 @@ class SupabaseMatchLiveService implements MatchLiveService {
   static const String _table = 'match_live';
   static const String _createInviteRpc = 'create_referee_invite';
   static const String _abortRpc = 'abort_live_match';
+  static const String _awaitingRpc = 'has_pending_result_proposal';
 
   /// Columns of the live projection; must match the fields [MatchLive.fromJson] reads.
   static const String _columns =
@@ -41,6 +42,20 @@ class SupabaseMatchLiveService implements MatchLiveService {
           .limit(1);
       if (rows.isEmpty) return const Ok<MatchLive?>(null);
       return Ok<MatchLive?>(MatchLive.fromJson(rows.first));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<bool>> isAwaitingConfirmation(String matchId) async {
+    try {
+      final data = await provider.client.rpc(
+        _awaitingRpc,
+        params: {'p_match_id': matchId},
+      );
+      return Ok(data == true);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(provider.report(mapError(e, st)));

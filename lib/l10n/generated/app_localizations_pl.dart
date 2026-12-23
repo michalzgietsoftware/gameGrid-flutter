@@ -1522,4 +1522,43 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get myRefereeingEmpty => 'Brak przypisań.';
+
+  @override
+  String get resultAwaitingApproval => 'Czeka na zatwierdzenie';
+
+  @override
+  String resultProposalBy(String name, String time) {
+    return 'Wynik od sędziego $name, $time';
+  }
+
+  @override
+  String resultProposalByUnnamed(String time) {
+    return 'Wynik od sędziego, $time';
+  }
+
+  @override
+  String get resultApprove => 'Zatwierdź wynik';
+
+  @override
+  String get resultReject => 'Odrzuć';
+
+  @override
+  String get resultRejectReason => 'Powód (opcjonalnie)';
+
+  @override
+  String get resultRejectedEnterManually =>
+      'Wynik odrzucony. Wpisz poprawny wynik.';
+
+  @override
+  String get publicAwaitingConfirmation => 'Czeka na potwierdzenie';
+
+  @override
+  String get resultReviewButton => 'Sprawdź wynik';
+
+  @override
+  String get resultApprovalTitle => 'Sprawdź wynik';
+
+  @override
+  String get conflictResultNotPending =>
+      'Ten wynik nie czeka już na zatwierdzenie.';
 }
