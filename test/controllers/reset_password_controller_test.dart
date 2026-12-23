@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/reset_password_controller.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/validators/auth_validators.dart';
@@ -16,8 +17,12 @@ class _GatedAuth extends FakeAuthService {
   Completer<Result<void>>? gate;
 
   @override
-  Future<Result<void>> requestPasswordReset(String email) async {
+  Future<Result<void>> requestPasswordReset(
+    String email, {
+    ClientOrigin? client,
+  }) async {
     recorder.record('requestPasswordReset', [email]);
+    lastResetClient = client;
     return gate == null ? requestPasswordResetResult : gate!.future;
   }
 }
@@ -34,6 +39,27 @@ void main() {
   tearDown(() async {
     controller.dispose();
     await auth.close();
+  });
+
+  group('client origin (S134)', () {
+    test('no client is passed on (plain flow)', () async {
+      await controller.submit(_email);
+
+      expect(auth.lastResetClient, isNull);
+      expect(controller.sent, isTrue);
+    });
+
+    test('a constructed client is passed to the reset call', () async {
+      final local = ResetPasswordController(
+        auth,
+        client: ClientOrigin.volleyref,
+      );
+      await local.submit(_email);
+
+      expect(auth.lastResetClient, ClientOrigin.volleyref);
+      expect(local.sent, isTrue);
+      local.dispose();
+    });
   });
 
   group('validation', () {

@@ -470,6 +470,18 @@ abstract class AppLocalizations {
   /// **'Reset link has expired or is invalid. Please request a new password reset.'**
   String get updatePasswordExpired;
 
+  /// Heading of the return message after a client-origin sign-up confirmation or password reset (S134). Shown with authReturnToClientBody. Gender-neutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is ready'**
+  String get authReturnToClientTitle;
+
+  /// Text of the return message (S134): the user goes back to the client app named in {client} and signs in there. {client} is the brand name, not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to {client} and sign in.'**
+  String authReturnToClientBody(String client);
+
   /// Shown on the login page when a verification or recovery link could not be used and the provider gave no error text.
   ///
   /// In en, this message translates to:
@@ -2526,6 +2538,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You enter data of other people. Inform them and follow the privacy policy.'**
   String get teamDataNotice;
+
+  /// Title of the account deletion page (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// Explanation on the account deletion page (S134). Names the products and the league hand-over.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and sign-in are removed for every SMYLE product, VolleyRef included. Leagues you own go to the archive account. Results and audit records stay, without your name. This cannot be undone.'**
+  String get deleteAccountExplanation;
+
+  /// Label of the password field on the account deletion page (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get deleteAccountPasswordLabel;
+
+  /// Checkbox the user ticks before the deletion button is enabled (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that deleting the account cannot be undone.'**
+  String get deleteAccountConfirmCheckbox;
+
+  /// Button that deletes the account (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountSubmit;
+
+  /// Field error of the account deletion page when the password is wrong (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'The password is incorrect. Nothing was deleted.'**
+  String get deleteAccountWrongPassword;
+
+  /// Banner of the account deletion page after too many attempts (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a few minutes.'**
+  String get deleteAccountRateLimited;
+
+  /// Message on the landing page after an account deletion (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get deleteAccountDone;
+
+  /// Second message on the landing page after a deletion started from a client app (S134). {client} is the brand name, not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this page; {client} signs you out the next time you open it.'**
+  String deleteAccountDoneClient(String client);
+
+  /// Entry on the profile page that opens the account deletion page (S134).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profileDeleteAccount;
 }
 
 class _AppLocalizationsDelegate

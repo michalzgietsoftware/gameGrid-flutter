@@ -8,10 +8,12 @@ import '../../components/app_scaffold.dart';
 import '../../components/page_heading.dart';
 import '../../controllers/update_password_controller.dart';
 import '../../design/tokens.dart';
+import '../../domain/client_origin.dart';
 import '../../domain/validators/auth_validators.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
 import 'auth_error_banner.dart';
+import 'return_to_client_view.dart';
 
 /// Widest the update password form gets on wide screens.
 const double _formMaxWidth = 420;
@@ -22,10 +24,14 @@ const Duration _doneDelay = Duration(seconds: 3);
 /// Set a new password from the recovery session (S15, SCR-UPDATE-PW).
 ///
 /// The user stays signed in after the change (legacy "reset" flow). On success the page shows the
-/// confirmation and moves to the dashboard. With no valid recovery session the form is replaced by
+/// confirmation and moves to the dashboard. With a client origin (S134) it shows the return message
+/// instead and stays put. With no valid recovery session the form is replaced by
 /// the expired-link text and a link to the reset password request (S14).
 class UpdatePasswordPage extends StatefulWidget {
-  const UpdatePasswordPage({super.key});
+  const UpdatePasswordPage({super.key, this.client});
+
+  /// The client app of the recovery link (`?client=`, S134). Null for the plain flow.
+  final ClientOrigin? client;
 
   @override
   State<UpdatePasswordPage> createState() => _UpdatePasswordPageState();
@@ -45,7 +51,11 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
     if (_initialised) return;
     _initialised = true;
     final deps = Dependencies.of(context);
-    _controller = UpdatePasswordController(deps.auth, deps.session);
+    _controller = UpdatePasswordController(
+      deps.auth,
+      deps.session,
+      client: widget.client,
+    );
     _controller.addListener(_onChanged);
   }
 
@@ -59,9 +69,10 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
     super.dispose();
   }
 
-  /// Starts the timer to the dashboard once, after success.
+  /// Starts the timer to the dashboard once, after success. A client-origin flow stays on the page.
   void _onChanged() {
-    if (!_controller.succeeded || _navigated || _doneTimer != null) return;
+    if (!_controller.succeeded || _controller.returnToClient) return;
+    if (_navigated || _doneTimer != null) return;
     _doneTimer = Timer(_doneDelay, _goToDashboard);
   }
 
@@ -101,9 +112,19 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
 
   Widget _buildBody(AppLocalizations l10n) {
     if (_controller.succeeded) {
-      return Text(
+      final done = Text(
         l10n.updatePasswordDone,
         style: Theme.of(context).textTheme.bodyLarge,
+      );
+      final client = _controller.client;
+      if (!_controller.returnToClient || client == null) return done;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          done,
+          const SizedBox(height: AppSpacing.lg),
+          ReturnToClientView(client: client),
+        ],
       );
     }
     if (_controller.linkExpired) return _buildExpired(l10n);

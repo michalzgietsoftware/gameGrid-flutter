@@ -1,3 +1,5 @@
+import '../domain/client_origin.dart';
+
 /// URL contract of the app. Paths keep the legacy shapes so old shared links
 /// (for example `/matches/<uuid>`) and the QR codes keep working.
 abstract class Routes {
@@ -10,6 +12,9 @@ abstract class Routes {
   /// Landing page of the verification and recovery links (S15). Web only: mobile uses the deep link.
   static const String authCallback = '/auth/callback';
   static const String profile = '/profile';
+
+  /// Self-service account deletion (S134, signed in). Reached from the profile page.
+  static const String accountDelete = '/account/delete';
   static const String dashboard = '/dashboard';
 
   /// My teams (S97, signed in): the team profiles the user manages.
@@ -100,6 +105,26 @@ abstract class Routes {
   static String withRedirect(String path, String? redirect) => redirect == null
       ? path
       : Uri(path: path, queryParameters: {redirectQuery: redirect}).toString();
+
+  /// [path] with the `?client=` query of [client] when it is not null (S134).
+  static String withClient(String path, ClientOrigin? client) => client == null
+      ? path
+      : Uri(
+          path: path,
+          queryParameters: {ClientOrigin.queryKey: client.name},
+        ).toString();
+
+  /// Query parameter that tells the landing page an account was just deleted (S134, `?deleted=1`).
+  static const String deletedQuery = 'deleted';
+
+  /// The landing location after a deletion (S134): `/?deleted=1`, with `client` when it is not null.
+  static String landingDeleted(ClientOrigin? client) => Uri(
+    path: landing,
+    queryParameters: {
+      deletedQuery: '1',
+      if (client != null) ClientOrigin.queryKey: client.name,
+    },
+  ).toString();
 
   /// Query parameter that carries a failure text to the login page (`?error=`, S12).
   static const String errorQuery = 'error';

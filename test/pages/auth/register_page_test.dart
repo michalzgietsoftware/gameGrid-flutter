@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/pages/auth/register_page.dart';
 
 import '../../fakes/fake_auth_service.dart';
@@ -20,12 +21,16 @@ void main() {
   });
 
   /// Pumps the page with a fresh fake auth service (test dependencies use their own).
-  Future<void> pump(WidgetTester tester, {Locale? locale}) {
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale? locale,
+    ClientOrigin? client,
+  }) {
     final deps = testAppDependencies();
     auth = deps.auth as FakeAuthService;
     return pumpApp(
       tester,
-      const RegisterPage(),
+      RegisterPage(client: client),
       deps: deps,
       locale: locale ?? const Locale('en'),
     );
@@ -230,5 +235,33 @@ void main() {
       'player@example.com',
       'secret123',
     ]);
+  });
+
+  testWidgets('no client: the sign-up passes no client (plain flow)', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await fill(tester);
+    await tester.tap(submitButton('Sign up'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(auth.recorder.countOf('signUp'), 1);
+    expect(auth.lastSignUpClient, isNull);
+  });
+
+  testWidgets('client=volleyref: the sign-up passes the client', (
+    tester,
+  ) async {
+    await pump(tester, client: ClientOrigin.volleyref);
+
+    await fill(tester);
+    await tester.tap(submitButton('Sign up'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(auth.recorder.countOf('signUp'), 1);
+    expect(auth.lastSignUpClient, ClientOrigin.volleyref);
   });
 }

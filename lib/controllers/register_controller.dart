@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/app_error.dart';
+import '../domain/client_origin.dart';
 import '../domain/validators/auth_validators.dart';
 import '../services/auth_service.dart';
 
@@ -12,9 +13,13 @@ enum RegisterBanner { emailAlreadyRegistered, network, unknown }
 /// A sign-up that needs email verification and one that signs the user in both end in
 /// [succeeded]. There is no automatic navigation: the page shows the "check your inbox" state.
 class RegisterController extends ChangeNotifier {
-  RegisterController(this._auth);
+  RegisterController(this._auth, {this.client});
 
   final AuthService _auth;
+
+  /// The client app of the visit (`?client=`, S134), passed to the sign-up. Null for the plain flow.
+  final ClientOrigin? client;
+
   AuthFieldError? _emailError;
   AuthFieldError? _passwordError;
   AuthFieldError? _confirmError;
@@ -61,7 +66,7 @@ class RegisterController extends ChangeNotifier {
 
     _submitting = true;
     _notify();
-    final result = await _auth.signUp(trimmedEmail, password);
+    final result = await _auth.signUp(trimmedEmail, password, client: client);
     _submitting = false;
 
     result.when(

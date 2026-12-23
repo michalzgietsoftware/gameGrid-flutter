@@ -6,6 +6,7 @@ import '../../components/app_scaffold.dart';
 import '../../components/page_heading.dart';
 import '../../controllers/reset_password_controller.dart';
 import '../../design/tokens.dart';
+import '../../domain/client_origin.dart';
 import '../../domain/validators/auth_validators.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/routes.dart';
@@ -20,7 +21,10 @@ const double _formMaxWidth = 420;
 /// replaced by that message and a back-to-sign-in button. The recovery link itself is handled by
 /// the callback route (S15).
 class ResetPasswordPage extends StatefulWidget {
-  const ResetPasswordPage({super.key});
+  const ResetPasswordPage({super.key, this.client});
+
+  /// The client app of the visit (`?client=`, S134). Carried on the reset link; null for the plain flow.
+  final ClientOrigin? client;
 
   @override
   State<ResetPasswordPage> createState() => _ResetPasswordPageState();
@@ -36,7 +40,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     super.didChangeDependencies();
     if (_initialised) return;
     _initialised = true;
-    _controller = ResetPasswordController(Dependencies.of(context).auth);
+    _controller = ResetPasswordController(
+      Dependencies.of(context).auth,
+      client: widget.client,
+    );
   }
 
   @override

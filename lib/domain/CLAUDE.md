@@ -7,6 +7,7 @@
 ```
 result.dart    - sealed Result<T>: Ok<T> / Err<T>; when, map, valueOrNull
 app_error.dart - sealed AppError: Unauthenticated, Forbidden, NotFound, Conflict(ConflictKind), Validation, Network, Unknown; enum ConflictKind
+client_origin.dart - enum ClientOrigin {volleyref} (S134, decision 0020): queryKey `client`, brandName ("VolleyRef", not translated), parse(raw) (missing, empty or unknown -> null)
 consent_texts.dart - TeamDeclaration.version (S97, `team-declaration-2027-01`, sent with a new team profile) and PublicConsentText.version (S97, `public-consent-2027-01`, sent with a granted consent); format YYYY-MM, bumped whenever the ARB text of the declaration or the consent changes (S101)
 roster_rules.dart - validatePerson(TeamPerson, others) -> RosterValidation (S96): one RosterRule per S93 constraint (names, alias, birth year, height, roles, player fields, captain, jersey range and uniqueness, one captain, consent fields); isMinor(p, threshold, currentYear) mirrors team_person_is_minor (S93); the form builds a draft TeamPerson before the first save
 app_env.dart  - enum AppEnv { local, integration, prod } (parsed from ENV_NAME by services/app_config.dart)

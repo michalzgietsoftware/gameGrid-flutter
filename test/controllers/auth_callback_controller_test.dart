@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/auth_callback_controller.dart';
 import 'package:game_grid/controllers/login_controller.dart';
 import 'package:game_grid/controllers/session_controller.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 
@@ -87,6 +88,75 @@ void main() {
     test('a malformed escape in the query does not throw', () {
       final c = create('/auth/callback?error=%E0');
       expect(() => c.start(), returnsNormally);
+    });
+  });
+
+  group('client origin (S134)', () {
+    test('a volleyref client is read from the query', () {
+      final c = create('/auth/callback?client=volleyref&type=signup');
+      expect(c.client, ClientOrigin.volleyref);
+    });
+
+    test('a missing or unknown client is null', () {
+      expect(create('/auth/callback').client, isNull);
+      expect(create('/auth/callback?client=unknown').client, isNull);
+      expect(create('/auth/callback?client=').client, isNull);
+    });
+
+    test(
+      'verification with a client returns to the client, no redirect',
+      () async {
+        auth.currentUser = _user;
+        session.start();
+        final c = create('/auth/callback?client=volleyref&type=signup');
+        c.start();
+        await _flush();
+
+        expect(c.outcome, AuthCallbackOutcome.returnToClient);
+      },
+    );
+
+    test('verification with a client waits for the session first', () async {
+      session.start();
+      final c = create(
+        '/auth/callback?client=volleyref&type=signup',
+        timeout: const Duration(seconds: 5),
+      );
+      c.start();
+      expect(c.outcome, isNull);
+
+      auth.currentUser = _user;
+      auth.emit(AuthEvent.signedIn);
+      await _flush();
+
+      expect(c.outcome, AuthCallbackOutcome.returnToClient);
+    });
+
+    test('recovery with a client still goes to recovery', () {
+      auth.currentUser = _user;
+      session.start();
+      final c = create('/auth/callback?client=volleyref&type=recovery');
+      c.start();
+
+      expect(c.outcome, AuthCallbackOutcome.recovery);
+      expect(c.client, ClientOrigin.volleyref);
+    });
+
+    test('a provider error with a client still fails', () {
+      final c = create('/auth/callback?client=volleyref&error=access_denied');
+      c.start();
+
+      expect(c.outcome, AuthCallbackOutcome.failed);
+    });
+
+    test('no client: a verification still goes to the dashboard', () async {
+      auth.currentUser = _user;
+      session.start();
+      final c = create('/auth/callback?type=signup');
+      c.start();
+      await _flush();
+
+      expect(c.outcome, AuthCallbackOutcome.dashboard);
     });
   });
 

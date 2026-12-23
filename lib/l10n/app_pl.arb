@@ -101,6 +101,17 @@
   "updatePasswordSubmit": "Zmień hasło",
   "updatePasswordDone": "Hasło zostało zmienione",
   "updatePasswordExpired": "Link wygasł lub jest nieprawidłowy. Poproś o nowy link do resetu hasła.",
+  "authReturnToClientTitle": "Konto jest gotowe",
+  "@authReturnToClientTitle": {
+    "description": "Heading of the return message after a client-origin sign-up confirmation or password reset (S134). Shown with authReturnToClientBody. Gender-neutral."
+  },
+  "authReturnToClientBody": "Wróć do aplikacji {client} i zaloguj się.",
+  "@authReturnToClientBody": {
+    "description": "Text of the return message (S134): the user goes back to the client app named in {client} and signs in there. {client} is the brand name, not translated.",
+    "placeholders": {
+      "client": {"type": "String", "example": "VolleyRef"}
+    }
+  },
   "authCallbackFailed": "Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link.",
   "profileTitle": "Profil",
   "profileAccountInfo": "Informacje o koncie",
@@ -451,5 +462,15 @@
   "personDeleteConfirm": "Usunąć tę osobę i wszystkie jej dane?",
   "privacyPolicyLink": "Polityka prywatności",
   "registerPolicyNotice": "Zakładając konto, akceptujesz politykę prywatności.",
-  "teamDataNotice": "Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności."
+  "teamDataNotice": "Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności.",
+  "deleteAccountTitle": "Usuwanie konta",
+  "deleteAccountExplanation": "Konto i logowanie zostaną usunięte we wszystkich produktach SMYLE, także w VolleyRef. Ligi, których jesteś właścicielem, przejdą na konto archiwum. Wyniki i wpisy w dzienniku zmian zostaną bez nazwiska. Tej operacji nie da się cofnąć.",
+  "deleteAccountPasswordLabel": "Obecne hasło",
+  "deleteAccountConfirmCheckbox": "Rozumiem, że usunięcia konta nie da się cofnąć.",
+  "deleteAccountSubmit": "Usuń konto",
+  "deleteAccountWrongPassword": "Hasło jest nieprawidłowe. Nic nie zostało usunięte.",
+  "deleteAccountRateLimited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+  "deleteAccountDone": "Konto zostało usunięte.",
+  "deleteAccountDoneClient": "Możesz zamknąć tę stronę. {client} wyloguje Cię przy następnym otwarciu.",
+  "profileDeleteAccount": "Usuń konto"
 }

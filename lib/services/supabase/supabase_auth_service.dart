@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/app_error.dart';
+import '../../domain/client_origin.dart';
 import '../../domain/result.dart';
 import '../../models/app_user.dart';
 import '../../models/auth_models.dart';
@@ -41,6 +42,11 @@ class SupabaseAuthService implements AuthService {
   /// recovery signal comes from the session (`SessionController.recoveryPending`).
   String get _callbackUrl =>
       isWeb ? '$_baseUrl/auth/callback' : mobileCallbackUrl;
+
+  /// [url] with the `?client=` query of [client] when it is not null (S134). Client names are plain
+  /// ASCII, so they need no escaping.
+  static String _withClient(String url, ClientOrigin? client) =>
+      client == null ? url : '$url?${ClientOrigin.queryKey}=${client.name}';
 
   @override
   AppUser? get currentUser {
@@ -90,13 +96,15 @@ class SupabaseAuthService implements AuthService {
   @override
   Future<Result<RegistrationOutcome>> signUp(
     String email,
-    String password,
-  ) async {
+    String password, {
+    ClientOrigin? client,
+  }) async {
     try {
       final response = await _auth.signUp(
         email: email,
         password: password,
-        emailRedirectTo: _callbackUrl,
+        emailRedirectTo: _withClient(_callbackUrl, client),
+        data: client == null ? null : {ClientOrigin.queryKey: client.name},
       );
       // With email confirmation on, Supabase answers an existing email with a fake success whose
       // user has an EMPTY identities list (no error). Unverified against the live project (S10).
@@ -138,9 +146,15 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
-  Future<Result<void>> requestPasswordReset(String email) async {
+  Future<Result<void>> requestPasswordReset(
+    String email, {
+    ClientOrigin? client,
+  }) async {
     try {
-      await _auth.resetPasswordForEmail(email, redirectTo: _callbackUrl);
+      await _auth.resetPasswordForEmail(
+        email,
+        redirectTo: _withClient(_callbackUrl, client),
+      );
       return const Ok<void>(null);
     } on AuthRetryableFetchException catch (e, st) {
       return _fail(e, st);
@@ -193,6 +207,35 @@ class SupabaseAuthService implements AuthService {
     }
   }
 
+  static const String _deleteAccountFunction = 'delete-account';
+
+  @override
+  Future<Result<void>> deleteAccount(String password) async {
+    if (currentUser == null) return const Err(Unauthenticated());
+    try {
+      final response = await provider.client.functions.invoke(
+        _deleteAccountFunction,
+        body: {'password': password},
+      );
+      if (response.status < 200 || response.status >= 300) {
+        return Err(
+          provider.report(
+            Unknown(
+              FormatException('delete-account status ${response.status}'),
+            ),
+          ),
+        );
+      }
+    } on FunctionException catch (e, st) {
+      return Err(provider.report(mapDeleteAccountError(e, st)));
+    } catch (e, st) {
+      return _fail(e, st);
+    }
+    // The server revoked every session already; the local sign-out is the caller's, after the
+    // navigation (DeleteAccountController), so the signedOut event cannot bounce the page away.
+    return const Ok<void>(null);
+  }
+
   /// Maps a failure through [mapError] and reports it to the provider (S52). [endsSession] false
   /// keeps an Unauthenticated answer from ending the session (see [setNewPassword]).
   Result<T> _fail<T>(Object e, StackTrace st, {bool endsSession = true}) =>
@@ -224,4 +267,29 @@ class SupabaseAuthService implements AuthService {
         ? null
         : DateTime.tryParse(user.emailConfirmedAt!),
   );
+}
+
+/// Maps a failed `delete-account` call (S134 status codes) to an [AppError]. A 401 with the
+/// `invalid_credentials` key is a wrong password (the session stays); any other 401 is a dead token.
+/// The key is read from the body only; nothing from the body is shown to the user.
+AppError mapDeleteAccountError(FunctionException e, StackTrace st) {
+  final key = _functionErrorKey(e.details);
+  switch (e.status) {
+    case 401:
+      return key == 'invalid_credentials'
+          ? const Validation({'password': 'invalid'}, null)
+          : const Unauthenticated();
+    case 403:
+      return const Forbidden();
+    case 429:
+      return const Conflict(ConflictKind.rateLimited);
+  }
+  return Unknown(e);
+}
+
+String? _functionErrorKey(Object? details) {
+  if (details is Map && details['error'] is String) {
+    return details['error'] as String;
+  }
+  return null;
 }

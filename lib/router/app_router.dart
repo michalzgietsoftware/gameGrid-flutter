@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../controllers/accept_invitation_controller.dart';
 import '../controllers/locale_controller.dart';
+import '../domain/client_origin.dart';
 import '../pages/auth/auth_callback_page.dart';
+import '../pages/account/delete_account_page.dart';
 import '../pages/auth/login_page.dart';
 import '../pages/auth/register_page.dart';
 import '../pages/auth/reset_password_page.dart';
@@ -71,7 +73,12 @@ GoRouter createRouter({
       // ConfigErrorPage for every route otherwise (see GameGridApp).
       GoRoute(
         path: Routes.landing,
-        builder: (context, state) => const LandingPage(),
+        builder: (context, state) => LandingPage(
+          deleted: state.uri.queryParameters[Routes.deletedQuery] == '1',
+          client: ClientOrigin.parse(
+            state.uri.queryParameters[ClientOrigin.queryKey],
+          ),
+        ),
       ),
       GoRoute(
         path: Routes.policyVolleyref,
@@ -106,15 +113,26 @@ GoRouter createRouter({
         path: Routes.register,
         builder: (context, state) => RegisterPage(
           redirect: state.uri.queryParameters[Routes.redirectQuery],
+          client: ClientOrigin.parse(
+            state.uri.queryParameters[ClientOrigin.queryKey],
+          ),
         ),
       ),
       GoRoute(
         path: Routes.resetPassword,
-        builder: (context, state) => const ResetPasswordPage(),
+        builder: (context, state) => ResetPasswordPage(
+          client: ClientOrigin.parse(
+            state.uri.queryParameters[ClientOrigin.queryKey],
+          ),
+        ),
       ),
       GoRoute(
         path: Routes.updatePassword,
-        builder: (context, state) => const UpdatePasswordPage(),
+        builder: (context, state) => UpdatePasswordPage(
+          client: ClientOrigin.parse(
+            state.uri.queryParameters[ClientOrigin.queryKey],
+          ),
+        ),
       ),
       GoRoute(
         path: Routes.authCallback,
@@ -137,6 +155,14 @@ GoRouter createRouter({
         path: Routes.profile,
         builder: (context, state) =>
             ProfilePage(localeController: localeController),
+      ),
+      GoRoute(
+        path: Routes.accountDelete,
+        builder: (context, state) => DeleteAccountPage(
+          client: ClientOrigin.parse(
+            state.uri.queryParameters[ClientOrigin.queryKey],
+          ),
+        ),
       ),
       GoRoute(
         path: Routes.dashboard,

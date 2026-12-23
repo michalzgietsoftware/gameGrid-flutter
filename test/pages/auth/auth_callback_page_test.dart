@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/controllers/session_controller.dart';
 import 'package:game_grid/components/loading_view.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
@@ -69,6 +70,88 @@ void main() {
     expect(find.byType(LoadingView), findsOneWidget);
     await unmount(tester);
   });
+
+  testWidgets(
+    'client=volleyref verification shows the return message and stays',
+    (tester) async {
+      auth.currentUser = _user;
+      deps.session.start();
+
+      final router = await mount(
+        tester,
+        '/auth/callback?client=volleyref&type=signup',
+      );
+      await tester.pump();
+
+      expect(find.text('Your account is ready'), findsOneWidget);
+      expect(find.text('Return to VolleyRef and sign in.'), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, '/auth/callback');
+      expect(find.text('dashboard page'), findsNothing);
+      expect(deps.session.status, SessionStatus.signedIn);
+      await unmount(tester);
+    },
+  );
+
+  testWidgets('client=volleyref return message is Polish in Polish', (
+    tester,
+  ) async {
+    auth.currentUser = _user;
+    deps.session.start();
+
+    await mount(
+      tester,
+      '/auth/callback?client=volleyref&type=signup',
+      locale: const Locale('pl'),
+    );
+    await tester.pump();
+
+    expect(find.text('Konto jest gotowe'), findsOneWidget);
+    expect(
+      find.text('Wróć do aplikacji VolleyRef i zaloguj się.'),
+      findsOneWidget,
+    );
+    await unmount(tester);
+  });
+
+  testWidgets(
+    'an unknown client is ignored: verification goes to the dashboard',
+    (tester) async {
+      auth.currentUser = _user;
+      deps.session.start();
+
+      final router = await mount(
+        tester,
+        '/auth/callback?client=unknown&type=signup',
+      );
+      await tester.pump();
+
+      expect(router.routeInformationProvider.value.uri.path, '/dashboard');
+      expect(find.text('Return to VolleyRef and sign in.'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'client=volleyref recovery goes to update password with the client',
+    (tester) async {
+      auth.currentUser = _user;
+      deps.session.start();
+
+      final router = await mount(
+        tester,
+        '/auth/callback?client=volleyref&type=recovery',
+      );
+      await tester.pump();
+
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/update-password',
+      );
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters['client'],
+        'volleyref',
+      );
+    },
+  );
 
   testWidgets('error parameter goes to /login with the provider text', (
     tester,

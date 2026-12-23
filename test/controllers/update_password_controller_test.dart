@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/session_controller.dart';
 import 'package:game_grid/controllers/update_password_controller.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/validators/auth_validators.dart';
@@ -116,6 +117,45 @@ void main() {
       );
 
       expect(auth.recorder.countOf('setNewPassword'), 1);
+    });
+  });
+
+  group('client origin (S134)', () {
+    test('without a client a success is not a return message', () async {
+      await startRecovery();
+      await controller.submit(password: _password, confirm: _password);
+
+      expect(controller.client, isNull);
+      expect(controller.returnToClient, isFalse);
+    });
+
+    test('with volleyref a success is the return message', () async {
+      final local = UpdatePasswordController(
+        auth,
+        session,
+        client: ClientOrigin.volleyref,
+      );
+      await startRecovery();
+      await local.submit(password: _password, confirm: _password);
+
+      expect(local.client, ClientOrigin.volleyref);
+      expect(local.succeeded, isTrue);
+      expect(local.returnToClient, isTrue);
+      expect(session.status, SessionStatus.signedIn);
+      local.dispose();
+    });
+
+    test('with a client a failed change is not a return message', () async {
+      final local = UpdatePasswordController(
+        auth,
+        session,
+        client: ClientOrigin.volleyref,
+      );
+      auth.setNewPasswordResult = err(const Network());
+      await local.submit(password: _password, confirm: _password);
+
+      expect(local.returnToClient, isFalse);
+      local.dispose();
     });
   });
 

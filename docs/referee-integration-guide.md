@@ -54,6 +54,14 @@ Agreed between GameGrid and the referee app on 2026-12-17 (owner approved; GameG
 
 **Host.** The production `SUPABASE_URL` is the Supabase custom subdomain of this project (decision 0020; owner BLOCKER in `hitl-todo.md`). Local and test builds use the local stack.
 
+**Status (S134, shipped on branch `feat/s134-smyle-account-flows`, pending merge; 2026-12-22).**
+
+- `/register?client=volleyref` and `/reset-password?client=volleyref` are live. The `client` value is carried through the confirmation and reset e-mails to `/auth/callback?client=volleyref`, which shows "Return to VolleyRef and sign in". On the local stack the redirect allow-list accepts the callback with the query as is; the hosted project is not checked yet (owner step in `hitl-todo.md`).
+- `user_metadata.client` is set at sign-up for information only; it grants nothing.
+- `/account/delete?client=volleyref` (signed in only) calls the Edge Function `delete-account`. It is a hard delete of the account, after a global sign-out of every session. Answers: 204 deleted; 401 `invalid_credentials` (wrong password, nothing deleted); 401 `missing_token` or `invalid_token`; 403 `anonymous_not_allowed` (anonymous accounts cannot delete themselves); 403 `no_email_account`; 429 `rate_limited` (5 attempts per 10 minutes per user); 400 `invalid_body`; 500 `internal`. Match on `error_code`.
+- Deleted-account detection is unchanged: `getUser` gives 403 `user_not_found` and refresh gives 400 `refresh_token_not_found` (both verified on the local stack, 2026-12-22).
+- The "League account (optional)" section of the VolleyRef policy pages (section 16 in EN and PL) is a DRAFT pending owner approval. It is marked as a draft inside the section; besides that section only the "Last updated" date and the number of the contact section (now 17) changed.
+
 ## 1b. Claim without an account (planned, S130, not part of contract v1)
 
 Draft, owner decisions of 2026-12-15 kept by decision 0020. Sign-in with an account is section 1a; this is only the path for a referee who has no SMYLE account yet. The app signs in anonymously to this project, claims the match, and the referee types an e-mail address at the claim; the app calls `updateUser({email})` and the referee sets a password from the confirmation mail, after which the account signs in as in section 1a (same uuid, the assignment stays). Until then the web shows the "anonymous referee". The app must warn that clearing app data before activation loses access to the match; unactivated accounts are deleted after 7 days. Anonymous accounts cannot delete themselves on `/account/delete` (403) and are never federated. Whether an anonymous claim passes the referee role check (`referee_role_required`, S63) is an open owner question in S130; do not build this path before S130 is approved.

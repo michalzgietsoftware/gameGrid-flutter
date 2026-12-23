@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/services/supabase/supabase_auth_service.dart';
@@ -72,6 +73,69 @@ void main() {
         () => auth.resetPasswordForEmail(
           _email,
           redirectTo: 'https://gamegrid.test/auth/callback',
+        ),
+      ).called(1);
+    });
+  });
+
+  group('client origin (S134, web)', () {
+    test('no client: no metadata and the plain callback link', () async {
+      stubSignUp('https://gamegrid.test/auth/callback');
+
+      await serviceFor(isWeb: true).signUp(_email, 'pw');
+
+      final captured = verify(
+        () => auth.signUp(
+          email: _email,
+          password: 'pw',
+          emailRedirectTo: captureAny(named: 'emailRedirectTo'),
+          data: captureAny(named: 'data'),
+        ),
+      ).captured;
+      expect(captured[0], 'https://gamegrid.test/auth/callback');
+      expect(captured[1], isNull);
+    });
+
+    test(
+      'volleyref: the link carries ?client= and the metadata has it',
+      () async {
+        when(
+          () => auth.signUp(
+            email: _email,
+            password: 'pw',
+            emailRedirectTo:
+                'https://gamegrid.test/auth/callback?client=volleyref',
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer((_) async => AuthResponse());
+
+        final result = await serviceFor(isWeb: true)
+            .signUp(_email, 'pw', client: ClientOrigin.volleyref);
+
+        expect(result, isA<Ok<RegistrationOutcome>>());
+        final data = verify(
+          () => auth.signUp(
+            email: _email,
+            password: 'pw',
+            emailRedirectTo: any(named: 'emailRedirectTo'),
+            data: captureAny(named: 'data'),
+          ),
+        ).captured.single;
+        expect(data, {'client': 'volleyref'});
+      },
+    );
+
+    test('volleyref reset: the link carries ?client=volleyref', () async {
+      stubReset('https://gamegrid.test/auth/callback?client=volleyref');
+
+      final result = await serviceFor(isWeb: true)
+          .requestPasswordReset(_email, client: ClientOrigin.volleyref);
+
+      expect(result, isA<Ok<void>>());
+      verify(
+        () => auth.resetPasswordForEmail(
+          _email,
+          redirectTo: 'https://gamegrid.test/auth/callback?client=volleyref',
         ),
       ).called(1);
     });

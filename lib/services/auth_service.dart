@@ -1,3 +1,4 @@
+import '../domain/client_origin.dart';
 import '../domain/result.dart';
 import '../models/app_user.dart';
 import '../models/auth_models.dart';
@@ -19,12 +20,21 @@ abstract class AuthService {
   Future<Result<AppUser>> signIn(String email, String password);
 
   /// Creates an account. [RegistrationOutcome.needsEmailVerification] when no session came back.
-  Future<Result<RegistrationOutcome>> signUp(String email, String password);
+  /// [client] (S134) goes to the user metadata and to the confirmation link; null is the plain flow.
+  Future<Result<RegistrationOutcome>> signUp(
+    String email,
+    String password, {
+    ClientOrigin? client,
+  });
 
   Future<Result<void>> signOut();
 
   /// Sends a reset email. Ok for unknown emails too (anti-enumeration); only network failures are Err.
-  Future<Result<void>> requestPasswordReset(String email);
+  /// [client] (S134) goes to the link of the email; null is the plain flow.
+  Future<Result<void>> requestPasswordReset(
+    String email, {
+    ClientOrigin? client,
+  });
 
   /// Sets the password of the current session (recovery flow). No re-authentication, no sign-out.
   Future<Result<void>> setNewPassword(String newPassword);
@@ -32,4 +42,10 @@ abstract class AuthService {
   /// Re-authenticates with [oldPassword], updates the password, then signs out.
   /// A wrong old password is `Validation({'oldPassword': ...})`.
   Future<Result<void>> changePassword(String oldPassword, String newPassword);
+
+  /// Deletes the signed-in account (S134, Edge Function `delete-account`). The password is re-checked
+  /// on the server; a wrong one is `Validation({'password': ...})` and deletes nothing, too many
+  /// attempts are `Conflict(rateLimited)`. On success every session is revoked on the server; the
+  /// local session is not touched here (the caller signs out, see DeleteAccountController).
+  Future<Result<void>> deleteAccount(String password);
 }
