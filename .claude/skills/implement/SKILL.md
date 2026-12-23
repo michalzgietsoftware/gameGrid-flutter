@@ -13,7 +13,7 @@ Concrete form of the workflow in the root `CLAUDE.md`: one small PR per spec ste
 - Spec status: `Approved` -> go. `Draft` -> go only because the owner explicitly asked to implement it; say so in the final report. Spec with an unresolved owner decision that changes the design (Open questions) -> ask the owner first (`AskUserQuestion`), do not guess.
 - No spec for non-trivial work (several files, schema/RLS, l10n, new screen) -> write one first (`specification/`, register in `roadmap.md`).
 - Check `deps:` in the roadmap row; a spec whose dependency is not Done is implemented after it (or stop and ask).
-- Work on a branch off `dev` (`feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`, `test/<topic>`); never commit or push to `dev` or `master` directly (rulesets reject it), and every slice reaches `dev` through a PR that the owner merges. Parallel slices only via `EnterWorktree`; by default run slices **sequentially** because they share `pubspec.yaml`, `main.dart`, `app.dart` and the `CLAUDE.md` files.
+- Work on a branch off `dev` (`feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`, `tests/<topic>`; never `test/<topic>`, which git refuses next to the `test` branch); never commit or push to `dev`, `test` or `master` directly (rulesets reject it), and every slice reaches `dev` through a PR that the owner merges (promotion `dev` -> `test` -> `master`, decision 0021). Parallel slices only via `EnterWorktree`; by default run slices **sequentially** because they share `pubspec.yaml`, `main.dart`, `app.dart` and the `CLAUDE.md` files.
 - No journal or plan file: the spec is the plan. Per-spec order = roadmap order unless the owner gave one.
 
 ## Roles
