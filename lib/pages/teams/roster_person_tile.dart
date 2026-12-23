@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team_person.dart';
 import 'team_messages.dart';
@@ -32,7 +33,25 @@ class RosterPersonTile extends StatelessWidget {
     return Card(
       child: ListTile(
         onTap: onEdit,
-        title: Text(name),
+        title: Row(
+          children: [
+            Flexible(child: Text(name)),
+            if (person.isAccountLinked) ...[
+              const SizedBox(width: AppSpacing.xs),
+              Tooltip(
+                message: l10n.staffLinkLinkedBadge,
+                child: Semantics(
+                  label: l10n.staffLinkLinkedBadge,
+                  child: Icon(
+                    Icons.account_circle_outlined,
+                    size: AppSpacing.lg,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
         subtitle: Text(
           [
             if (person.alias != null) person.alias!,

@@ -67,6 +67,9 @@ void main() {
     (SessionStatus.signedOut, '/policies/volleyref/pl', _allOn, false, null),
     (SessionStatus.signedOut, '/dev/gallery', _allOn, false, null),
     (SessionStatus.signedOut, '/auth/callback', _allOn, false, null),
+    (SessionStatus.signedOut, '/staff/claim', _allOn, false, null),
+    (SessionStatus.signedIn, '/staff/claim', _allOn, false, null),
+    (SessionStatus.unknown, '/staff/claim', _allOn, false, null),
     (
       SessionStatus.signedOut,
       '/auth/callback?type=recovery',

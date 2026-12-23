@@ -186,4 +186,14 @@ enum ConflictKind {
 
   /// The team profile to link does not exist any more (S94, `team_profile_not_found`).
   teamProfileNotFound,
+
+  /// The team entry does not have the statistician role, so no statistician link can be made (S108,
+  /// database message `not_a_statistician_entry`).
+  notAStatisticianEntry,
+
+  /// The entry or the account already has a statistician link in this team (S108, `already_linked`).
+  staffAlreadyLinked,
+
+  /// The statistician entry is not linked to an account, so there is nothing to leave (S108, `not_linked`).
+  staffNotLinked,
 }

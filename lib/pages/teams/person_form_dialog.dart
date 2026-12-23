@@ -1,36 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app_dependencies.dart';
+import '../../controllers/staff_link_controller.dart';
 import '../../controllers/team_editor_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/result.dart';
 import '../../domain/consent_texts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team_person.dart';
+import 'staff_link_dialog.dart';
 import 'team_messages.dart';
 
 /// Oldest age the form accepts; the birth year is computed from the age and must stay in range.
 const int _maxAge = 120;
 
 /// Opens the add person form ([person] null) or the edit form of [person] (S97). Completes with true
-/// when the person was saved; the caller shows the success snackbar.
+/// when the person was saved; the caller shows the success snackbar. [staffLinks] adds the statistician
+/// actions (S109) to the edit form of a statistician entry.
 Future<bool> showPersonFormDialog(
   BuildContext context,
   TeamEditorController controller, {
   TeamPerson? person,
+  StaffLinkController? staffLinks,
 }) async {
   final saved = await showDialog<bool>(
     context: context,
-    builder: (_) => _PersonFormDialog(controller: controller, person: person),
+    builder: (_) => _PersonFormDialog(
+      controller: controller,
+      person: person,
+      staffLinks: staffLinks,
+    ),
   );
   return saved ?? false;
 }
 
 class _PersonFormDialog extends StatefulWidget {
-  const _PersonFormDialog({required this.controller, this.person});
+  const _PersonFormDialog({
+    required this.controller,
+    this.person,
+    this.staffLinks,
+  });
 
   final TeamEditorController controller;
   final TeamPerson? person;
+  final StaffLinkController? staffLinks;
 
   @override
   State<_PersonFormDialog> createState() => _PersonFormDialogState();
@@ -340,6 +354,18 @@ class _PersonFormDialogState extends State<_PersonFormDialog> {
                     ? null
                     : (value) => setState(() => _consent = value ?? false),
               ),
+              if (widget.person case final person?
+                  when widget.staffLinks != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: StaffLinkActions(
+                    controller: widget.staffLinks!,
+                    person: person,
+                    teamName: widget.controller.team?.name ?? '',
+                    siteUrl: Dependencies.of(context).siteUrl,
+                    onLinked: () => widget.controller.refreshRoster(),
+                  ),
+                ),
               for (final message in _messages) Text(message, style: errorStyle),
               if (_bannerError != null) Text(_bannerError!, style: errorStyle),
             ],

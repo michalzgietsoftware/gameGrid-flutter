@@ -1561,4 +1561,92 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get conflictResultNotPending =>
       'Ten wynik nie czeka już na zatwierdzenie.';
+
+  @override
+  String get staffLinkThisIsMe => 'To ja';
+
+  @override
+  String get staffLinkInvite => 'Zaproś do roli statystyka';
+
+  @override
+  String get staffLinkInviteHint =>
+      'Wyślij ten link statystykowi. Działa raz i wygasa po 7 dniach.';
+
+  @override
+  String staffLinkDeclaration(String team) {
+    return 'Jestem statystykiem drużyny $team i będę prowadzić statystyki jej meczów.';
+  }
+
+  @override
+  String get staffLinkDeclarationRequired =>
+      'Potwierdź oświadczenie, aby kontynuować.';
+
+  @override
+  String staffLinkAccepted(String team) {
+    return 'Jesteś teraz statystykiem drużyny $team.';
+  }
+
+  @override
+  String get staffLinkAcceptButton => 'Przyjmij rolę';
+
+  @override
+  String get staffLinkTitle => 'Rola statystyka';
+
+  @override
+  String get staffLinkSignInPrompt =>
+      'Zaloguj się lub utwórz konto, aby przyjąć rolę statystyka.';
+
+  @override
+  String get staffLinkSignIn => 'Zaloguj się';
+
+  @override
+  String get staffLinkRegister => 'Utwórz konto';
+
+  @override
+  String get staffLinkInvalid =>
+      'Ten link jest nieprawidłowy lub wygasł. Poproś managera drużyny o nowy.';
+
+  @override
+  String get staffLinkRateLimited =>
+      'Zbyt wiele nieudanych prób. Spróbuj ponownie za kilka minut.';
+
+  @override
+  String get staffLinkLeave => 'Zrezygnuj z tej roli';
+
+  @override
+  String staffLinkLeft(String team) {
+    return 'Zrezygnowano z roli statystyka drużyny $team.';
+  }
+
+  @override
+  String get staffLinkPaused => 'Wstrzymana: drużyna nie ma managera.';
+
+  @override
+  String get staffLinkLinkedBadge => 'Połączono z kontem';
+
+  @override
+  String get profileStatisticianRoles => 'Moje role statystyka';
+
+  @override
+  String get profileStatisticianRolesEmpty =>
+      'Nie jesteś statystykiem żadnej drużyny.';
+
+  @override
+  String get appErrorStaffNotStatistician => 'Ta osoba nie ma roli statystyka.';
+
+  @override
+  String get appErrorStaffAlreadyLinked =>
+      'Ta drużyna ma już konto dla tej osoby, albo wpis jest już połączony.';
+
+  @override
+  String get appErrorStaffNotLinked => 'Ten wpis nie jest połączony z kontem.';
+
+  @override
+  String staffLinkLeaveConfirm(String team) {
+    return 'Stracisz rolę statystyka drużyny $team i dostęp do statystyk meczów.';
+  }
+
+  @override
+  String get staffLinkOpenAgain =>
+      'Otwórz ponownie link z zaproszeniem, aby przyjąć rolę statystyka. Link zgubił się przy przeładowaniu strony albo powrocie z logowania.';
 }

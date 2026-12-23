@@ -551,5 +551,125 @@
   "conflictResultNotPending": "Ten wynik nie czeka już na zatwierdzenie.",
   "@conflictResultNotPending": {
     "description": "Conflict: the proposal was already decided (S107)."
+  },
+  "staffLinkThisIsMe": "To ja",
+  "@staffLinkThisIsMe": {
+    "description": "Team editor: the manager links their own account to a statistician entry (S109)."
+  },
+  "staffLinkInvite": "Zaproś do roli statystyka",
+  "@staffLinkInvite": {
+    "description": "Team editor: creates a single-use link for a statistician entry (S109)."
+  },
+  "staffLinkInviteHint": "Wyślij ten link statystykowi. Działa raz i wygasa po 7 dniach.",
+  "@staffLinkInviteHint": {
+    "description": "Under the invite link and QR code (S109)."
+  },
+  "staffLinkDeclaration": "Jestem statystykiem drużyny {team} i będę prowadzić statystyki jej meczów.",
+  "@staffLinkDeclaration": {
+    "description": "Declaration checkbox of the statistician role, with the team name (S109). Its version is StatisticianDeclaration.version.",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkDeclarationRequired": "Potwierdź oświadczenie, aby kontynuować.",
+  "@staffLinkDeclarationRequired": {
+    "description": "Shown when the declaration checkbox is not ticked before the link is confirmed (S109)."
+  },
+  "staffLinkAccepted": "Jesteś teraz statystykiem drużyny {team}.",
+  "@staffLinkAccepted": {
+    "description": "Success text after a statistician link is accepted or linked (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkAcceptButton": "Przyjmij rolę",
+  "@staffLinkAcceptButton": {
+    "description": "Accept page: confirms the declaration and claims the link (S109)."
+  },
+  "staffLinkTitle": "Rola statystyka",
+  "@staffLinkTitle": {
+    "description": "Title of the accept page of a statistician link (S109)."
+  },
+  "staffLinkSignInPrompt": "Zaloguj się lub utwórz konto, aby przyjąć rolę statystyka.",
+  "@staffLinkSignInPrompt": {
+    "description": "Accept page, signed out: the invitee signs in first; the token is kept (S109)."
+  },
+  "staffLinkSignIn": "Zaloguj się",
+  "@staffLinkSignIn": {
+    "description": "Accept page, signed out: opens sign-in (S109)."
+  },
+  "staffLinkRegister": "Utwórz konto",
+  "@staffLinkRegister": {
+    "description": "Accept page, signed out: opens registration (S109)."
+  },
+  "staffLinkInvalid": "Ten link jest nieprawidłowy lub wygasł. Poproś managera drużyny o nowy.",
+  "@staffLinkInvalid": {
+    "description": "Accept page: the token is unknown, used, revoked, expired or the entry is not a statistician entry (S109). One text for all causes."
+  },
+  "staffLinkRateLimited": "Zbyt wiele nieudanych prób. Spróbuj ponownie za kilka minut.",
+  "@staffLinkRateLimited": {
+    "description": "Accept page: more than 5 failed claims in 10 minutes (S109)."
+  },
+  "staffLinkLeave": "Zrezygnuj z tej roli",
+  "@staffLinkLeave": {
+    "description": "Profile: removes the statistician link and the role at once (S109)."
+  },
+  "staffLinkLeft": "Zrezygnowano z roli statystyka drużyny {team}.",
+  "@staffLinkLeft": {
+    "description": "Snackbar after leaving a statistician role (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkPaused": "Wstrzymana: drużyna nie ma managera.",
+  "@staffLinkPaused": {
+    "description": "Profile: a statistician link of a team without a manager (S109, is_active false)."
+  },
+  "staffLinkLinkedBadge": "Połączono z kontem",
+  "@staffLinkLinkedBadge": {
+    "description": "Team editor: tooltip and semantics of the account icon on a linked statistician entry (S109)."
+  },
+  "profileStatisticianRoles": "Moje role statystyka",
+  "@profileStatisticianRoles": {
+    "description": "Profile: section with the statistician links of the signed-in user (S109)."
+  },
+  "profileStatisticianRolesEmpty": "Nie jesteś statystykiem żadnej drużyny.",
+  "@profileStatisticianRolesEmpty": {
+    "description": "Profile: empty state of the statistician roles section (S109)."
+  },
+  "appErrorStaffNotStatistician": "Ta osoba nie ma roli statystyka.",
+  "@appErrorStaffNotStatistician": {
+    "description": "Conflict: the entry does not have the statistician role (S108, not_a_statistician_entry)."
+  },
+  "appErrorStaffAlreadyLinked": "Ta drużyna ma już konto dla tej osoby, albo wpis jest już połączony.",
+  "@appErrorStaffAlreadyLinked": {
+    "description": "Conflict: the entry is linked, or the account already holds an entry of this team (S108, already_linked)."
+  },
+  "appErrorStaffNotLinked": "Ten wpis nie jest połączony z kontem.",
+  "@appErrorStaffNotLinked": {
+    "description": "Conflict: leave of an entry that is not linked (S108, not_linked)."
+  },
+  "staffLinkLeaveConfirm": "Stracisz rolę statystyka drużyny {team} i dostęp do statystyk meczów.",
+  "@staffLinkLeaveConfirm": {
+    "description": "Profile: confirmation text before leaving a statistician role (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkOpenAgain": "Otwórz ponownie link z zaproszeniem, aby przyjąć rolę statystyka. Link zgubił się przy przeładowaniu strony albo powrocie z logowania.",
+  "@staffLinkOpenAgain": {
+    "description": "Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration."
   }
 }

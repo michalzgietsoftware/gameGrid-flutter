@@ -7,6 +7,7 @@ import '../../components/page_heading.dart';
 import '../../controllers/change_password_controller.dart';
 import '../../controllers/locale_controller.dart';
 import '../../controllers/referee_capability_controller.dart';
+import '../../controllers/statistician_roles_controller.dart';
 import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -14,6 +15,7 @@ import 'account_section.dart';
 import 'change_password_form.dart';
 import 'language_section.dart';
 import 'referee_section.dart';
+import 'statistician_roles_section.dart';
 
 /// Width of the wide-layout rail (S131): one width for every section, wide enough for the longest
 /// label in EN and PL. Labels wrap inside it and never widen it.
@@ -50,6 +52,7 @@ class _ProfilePageState extends State<ProfilePage> {
   bool _initialised = false;
   late ChangePasswordController _password;
   RefereeCapabilityController? _referee;
+  StatisticianRolesController? _statisticianRoles;
   int _selected = 0;
 
   @override
@@ -64,12 +67,18 @@ class _ProfilePageState extends State<ProfilePage> {
     if (matchReferees != null) {
       _referee = RefereeCapabilityController(matchReferees)..load();
     }
+    // The statistician roles list (S109) is left out without the team roster service.
+    final teamRoster = deps.teamRoster;
+    if (teamRoster != null) {
+      _statisticianRoles = StatisticianRolesController(teamRoster)..load();
+    }
   }
 
   @override
   void dispose() {
     _password.dispose();
     _referee?.dispose();
+    _statisticianRoles?.dispose();
     super.dispose();
   }
 
@@ -98,6 +107,12 @@ class _ProfilePageState extends State<ProfilePage> {
         label: l10n.profileChangePassword,
         child: ChangePasswordForm(controller: _password),
       ),
+      if (_statisticianRoles case final roles?)
+        _SectionEntry(
+          icon: Icons.assignment_ind_outlined,
+          label: l10n.profileStatisticianRoles,
+          child: StatisticianRolesSection(controller: roles),
+        ),
       if (localeController != null)
         _SectionEntry(
           icon: Icons.language,
