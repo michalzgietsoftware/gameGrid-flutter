@@ -1,6 +1,6 @@
 # S108 Statistician role from a team staff declaration: schema and RPCs
 
-**Status:** Draft | **Release:** v0.9.0 Referee integration | **ID:** S108
+**Status:** Done | **Release:** v0.9.0 Referee integration | **ID:** S108
 
 **Depends on:** `2026-12-09_1315-team-roster-schema.md`, `2026-12-09_1320-team-search-and-league-links.md`, `2026-12-06_1410-match-referee-assignment-schema.md`
 
@@ -67,11 +67,11 @@ None (no UI).
 
 ## Acceptance criteria
 
-- [ ] `is_statistician` is true only while a linked entry has the `statistician` role and the team has a manager.
-- [ ] Removing the role clears `user_id`; deleting the entry, unlinking, or the team losing its last manager makes `is_statistician` false at once.
-- [ ] A player-only or coach-only entry cannot carry `user_id`.
-- [ ] Staff link: single use, 7 days, hash only, rate-limited, `{"error": ...}` for invalid tokens.
-- [ ] `is_match_statistician` is true only for statisticians of the home or away team's linked profile.
+- [x] `is_statistician` is true only while a linked entry has the `statistician` role and the team has a manager.
+- [x] Removing the role clears `user_id`; deleting the entry, unlinking, or the team losing its last manager makes `is_statistician` false at once.
+- [x] A player-only or coach-only entry cannot carry `user_id`.
+- [x] Staff link: single use, 7 days, hash only, rate-limited, `{"error": ...}` for invalid tokens.
+- [x] `is_match_statistician` is true only for statisticians of the home or away team's linked profile.
 
 ## Tests to write
 
@@ -83,9 +83,27 @@ None. Decided 2026-12-09 (owner): statistics for a match come from a statisticia
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `supabase db reset`, `supabase db lint`, `supabase test db` green
-- [ ] No new user-facing strings
-- [ ] `supabase/CLAUDE.md` and the agent docs updated
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `supabase db reset`, `supabase db lint`, `supabase test db` green
+- [x] No new user-facing strings
+- [x] `supabase/CLAUDE.md` and the agent docs updated
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+Implementation in `supabase/migrations/20261222170000_statistician_role.sql` (tests `supabase/tests/statistician_role.test.sql`). Deviations from the design above:
+
+- **Stored enum not extended.** `user_capability` keeps only `referee`. `has_capability(user, 'statistician')` is replaced (same signature, grants and never-raise behaviour) and delegates to `is_statistician`; no stored row exists for the role.
+- **Role removal clears the link in a BEFORE trigger.** `team_people_clear_link` clears `user_id`, `user_linked_at` and `user_declaration_version` when a linked row loses `statistician`, so the S93 editor's update succeeds. Consequence: an update that gives a player-only or coach-only entry an account does not fail; the account is dropped by the trigger before the check constraint runs. The constraint `team_people_user_link_statistician` still refuses such an insert. The acceptance criterion holds (the entry never carries an account).
+- **Extra constraints.** `team_people_user_link_fields` keeps `user_id`, `user_linked_at` and `user_declaration_version` null together and limits the version to 1 to 64 characters. `team_people_user_unique` (team_profile_id, user_id) enforces one entry per account and team (the spec's unique key).
+- **Token pattern source.** The S99 claim link is not implemented in the migrations (no team claim RPC exists yet), so the token pattern follows S86 `claim_match_referee` and `match_referee_claim_attempts`: sha256 of a 24-byte random token in hex, hash only, a `team_staff_links` row per link, a `team_staff_link_attempts` table with RLS and no policy.
+- **Rate limit form.** Per user (not per entry): five failed attempts in ten minutes return `{"error": "rate_limited"}` as a value (the spec's JSON form) instead of raising as S86 does. The attempt is not recorded for a rate-limited call.
+- **Claim validity.** An open, unexpired token for an entry that no longer has the `statistician` role returns `invalid_or_expired_claim` and records an attempt (the spec did not say).
+- **Error codes added.** `declaration_version_required` (22023, empty or over 64 characters, every RPC that stores a version), `person_not_found` (P0002), `not_linked` (P0001, unlink of an unlinked entry), `not_allowed` (42501, unlink by a stranger), `not_authenticated` (42501). `already_linked` is also raised when the account already holds another entry of the same team (the unique constraint would otherwise raise 23505).
+- **Person lookup before the manager check.** `link_staff_self`, `create_staff_link` and `unlink_staff` look the entry up first, so an unknown id gives `person_not_found` to any signed-in caller. This reveals only whether a uuid exists; no roster data is returned.
+- **`is_statistician` grant.** Granted to authenticated and accepting any user id, like `has_capability` for the referee role. A client can therefore ask whether another account is a statistician. Left as is pending a review of the S110 access list.
+- **`my_staff_links` output.** Returns entry id, team profile id, team name, link time and `is_active` (team has a manager). No names, roles or contact data of the roster.
+- **S90 design record.** No change: section 8 already has the row "Account link of a statistician staff entry (S108)", so the field is recorded there.
+- **Link cascade.** `team_staff_links` has a cascade from `team_people`, so deleting the entry removes its links; `claimed_by` and `created_by` are set null on account deletion (the `claimed_at` value stays).
+- Verifier minor (accepted): the new RPC error codes are not yet in `agent_docs/error-codes.md`; that file maps codes to Dart `AppError`s, so S109 (the first Dart consumer) adds them with the mapping.

@@ -10,6 +10,7 @@ import '../../domain/scoring/set_draft.dart';
 import '../../models/match.dart';
 import '../../models/match_detail.dart';
 import '../../models/result_input.dart';
+import '../../models/result_proposal.dart';
 import '../error_mapper.dart';
 import '../match_service.dart';
 import '../supabase_provider.dart';
@@ -34,6 +35,12 @@ class SupabaseMatchService implements MatchService {
 
   /// The owner-only correction RPC (S69, migration 20261214150000).
   static const String _correctRpc = 'correct_match_result';
+
+  /// The result approval RPCs (S107, S65) and the badge read.
+  static const String _getProposalRpc = 'get_result_proposal';
+  static const String _approveRpc = 'approve_match_result';
+  static const String _rejectRpc = 'reject_match_result';
+  static const String _pendingIdsRpc = 'pending_result_proposal_match_ids';
 
   /// Columns of the list projection; must match the fields [Match.fromJson] reads.
   static const String _columns =
@@ -176,6 +183,66 @@ class SupabaseMatchService implements MatchService {
       return Ok(Match.fromJson(rows.first));
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<ResultProposal?>> proposalFor(String matchId) async {
+    try {
+      final data = await provider.client.rpc(
+        _getProposalRpc,
+        params: {'p_match_id': matchId},
+      );
+      final rows = data as List? ?? const [];
+      if (rows.isEmpty) return const Ok<ResultProposal?>(null);
+      return Ok(
+        ResultProposal.fromJson(Map<String, dynamic>.from(rows.first as Map)),
+      );
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapResultProposalRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<void>> approveProposal(String matchId) async {
+    try {
+      await provider.client.rpc(_approveRpc, params: {'p_match_id': matchId});
+      return const Ok<void>(null);
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapResultProposalRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<void>> rejectProposal(String matchId, {String? reason}) async {
+    try {
+      await provider.client.rpc(
+        _rejectRpc,
+        params: {'p_match_id': matchId, 'p_reason': reason},
+      );
+      return const Ok<void>(null);
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapResultProposalRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<Set<String>>> pendingProposalMatchIds(String leagueId) async {
+    try {
+      final data = await provider.client.rpc(
+        _pendingIdsRpc,
+        params: {'p_league_id': leagueId},
+      );
+      final ids = (data as List? ?? const <dynamic>[])
+          .map((id) => id as String)
+          .toSet();
+      return Ok(ids);
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
       return Err(provider.report(mapError(e, st)));
     }
   }

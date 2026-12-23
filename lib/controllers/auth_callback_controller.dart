@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/client_origin.dart';
 import 'login_controller.dart' show maxExternalErrorLength;
 import 'session_controller.dart';
 
@@ -12,6 +13,10 @@ enum AuthCallbackOutcome {
 
   /// Verification (or any other link) and a session: the dashboard.
   dashboard,
+
+  /// Verification with a client origin (S134) and a session: the return message, no redirect. The
+  /// session stays signed in.
+  returnToClient,
 
   /// The provider reported an error, or no session arrived in time: the login page with an error.
   failed,
@@ -28,6 +33,7 @@ class AuthCallbackController extends ChangeNotifier {
     required Uri uri,
     this.timeout = const Duration(seconds: 10),
   }) : _params = _callbackParams(uri) {
+    client = ClientOrigin.parse(_params[ClientOrigin.queryKey]);
     _errorDescription = _clip(_params[_errorDescriptionParam]);
     _hasError =
         _params.containsKey(_errorParam) ||
@@ -42,6 +48,10 @@ class AuthCallbackController extends ChangeNotifier {
   static const String _errorDescriptionParam = 'error_description';
 
   final SessionController _session;
+
+  /// The client app named by `client` on the callback link (S134), or null. A recovery carries it
+  /// on to the update password page; a verification shows the return message.
+  late final ClientOrigin? client;
 
   /// How long to wait for a session before the link counts as failed.
   final Duration timeout;
@@ -107,11 +117,15 @@ class AuthCallbackController extends ChangeNotifier {
   void _decideSignedIn() {
     _settleTimer = null;
     if (_outcome != null) return;
-    _finish(
-      _isRecovery
-          ? AuthCallbackOutcome.recovery
-          : AuthCallbackOutcome.dashboard,
-    );
+    if (_isRecovery) {
+      _finish(AuthCallbackOutcome.recovery);
+    } else {
+      _finish(
+        client == null
+            ? AuthCallbackOutcome.dashboard
+            : AuthCallbackOutcome.returnToClient,
+      );
+    }
   }
 
   void _finish(AuthCallbackOutcome outcome) {

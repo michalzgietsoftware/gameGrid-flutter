@@ -261,6 +261,17 @@
   "@updatePasswordExpired": {
     "description": "Shown on the update password page when the recovery session is missing or the link has expired. The text links to the reset password page."
   },
+  "authReturnToClientTitle": "Your account is ready",
+  "@authReturnToClientTitle": {
+    "description": "Heading of the return message after a client-origin sign-up confirmation or password reset (S134). Shown with authReturnToClientBody. Gender-neutral."
+  },
+  "authReturnToClientBody": "Return to {client} and sign in.",
+  "@authReturnToClientBody": {
+    "description": "Text of the return message (S134): the user goes back to the client app named in {client} and signs in there. {client} is the brand name, not translated.",
+    "placeholders": {
+      "client": {"type": "String", "example": "VolleyRef"}
+    }
+  },
   "authCallbackFailed": "This link is invalid or has expired. Try signing in, or request a new link.",
   "@authCallbackFailed": {
     "description": "Shown on the login page when a verification or recovery link could not be used and the provider gave no error text."
@@ -1441,5 +1452,287 @@
   "teamDataNotice": "You enter data of other people. Inform them and follow the privacy policy.",
   "@teamDataNotice": {
     "description": "Notice in the team editor: the manager enters data of people without accounts (S101)."
+  },
+  "deleteAccountTitle": "Delete account",
+  "@deleteAccountTitle": {"description": "Title of the account deletion page (S134)."},
+  "deleteAccountExplanation": "Your account and sign-in are removed for every SMYLE product, VolleyRef included. Leagues you own go to the archive account. Results and audit records stay, without your name. This cannot be undone.",
+  "@deleteAccountExplanation": {"description": "Explanation on the account deletion page (S134). Names the products and the league hand-over."},
+  "deleteAccountPasswordLabel": "Current password",
+  "@deleteAccountPasswordLabel": {"description": "Label of the password field on the account deletion page (S134)."},
+  "deleteAccountConfirmCheckbox": "I understand that deleting the account cannot be undone.",
+  "@deleteAccountConfirmCheckbox": {"description": "Checkbox the user ticks before the deletion button is enabled (S134)."},
+  "deleteAccountSubmit": "Delete account",
+  "@deleteAccountSubmit": {"description": "Button that deletes the account (S134)."},
+  "deleteAccountWrongPassword": "The password is incorrect. Nothing was deleted.",
+  "@deleteAccountWrongPassword": {"description": "Field error of the account deletion page when the password is wrong (S134)."},
+  "deleteAccountRateLimited": "Too many attempts. Try again in a few minutes.",
+  "@deleteAccountRateLimited": {"description": "Banner of the account deletion page after too many attempts (S134)."},
+  "deleteAccountDone": "Your account was deleted.",
+  "@deleteAccountDone": {"description": "Message on the landing page after an account deletion (S134)."},
+  "deleteAccountDoneClient": "You can close this page; {client} signs you out the next time you open it.",
+  "@deleteAccountDoneClient": {"description": "Second message on the landing page after a deletion started from a client app (S134). {client} is the brand name, not translated.", "placeholders": {"client": {"type": "String", "example": "VolleyRef"}}},
+  "profileDeleteAccount": "Delete account",
+  "@profileDeleteAccount": {"description": "Entry on the profile page that opens the account deletion page (S134)."},
+  "refereeAssign": "Assign referee",
+  "@refereeAssign": {"description": "Assign referee: the owner or an admin picks the referee of the match (S64)."},
+  "refereeUnassign": "Remove referee",
+  "@refereeUnassign": {"description": "Referee picker: removes the active referee of the match (S64)."},
+  "refereeFavourites": "Favourite referees",
+  "@refereeFavourites": {"description": "Referee picker: the favourites of the league, listed first (S64, S105)."},
+  "refereeSearchHint": "Type at least 3 letters or an email",
+  "@refereeSearchHint": {"description": "Referee picker: the search field hint (S64). Name prefix of 3 or more letters, or an exact e-mail."},
+  "refereePending": "Waiting for confirmation",
+  "@refereePending": {"description": "Referee avatar, pending assignment: greyed out, also the screen reader label (S64)."},
+  "refereeConfirmed": "Confirmed",
+  "@refereeConfirmed": {"description": "Referee avatar, confirmed assignment: screen reader label (S64)."},
+  "refereeDeclined": "Declined",
+  "@refereeDeclined": {"description": "Referee chip: the referee declined the match (S64)."},
+  "refereeExpired": "No answer",
+  "@refereeExpired": {"description": "Referee chip: no answer before the match start, the assignment expired (S64)."},
+  "refereeNotAReferee": "This person has not turned on the referee role.",
+  "@refereeNotAReferee": {"description": "Referee picker: the database refused to assign a user without the referee role (S64)."},
+  "profileIAmReferee": "I am a referee (league admins can find me and assign me to matches)",
+  "@profileIAmReferee": {"description": "Profile: switch that turns on the referee role (S64, set_referee_capability)."},
+  "refereeFavouriteAdd": "Add to favourites",
+  "@refereeFavouriteAdd": {"description": "Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack)."},
+  "refereeFavouriteRemove": "Remove from favourites",
+  "@refereeFavouriteRemove": {"description": "Referee picker: star button tooltip and label to remove the referee from the league favourites (S64, extra key, see the spec Backtrack)."},
+  "refereeNoResults": "No referees found",
+  "@refereeNoResults": {"description": "Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack)."},
+  "myRefereeingTitle": "My refereeing",
+  "@myRefereeingTitle": {"description": "Title of the My refereeing page and its menu entry (S106)."},
+  "myRefereeingPending": "Waiting for your answer",
+  "@myRefereeingPending": {"description": "My refereeing: section of matches waiting for the referee's answer (S106)."},
+  "myRefereeingConfirmed": "Confirmed matches",
+  "@myRefereeingConfirmed": {"description": "My refereeing: section of matches the referee has confirmed (S106)."},
+  "myRefereeingConfirm": "Confirm",
+  "@myRefereeingConfirm": {"description": "My refereeing: button that accepts a pending match (S106)."},
+  "myRefereeingDecline": "Decline",
+  "@myRefereeingDecline": {"description": "My refereeing: button that declines a pending match; also the confirm button of the withdraw dialog (S106)."},
+  "myRefereeingWithdrawConfirm": "Withdraw from this match? The league admin will be told.",
+  "@myRefereeingWithdrawConfirm": {"description": "My refereeing: question in the dialog before a confirmed referee withdraws (S106)."},
+  "myRefereeingEmpty": "No assignments.",
+  "@myRefereeingEmpty": {"description": "My refereeing: empty state when the referee has no pending or confirmed match (S106)."},
+  "resultAwaitingApproval": "Awaiting approval",
+  "@resultAwaitingApproval": {
+    "description": "Badge on a match with a pending referee result (S107)."
+  },
+  "resultProposalBy": "Result from referee {name}, {time}",
+  "@resultProposalBy": {
+    "description": "Who sent the pending result and when (S107). time is a formatted date and time.",
+    "placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "resultProposalByUnnamed": "Result from a referee, {time}",
+  "@resultProposalByUnnamed": {
+    "description": "Pending result whose referee has no display name (S107).",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "resultApprove": "Approve result",
+  "@resultApprove": {
+    "description": "Button: the owner or admin approves the pending result (S107)."
+  },
+  "resultReject": "Reject",
+  "@resultReject": {
+    "description": "Button: the owner or admin rejects the pending result (S107)."
+  },
+  "resultRejectReason": "Reason (optional)",
+  "@resultRejectReason": {
+    "description": "Label of the optional reason field when rejecting (S107)."
+  },
+  "resultRejectedEnterManually": "Result rejected. Enter the correct result.",
+  "@resultRejectedEnterManually": {
+    "description": "Shown after a rejected referee result, before the result dialog opens (S107)."
+  },
+  "publicAwaitingConfirmation": "Awaiting confirmation",
+  "@publicAwaitingConfirmation": {
+    "description": "Public match page: the live score is shown, the result is not confirmed yet (S107)."
+  },
+  "resultReviewButton": "Review result",
+  "@resultReviewButton": {
+    "description": "Owner button on the match page to open the pending result (S107)."
+  },
+  "resultApprovalTitle": "Check the result",
+  "@resultApprovalTitle": {
+    "description": "Title of the approval dialog (S107)."
+  },
+  "conflictResultNotPending": "This result is no longer waiting for approval.",
+  "@conflictResultNotPending": {
+    "description": "Conflict: the proposal was already decided (S107)."
+  },
+  "staffLinkThisIsMe": "This is me",
+  "@staffLinkThisIsMe": {
+    "description": "Team editor: the manager links their own account to a statistician entry (S109)."
+  },
+  "staffLinkInvite": "Invite to the statistician role",
+  "@staffLinkInvite": {
+    "description": "Team editor: creates a single-use link for a statistician entry (S109)."
+  },
+  "staffLinkInviteHint": "Send this link to the statistician. It works once and expires in 7 days.",
+  "@staffLinkInviteHint": {
+    "description": "Under the invite link and QR code (S109)."
+  },
+  "staffLinkDeclaration": "I am the statistician of {team} and will record statistics for its matches.",
+  "@staffLinkDeclaration": {
+    "description": "Declaration checkbox of the statistician role, with the team name (S109). Its version is StatisticianDeclaration.version.",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkDeclarationRequired": "Confirm the declaration to continue.",
+  "@staffLinkDeclarationRequired": {
+    "description": "Shown when the declaration checkbox is not ticked before the link is confirmed (S109)."
+  },
+  "staffLinkAccepted": "You are now the statistician of {team}.",
+  "@staffLinkAccepted": {
+    "description": "Success text after a statistician link is accepted or linked (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkAcceptButton": "Accept the role",
+  "@staffLinkAcceptButton": {
+    "description": "Accept page: confirms the declaration and claims the link (S109)."
+  },
+  "staffLinkTitle": "Statistician role",
+  "@staffLinkTitle": {
+    "description": "Title of the accept page of a statistician link (S109)."
+  },
+  "staffLinkSignInPrompt": "Sign in or create an account to accept the statistician role.",
+  "@staffLinkSignInPrompt": {
+    "description": "Accept page, signed out: the invitee signs in first; the token is kept (S109)."
+  },
+  "staffLinkSignIn": "Sign in",
+  "@staffLinkSignIn": {
+    "description": "Accept page, signed out: opens sign-in (S109)."
+  },
+  "staffLinkRegister": "Create an account",
+  "@staffLinkRegister": {
+    "description": "Accept page, signed out: opens registration (S109)."
+  },
+  "staffLinkInvalid": "This link is invalid or has expired. Ask the team manager for a new one.",
+  "@staffLinkInvalid": {
+    "description": "Accept page: the token is unknown, used, revoked, expired or the entry is not a statistician entry (S109). One text for all causes."
+  },
+  "staffLinkRateLimited": "Too many failed attempts. Try again in a few minutes.",
+  "@staffLinkRateLimited": {
+    "description": "Accept page: more than 5 failed claims in 10 minutes (S109)."
+  },
+  "staffLinkLeave": "Leave this role",
+  "@staffLinkLeave": {
+    "description": "Profile: removes the statistician link and the role at once (S109)."
+  },
+  "staffLinkLeft": "You left the statistician role of {team}.",
+  "@staffLinkLeft": {
+    "description": "Snackbar after leaving a statistician role (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkPaused": "Paused: the team has no manager.",
+  "@staffLinkPaused": {
+    "description": "Profile: a statistician link of a team without a manager (S109, is_active false)."
+  },
+  "staffLinkLinkedBadge": "Linked to an account",
+  "@staffLinkLinkedBadge": {
+    "description": "Team editor: tooltip and semantics of the account icon on a linked statistician entry (S109)."
+  },
+  "profileStatisticianRoles": "My statistician roles",
+  "@profileStatisticianRoles": {
+    "description": "Profile: section with the statistician links of the signed-in user (S109)."
+  },
+  "profileStatisticianRolesEmpty": "You are not the statistician of any team.",
+  "@profileStatisticianRolesEmpty": {
+    "description": "Profile: empty state of the statistician roles section (S109)."
+  },
+  "appErrorStaffNotStatistician": "This person is not in the statistician role.",
+  "@appErrorStaffNotStatistician": {
+    "description": "Conflict: the entry does not have the statistician role (S108, not_a_statistician_entry)."
+  },
+  "appErrorStaffAlreadyLinked": "This team already has an account for this person, or the entry is already linked.",
+  "@appErrorStaffAlreadyLinked": {
+    "description": "Conflict: the entry is linked, or the account already holds an entry of this team (S108, already_linked)."
+  },
+  "appErrorStaffNotLinked": "This entry is not linked to an account.",
+  "@appErrorStaffNotLinked": {
+    "description": "Conflict: leave of an entry that is not linked (S108, not_linked)."
+  },
+  "staffLinkLeaveConfirm": "You will lose the statistician role of {team} and its access to the match statistics.",
+  "@staffLinkLeaveConfirm": {
+    "description": "Profile: confirmation text before leaving a statistician role (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkOpenAgain": "Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.",
+  "@staffLinkOpenAgain": {
+    "description": "Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration."
+  },
+  "statsAccessTitle": "Statistics access",
+  "@statsAccessTitle": {
+    "description": "Team editor: title of the statistics access section (S112)."
+  },
+  "statsAccessExplain": "The team's managers and statisticians can always open this team's match statistics. Other people need to be added here.",
+  "@statsAccessExplain": {
+    "description": "Team editor: what the statistics access section means (S112)."
+  },
+  "statsAccessViaRole": "via role",
+  "@statsAccessViaRole": {
+    "description": "Statistics access: a manager or statistician reads through their role, no grant row (S112)."
+  },
+  "statsAccessAlreadyHasAccess": "This person already has access through their role.",
+  "@statsAccessAlreadyHasAccess": {
+    "description": "Grant refused: the person is a manager or statistician, or already holds the grant (S112)."
+  },
+  "statsAccessAdd": "Add person",
+  "@statsAccessAdd": {
+    "description": "Statistics access: opens the add dialog and confirms it (S112)."
+  },
+  "statsAccessEmail": "Email of a registered user",
+  "@statsAccessEmail": {
+    "description": "Statistics access dialog: e-mail field (S112)."
+  },
+  "statsAccessScopeAll": "All matches",
+  "@statsAccessScopeAll": {
+    "description": "Statistics access: a grant for every match of the team (S112)."
+  },
+  "statsAccessScopeMatch": "One match",
+  "@statsAccessScopeMatch": {
+    "description": "Statistics access: a grant for one match of the team (S112)."
+  },
+  "statsAccessUserNotFound": "No registered user with this email.",
+  "@statsAccessUserNotFound": {
+    "description": "Grant refused: no confirmed registered account has this address (S112)."
+  },
+  "statsAccessRemove": "Remove",
+  "@statsAccessRemove": {
+    "description": "Statistics access: removes a grant (team section and profile) (S112)."
+  },
+  "profileStatsICanRead": "Statistics I can read",
+  "@profileStatsICanRead": {
+    "description": "Profile section: the grants the signed-in user holds (S112)."
+  },
+  "statsAccessNone": "Nobody else has access yet.",
+  "@statsAccessNone": {
+    "description": "Statistics access: the team has no grant rows (S112)."
+  },
+  "statsAccessNoMatches": "This team has no matches yet.",
+  "@statsAccessNoMatches": {
+    "description": "Statistics access dialog: one-match scope with no match of the team's linked leagues (S112)."
+  },
+  "profileStatsICanReadEmpty": "No statistics are shared with you.",
+  "@profileStatsICanReadEmpty": {
+    "description": "Profile section: the signed-in user holds no grant (S112)."
   }
 }

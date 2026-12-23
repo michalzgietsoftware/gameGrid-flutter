@@ -52,7 +52,15 @@ Agreed between GameGrid and the referee app on 2026-12-17 (owner approved; GameG
 
 **Deleted account.** PostgREST still accepts an issued access token until it expires (`jwt_expiry` 3600 s); it does not check that the user exists. The referee app therefore checks `getUser` when it returns to the foreground after opening the delete page (and on start) and signs out locally on `user_not_found`. The delete function of S134 also revokes every session of the account. League data of a deleted account is handed over or anonymised by the existing profile deletion trigger.
 
-**Host.** The production `SUPABASE_URL` is the Supabase custom subdomain of this project (decision 0020; owner BLOCKER in `hitl-todo.md`). Local and test builds use the local stack.
+**Host.** Until the Supabase custom subdomain is active (decision 0020), `SUPABASE_URL` is the project URL `https://<ref>.supabase.co` (decision 0022, 2026-12-23): VolleyRef test builds use the test project (decision 0021) with the test site as `SITE_URL` and `ENV_NAME=integration`; production builds use the S53 project with `https://gamegrid-volley.netlify.app`. Local builds use the local stack. The league sign-in stays behind the flag `league_account_enabled` per environment; the URL is a build value, never a remote-config value. After the switch to the subdomain a new VolleyRef build is needed.
+
+**Status (S134, shipped on branch `feat/s134-smyle-account-flows`, pending merge; 2026-12-22).**
+
+- `/register?client=volleyref` and `/reset-password?client=volleyref` are live. The `client` value is carried through the confirmation and reset e-mails to `/auth/callback?client=volleyref`, which shows "Return to VolleyRef and sign in". On the local stack the redirect allow-list accepts the callback with the query as is; the hosted project is not checked yet (owner step in `hitl-todo.md`).
+- `user_metadata.client` is set at sign-up for information only; it grants nothing.
+- `/account/delete?client=volleyref` (signed in only) calls the Edge Function `delete-account`. It is a hard delete of the account, after a global sign-out of every session. Answers: 204 deleted; 401 `invalid_credentials` (wrong password, nothing deleted); 401 `missing_token` or `invalid_token`; 403 `anonymous_not_allowed` (anonymous accounts cannot delete themselves); 403 `no_email_account`; 429 `rate_limited` (5 attempts per 10 minutes per user); 400 `invalid_body`; 500 `internal`. Match on `error_code`.
+- Deleted-account detection is unchanged: `getUser` gives 403 `user_not_found` and refresh gives 400 `refresh_token_not_found` (both verified on the local stack, 2026-12-22).
+- The "League account (optional)" section of the VolleyRef policy pages (section 16 in EN and PL) is a DRAFT pending owner approval. It is marked as a draft inside the section; besides that section only the "Last updated" date and the number of the contact section (now 17) changed.
 
 ## 1b. Claim without an account (planned, S130, not part of contract v1)
 
@@ -93,6 +101,7 @@ Draft, owner decisions of 2026-12-15 kept by decision 0020. Sign-in with an acco
 - [ ] Android intent filter with `autoVerify` for `/referee/<uuid>`; iOS associated domains; the hosted association files (`web/.well-known/`) still have TODO values (owner step in `hitl-todo.md`).
 - [ ] Sign-in to the SMYLE account as in section 1a (refereeApp spec `2026-12-17_0946-league-account-sign-in.md`); the claim spec adds the resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
 - [ ] Claim, start, push, submit and the stats flag as in section 3; every error text of contract section 7 handled.
+- [ ] Error handling follows the client guidance of contract sections 2, 3.3, 3.4 and 7 (map by `message`, refresh once on `PGRST301`, compare `rev` in the push result).
 - [ ] `rev` handling and an offline queue; restart recovery: if `start_match` says `match_already_started`, read the live row and continue with a higher `rev`.
 - [ ] Reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `ENV_NAME` from the dart-defines (S86 phase B); no service-role key anywhere.
 - [ ] Local test with `mise run run-referee` and the curl walk-through in `agent_docs/referee-app-handoff.md`.

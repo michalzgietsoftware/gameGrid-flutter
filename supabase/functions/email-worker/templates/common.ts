@@ -10,7 +10,7 @@ export interface Rendered {
 }
 
 /** What a payload value must look like. Values are checked, not sanitised. */
-export type FieldKind = "text" | "id" | "token" | "role";
+export type FieldKind = "text" | "id" | "token" | "role" | "outcome" | "timestamp";
 
 export interface TemplateDef {
   /** Payload keys the template needs, with their kind. A missing or malformed key fails the row. */
@@ -23,6 +23,9 @@ const PATTERNS: Record<FieldKind, RegExp> = {
   id: /^[A-Za-z0-9-]{1,64}$/,
   token: /^[A-Za-z0-9_-]{16,256}$/,
   role: /^(admin|viewer)$/,
+  outcome: /^(declined|expired)$/,
+  // UTC, minute precision, as the SQL writes it: 2026-12-30T17:00Z
+  timestamp: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/,
 };
 
 /**
@@ -57,6 +60,15 @@ export function escapeHtml(value: string): string {
 
 export function baseUrl(siteUrl: string): string {
   return siteUrl.replace(/\/+$/, "");
+}
+
+/** A UTC timestamp from the payload, shown in Warsaw time (the league's time zone) in both locales (S106). */
+export function formatWarsaw(utc: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-GB", {
+    timeZone: "Europe/Warsaw",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(utc));
 }
 
 export interface Copy {

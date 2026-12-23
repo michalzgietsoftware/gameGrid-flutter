@@ -3,7 +3,7 @@
 -- Roles are switched with set local role; the caller is the request.jwt.claims sub (auth.uid()).
 -- Tokens and expiry times travel between statements in custom settings (test.*), read with current_setting.
 begin;
-select plan(131);
+select plan(135);
 
 -- users: O owns L1 (public), X owns L2 (private), S stranger, R and D referees
 insert into auth.users (id, email) values
@@ -36,6 +36,15 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('c0000000-0000-0000-0000-00000000000e', '11111111-1111-1111-1111-111111111111', 'a1000000-0000-0000-0000-000000000002', 'a1000000-0000-0000-0000-000000000004', now() + interval '1 day'),
   ('c0000000-0000-0000-0000-00000000000f', '11111111-1111-1111-1111-111111111111', 'a1000000-0000-0000-0000-000000000001', 'a1000000-0000-0000-0000-000000000004', now() + interval '2 hours'),
   ('c0000000-0000-0000-0000-000000000010', '11111111-1111-1111-1111-111111111111', 'a1000000-0000-0000-0000-000000000002', 'a1000000-0000-0000-0000-000000000003', now() - interval '6 hours');
+
+-- S63: a claim needs the referee role. R, D, S (token-path checks), and the two later referees hold it here;
+-- the no-role refusal and the pending states are tested in referee_assignment_states.test.sql.
+insert into public.user_capabilities (user_id, capability) values
+  ('cccccccc-0000-0000-0000-000000000003', 'referee'),
+  ('dddddddd-0000-0000-0000-000000000004', 'referee'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'referee'),
+  ('ffffffff-0000-0000-0000-000000000006', 'referee'),
+  ('ffffffff-0000-0000-0000-000000000007', 'referee');
 
 -- shared test inputs: a valid live payload and the expected generic error
 select set_config('test.base', '{"current_set":2,"home_points":10,"away_points":8,"home_sets":1,"away_sets":0,"completed_sets":[{"home":25,"away":20}],"serving":"home"}', true);
@@ -103,7 +112,7 @@ select is(public.claim_match_referee('c0000000-0000-0000-0000-00000000000a', 'wr
 select throws_ok($$ select public.start_match('c0000000-0000-0000-0000-00000000000a', true) $$, '42501', 'not_match_referee', 'a stranger cannot start a match');
 select throws_ok($$ select public.push_match_live('c0000000-0000-0000-0000-00000000000a', 1, current_setting('test.base')::jsonb) $$, '42501', 'not_match_referee', 'a stranger cannot push live state');
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000a', 3::smallint, 0::smallint, '{"sets":[]}'::jsonb) $$, '42501', 'not_match_referee', 'a stranger cannot submit a result');
-select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000a', 'recording') $$, '42501', 'not_match_referee', 'a stranger cannot set the stats status');
+select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000a', 'recording') $$, '42501', 'not_match_participant', 'a stranger cannot set the stats status');
 
 -- 26-38: referee R claims MA with the owner's token and runs the match
 select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000003","role":"authenticated"}', true);
@@ -113,6 +122,8 @@ select is(public.claim_match_referee('c0000000-0000-0000-0000-00000000000a', cur
   'Public Cup', 'a repeated claim by the same user is idempotent and returns the header');
 select is(public.claim_match_referee('c0000000-0000-0000-0000-00000000000a', current_setting('test.inv_ma')::jsonb ->> 'token') -> 'home' ->> 'name',
   'Alpha', 'the header names the home team');
+select is((select status::text from public.match_referees where match_id = 'c0000000-0000-0000-0000-00000000000a' and referee_user_id = 'cccccccc-0000-0000-0000-000000000003'),
+  'confirmed', 'a claim creates a confirmed assignment (S63)');
 select is((public.start_match('c0000000-0000-0000-0000-00000000000a', true) ->> 'rev')::int, 0, 'the referee starts the match and gets the live row at rev 0');
 select is((select started_by from public.matches where id = 'c0000000-0000-0000-0000-00000000000a'), 'cccccccc-0000-0000-0000-000000000003'::uuid, 'started_by is the referee');
 select throws_ok($$ select public.start_match('c0000000-0000-0000-0000-00000000000a', true) $$, 'P0001', 'match_already_started', 'a double start is refused');
@@ -149,8 +160,13 @@ select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-000
 -- 42-44: the final result (3-0) through the RPC
 select lives_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000a', 3::smallint, 0::smallint,
   '{"sets":[{"home":25,"away":20},{"home":25,"away":22},{"home":25,"away":18}]}'::jsonb) $$, 'the referee submits the final result');
-select is((select status::text from public.matches where id = 'c0000000-0000-0000-0000-00000000000a'), 'FINISHED', 'the match is finished');
-select is((select count(*)::int from public.match_live where match_id = 'c0000000-0000-0000-0000-00000000000a'), 0, 'the live row is removed on submit');
+select is((select status::text from public.matches where id = 'c0000000-0000-0000-0000-00000000000a'), 'SCHEDULED', 'the match is not finished until the owner approves (S65)');
+select is((select count(*)::int from public.match_live where match_id = 'c0000000-0000-0000-0000-00000000000a'), 1, 'the live row stays until the owner decides');
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select lives_ok($$ select public.approve_match_result('c0000000-0000-0000-0000-00000000000a') $$, 'the owner approves the referee result');
+select is((select status::text from public.matches where id = 'c0000000-0000-0000-0000-00000000000a'), 'FINISHED', 'the match is finished after approval');
+select is((select count(*)::int from public.match_live where match_id = 'c0000000-0000-0000-0000-00000000000a'), 0, 'the live row is removed on approval');
+select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000003","role":"authenticated"}', true);
 
 -- 45-50: a finished match takes no more referee writes
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000a', 3::smallint, 0::smallint, '{"sets":[{"home":25,"away":20},{"home":25,"away":22},{"home":25,"away":18}]}'::jsonb) $$, 'P0001', 'match_finished', 'a second submit is refused');
@@ -162,8 +178,9 @@ select is((select stats_status from public.matches where id = 'c0000000-0000-000
 -- 51-53: the same end state as an owner entry (checked as postgres for the log, as owner for standings)
 reset role;
 select is((select count(*)::int from public.match_result_log
-  where match_id = 'c0000000-0000-0000-0000-00000000000a' and kind = 'entered' and changed_by = 'cccccccc-0000-0000-0000-000000000003'::uuid),
-  1, 'match_result_log records the referee as changed_by');
+  where match_id = 'c0000000-0000-0000-0000-00000000000a' and kind = 'entered' and changed_by = 'aaaaaaaa-0000-0000-0000-000000000001'::uuid
+  and source = 'referee_proposal' and referee_user_id = 'cccccccc-0000-0000-0000-000000000003'::uuid),
+  1, 'match_result_log records the owner as changed_by of the approval and the referee as the source (S65)');
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
 set local role authenticated;
 select lives_ok($$ update public.matches set status = 'FINISHED', home_score = 3, away_score = 0,
@@ -266,7 +283,7 @@ select throws_ok($$ select public.abort_live_match('c0000000-0000-0000-0000-0000
 select throws_ok($$ select public.start_match('c0000000-0000-0000-0000-00000000000d', true) $$, '42501', 'not_match_referee', 'a referee of match E cannot start match D');
 select throws_ok($$ select public.push_match_live('c0000000-0000-0000-0000-00000000000d', 1, current_setting('test.base')::jsonb) $$, '42501', 'not_match_referee', 'a referee of match E cannot push match D');
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000d', 3::smallint, 0::smallint, '{"sets":[]}'::jsonb) $$, '42501', 'not_match_referee', 'a referee of match E cannot submit match D');
-select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000b', 'recording') $$, '42501', 'not_match_referee', 'a referee of match E cannot flag match B');
+select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000b', 'recording') $$, '42501', 'not_match_participant', 'a referee of match E cannot flag match B');
 
 -- 83-88: the owner's direct writes are refused while live, then abort restores the scheduled state
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);

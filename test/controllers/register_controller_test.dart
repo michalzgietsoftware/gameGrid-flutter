@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/register_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/validators/auth_validators.dart';
 import 'package:game_grid/models/auth_models.dart';
@@ -20,9 +21,11 @@ class _GatedAuth extends FakeAuthService {
   @override
   Future<Result<RegistrationOutcome>> signUp(
     String email,
-    String password,
-  ) async {
+    String password, {
+    ClientOrigin? client,
+  }) async {
     recorder.record('signUp', [email, password]);
+    lastSignUpClient = client;
     return gate == null ? signUpResult : gate!.future;
   }
 }
@@ -50,6 +53,45 @@ void main() {
     password: password,
     confirm: confirm ?? password,
   );
+
+  group('client origin (S134)', () {
+    test('no client: the plain sign-up gets no client', () async {
+      await submit();
+
+      expect(auth.recorder.countOf('signUp'), 1);
+      expect(auth.lastSignUpClient, isNull);
+      expect(controller.succeeded, isTrue);
+    });
+
+    test('an unknown client parses to null, so no client is passed', () async {
+      final local = RegisterController(
+        auth,
+        client: ClientOrigin.parse('unknown'),
+      );
+      await local.submit(
+        email: _email,
+        password: _password,
+        confirm: _password,
+      );
+
+      expect(auth.lastSignUpClient, isNull);
+      expect(local.succeeded, isTrue);
+      local.dispose();
+    });
+
+    test('volleyref is passed to the sign-up call', () async {
+      final local = RegisterController(auth, client: ClientOrigin.volleyref);
+      await local.submit(
+        email: _email,
+        password: _password,
+        confirm: _password,
+      );
+
+      expect(auth.lastSignUpClient, ClientOrigin.volleyref);
+      expect(local.succeeded, isTrue);
+      local.dispose();
+    });
+  });
 
   group('validation', () {
     test('invalid email sets emailError and makes no service call', () async {

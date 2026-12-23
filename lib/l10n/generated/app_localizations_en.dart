@@ -215,6 +215,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reset link has expired or is invalid. Please request a new password reset.';
 
   @override
+  String get authReturnToClientTitle => 'Your account is ready';
+
+  @override
+  String authReturnToClientBody(String client) {
+    return 'Return to $client and sign in.';
+  }
+
+  @override
   String get authCallbackFailed =>
       'This link is invalid or has expired. Try signing in, or request a new link.';
 
@@ -1414,4 +1422,276 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teamDataNotice =>
       'You enter data of other people. Inform them and follow the privacy policy.';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountExplanation =>
+      'Your account and sign-in are removed for every SMYLE product, VolleyRef included. Leagues you own go to the archive account. Results and audit records stay, without your name. This cannot be undone.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Current password';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'I understand that deleting the account cannot be undone.';
+
+  @override
+  String get deleteAccountSubmit => 'Delete account';
+
+  @override
+  String get deleteAccountWrongPassword =>
+      'The password is incorrect. Nothing was deleted.';
+
+  @override
+  String get deleteAccountRateLimited =>
+      'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
+  String deleteAccountDoneClient(String client) {
+    return 'You can close this page; $client signs you out the next time you open it.';
+  }
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get refereeAssign => 'Assign referee';
+
+  @override
+  String get refereeUnassign => 'Remove referee';
+
+  @override
+  String get refereeFavourites => 'Favourite referees';
+
+  @override
+  String get refereeSearchHint => 'Type at least 3 letters or an email';
+
+  @override
+  String get refereePending => 'Waiting for confirmation';
+
+  @override
+  String get refereeConfirmed => 'Confirmed';
+
+  @override
+  String get refereeDeclined => 'Declined';
+
+  @override
+  String get refereeExpired => 'No answer';
+
+  @override
+  String get refereeNotAReferee =>
+      'This person has not turned on the referee role.';
+
+  @override
+  String get profileIAmReferee =>
+      'I am a referee (league admins can find me and assign me to matches)';
+
+  @override
+  String get refereeFavouriteAdd => 'Add to favourites';
+
+  @override
+  String get refereeFavouriteRemove => 'Remove from favourites';
+
+  @override
+  String get refereeNoResults => 'No referees found';
+
+  @override
+  String get myRefereeingTitle => 'My refereeing';
+
+  @override
+  String get myRefereeingPending => 'Waiting for your answer';
+
+  @override
+  String get myRefereeingConfirmed => 'Confirmed matches';
+
+  @override
+  String get myRefereeingConfirm => 'Confirm';
+
+  @override
+  String get myRefereeingDecline => 'Decline';
+
+  @override
+  String get myRefereeingWithdrawConfirm =>
+      'Withdraw from this match? The league admin will be told.';
+
+  @override
+  String get myRefereeingEmpty => 'No assignments.';
+
+  @override
+  String get resultAwaitingApproval => 'Awaiting approval';
+
+  @override
+  String resultProposalBy(String name, String time) {
+    return 'Result from referee $name, $time';
+  }
+
+  @override
+  String resultProposalByUnnamed(String time) {
+    return 'Result from a referee, $time';
+  }
+
+  @override
+  String get resultApprove => 'Approve result';
+
+  @override
+  String get resultReject => 'Reject';
+
+  @override
+  String get resultRejectReason => 'Reason (optional)';
+
+  @override
+  String get resultRejectedEnterManually =>
+      'Result rejected. Enter the correct result.';
+
+  @override
+  String get publicAwaitingConfirmation => 'Awaiting confirmation';
+
+  @override
+  String get resultReviewButton => 'Review result';
+
+  @override
+  String get resultApprovalTitle => 'Check the result';
+
+  @override
+  String get conflictResultNotPending =>
+      'This result is no longer waiting for approval.';
+
+  @override
+  String get staffLinkThisIsMe => 'This is me';
+
+  @override
+  String get staffLinkInvite => 'Invite to the statistician role';
+
+  @override
+  String get staffLinkInviteHint =>
+      'Send this link to the statistician. It works once and expires in 7 days.';
+
+  @override
+  String staffLinkDeclaration(String team) {
+    return 'I am the statistician of $team and will record statistics for its matches.';
+  }
+
+  @override
+  String get staffLinkDeclarationRequired =>
+      'Confirm the declaration to continue.';
+
+  @override
+  String staffLinkAccepted(String team) {
+    return 'You are now the statistician of $team.';
+  }
+
+  @override
+  String get staffLinkAcceptButton => 'Accept the role';
+
+  @override
+  String get staffLinkTitle => 'Statistician role';
+
+  @override
+  String get staffLinkSignInPrompt =>
+      'Sign in or create an account to accept the statistician role.';
+
+  @override
+  String get staffLinkSignIn => 'Sign in';
+
+  @override
+  String get staffLinkRegister => 'Create an account';
+
+  @override
+  String get staffLinkInvalid =>
+      'This link is invalid or has expired. Ask the team manager for a new one.';
+
+  @override
+  String get staffLinkRateLimited =>
+      'Too many failed attempts. Try again in a few minutes.';
+
+  @override
+  String get staffLinkLeave => 'Leave this role';
+
+  @override
+  String staffLinkLeft(String team) {
+    return 'You left the statistician role of $team.';
+  }
+
+  @override
+  String get staffLinkPaused => 'Paused: the team has no manager.';
+
+  @override
+  String get staffLinkLinkedBadge => 'Linked to an account';
+
+  @override
+  String get profileStatisticianRoles => 'My statistician roles';
+
+  @override
+  String get profileStatisticianRolesEmpty =>
+      'You are not the statistician of any team.';
+
+  @override
+  String get appErrorStaffNotStatistician =>
+      'This person is not in the statistician role.';
+
+  @override
+  String get appErrorStaffAlreadyLinked =>
+      'This team already has an account for this person, or the entry is already linked.';
+
+  @override
+  String get appErrorStaffNotLinked =>
+      'This entry is not linked to an account.';
+
+  @override
+  String staffLinkLeaveConfirm(String team) {
+    return 'You will lose the statistician role of $team and its access to the match statistics.';
+  }
+
+  @override
+  String get staffLinkOpenAgain =>
+      'Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.';
+
+  @override
+  String get statsAccessTitle => 'Statistics access';
+
+  @override
+  String get statsAccessExplain =>
+      'The team\'s managers and statisticians can always open this team\'s match statistics. Other people need to be added here.';
+
+  @override
+  String get statsAccessViaRole => 'via role';
+
+  @override
+  String get statsAccessAlreadyHasAccess =>
+      'This person already has access through their role.';
+
+  @override
+  String get statsAccessAdd => 'Add person';
+
+  @override
+  String get statsAccessEmail => 'Email of a registered user';
+
+  @override
+  String get statsAccessScopeAll => 'All matches';
+
+  @override
+  String get statsAccessScopeMatch => 'One match';
+
+  @override
+  String get statsAccessUserNotFound => 'No registered user with this email.';
+
+  @override
+  String get statsAccessRemove => 'Remove';
+
+  @override
+  String get profileStatsICanRead => 'Statistics I can read';
+
+  @override
+  String get statsAccessNone => 'Nobody else has access yet.';
+
+  @override
+  String get statsAccessNoMatches => 'This team has no matches yet.';
+
+  @override
+  String get profileStatsICanReadEmpty => 'No statistics are shared with you.';
 }

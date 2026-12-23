@@ -7,6 +7,7 @@ import '../../components/page_heading.dart';
 import '../../components/policy_link.dart';
 import '../../controllers/register_controller.dart';
 import '../../design/tokens.dart';
+import '../../domain/client_origin.dart';
 import '../../domain/validators/auth_validators.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../router/auth_guard.dart';
@@ -21,11 +22,14 @@ const double _formMaxWidth = 420;
 /// On success the form is replaced by the "check your inbox" state. There is no automatic sign-in:
 /// the user follows the link in the email, then signs in on the login page.
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key, this.redirect});
+  const RegisterPage({super.key, this.redirect, this.client});
 
   /// The `?redirect=` value of the URL (S62): an invitation link the visitor came from. It is kept on
   /// the links to sign-in and read through `safeRedirectPath`.
   final String? redirect;
+
+  /// The client app of the visit (`?client=`, S134). Passed to the sign-up; null for the plain flow.
+  final ClientOrigin? client;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -43,7 +47,10 @@ class _RegisterPageState extends State<RegisterPage> {
     super.didChangeDependencies();
     if (_initialised) return;
     _initialised = true;
-    _controller = RegisterController(Dependencies.of(context).auth);
+    _controller = RegisterController(
+      Dependencies.of(context).auth,
+      client: widget.client,
+    );
   }
 
   @override

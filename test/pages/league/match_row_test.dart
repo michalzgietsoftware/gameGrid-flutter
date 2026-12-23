@@ -288,4 +288,43 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'awaiting approval badge shows for a pending result and fits at 320 dp and text scale 2',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final handle = tester.ensureSemantics();
+
+      await pumpApp(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Scaffold(
+            body: ListView(
+              children: [MatchRow(match: _match(), awaitingApproval: true)],
+            ),
+          ),
+        ),
+        deps: testAppDependencies(),
+      );
+
+      expect(find.text('Awaiting approval'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    },
+  );
+
+  testWidgets('no awaiting badge without a pending result', (tester) async {
+    await pumpApp(
+      tester,
+      Scaffold(
+        body: ListView(children: [MatchRow(match: _match())]),
+      ),
+      deps: testAppDependencies(),
+    );
+
+    expect(find.text('Awaiting approval'), findsNothing);
+  });
 }

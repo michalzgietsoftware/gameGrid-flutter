@@ -19,7 +19,7 @@
     </div>
 
     <h1>Polityka Prywatności</h1>
-    <p class="updated">Ostatnia aktualizacja: 10 grudnia 2026</p>
+    <p class="updated">Ostatnia aktualizacja: 22 grudnia 2026</p>
 
     <div class="notice info">
       <p><strong>Zgodność z RODO:</strong> Polityka Prywatności została przygotowana zgodnie z Ogólnym Rozporządzeniem
@@ -257,6 +257,8 @@
       <p>Więcej informacji o praktykach Google w zakresie ochrony danych znajdziesz tutaj:
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Polityka Prywatności Google</a>
       </p>
+      <p>Tylko jeśli korzystasz z opcjonalnego konta ligowego SMYLE (punkt 16): dane konta przechowuje Supabase w Unii
+        Europejskiej (region: Irlandia). <em>(Wersja robocza, do zatwierdzenia razem z punktem 16).</em></p>
     </section>
 
     <section>
@@ -312,6 +314,10 @@
               <td>Twoje wybory dotyczące zgód są zapisane na urządzeniu przez pakiet SDK zgód Google. Nie prowadzimy
                 rekordów zgód po stronie serwera. Wersja oświadczenia o udostępnianiu i czas jego złożenia są zapisane w
                 rekordzie udostępnienia i usuwane razem z nim.</td>
+            </tr>
+            <tr>
+              <td>Dane konta ligowego (opcjonalne, tylko przy koncie SMYLE, punkt 16)</td>
+              <td>Do czasu usunięcia konta <em>(Wersja robocza, do zatwierdzenia razem z punktem 16).</em></td>
             </tr>
           </tbody>
         </table>
@@ -384,6 +390,8 @@
           i, tam gdzie ma to zastosowanie, podmiotom przetwarzającym w zakresie analityki, raportów o awariach,
           reklam, płatności, hostingu i przechowywania udostępnionych meczów</li>
         <li><strong>Osobom, które mają Twój link</strong> - to Twój własny wybór przy udostępnianiu meczu</li>
+        <li><strong>Supabase</strong> - tylko jeśli korzystasz z opcjonalnego konta ligowego SMYLE (punkt 16): jako
+          podmiotowi przetwarzającemu, który przechowuje dane konta i obsługuje logowanie <em>(Wersja robocza, do zatwierdzenia razem z punktem 16).</em></li>
         <li><strong>Organom prawnym</strong> - tylko jeśli wymaga tego prawo lub orzeczenie sądu</li>
       </ul>
     </section>
@@ -398,6 +406,7 @@
           Hosting</li>
         <li><a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">Google AdMob</a></li>
         <li>Google User Messaging Platform (formularz zgody), jako część powyższych usług reklamowych Google</li>
+        <li><a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a> Authentication - tylko jeśli korzystasz z opcjonalnego konta ligowego SMYLE (punkt 16) <em>(Wersja robocza, do zatwierdzenia razem z punktem 16).</em></li>
       </ul>
     </section>
 
@@ -461,7 +470,39 @@
     </section>
 
     <section>
-      <h2>16. Kontakt</h2>
+      <h2>16. Konto ligowe (opcjonalne)</h2>
+      <div class="notice warn">
+        <p><strong>Wersja robocza, nie obowiązuje.</strong> Ten punkt nie został jeszcze zatwierdzony przez operatora.</p>
+      </div>
+      <p>VolleyRef działa bez konta. Aplikację można używać jak dotąd, bez logowania. Konto jest opcjonalne. Potrzebne
+        jest tylko do funkcji ligowych i do logowania w aplikacji internetowej GameGrid.</p>
+      <p>Konto ligowe to konto SMYLE, założone w aplikacji internetowej GameGrid. Zawiera:</p>
+      <ul>
+        <li>Adres email i hasło. Dostawca uwierzytelniania, Supabase, przechowuje hasło wyłącznie w postaci skrótu (hash);
+          my go nie widzimy.</li>
+        <li>Informację, czy adres email jest potwierdzony, oraz czas ostatniego logowania</li>
+        <li>Nazwę profilu (na początku część adresu email przed znakiem @; możesz ją zmienić) i preferowany język</li>
+        <li>Techniczny znacznik aplikacji, z której się zarejestrowano (VolleyRef). Nie daje żadnych uprawnień</li>
+      </ul>
+      <p>Administratorem tych danych konta jest ten sam administrator co w punkcie 1 (Michał Zgiet Software, który
+        prowadzi SMYLE-volley). Supabase przetwarza dane za nas jako dostawca usług. Dane konta są przechowywane w Unii Europejskiej
+        (region Supabase: Irlandia).</p>
+      <p><strong>Cel:</strong> logowanie do VolleyRef i do aplikacji internetowej GameGrid oraz funkcje ligowe.</p>
+      <p><strong>Podstawa prawna:</strong> Wykonanie umowy (art. 6 ust. 1 lit. b RODO) - konto jest potrzebne, aby
+        zapewnić logowanie i funkcje ligowe, o które prosisz.</p>
+      <p><strong>Okres przechowywania:</strong> do czasu usunięcia konta.</p>
+      <p><strong>Usunięcie konta:</strong> możesz je usunąć samodzielnie, pod adresem
+        <a href="https://gamegrid-volley.netlify.app/account/delete">https://gamegrid-volley.netlify.app/account/delete</a>.
+        Potwierdzasz je swoim obecnym hasłem. Usunięcia nie można cofnąć. Konto i logowanie są usuwane we wszystkich
+        produktach SMYLE, a wszystkie sesje tego konta zostają wylogowane. Ligi, w których masz rolę właściciela, zostają
+        przekazane kontu archiwalnemu, a wyniki meczów pozostają w lidze bez Twojego imienia i nazwiska. Usunięcie konta
+        nie usuwa meczów zapisanych na urządzeniu (punkt 2.1); są one usuwane zgodnie z tym punktem.</p>
+      <p>Sesja zalogowanego konta jest zapisana na urządzeniu do czasu wylogowania. Dane lig, drużyn i składów po stronie
+        GameGrid opisuje <a href="/policies/gamegrid/pl">Polityka Prywatności GameGrid</a>. Twoje prawa opisuje punkt 9.</p>
+    </section>
+
+    <section>
+      <h2>17. Kontakt</h2>
       <p>Jeśli masz pytania dotyczące niniejszej Polityki Prywatności lub chcesz skorzystać ze swoich praw, skontaktuj się z nami:</p>
       <div class="box">
         <p><strong>Michał Zgiet Software</strong></p>

@@ -1,5 +1,6 @@
 import '../../domain/app_error.dart';
 import '../../domain/result.dart';
+import '../../models/staff_link.dart';
 import '../../models/team_person.dart';
 import '../error_mapper.dart';
 import '../supabase_provider.dart';
@@ -22,7 +23,7 @@ class SupabaseTeamRosterService implements TeamRosterService {
   static const String _columns =
       'id,team_profile_id,first_name,last_name,alias,height_cm,gender,birth_year,'
       'is_minor,roles,jersey_number,position,public_consent_at,public_consent_by,'
-      'consent_text_version,created_at,updated_at';
+      'consent_text_version,created_at,updated_at,user_id';
 
   @override
   Future<Result<List<TeamPerson>>> list(String teamProfileId) async {
@@ -127,4 +128,120 @@ class SupabaseTeamRosterService implements TeamRosterService {
       current != null &&
       current.publicConsentAt != null &&
       current.consentTextVersion == input.consentTextVersion;
+  // S108 statistician links: RPCs only. The account id, the token and the consent stay in the database
+  // except for the link the caller asked for.
+
+  @override
+  Future<Result<void>> linkSelf(
+    String personId,
+    String declarationVersion,
+  ) async {
+    try {
+      await provider.client.rpc(
+        'link_staff_self',
+        params: {
+          'p_person_id': personId,
+          'p_declaration_version': declarationVersion,
+        },
+      );
+      return const Ok<void>(null);
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapStaffLinkRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<ClaimLink>> createStaffLink(String personId) async {
+    try {
+      final data = await provider.client.rpc(
+        'create_staff_link',
+        params: {'p_person_id': personId},
+      );
+      return Ok(ClaimLink.fromJson(_firstObject(data)));
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapStaffLinkRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<String>> claimStaffLink(
+    String token,
+    String declarationVersion,
+  ) async {
+    try {
+      final data = await provider.client.rpc(
+        'claim_staff_link',
+        params: {'p_token': token, 'p_declaration_version': declarationVersion},
+      );
+      return _teamNameOf(data, 'claim_staff_link');
+    } catch (e, st) {
+      return Err(provider.report(mapStaffLinkRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<String>> peekStaffLink(String token) async {
+    try {
+      final data = await provider.client.rpc(
+        'peek_staff_link',
+        params: {'p_token': token},
+      );
+      return _teamNameOf(data, 'peek_staff_link');
+    } catch (e, st) {
+      return Err(provider.report(mapStaffLinkRpcError(e, st)));
+    }
+  }
+
+  /// The team name of a `{team_name}` answer, or the refusal of a `{error}` answer (the claim and the
+  /// preview return both as values, so the failed attempt they record survives).
+  Result<String> _teamNameOf(Object? data, String rpc) {
+    final json = _firstObject(data);
+    final refusal = json['error'];
+    if (refusal is String) {
+      final kind = staffClaimConflictFor(refusal);
+      if (kind != null) return Err(provider.report(Conflict(kind)));
+      return Err(provider.report(Unknown('$rpc answer with an unknown error')));
+    }
+    final name = json['team_name'];
+    if (name is! String) {
+      return Err(provider.report(Unknown('$rpc answer without team_name')));
+    }
+    return Ok(name);
+  }
+
+  @override
+  Future<Result<void>> unlinkStaff(String personId) async {
+    try {
+      await provider.client.rpc(
+        'unlink_staff',
+        params: {'p_person_id': personId},
+      );
+      return const Ok<void>(null);
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapStaffLinkRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<List<StaffLink>>> myStaffLinks() async {
+    try {
+      final data = await provider.client.rpc('my_staff_links');
+      final rows = data as List<dynamic>;
+      return Ok([
+        for (final row in rows)
+          StaffLink.fromJson(Map<String, dynamic>.from(row as Map)),
+      ]);
+    } catch (e, st) {
+      return Err(provider.report(mapStaffLinkRpcError(e, st)));
+    }
+  }
+
+  /// The first row of a function that returns one object or a list of one (PostgREST shapes both).
+  static Map<String, dynamic> _firstObject(Object? data) {
+    if (data is List) return Map<String, dynamic>.from(data.first as Map);
+    return Map<String, dynamic>.from(data as Map);
+  }
 }

@@ -30,10 +30,11 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('c4444444-4444-4444-4444-444444444444', '22222222-2222-2222-2222-222222222222', 'a2222222-2222-2222-2222-111111111111', 'a2222222-2222-2222-2222-222222222222', now() + interval '32 days'),
   ('55555555-5555-5555-5555-555555555555', '22222222-2222-2222-2222-222222222222', 'a2222222-2222-2222-2222-111111111111', 'a2222222-2222-2222-2222-222222222222', now() + interval '33 days');
 
-insert into public.match_referees (match_id, referee_user_id, assigned_by, source) values
-  ('c2222222-2222-2222-2222-222222222222', 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'owner'),
-  ('c4444444-4444-4444-4444-444444444444', 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'owner'),
-  ('c4444444-4444-4444-4444-444444444444', 'dddddddd-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'owner');
+-- status is set explicitly: the column default is pending since S63 (these assignments are confirmed)
+insert into public.match_referees (match_id, referee_user_id, assigned_by, source, status) values
+  ('c2222222-2222-2222-2222-222222222222', 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'owner', 'confirmed'),
+  ('c4444444-4444-4444-4444-444444444444', 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'owner', 'confirmed'),
+  ('c4444444-4444-4444-4444-444444444444', 'dddddddd-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000001', 'owner', 'declined');
 insert into public.match_referee_invites (match_id, token_hash, created_by, expires_at) values
   ('c4444444-4444-4444-4444-444444444444', decode(repeat('ab', 32), 'hex'), 'aaaaaaaa-0000-0000-0000-000000000001', now() + interval '1 hour');
 insert into public.match_live (match_id, rev, home_is_team_a, current_set, home_points, away_points, home_sets, away_sets) values
@@ -91,8 +92,8 @@ select is((select count(*)::int from public.matches where id = 'c2222222-2222-22
   0, 'unassigned user cannot read a match of a private league');
 select is((select count(*)::int from public.match_live where match_id = 'c2222222-2222-2222-2222-222222222222'),
   0, 'unassigned user cannot read match_live of a private league');
-select is_empty($$ delete from public.match_referees where match_id = 'c2222222-2222-2222-2222-222222222222' returning 1 $$,
-  'stranger cannot delete referees of a private match');
+select throws_ok($$ delete from public.match_referees where match_id = 'c2222222-2222-2222-2222-222222222222' $$, '42501', null,
+  'stranger cannot delete referees of a private match (no delete privilege since S63)');
 
 -- 19-29: owner (A)
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
@@ -112,10 +113,10 @@ select throws_ok($$ update public.matches set home_score = 3 where id = 'c111111
 select lives_ok($$ update public.matches set scheduled_at = now() + interval '40 days' where id = 'c1111111-1111-1111-1111-111111111111' $$,
   'owner can still update unrelated columns of a live match');
 select throws_ok($$ update public.match_live set rev = 9 where match_id = 'c1111111-1111-1111-1111-111111111111' $$, '42501', null, 'owner cannot update match_live');
-select lives_ok($$ delete from public.match_referees where match_id = 'c4444444-4444-4444-4444-444444444444'
-  and referee_user_id = 'cccccccc-0000-0000-0000-000000000003' $$, 'owner removes one referee of own match');
+select throws_ok($$ delete from public.match_referees where match_id = 'c4444444-4444-4444-4444-444444444444'
+  and referee_user_id = 'cccccccc-0000-0000-0000-000000000003' $$, '42501', null, 'owner cannot delete a referee row (S63: unassign is revoked)');
 select is((select count(*)::int from public.match_referees where match_id = 'c4444444-4444-4444-4444-444444444444'),
-  1, 'the other referee of that match stays assigned');
+  2, 'both referees of that match stay in the table');
 
 -- 30-32: owner cannot insert a started match, nor change set_scores or status alone of a live match
 select throws_ok($$ insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at, started_at) values
@@ -133,7 +134,7 @@ select is((select count(*)::int from public.matches where id = 'c2222222-2222-22
 select is((select count(*)::int from public.match_live where match_id = 'c2222222-2222-2222-2222-222222222222'),
   1, 'assigned referee reads match_live of its private match');
 select is((select count(*)::int from public.match_referees where referee_user_id = 'cccccccc-0000-0000-0000-000000000003'),
-  1, 'referee reads own assignments only (m4 assignment was removed above)');
+  2, 'referee reads own assignments only (m2 and m4; no row is deleted since S63)');
 select is_empty($$ update public.matches set home_score = 2 where id = 'c2222222-2222-2222-2222-222222222222' returning 1 $$,
   'assigned referee cannot write matches directly');
 select is_empty($$ update public.matches set home_score = 2 where id = 'c1111111-1111-1111-1111-111111111111' returning 1 $$,

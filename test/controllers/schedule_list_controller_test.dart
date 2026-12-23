@@ -8,6 +8,7 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/result_policy.dart';
 import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/result_proposal.dart';
 import 'package:game_grid/models/match_detail.dart';
 import 'package:game_grid/models/result_input.dart';
 import 'package:game_grid/services/match_service.dart';
@@ -82,6 +83,22 @@ class _HeldMatchService implements MatchService {
     ResultInput input, {
     required String reason,
   }) => throw UnimplementedError('result correction is not used by this test');
+
+  @override
+  Future<Result<ResultProposal?>> proposalFor(String matchId) async =>
+      const Ok<ResultProposal?>(null);
+
+  @override
+  Future<Result<void>> approveProposal(String matchId) async =>
+      const Ok<void>(null);
+
+  @override
+  Future<Result<void>> rejectProposal(String matchId, {String? reason}) async =>
+      const Ok<void>(null);
+
+  @override
+  Future<Result<Set<String>>> pendingProposalMatchIds(String leagueId) async =>
+      const Ok<Set<String>>(<String>{});
 }
 
 void main() {
@@ -140,7 +157,8 @@ void main() {
 
       expect(controller.state, ViewState.ready);
       expect(controller.all, hasLength(5));
-      expect(service.recorder.calls.single.args, ['league-1', null]);
+      expect(service.recorder.countOf('listByLeague'), 1);
+      expect(service.recorder.calls.first.args, ['league-1', null]);
     });
 
     test(

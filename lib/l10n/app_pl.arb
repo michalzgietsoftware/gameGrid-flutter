@@ -101,6 +101,17 @@
   "updatePasswordSubmit": "Zmień hasło",
   "updatePasswordDone": "Hasło zostało zmienione",
   "updatePasswordExpired": "Link wygasł lub jest nieprawidłowy. Poproś o nowy link do resetu hasła.",
+  "authReturnToClientTitle": "Konto jest gotowe",
+  "@authReturnToClientTitle": {
+    "description": "Heading of the return message after a client-origin sign-up confirmation or password reset (S134). Shown with authReturnToClientBody. Gender-neutral."
+  },
+  "authReturnToClientBody": "Wróć do aplikacji {client} i zaloguj się.",
+  "@authReturnToClientBody": {
+    "description": "Text of the return message (S134): the user goes back to the client app named in {client} and signs in there. {client} is the brand name, not translated.",
+    "placeholders": {
+      "client": {"type": "String", "example": "VolleyRef"}
+    }
+  },
   "authCallbackFailed": "Ten link jest nieprawidłowy lub wygasł. Spróbuj się zalogować albo poproś o nowy link.",
   "profileTitle": "Profil",
   "profileAccountInfo": "Informacje o koncie",
@@ -451,5 +462,228 @@
   "personDeleteConfirm": "Usunąć tę osobę i wszystkie jej dane?",
   "privacyPolicyLink": "Polityka prywatności",
   "registerPolicyNotice": "Zakładając konto, akceptujesz politykę prywatności.",
-  "teamDataNotice": "Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności."
+  "teamDataNotice": "Wprowadzasz dane innych osób. Poinformuj je i stosuj się do polityki prywatności.",
+  "deleteAccountTitle": "Usuwanie konta",
+  "deleteAccountExplanation": "Konto i logowanie zostaną usunięte we wszystkich produktach SMYLE, także w VolleyRef. Ligi, których jesteś właścicielem, przejdą na konto archiwum. Wyniki i wpisy w dzienniku zmian zostaną bez nazwiska. Tej operacji nie da się cofnąć.",
+  "deleteAccountPasswordLabel": "Obecne hasło",
+  "deleteAccountConfirmCheckbox": "Rozumiem, że usunięcia konta nie da się cofnąć.",
+  "deleteAccountSubmit": "Usuń konto",
+  "deleteAccountWrongPassword": "Hasło jest nieprawidłowe. Nic nie zostało usunięte.",
+  "deleteAccountRateLimited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+  "deleteAccountDone": "Konto zostało usunięte.",
+  "deleteAccountDoneClient": "Możesz zamknąć tę stronę. {client} wyloguje Cię przy następnym otwarciu.",
+  "profileDeleteAccount": "Usuń konto",
+  "refereeAssign": "Przypisz sędziego",
+  "@refereeAssign": {"description": "Assign referee: the owner or an admin picks the referee of the match (S64)."},
+  "refereeUnassign": "Usuń sędziego",
+  "@refereeUnassign": {"description": "Referee picker: removes the active referee of the match (S64)."},
+  "refereeFavourites": "Ulubieni sędziowie",
+  "@refereeFavourites": {"description": "Referee picker: the favourites of the league, listed first (S64, S105)."},
+  "refereeSearchHint": "Wpisz co najmniej 3 litery lub e-mail",
+  "@refereeSearchHint": {"description": "Referee picker: the search field hint (S64). Name prefix of 3 or more letters, or an exact e-mail."},
+  "refereePending": "Czeka na potwierdzenie",
+  "@refereePending": {"description": "Referee avatar, pending assignment: greyed out, also the screen reader label (S64)."},
+  "refereeConfirmed": "Potwierdzony",
+  "@refereeConfirmed": {"description": "Referee avatar, confirmed assignment: screen reader label (S64)."},
+  "refereeDeclined": "Odmówił",
+  "@refereeDeclined": {"description": "Referee chip: the referee declined the match (S64)."},
+  "refereeExpired": "Brak odpowiedzi",
+  "@refereeExpired": {"description": "Referee chip: no answer before the match start, the assignment expired (S64)."},
+  "refereeNotAReferee": "Ta osoba nie włączyła roli sędziego.",
+  "@refereeNotAReferee": {"description": "Referee picker: the database refused to assign a user without the referee role (S64)."},
+  "profileIAmReferee": "Jestem sędzią (administratorzy lig mogą mnie znaleźć i przypisać do meczu)",
+  "@profileIAmReferee": {"description": "Profile: switch that turns on the referee role (S64, set_referee_capability)."},
+  "refereeFavouriteAdd": "Dodaj do ulubionych",
+  "@refereeFavouriteAdd": {"description": "Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack)."},
+  "refereeFavouriteRemove": "Usuń z ulubionych",
+  "@refereeFavouriteRemove": {"description": "Referee picker: star button tooltip and label to remove the referee from the league favourites (S64, extra key, see the spec Backtrack)."},
+  "refereeNoResults": "Nie znaleziono sędziów",
+  "@refereeNoResults": {"description": "Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack)."},
+  "myRefereeingTitle": "Moje sędziowanie",
+  "myRefereeingPending": "Czekają na Twoją odpowiedź",
+  "myRefereeingConfirmed": "Potwierdzone mecze",
+  "myRefereeingConfirm": "Potwierdź",
+  "myRefereeingDecline": "Odmów",
+  "myRefereeingWithdrawConfirm": "Zrezygnować z tego meczu? Administrator ligi zostanie powiadomiony.",
+  "myRefereeingEmpty": "Brak przypisań.",
+  "resultAwaitingApproval": "Czeka na zatwierdzenie",
+  "@resultAwaitingApproval": {
+    "description": "Badge on a match with a pending referee result (S107)."
+  },
+  "resultProposalBy": "Wynik od sędziego {name}, {time}",
+  "@resultProposalBy": {
+    "description": "Who sent the pending result and when (S107). time is a formatted date and time.",
+    "placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "resultProposalByUnnamed": "Wynik od sędziego, {time}",
+  "@resultProposalByUnnamed": {
+    "description": "Pending result whose referee has no display name (S107).",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "resultApprove": "Zatwierdź wynik",
+  "@resultApprove": {
+    "description": "Button: the owner or admin approves the pending result (S107)."
+  },
+  "resultReject": "Odrzuć",
+  "@resultReject": {
+    "description": "Button: the owner or admin rejects the pending result (S107)."
+  },
+  "resultRejectReason": "Powód (opcjonalnie)",
+  "@resultRejectReason": {
+    "description": "Label of the optional reason field when rejecting (S107)."
+  },
+  "resultRejectedEnterManually": "Wynik odrzucony. Wpisz poprawny wynik.",
+  "@resultRejectedEnterManually": {
+    "description": "Shown after a rejected referee result, before the result dialog opens (S107)."
+  },
+  "publicAwaitingConfirmation": "Czeka na potwierdzenie",
+  "@publicAwaitingConfirmation": {
+    "description": "Public match page: the live score is shown, the result is not confirmed yet (S107)."
+  },
+  "resultReviewButton": "Sprawdź wynik",
+  "@resultReviewButton": {
+    "description": "Owner button on the match page to open the pending result (S107)."
+  },
+  "resultApprovalTitle": "Sprawdź wynik",
+  "@resultApprovalTitle": {
+    "description": "Title of the approval dialog (S107)."
+  },
+  "conflictResultNotPending": "Ten wynik nie czeka już na zatwierdzenie.",
+  "@conflictResultNotPending": {
+    "description": "Conflict: the proposal was already decided (S107)."
+  },
+  "staffLinkThisIsMe": "To ja",
+  "@staffLinkThisIsMe": {
+    "description": "Team editor: the manager links their own account to a statistician entry (S109)."
+  },
+  "staffLinkInvite": "Zaproś do roli statystyka",
+  "@staffLinkInvite": {
+    "description": "Team editor: creates a single-use link for a statistician entry (S109)."
+  },
+  "staffLinkInviteHint": "Wyślij ten link statystykowi. Działa raz i wygasa po 7 dniach.",
+  "@staffLinkInviteHint": {
+    "description": "Under the invite link and QR code (S109)."
+  },
+  "staffLinkDeclaration": "Jestem statystykiem drużyny {team} i będę prowadzić statystyki jej meczów.",
+  "@staffLinkDeclaration": {
+    "description": "Declaration checkbox of the statistician role, with the team name (S109). Its version is StatisticianDeclaration.version.",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkDeclarationRequired": "Potwierdź oświadczenie, aby kontynuować.",
+  "@staffLinkDeclarationRequired": {
+    "description": "Shown when the declaration checkbox is not ticked before the link is confirmed (S109)."
+  },
+  "staffLinkAccepted": "Jesteś teraz statystykiem drużyny {team}.",
+  "@staffLinkAccepted": {
+    "description": "Success text after a statistician link is accepted or linked (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkAcceptButton": "Przyjmij rolę",
+  "@staffLinkAcceptButton": {
+    "description": "Accept page: confirms the declaration and claims the link (S109)."
+  },
+  "staffLinkTitle": "Rola statystyka",
+  "@staffLinkTitle": {
+    "description": "Title of the accept page of a statistician link (S109)."
+  },
+  "staffLinkSignInPrompt": "Zaloguj się lub utwórz konto, aby przyjąć rolę statystyka.",
+  "@staffLinkSignInPrompt": {
+    "description": "Accept page, signed out: the invitee signs in first; the token is kept (S109)."
+  },
+  "staffLinkSignIn": "Zaloguj się",
+  "@staffLinkSignIn": {
+    "description": "Accept page, signed out: opens sign-in (S109)."
+  },
+  "staffLinkRegister": "Utwórz konto",
+  "@staffLinkRegister": {
+    "description": "Accept page, signed out: opens registration (S109)."
+  },
+  "staffLinkInvalid": "Ten link jest nieprawidłowy lub wygasł. Poproś managera drużyny o nowy.",
+  "@staffLinkInvalid": {
+    "description": "Accept page: the token is unknown, used, revoked, expired or the entry is not a statistician entry (S109). One text for all causes."
+  },
+  "staffLinkRateLimited": "Zbyt wiele nieudanych prób. Spróbuj ponownie za kilka minut.",
+  "@staffLinkRateLimited": {
+    "description": "Accept page: more than 5 failed claims in 10 minutes (S109)."
+  },
+  "staffLinkLeave": "Zrezygnuj z tej roli",
+  "@staffLinkLeave": {
+    "description": "Profile: removes the statistician link and the role at once (S109)."
+  },
+  "staffLinkLeft": "Zrezygnowano z roli statystyka drużyny {team}.",
+  "@staffLinkLeft": {
+    "description": "Snackbar after leaving a statistician role (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkPaused": "Wstrzymana: drużyna nie ma managera.",
+  "@staffLinkPaused": {
+    "description": "Profile: a statistician link of a team without a manager (S109, is_active false)."
+  },
+  "staffLinkLinkedBadge": "Połączono z kontem",
+  "@staffLinkLinkedBadge": {
+    "description": "Team editor: tooltip and semantics of the account icon on a linked statistician entry (S109)."
+  },
+  "profileStatisticianRoles": "Moje role statystyka",
+  "@profileStatisticianRoles": {
+    "description": "Profile: section with the statistician links of the signed-in user (S109)."
+  },
+  "profileStatisticianRolesEmpty": "Nie jesteś statystykiem żadnej drużyny.",
+  "@profileStatisticianRolesEmpty": {
+    "description": "Profile: empty state of the statistician roles section (S109)."
+  },
+  "appErrorStaffNotStatistician": "Ta osoba nie ma roli statystyka.",
+  "@appErrorStaffNotStatistician": {
+    "description": "Conflict: the entry does not have the statistician role (S108, not_a_statistician_entry)."
+  },
+  "appErrorStaffAlreadyLinked": "Ta drużyna ma już konto dla tej osoby, albo wpis jest już połączony.",
+  "@appErrorStaffAlreadyLinked": {
+    "description": "Conflict: the entry is linked, or the account already holds an entry of this team (S108, already_linked)."
+  },
+  "appErrorStaffNotLinked": "Ten wpis nie jest połączony z kontem.",
+  "@appErrorStaffNotLinked": {
+    "description": "Conflict: leave of an entry that is not linked (S108, not_linked)."
+  },
+  "staffLinkLeaveConfirm": "Stracisz rolę statystyka drużyny {team} i dostęp do statystyk meczów.",
+  "@staffLinkLeaveConfirm": {
+    "description": "Profile: confirmation text before leaving a statistician role (S109).",
+    "placeholders": {
+      "team": {
+        "type": "String",
+        "example": "Aces"
+      }
+    }
+  },
+  "staffLinkOpenAgain": "Otwórz ponownie link z zaproszeniem, aby przyjąć rolę statystyka. Link zgubił się przy przeładowaniu strony albo powrocie z logowania.",
+  "@staffLinkOpenAgain": {
+    "description": "Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration."
+  },
+  "statsAccessTitle": "Dostęp do statystyk",
+  "statsAccessExplain": "Menedżerowie i statystycy drużyny zawsze mogą otwierać statystyki jej meczów. Inne osoby trzeba dodać tutaj.",
+  "statsAccessViaRole": "z racji roli",
+  "statsAccessAlreadyHasAccess": "Ta osoba ma już dostęp z racji swojej roli.",
+  "statsAccessAdd": "Dodaj osobę",
+  "statsAccessEmail": "E-mail zarejestrowanego użytkownika",
+  "statsAccessScopeAll": "Wszystkie mecze",
+  "statsAccessScopeMatch": "Jeden mecz",
+  "statsAccessUserNotFound": "Brak zarejestrowanego użytkownika z tym adresem e-mail.",
+  "statsAccessRemove": "Usuń",
+  "profileStatsICanRead": "Statystyki, które mogę czytać",
+  "statsAccessNone": "Nikt inny nie ma jeszcze dostępu.",
+  "statsAccessNoMatches": "Ta drużyna nie ma jeszcze meczów.",
+  "profileStatsICanReadEmpty": "Nikt nie udostępnił Ci statystyk."
 }

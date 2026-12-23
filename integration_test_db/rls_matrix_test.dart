@@ -362,6 +362,12 @@ void main() {
         token = invite['token'] as String;
         expect(token, isNotEmpty);
 
+        // S63: a claim needs the referee role, which the user declares in the profile first
+        await other.client.rpc(
+          'set_referee_capability',
+          params: {'p_on': true},
+        );
+
         final header = await other.client.rpc(
           'claim_match_referee',
           params: {'p_match_id': privateMatchId, 'p_token': token},

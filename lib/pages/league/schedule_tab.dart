@@ -5,11 +5,14 @@ import '../../app_dependencies.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../controllers/base_controller.dart';
+import '../../controllers/match_referee_controller.dart';
 import '../../controllers/schedule_list_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
+import '../match/result_approval_dialog.dart';
 import 'add_result_dialog.dart';
+import 'assign_referee_sheet.dart';
 import 'correct_result_dialog.dart';
 import 'match_row.dart';
 import 'tab_scroll_view.dart';
@@ -34,7 +37,15 @@ class ScheduleTab extends StatelessWidget {
     this.canCorrectResults = false,
     this.onResultSaved,
     this.readOnly = false,
+    this.referees,
+    this.canAssignReferee = false,
   });
+
+  /// Referee assignments of the league (S64): the avatar of each row. Null on the public page.
+  final MatchRefereeController? referees;
+
+  /// Whether the caller may pick the referee of a scheduled match (owner and admin, S64).
+  final bool canAssignReferee;
 
   final ScheduleListController controller;
 
@@ -56,7 +67,15 @@ class ScheduleTab extends StatelessWidget {
   /// when it saved, reloads the list.
   Future<void> _enterResult(BuildContext context, Match match) async {
     final deps = Dependencies.of(context);
-    final saved = match.status == MatchStatus.finished
+    final awaiting = controller.awaitingApproval.contains(match.id);
+    final saved = awaiting
+        ? await reviewPendingResult(
+            context,
+            matches: deps.matches,
+            leagueId: controller.leagueId,
+            match: match,
+          )
+        : match.status == MatchStatus.finished
         ? await showCorrectResultDialog(
             context,
             matches: deps.matches,
@@ -81,8 +100,11 @@ class ScheduleTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final referees = this.referees;
     return ListenableBuilder(
-      listenable: controller,
+      listenable: referees == null
+          ? controller
+          : Listenable.merge([controller, referees]),
       builder: (context, _) {
         final error = controller.error;
         if (controller.state == ViewState.error && error != null) {
@@ -104,6 +126,9 @@ class ScheduleTab extends StatelessWidget {
               ? !readOnly && canCorrectResults
               : !readOnly && canEnterResults,
           readOnly: readOnly,
+          referees: readOnly ? null : referees,
+          canAssignReferee: canAssignReferee && !readOnly,
+          awaiting: readOnly ? const <String>{} : controller.awaitingApproval,
         );
       },
     );
@@ -133,11 +158,17 @@ class _Content extends StatelessWidget {
     required this.onMatchTap,
     required this.canOpen,
     required this.readOnly,
+    required this.referees,
+    required this.canAssignReferee,
+    required this.awaiting,
   });
 
   final ScheduleListController controller;
   final DateTimeRange fullRange;
   final ValueChanged<Match>? onMatchTap;
+  final MatchRefereeController? referees;
+  final bool canAssignReferee;
+  final Set<String> awaiting;
 
   /// Whether the caller may open the dialog of this row (a FINISHED row needs the correction right).
   final bool Function(Match match) canOpen;
@@ -208,6 +239,9 @@ class _Content extends StatelessWidget {
             onMatchTap: onMatchTap,
             canOpen: canOpen,
             readOnly: readOnly,
+            referees: referees,
+            canAssignReferee: canAssignReferee,
+            awaiting: awaiting,
           ),
       ],
     );
@@ -256,12 +290,18 @@ class _MatchSliver extends StatelessWidget {
     required this.onMatchTap,
     required this.canOpen,
     required this.readOnly,
+    required this.referees,
+    required this.canAssignReferee,
+    required this.awaiting,
   });
 
   final List<Match> matches;
   final ValueChanged<Match>? onMatchTap;
   final bool Function(Match match) canOpen;
   final bool readOnly;
+  final MatchRefereeController? referees;
+  final bool canAssignReferee;
+  final Set<String> awaiting;
 
   @override
   Widget build(BuildContext context) => SliverPadding(
@@ -280,6 +320,15 @@ class _MatchSliver extends StatelessWidget {
                 ? null
                 : () => onMatchTap!(match),
             readOnly: readOnly,
+            awaitingApproval: awaiting.contains(match.id),
+            referee: referees?.refereeFor(match.id),
+            onReferee: canAssignReferee && match.status == MatchStatus.scheduled
+                ? () => showAssignRefereeSheet(
+                    context,
+                    referees: referees!,
+                    matchId: match.id,
+                  )
+                : null,
           ),
         );
       },

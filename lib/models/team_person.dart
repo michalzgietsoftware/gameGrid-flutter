@@ -85,6 +85,7 @@ class TeamPerson {
     this.consentTextVersion,
     this.createdAt,
     this.updatedAt,
+    this.isAccountLinked = false,
   });
 
   factory TeamPerson.fromJson(Map<String, dynamic> json) => TeamPerson(
@@ -108,6 +109,8 @@ class TeamPerson {
     consentTextVersion: json['consent_text_version'] as String?,
     createdAt: _instant(json['created_at']),
     updatedAt: _instant(json['updated_at']),
+    // Only the fact of a link reaches the client, never the account id (S108, S90 section 8).
+    isAccountLinked: json['user_id'] != null,
   );
 
   final String id;
@@ -136,6 +139,10 @@ class TeamPerson {
 
   /// When the public display consent was attested (server time), or null when withdrawn.
   final DateTime? publicConsentAt;
+
+  /// True when a statistician entry is linked to an account (S108 `user_id`). The account id itself is
+  /// not kept here.
+  final bool isAccountLinked;
 
   /// The account that attested the consent (`auth.users` id), or null.
   final String? publicConsentBy;

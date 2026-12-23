@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/components/app_top_bar.dart';
 import 'package:game_grid/domain/build_info.dart';
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/pages/landing_page.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,8 @@ Future<GoRouter> _pumpLanding(
   WidgetTester tester, {
   Locale locale = const Locale('en'),
   bool registerAccount = true,
+  bool deleted = false,
+  ClientOrigin? client,
 }) {
   return pumpTestRouter(
     tester,
@@ -31,7 +34,11 @@ Future<GoRouter> _pumpLanding(
     location: '/',
     locale: locale,
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const LandingPage()),
+      GoRoute(
+        path: '/',
+        builder: (context, state) =>
+            LandingPage(deleted: deleted, client: client),
+      ),
       labelledRoute('/register', 'register page'),
       labelledRoute('/login', 'login page'),
     ],
@@ -100,5 +107,39 @@ void main() {
     await _pumpLanding(tester, locale: const Locale('pl'));
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows the deletion message after a deletion (EN)', (
+    tester,
+  ) async {
+    await _pumpLanding(tester, deleted: true);
+
+    expect(find.text('Your account was deleted.'), findsOneWidget);
+    expect(
+      find.text(
+        'You can close this page; VolleyRef signs you out the next time you open it.',
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('adds the client note when the deletion came from VolleyRef', (
+    tester,
+  ) async {
+    await _pumpLanding(tester, deleted: true, client: ClientOrigin.volleyref);
+
+    expect(find.text('Your account was deleted.'), findsOneWidget);
+    expect(
+      find.text(
+        'You can close this page; VolleyRef signs you out the next time you open it.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no deletion message on a plain landing visit', (tester) async {
+    await _pumpLanding(tester);
+
+    expect(find.text('Your account was deleted.'), findsNothing);
   });
 }

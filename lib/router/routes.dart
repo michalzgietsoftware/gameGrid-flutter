@@ -1,3 +1,5 @@
+import '../domain/client_origin.dart';
+
 /// URL contract of the app. Paths keep the legacy shapes so old shared links
 /// (for example `/matches/<uuid>`) and the QR codes keep working.
 abstract class Routes {
@@ -10,10 +12,20 @@ abstract class Routes {
   /// Landing page of the verification and recovery links (S15). Web only: mobile uses the deep link.
   static const String authCallback = '/auth/callback';
   static const String profile = '/profile';
+
+  /// Self-service account deletion (S134, signed in). Reached from the profile page.
+  static const String accountDelete = '/account/delete';
   static const String dashboard = '/dashboard';
 
   /// My teams (S97, signed in): the team profiles the user manages.
   static const String myTeams = '/teams';
+
+  /// My refereeing (S106, signed in): the matches the user is assigned to as a referee.
+  static const String myRefereeing = '/referee-assignments';
+
+  /// The statistician link landing page (S109, `/staff/claim#t=<token>`). The token is read from the
+  /// fragment only, never from the query, so it never reaches a log or a redirect value.
+  static const String staffClaim = '/staff/claim';
 
   /// Route pattern with the `:teamId` path parameter of the team editor (S97).
   static const String teamManage = '/teams/:teamId/manage';
@@ -21,6 +33,14 @@ abstract class Routes {
   /// The team editor location for [teamId] (fills [teamManage]).
   static String teamManagePath(String teamId) =>
       '/teams/${Uri.encodeComponent(teamId)}/manage';
+
+  /// Route pattern of the statistics access page of a team (S112): the owner, managers and statisticians
+  /// of the team (the page shows the controls to the owner and the statisticians only).
+  static const String teamStatistics = '/teams/:teamId/statistics';
+
+  /// The statistics access location for [teamId] (fills [teamStatistics]).
+  static String teamStatisticsPath(String teamId) =>
+      '/teams/${Uri.encodeComponent(teamId)}/statistics';
 
   /// Dev-only redirect routes of the static policy pages (S67). Netlify serves the files before
   /// the SPA fallback; the Flutter dev server does not, so these routes replace the document with
@@ -100,6 +120,26 @@ abstract class Routes {
   static String withRedirect(String path, String? redirect) => redirect == null
       ? path
       : Uri(path: path, queryParameters: {redirectQuery: redirect}).toString();
+
+  /// [path] with the `?client=` query of [client] when it is not null (S134).
+  static String withClient(String path, ClientOrigin? client) => client == null
+      ? path
+      : Uri(
+          path: path,
+          queryParameters: {ClientOrigin.queryKey: client.name},
+        ).toString();
+
+  /// Query parameter that tells the landing page an account was just deleted (S134, `?deleted=1`).
+  static const String deletedQuery = 'deleted';
+
+  /// The landing location after a deletion (S134): `/?deleted=1`, with `client` when it is not null.
+  static String landingDeleted(ClientOrigin? client) => Uri(
+    path: landing,
+    queryParameters: {
+      deletedQuery: '1',
+      if (client != null) ClientOrigin.queryKey: client.name,
+    },
+  ).toString();
 
   /// Query parameter that carries a failure text to the login page (`?error=`, S12).
   static const String errorQuery = 'error';

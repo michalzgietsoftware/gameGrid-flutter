@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app_dependencies.dart';
-import '../../components/app_error_message.dart';
 import '../../components/app_scaffold.dart';
-import '../../components/confirm_dialog.dart';
 import '../../components/pinned_tab_bar_delegate.dart';
 import '../../components/error_view.dart';
 import '../../components/test_id.dart';
@@ -26,7 +24,6 @@ import '../../controllers/teams_controller.dart';
 import '../../domain/app_error.dart';
 import '../../domain/feature_flags.dart';
 import '../../domain/league_rules.dart';
-import '../../domain/result.dart';
 import '../../domain/start_readiness.dart';
 import '../../models/league.dart';
 import '../../models/league_member.dart';
@@ -36,6 +33,8 @@ import '../../router/routes.dart';
 import 'delete_team_dialog.dart';
 import 'league_header.dart';
 import 'league_not_found_view.dart';
+import 'league_referees.dart';
+import 'league_visibility_actions.dart';
 import 'league_share_section.dart';
 import 'members_tab.dart';
 import 'schedule_tab.dart';
@@ -85,6 +84,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   late LeagueVisibilityController _visibility;
   late LeagueStartDateController _startDate;
   MembersController? _members;
+
+  /// Referee assignments of the league (S64): the controller and its lifecycle, see [LeagueReferees].
+  final LeagueReferees _referees = LeagueReferees();
   // The pending invitations (S61), created with the Members tab for an owner only.
   InvitationsController? _invitations;
   // Created with the Members tab slot; [_tabsFor] replaces it when the league has no Members tab.
@@ -133,6 +135,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       _revision.dispose();
       _members?.dispose();
       _members = null;
+      _referees.dispose();
       _invitations?.dispose();
       _invitations = null;
       _controller = _createController();
@@ -288,47 +291,6 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _revision.bump();
   }
 
-  /// Switches the league public or private (S87, owner page). Going public asks first. On success the
-  /// loaded league is replaced in place (no loading state); on failure the mapped error is shown and
-  /// the switch keeps its value.
-  Future<void> _setVisibility(League league, bool value) async {
-    if (!value) {
-      await _runVisibility(league, value);
-      return;
-    }
-    final l10n = AppLocalizations.of(context);
-    await showConfirmDialog(
-      context,
-      title: l10n.leagueVisibilityConfirmTitle,
-      message: l10n.leagueVisibilityConfirmBody,
-      confirmLabel: l10n.commonConfirm,
-      onConfirm: () => _runVisibility(league, value),
-    );
-  }
-
-  Future<Result<void>> _runVisibility(League league, bool value) async {
-    final l10n = AppLocalizations.of(context);
-    final result = await _visibility.setPublic(league.id, value);
-    if (mounted) {
-      switch (result) {
-        case Ok(value: final updated):
-          const SnackbarService().showSuccess(
-            context,
-            updated.isPublic
-                ? l10n.leagueVisibilityMadePublic
-                : l10n.leagueVisibilityMadePrivate,
-          );
-          _controller.replaceLeague(updated);
-        case Err(:final error):
-          const SnackbarService().showError(
-            context,
-            appErrorMessage(context, error),
-          );
-      }
-    }
-    return result.map((_) {});
-  }
-
   /// Edits the start date of a PLANNED league (S132). On success the loaded league is replaced and the
   /// header (date, waiting notice) follows. The dialog completes with null when it was closed unsaved.
   Future<void> _editStartDate(League league) async {
@@ -352,6 +314,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     _visibility.dispose();
     _revision.dispose();
     _members?.dispose();
+    _referees.dispose();
     _invitations?.dispose();
     _tabs.dispose();
     _teams.dispose();
@@ -414,6 +377,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     // The Members tab (S123) is built for the owner and admins only (LeagueRules.canViewMembersAsRole).
     final role = league.myRole ?? LeagueRole.owner;
     final members = rules.canViewMembersAsRole(role) ? _membersFor(role) : null;
+    final referees = _referees.of(context, widget.leagueId);
     final showMembers = members != null;
     final tabs = _tabsFor(showMembers ? _tabCountWithMembers : _tabCount);
     // The header scrolls away and the tab bar stays pinned (S51): at a large text scale on a
@@ -424,7 +388,13 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
           child: LeagueHeader(
             league: league,
             showLifecycle: lifecycle,
-            onVisibilityChanged: (value) => _setVisibility(league, value),
+            onVisibilityChanged: (value) => setLeagueVisibility(
+              context,
+              visibility: _visibility,
+              detail: _controller,
+              league: league,
+              value: value,
+            ),
             visibilityBusy: _visibility.busyIds.contains(league.id),
             shareSection: leagueShareSection(context, league),
             onEditStartDate: rules.canEditStartDateAsRole(league, role)
@@ -478,6 +448,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
               league.userId == deps.session.user?.id ? LeagueRole.owner : null,
             ),
             onResultSaved: _revision.bump,
+            referees: referees,
+            // The picker is for owner and admin, the same rule as the Members tab (S64).
+            canAssignReferee: rules.canViewMembersAsRole(role),
           ),
           StandingsTab(controller: _standings),
           if (members != null)

@@ -67,6 +67,9 @@ void main() {
     (SessionStatus.signedOut, '/policies/volleyref/pl', _allOn, false, null),
     (SessionStatus.signedOut, '/dev/gallery', _allOn, false, null),
     (SessionStatus.signedOut, '/auth/callback', _allOn, false, null),
+    (SessionStatus.signedOut, '/staff/claim', _allOn, false, null),
+    (SessionStatus.signedIn, '/staff/claim', _allOn, false, null),
+    (SessionStatus.unknown, '/staff/claim', _allOn, false, null),
     (
       SessionStatus.signedOut,
       '/auth/callback?type=recovery',
@@ -212,6 +215,25 @@ void main() {
     ),
     (SessionStatus.signedIn, '/teams', _allOn, false, null),
     (SessionStatus.signedIn, '/teams/p1/manage', _allOn, false, null),
+
+    // My refereeing (S106): protected like My teams.
+    (
+      SessionStatus.signedOut,
+      '/referee-assignments',
+      _allOn,
+      false,
+      '/login?redirect=%2Freferee-assignments',
+    ),
+    (SessionStatus.signedIn, '/referee-assignments', _allOn, false, null),
+    // Statistics access (S112): protected like the team editor (the statisticians need it too).
+    (
+      SessionStatus.signedOut,
+      '/teams/p1/statistics',
+      _allOn,
+      false,
+      '/login?redirect=%2Fteams%2Fp1%2Fstatistics',
+    ),
+    (SessionStatus.signedIn, '/teams/p1/statistics', _allOn, false, null),
     (
       SessionStatus.unknown,
       '/teams/p1/manage',

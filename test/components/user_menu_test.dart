@@ -23,6 +23,7 @@ import '../fakes/fake_supabase_helpers.dart';
 import '../helpers/pump_router.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
+import '../fakes/fake_match_referee_service.dart';
 
 const _email = 'player@example.com';
 
@@ -38,7 +39,10 @@ class _GatedAuth extends FakeAuthService {
 }
 
 /// Dependencies for a signed-in user on [auth], with the session started.
-AppDependencies _signedIn(FakeAuthService auth) {
+AppDependencies _signedIn(
+  FakeAuthService auth, {
+  FakeMatchRefereeService? referees,
+}) {
   auth.currentUser = const AppUser(id: 'user-1', email: _email);
   final session = SessionController(auth);
   session.start();
@@ -55,6 +59,7 @@ AppDependencies _signedIn(FakeAuthService auth) {
     matches: FakeMatchService(),
     fileDownload: FakeFileDownloadService(),
     invitations: FakeInvitationAcceptService(),
+    matchReferees: referees,
   );
 }
 
@@ -74,6 +79,7 @@ Future<GoRouter> _pump(WidgetTester tester, AppDependencies deps) {
       ),
       labelledRoute('/', 'landing page'),
       labelledRoute('/profile', 'profile page'),
+      labelledRoute('/referee-assignments', 'referee page'),
     ],
   );
 }
@@ -166,5 +172,36 @@ void main() {
     expect(find.text(_email), findsOneWidget);
     expect(_menuEnabled(tester), isTrue);
     expect(currentLocation(router), '/page');
+  });
+
+  testWidgets('a user without the referee role has no My refereeing entry', (
+    tester,
+  ) async {
+    final auth = FakeAuthService();
+    await _pump(tester, _signedIn(auth, referees: FakeMatchRefereeService()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(UserMenu));
+    await tester.pumpAndSettle();
+    expect(_item('My refereeing'), findsNothing);
+  });
+
+  testWidgets('a referee sees My refereeing and it opens the page', (
+    tester,
+  ) async {
+    final auth = FakeAuthService();
+    final referees = FakeMatchRefereeService()..capability = true;
+    final router = await _pump(tester, _signedIn(auth, referees: referees));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(UserMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(_item('My refereeing'));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/referee-assignments',
+    );
   });
 }

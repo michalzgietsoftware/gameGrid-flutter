@@ -6,6 +6,7 @@ import 'package:game_grid/domain/result_policy.dart';
 import 'package:game_grid/models/match.dart';
 import 'package:game_grid/models/match_detail.dart';
 import 'package:game_grid/models/result_input.dart';
+import 'package:game_grid/models/result_proposal.dart';
 import 'package:game_grid/services/match_service.dart';
 
 import 'fake_supabase_helpers.dart';
@@ -107,5 +108,41 @@ class FakeMatchService implements MatchService {
     );
     matches[index] = updated;
     return Ok(updated);
+  }
+
+  /// Answer of every `proposalFor` call. Default: nothing pending.
+  Result<ResultProposal?> proposalResult = const Ok<ResultProposal?>(null);
+
+  /// Answer of every `approveProposal` call.
+  Result<void> approveResult = const Ok<void>(null);
+
+  /// Answer of every `rejectProposal` call.
+  Result<void> rejectResult = const Ok<void>(null);
+
+  /// Answer of every `pendingProposalMatchIds` call.
+  Result<Set<String>> pendingIdsResult = const Ok<Set<String>>(<String>{});
+
+  @override
+  Future<Result<ResultProposal?>> proposalFor(String matchId) async {
+    recorder.record('proposalFor', [matchId]);
+    return proposalResult;
+  }
+
+  @override
+  Future<Result<void>> approveProposal(String matchId) async {
+    recorder.record('approveProposal', [matchId]);
+    return approveResult;
+  }
+
+  @override
+  Future<Result<void>> rejectProposal(String matchId, {String? reason}) async {
+    recorder.record('rejectProposal', [matchId, reason]);
+    return rejectResult;
+  }
+
+  @override
+  Future<Result<Set<String>>> pendingProposalMatchIds(String leagueId) async {
+    recorder.record('pendingProposalMatchIds', [leagueId]);
+    return pendingIdsResult;
   }
 }

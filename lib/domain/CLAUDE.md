@@ -7,7 +7,9 @@
 ```
 result.dart    - sealed Result<T>: Ok<T> / Err<T>; when, map, valueOrNull
 app_error.dart - sealed AppError: Unauthenticated, Forbidden, NotFound, Conflict(ConflictKind), Validation, Network, Unknown; enum ConflictKind
-consent_texts.dart - TeamDeclaration.version (S97, `team-declaration-2027-01`, sent with a new team profile) and PublicConsentText.version (S97, `public-consent-2027-01`, sent with a granted consent); format YYYY-MM, bumped whenever the ARB text of the declaration or the consent changes (S101)
+client_origin.dart - enum ClientOrigin {volleyref} (S134, decision 0020): queryKey `client`, brandName ("VolleyRef", not translated), parse(raw) (missing, empty or unknown -> null)
+consent_texts.dart - TeamDeclaration.version (S97, `team-declaration-2027-01`, sent with a new team profile), StatisticianDeclaration.version (S109, `statistician-declaration-2027-01`, sent with a statistician link) and PublicConsentText.version (S97, `public-consent-2027-01`, sent with a granted consent); format YYYY-MM, bumped whenever the ARB text of the declaration or the consent changes (S101)
+staff_link_url.dart - staffLinkUrl(siteUrl, token) -> `<siteUrl>/staff/claim#t=<token>` (S109, trailing slashes trimmed through siteBaseUrl; the token stays in the fragment); staffClaimTokenFromFragment(fragment) -> the token of `t=` or null when it is not 16 to 128 base64url characters (the fragment is parsed here only, never logged); imports router/routes.dart (constant only)
 roster_rules.dart - validatePerson(TeamPerson, others) -> RosterValidation (S96): one RosterRule per S93 constraint (names, alias, birth year, height, roles, player fields, captain, jersey range and uniqueness, one captain, consent fields); isMinor(p, threshold, currentYear) mirrors team_person_is_minor (S93); the form builds a draft TeamPerson before the first save
 app_env.dart  - enum AppEnv { local, integration, prod } (parsed from ENV_NAME by services/app_config.dart)
 feature_flags.dart - FeatureFlags: four compile-time flags; FeatureFlags.forEnv(AppEnv?) (null = unknown env = all off)

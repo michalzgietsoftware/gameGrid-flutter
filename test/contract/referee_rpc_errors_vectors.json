@@ -1,0 +1,174 @@
+{
+  "description": "Error texts of the GameGrid RPCs that the referee app calls (S111, contract section 3 and 7). The same file is committed in the referee repo. Each text must appear in the merged migrations: the test reads supabase/migrations/*.sql and checks the latest definition of every RPC. 'returned' texts are JSON values (never raised); 'raised' texts use the SQLSTATE given (P0001 when the raise has no errcode). 'calls' names helpers whose raised texts an RPC passes on. Adding or renaming a text is a contract change.",
+  "rpcs": {
+    "claim_match_referee": {
+      "returned": ["invalid_or_expired_claim", "referee_role_required"],
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "claim_rate_limited", "sqlstate": "P0001"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_already_has_referee", "sqlstate": "P0001"}
+      ]
+    },
+    "start_match": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_match_referee", "sqlstate": "42501"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_already_started", "sqlstate": "P0001"},
+        {"message": "invalid_live_payload", "sqlstate": "P0001"}
+      ]
+    },
+    "push_match_live": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_match_referee", "sqlstate": "42501"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_not_started", "sqlstate": "P0001"},
+        {"message": "result_pending", "sqlstate": "P0001"},
+        {"message": "result_rejected", "sqlstate": "P0001"},
+        {"message": "invalid_live_payload", "sqlstate": "P0001"}
+      ]
+    },
+    "submit_match_result": {
+      "calls": ["check_set_scores"],
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_match_referee", "sqlstate": "42501"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_not_started", "sqlstate": "P0001"},
+        {"message": "invalid_result", "sqlstate": "P0001"},
+        {"message": "result_pending", "sqlstate": "P0001"},
+        {"message": "result_rejected", "sqlstate": "P0001"}
+      ]
+    },
+    "set_match_stats_status": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_match_participant", "sqlstate": "42501"},
+        {"message": "invalid_stats_status", "sqlstate": "P0001"},
+        {"message": "stats_status_window_closed", "sqlstate": "P0001"}
+      ]
+    },
+    "respond_match_referee": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "invalid_argument", "sqlstate": "P0001"},
+        {"message": "not_match_referee", "sqlstate": "42501"},
+        {"message": "match_already_started", "sqlstate": "P0001"},
+        {"message": "assignment_not_pending", "sqlstate": "P0001"}
+      ]
+    },
+    "set_referee_capability": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "invalid_argument", "sqlstate": "P0001"}
+      ]
+    },
+    "my_assigned_matches": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"}
+      ]
+    },
+    "my_referee_assignments": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"}
+      ]
+    },
+    "my_match_access": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"}
+      ]
+    },
+    "get_match_statistics": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_authorised_for_statistics", "sqlstate": "42501"}
+      ]
+    },
+    "submit_match_statistics": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_match_statistician", "sqlstate": "42501"},
+        {"message": "match_not_started", "sqlstate": "P0001"},
+        {"message": "stats_window_closed", "sqlstate": "P0001"},
+        {"message": "invalid_statistics_payload", "sqlstate": "P0001"}
+      ]
+    },
+    "my_statistician_matches": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"}
+      ]
+    },
+    "create_referee_invite": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_league_owner", "sqlstate": "42501"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_already_started", "sqlstate": "P0001"}
+      ]
+    },
+    "abort_live_match": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_league_owner", "sqlstate": "42501"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_not_started", "sqlstate": "P0001"},
+        {"message": "result_pending", "sqlstate": "P0001"}
+      ]
+    },
+    "assign_match_referee": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_league_admin", "sqlstate": "42501"},
+        {"message": "match_finished", "sqlstate": "P0001"},
+        {"message": "match_already_started", "sqlstate": "P0001"},
+        {"message": "not_a_referee", "sqlstate": "P0001"},
+        {"message": "match_already_has_referee", "sqlstate": "P0001"}
+      ]
+    },
+    "unassign_match_referee": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_league_admin", "sqlstate": "42501"},
+        {"message": "match_is_live", "sqlstate": "P0001"},
+        {"message": "no_active_referee", "sqlstate": "P0001"}
+      ]
+    },
+    "approve_match_result": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_league_admin", "sqlstate": "42501"},
+        {"message": "result_not_pending", "sqlstate": "P0001"}
+      ]
+    },
+    "reject_match_result": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_league_admin", "sqlstate": "42501"},
+        {"message": "result_not_pending", "sqlstate": "P0001"},
+        {"message": "invalid_reject_reason", "sqlstate": "P0001"}
+      ]
+    }
+  },
+  "helpers": {
+    "check_set_scores": {
+      "raised": [
+        {"message": "set_scores must be a JSON object", "sqlstate": "P0001"},
+        {"message": "set_scores must contain \"sets\" property", "sqlstate": "P0001"},
+        {"message": "set_scores.sets must be an array", "sqlstate": "P0001"},
+        {"message": "each set in set_scores.sets must be an object", "sqlstate": "P0001"},
+        {"message": "each set must have \"home\" and \"away\" properties", "sqlstate": "P0001"},
+        {"message": "home set score must be between 0 and 99", "sqlstate": "P0001"},
+        {"message": "away set score must be between 0 and 99", "sqlstate": "P0001"},
+        {"message": "total sets must be between 3 and 5", "sqlstate": "P0001"},
+        {"message": "winner must have 3 sets and loser must have 0-2 sets", "sqlstate": "P0001"},
+        {"message": "set_scores must match final home_score (%) and away_score (%)", "sqlstate": "P0001"},
+        {"message": "set scores cannot be equal for set %", "sqlstate": "P0001"},
+        {"message": "set winner must score at least % points in set %", "sqlstate": "P0001"},
+        {"message": "set must be won by at least 2 points in set %", "sqlstate": "P0001"},
+        {"message": "deuce sets must be won by exactly 2 points in set %", "sqlstate": "P0001"}
+      ]
+    }
+  }
+}

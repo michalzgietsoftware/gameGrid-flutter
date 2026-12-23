@@ -40,6 +40,8 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.matchAlreadyStarted => l10n.conflictMatchAlreadyStarted,
     ConflictKind.matchNotStarted => l10n.conflictMatchNotStarted,
     ConflictKind.matchFinished => l10n.conflictMatchFinished,
+    ConflictKind.resultNotPending => l10n.conflictResultNotPending,
+    ConflictKind.notAReferee => l10n.refereeNotAReferee,
     ConflictKind.userNotFound => l10n.memberUserNotFound,
     ConflictKind.alreadyMember => l10n.memberAlreadyMember,
     ConflictKind.rateLimited => l10n.memberRateLimited,
@@ -54,12 +56,18 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.linkRequestNotPending => l10n.appErrorLinkRequestNotPending,
     ConflictKind.teamNotLinked => l10n.appErrorTeamNotLinked,
     ConflictKind.teamProfileNotFound => l10n.appErrorTeamProfileNotFound,
+    ConflictKind.notAStatisticianEntry => l10n.appErrorStaffNotStatistician,
+    ConflictKind.staffAlreadyLinked => l10n.appErrorStaffAlreadyLinked,
+    ConflictKind.staffNotLinked => l10n.appErrorStaffNotLinked,
+    ConflictKind.statsUserNotFound => l10n.statsAccessUserNotFound,
+    ConflictKind.statsAlreadyHasAccess => l10n.statsAccessAlreadyHasAccess,
+    ConflictKind.claimInvalid => l10n.staffLinkInvalid,
+    ConflictKind.claimRateLimited => l10n.staffLinkRateLimited,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||
-    ConflictKind.claimInvalid ||
-    ConflictKind.claimRateLimited ||
     ConflictKind.matchAlreadyHasReferee ||
+    ConflictKind.matchIsLive ||
     ConflictKind.statsWindowClosed ||
     ConflictKind.ownerRowLocked ||
     ConflictKind.teamLimitReached ||

@@ -57,6 +57,9 @@ abstract final class AppComponentTokens {
   /// Chip corner radius (pill).
   static const double chipRadius = AppRadius.full;
 
+  /// Opacity of a referee avatar whose assignment is pending (S64, greyed out).
+  static const double pendingOpacity = 0.5;
+
   /// Horizontal padding inside chips.
   static const double chipHorizontalPadding = AppSpacing.md;
 

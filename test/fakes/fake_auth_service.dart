@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:game_grid/domain/client_origin.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
@@ -11,6 +12,11 @@ import 'fake_supabase_helpers.dart';
 /// by each method (defaults are successes). Every call is recorded in [recorder].
 class FakeAuthService implements AuthService {
   final CallRecorder recorder = CallRecorder();
+
+  /// The client origin passed to the last [signUp] and [requestPasswordReset] (S134); null when the
+  /// call had none.
+  ClientOrigin? lastSignUpClient;
+  ClientOrigin? lastResetClient;
 
   final StreamController<AuthEvent> _events =
       StreamController<AuthEvent>.broadcast();
@@ -28,6 +34,7 @@ class FakeAuthService implements AuthService {
   Result<void> requestPasswordResetResult = okVoid();
   Result<void> setNewPasswordResult = okVoid();
   Result<void> changePasswordResult = okVoid();
+  Result<void> deleteAccountResult = okVoid();
 
   @override
   Stream<AuthEvent> get events => _events.stream;
@@ -50,9 +57,11 @@ class FakeAuthService implements AuthService {
   @override
   Future<Result<RegistrationOutcome>> signUp(
     String email,
-    String password,
-  ) async {
+    String password, {
+    ClientOrigin? client,
+  }) async {
     recorder.record('signUp', [email, password]);
+    lastSignUpClient = client;
     return signUpResult;
   }
 
@@ -63,8 +72,12 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<Result<void>> requestPasswordReset(String email) async {
+  Future<Result<void>> requestPasswordReset(
+    String email, {
+    ClientOrigin? client,
+  }) async {
     recorder.record('requestPasswordReset', [email]);
+    lastResetClient = client;
     return requestPasswordResetResult;
   }
 
@@ -81,5 +94,11 @@ class FakeAuthService implements AuthService {
   ) async {
     recorder.record('changePassword', [oldPassword, newPassword]);
     return changePasswordResult;
+  }
+
+  @override
+  Future<Result<void>> deleteAccount(String password) async {
+    recorder.record('deleteAccount', [password]);
+    return deleteAccountResult;
   }
 }
