@@ -52,7 +52,7 @@ Agreed between GameGrid and the referee app on 2026-12-17 (owner approved; GameG
 
 **Deleted account.** PostgREST still accepts an issued access token until it expires (`jwt_expiry` 3600 s); it does not check that the user exists. The referee app therefore checks `getUser` when it returns to the foreground after opening the delete page (and on start) and signs out locally on `user_not_found`. The delete function of S134 also revokes every session of the account. League data of a deleted account is handed over or anonymised by the existing profile deletion trigger.
 
-**Host.** The production `SUPABASE_URL` is the Supabase custom subdomain of this project (decision 0020; owner BLOCKER in `hitl-todo.md`). Local and test builds use the local stack.
+**Host.** Until the Supabase custom subdomain is active (decision 0020), `SUPABASE_URL` is the project URL `https://<ref>.supabase.co` (decision 0022, 2026-12-23): VolleyRef test builds use the test project (decision 0021) with the test site as `SITE_URL` and `ENV_NAME=integration`; production builds use the S53 project with `https://gamegrid-volley.netlify.app`. Local builds use the local stack. The league sign-in stays behind the flag `league_account_enabled` per environment; the URL is a build value, never a remote-config value. After the switch to the subdomain a new VolleyRef build is needed.
 
 **Status (S134, shipped on branch `feat/s134-smyle-account-flows`, pending merge; 2026-12-22).**
 
