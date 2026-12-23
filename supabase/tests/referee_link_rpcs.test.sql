@@ -112,7 +112,7 @@ select is(public.claim_match_referee('c0000000-0000-0000-0000-00000000000a', 'wr
 select throws_ok($$ select public.start_match('c0000000-0000-0000-0000-00000000000a', true) $$, '42501', 'not_match_referee', 'a stranger cannot start a match');
 select throws_ok($$ select public.push_match_live('c0000000-0000-0000-0000-00000000000a', 1, current_setting('test.base')::jsonb) $$, '42501', 'not_match_referee', 'a stranger cannot push live state');
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000a', 3::smallint, 0::smallint, '{"sets":[]}'::jsonb) $$, '42501', 'not_match_referee', 'a stranger cannot submit a result');
-select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000a', 'recording') $$, '42501', 'not_match_referee', 'a stranger cannot set the stats status');
+select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000a', 'recording') $$, '42501', 'not_match_participant', 'a stranger cannot set the stats status');
 
 -- 26-38: referee R claims MA with the owner's token and runs the match
 select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-000000000003","role":"authenticated"}', true);
@@ -283,7 +283,7 @@ select throws_ok($$ select public.abort_live_match('c0000000-0000-0000-0000-0000
 select throws_ok($$ select public.start_match('c0000000-0000-0000-0000-00000000000d', true) $$, '42501', 'not_match_referee', 'a referee of match E cannot start match D');
 select throws_ok($$ select public.push_match_live('c0000000-0000-0000-0000-00000000000d', 1, current_setting('test.base')::jsonb) $$, '42501', 'not_match_referee', 'a referee of match E cannot push match D');
 select throws_ok($$ select public.submit_match_result('c0000000-0000-0000-0000-00000000000d', 3::smallint, 0::smallint, '{"sets":[]}'::jsonb) $$, '42501', 'not_match_referee', 'a referee of match E cannot submit match D');
-select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000b', 'recording') $$, '42501', 'not_match_referee', 'a referee of match E cannot flag match B');
+select throws_ok($$ select public.set_match_stats_status('c0000000-0000-0000-0000-00000000000b', 'recording') $$, '42501', 'not_match_participant', 'a referee of match E cannot flag match B');
 
 -- 83-88: the owner's direct writes are refused while live, then abort restores the scheduled state
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);
