@@ -48,7 +48,7 @@ tests/         - pgTAP tests run by `supabase test db`: rls_leagues, rls_matches
 Seed and guard notes:
 - `seed.sql` is wired through `config.toml` `[db.seed]`. Its header says it never runs on hosted projects; `supabase db push` does not execute it and no deploy workflow references it. `supabase db reset --remote` WOULD run it: always pass `--no-seed` on a hosted reset (`docs/cutover-runbook.md` step 2). It holds the only test credentials in the repo (`devpassword123`, local only).
 - Seed leagues are private (`is_public = false`). The pgTAP suite counts public rows globally, so a public seed league would break it.
-- `demo_data.sql` is NOT in `config.toml [db.seed]`. It is idempotent (fixed ids `d0000000`/`e0000000`/`f0000000`, `5eed0000-...-0201/0202`) and runs only through `scripts/demo_data.sh` on the local stack. Its public leagues break the pgTAP public-row counts: run `mise run db-reset` before `mise run db-test`. Never on hosted projects.
+- `demo_data.sql` is NOT in `config.toml [db.seed]`. It is idempotent (fixed ids `d0000000`/`e0000000`/`f0000000`, `5eed0000-...-0201/0202`) and runs only through `scripts/demo_data.sh` on the local stack, or through `.github/workflows/test-demo-data.yml` on the test project (S135, `demo_password` variable, never production). Its public leagues break the pgTAP public-row counts: run `mise run db-reset` before `mise run db-test`. Never on the production project.
 - Statuses in demo data come from the lifecycle triggers (never set by hand): insert SCHEDULED matches before FINISHED ones for STARTED leagues.
 - The system/archive users are created only by the guard migration (`id`, `email`, `banned_until = 'infinity'`, no password), never by seed data. Do not add test data to migrations.
 

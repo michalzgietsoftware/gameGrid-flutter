@@ -20,14 +20,15 @@ is a web page, not an auth redirect target, so it has no entry here; the associa
 
 ## Entries per environment
 
-Two environments exist: `local` and `prod` (decision 0016, 2026-12-09; no staging or integration project).
+Three environments exist: `local`, `test` and `prod`. `prod` is decision 0016 (2026-12-09); `test` is decision 0021 (2026-12-23): a separate hosted Supabase project and Netlify site, so the test project has its own allow-list with the `test` row below.
 
 | Environment | Site URL | Redirect URLs |
 |---|---|---|
 | local | `http://127.0.0.1:3000` | `http://127.0.0.1:3000/auth/callback`, `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
+| test | `<TEST_SITE_URL>` (the repository variable `TEST_SITE_URL`, `https://<test-site>.netlify.app`) | `<TEST_SITE_URL>/auth/callback`, `https://pr-*--<test-site>.netlify.app/**` (PR previews, which run on the test site), `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
 | prod | `https://gamegrid-volley.netlify.app` | `https://gamegrid-volley.netlify.app/auth/callback`, `io.gamegrid.app://auth-callback`, `volleyref://auth-callback` |
 
-The mobile scheme is the same in every environment because the app has one bundle per platform.
+The mobile scheme is the same in every environment because the app has one bundle per platform. The test row is set in the test project (owner step, `hitl-todo.md` S135); the preview pattern is a wildcard entry, so every PR preview of the test site is allowed. Replace `<test-site>` with the real site name.
 
 Local: `supabase/config.toml` (`[auth] additional_redirect_urls`) already lists the local callback, the older
 `https://127.0.0.1:3000`, `io.gamegrid.app://auth-callback` and `volleyref://auth-callback` (S86). Keep `site_url = "http://127.0.0.1:3000"`.

@@ -1,9 +1,12 @@
--- demo_data.sql: DEV ONLY demo data for UI review (S82).
--- Applied ONLY by scripts/demo_data.sh (mise run db-demo / db-reset-demo) to the local Supabase stack.
--- NEVER run this on a hosted project. Not in config.toml [db.seed], not in db reset, CI or pgTAP.
+-- demo_data.sql: DEV ONLY demo data for UI review (S82, S135).
+-- Applied by scripts/demo_data.sh (mise run db-demo / db-reset-demo) to the local Supabase stack, and by
+-- .github/workflows/test-demo-data.yml (manual, S135) to the TEST project only. NEVER production.
+-- Not in config.toml [db.seed], not in db reset, CI or pgTAP.
+-- The password is the psql variable demo_password (local: devpassword123, set by scripts/demo_data.sh).
+-- Run it with: psql ... -v demo_password=<password> -f supabase/demo_data.sql
 -- Public demo leagues break the pgTAP counts of public rows: run `mise run db-reset` before `mise run db-test`.
 --
--- Users (local only, password for both: devpassword123):
+-- Users (password for both: the demo_password variable; local devpassword123):
 --   demo-owner@example.com  owns 12 leagues: PLANNED x4, STARTED x3, FINISHED x3, ARCHIVED x2 (not listed by the app)
 --   demo-empty@example.com  owns no leagues (empty state)
 -- Statuses are decided by the lifecycle triggers (see migration 20260101000100), never set by hand:
@@ -29,10 +32,10 @@ insert into auth.users (id, instance_id, aud, role, email, encrypted_password, e
   confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
 values
   ('5eed0000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'demo-owner@example.com', extensions.crypt('devpassword123', extensions.gen_salt('bf')), now(), now(), now(),
+   'demo-owner@example.com', extensions.crypt(:'demo_password', extensions.gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}', '{"full_name":"Demo Owner"}', '', '', '', '', '', '', '', ''),
   ('5eed0000-0000-0000-0000-000000000202', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'demo-empty@example.com', extensions.crypt('devpassword123', extensions.gen_salt('bf')), now(), now(), now(),
+   'demo-empty@example.com', extensions.crypt(:'demo_password', extensions.gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}', '{"full_name":"Demo Empty"}', '', '', '', '', '', '', '', '')
 on conflict (id) do nothing;
 

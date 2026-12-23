@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Loads the DEV ONLY demo data (supabase/demo_data.sql) into the running local Supabase stack (S82).
-# Prerequisite: the local stack is up (`mise run db-start`). Never used against hosted projects.
+# Prerequisite: the local stack is up (`mise run db-start`). Local only; the test project is loaded by test-demo-data.yml (S135).
 # Usage: scripts/demo_data.sh   (mise run db-demo; mise run db-reset-demo does a db reset first)
 # The SQL is piped into psql inside the DB container (docker exec), so no host psql is needed.
 # The container name comes from supabase/config.toml project_id: supabase_db_<project_id>.
@@ -37,7 +37,7 @@ if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$container"; then
 fi
 
 echo "demo-data: applying $sql_file to $container (dev only)" >&2
-if ! docker exec -i "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$sql_file"; then
+if ! docker exec -i "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -v demo_password=devpassword123 < "$sql_file"; then
   echo "error: applying the demo data failed (see the psql output above). The transaction was rolled back." >&2
   exit 1
 fi

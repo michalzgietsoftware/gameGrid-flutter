@@ -14,7 +14,7 @@ Details: [agent_docs/environment-setup.md](agent_docs/environment-setup.md). Con
 
 ## Dev logins (local Supabase only)
 
-Password for every account: `devpassword123`. These accounts exist only in the local database (`supabase/seed.sql`, `supabase/demo_data.sql`); never create them on a hosted project.
+Password for every account: `devpassword123`. These accounts exist in the local database (`supabase/seed.sql`, `supabase/demo_data.sql`) and in the test project only, where `test-demo-data.yml` loads the demo data by hand with the test password (S135, decision [0021](docs/decisions/0021-test-environment-and-promotion-flow.md)). Never create them on the production project.
 
 | Account | Source | What you get |
 |---|---|---|

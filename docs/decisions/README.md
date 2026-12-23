@@ -24,3 +24,4 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0018 | [Product name SMYLE-volley, temporary (2026-12-14)](0018-product-name-smyle.md) | S121 |
 | 0019 | [Referee app identity: Firebase kept, linked to Supabase on the server (2026-12-15); superseded by 0020](0019-referee-firebase-supabase-identity-link.md) | S130, S129, S66, S76 |
 | 0020 | [GameGrid is the SMYLE identity provider; supersedes 0010 and 0019 (2026-12-17)](0020-smyle-identity-provider.md) | S130, S129, S76, S66 |
+| 0021 | [Test environment and the dev -> test -> master promotion flow; amends 0016 (2026-12-23)](0021-test-environment-and-promotion-flow.md) | S135 |

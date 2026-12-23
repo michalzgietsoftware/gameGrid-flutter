@@ -1,0 +1,37 @@
+# Promotion flow check (decision 0021, S135): a PR to master comes only from test, a PR to test only from dev.
+# Own workflow so that `edited` is in the PR types: retargeting a PR's base must re-run the check.
+# Check name: Branch flow / branch-flow. Other base branches pass. Refs go through env, never inline in the script.
+name: Branch flow
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: branch-flow-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  branch-flow:
+    name: branch-flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BASE_REF: ${{ github.base_ref }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - name: Check the head branch of the PR
+        run: |
+          case "$BASE_REF" in
+            master) required=test ;;
+            test) required=dev ;;
+            *) echo "No promotion rule for a PR to $BASE_REF."; exit 0 ;;
+          esac
+          if [ "$HEAD_REF" != "$required" ]; then
+            echo "::error::A PR to $BASE_REF must come from the branch $required (promotion flow, decision 0021). Head is $HEAD_REF."
+            exit 1
+          fi
+          echo "PR to $BASE_REF from $HEAD_REF is allowed."

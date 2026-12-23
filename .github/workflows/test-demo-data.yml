@@ -1,0 +1,53 @@
+# Loads the DEV demo data (supabase/demo_data.sql) into the TEST Supabase project (S135, decision 0021).
+# Manual only, and only with confirm = test. Never production: the demo data never goes to the production project.
+# The URL and the password come from Environment integration secrets and are never printed (no set -x, no echo of them).
+name: Test demo data
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type test to load the demo data into the test project'
+        type: string
+        required: true
+
+concurrency:
+  group: test-demo-data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    if: ${{ inputs.confirm == 'test' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: integration
+    env:
+      TEST_DB_URL: ${{ secrets.TEST_DB_URL }}
+      TEST_DEMO_PASSWORD: ${{ secrets.TEST_DEMO_PASSWORD }}
+    steps:
+      # Skips with a notice while the secrets are TODO/unset (TODO: agent_docs/ci-cd.md checklist).
+      - name: Check test database secrets
+        id: cfg
+        run: |
+          ok=true
+          for v in "$TEST_DB_URL" "$TEST_DEMO_PASSWORD"; do
+            if [ -z "$v" ] || [ "$v" = "TODO" ]; then ok=false; fi
+          done
+          echo "configured=$ok" >> "$GITHUB_OUTPUT"
+          if [ "$ok" != "true" ]; then echo "::notice::TEST_DB_URL / TEST_DEMO_PASSWORD not set (TODO); demo data not loaded."; fi
+
+      - uses: actions/checkout@v4
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+
+      - name: Install PostgreSQL client
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Load demo data into the test project
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        run: psql "$TEST_DB_URL" -v ON_ERROR_STOP=1 -v demo_password="$TEST_DEMO_PASSWORD" -f supabase/demo_data.sql
