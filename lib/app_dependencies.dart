@@ -20,6 +20,7 @@ import 'services/schedule_service.dart';
 import 'services/team_profile_service.dart';
 import 'services/team_link_service.dart';
 import 'services/team_roster_service.dart';
+import 'services/statistics_access_service.dart';
 import 'services/team_service.dart';
 
 /// Every service the UI may reach, built once in `main.dart` and passed down.
@@ -49,6 +50,7 @@ class AppDependencies {
     this.teamLinks,
     this.matchReferees,
     this.favouriteReferees,
+    this.statisticsAccess,
     this.siteUrl = '',
   });
 
@@ -71,6 +73,11 @@ class AppDependencies {
   /// Favourite referees of a league and the referee search (see `FavouriteRefereeService`, S105). Optional;
   /// `bootstrapApp` passes the Supabase one. The referee picker (S64) reads it.
   final FavouriteRefereeService? favouriteReferees;
+
+  /// Who reads the statistics of a team, and the signed-in user's own grants (see
+  /// `StatisticsAccessService`, S112). Optional; `bootstrapApp` passes the Supabase one. The team editor and
+  /// the profile read it; without it neither section is built.
+  final StatisticsAccessService? statisticsAccess;
 
   /// Links between league entries and team profiles (see `TeamLinkService`, S98). Optional so the existing
   /// test constructions keep compiling; `bootstrapApp` passes the Supabase one. The league Teams tab reads it.

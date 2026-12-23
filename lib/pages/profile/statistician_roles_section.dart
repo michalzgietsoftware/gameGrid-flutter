@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../components/app_error_message.dart';
 import '../../components/confirm_dialog.dart';
@@ -8,6 +9,7 @@ import '../../controllers/statistician_roles_controller.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/staff_link.dart';
+import '../../router/routes.dart';
 
 /// "My statistician roles" of the profile (S109): one row per statistician link with "Leave this role".
 ///
@@ -116,12 +118,22 @@ class _StaffLinkRow extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: onLeave,
-                child: Text(l10n.staffLinkLeave),
-              ),
+            Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                // The statistics of an active team are open to its statisticians (S112).
+                if (link.isActive)
+                  TextButton(
+                    onPressed: () => context.go(
+                      Routes.teamStatisticsPath(link.teamProfileId),
+                    ),
+                    child: Text(l10n.statsAccessTitle),
+                  ),
+                TextButton(
+                  onPressed: onLeave,
+                  child: Text(l10n.staffLinkLeave),
+                ),
+              ],
             ),
           ],
         ),

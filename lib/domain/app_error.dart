@@ -196,4 +196,12 @@ enum ConflictKind {
 
   /// The statistician entry is not linked to an account, so there is nothing to leave (S108, `not_linked`).
   staffNotLinked,
+
+  /// No confirmed, not banned account has the e-mail address given to a statistics grant (S112, the
+  /// `user_not_found` result of `grant_statistics_access`). Also an ambiguous address.
+  statsUserNotFound,
+
+  /// The person already reads the statistics through a role, or already holds the grant (S112, the
+  /// `already_has_access` result of `grant_statistics_access`).
+  statsAlreadyHasAccess,
 }

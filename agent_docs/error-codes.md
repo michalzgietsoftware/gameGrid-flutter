@@ -175,6 +175,20 @@ The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (
 | `P0002`, `link_request_not_found` | respond, revoke for a request id that does not exist | `NotFound` |
 | `22023`, `decision_required` | respond with a null decision | `Unknown` (the client always sends a boolean) |
 
+### Statistics access (S112 client over S110, migration `20261222200000_my_statistics_grants.sql` for the two reads)
+
+Mapped by `mapStatsAccessRpcError` and `statsGrantConflictFor` in `lib/services/error_mapper.dart`. The service is `SupabaseStatisticsAccessService`.
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_authenticated` | an RPC call without a user id | `Unauthenticated` |
+| `42501`, `not_allowed` | list, grant, revoke or the match list by someone who is not a manager, statistician or owner of the team (or a grantee who is not the grantee) | `Forbidden` (generic 42501 mapping) |
+| `P0002`, `team_profile_not_found` / `grant_not_found` | grant of an unknown team, or revoke of an unknown grant | `NotFound` |
+| `22023`, `email_required` | the grant got a blank address (the client trims and checks first) | `Unknown` (a bug report) |
+| `P0001`, `match_not_for_team` | a one-match grant for a match of another team | `Conflict(businessRuleViolation)` (generic) |
+| result `{"error": "user_not_found"}` (returned, NOT raised) | unknown, unconfirmed, banned or ambiguous e-mail | `Conflict(statsUserNotFound)` (text `statsAccessUserNotFound`) |
+| result `{"error": "already_has_access"}` (returned, NOT raised) | the person is a manager or statistician of the team, or already holds the grant | `Conflict(statsAlreadyHasAccess)` (text `statsAccessAlreadyHasAccess`) |
+
 ### Referee app sign-in (contract v1, decision 0020; no Dart caller in this app)
 
 The Supabase Auth `error_code` values the referee app maps (sign-in, `getUser` after account deletion, refresh) are listed and partly verified in `docs/referee-integration-guide.md` section 1a. That table is the shared reference for both apps; change it only with a new contract version.

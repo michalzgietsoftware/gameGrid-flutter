@@ -1649,4 +1649,49 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get staffLinkOpenAgain =>
       'Otwórz ponownie link z zaproszeniem, aby przyjąć rolę statystyka. Link zgubił się przy przeładowaniu strony albo powrocie z logowania.';
+
+  @override
+  String get statsAccessTitle => 'Dostęp do statystyk';
+
+  @override
+  String get statsAccessExplain =>
+      'Menedżerowie i statystycy drużyny zawsze mogą otwierać statystyki jej meczów. Inne osoby trzeba dodać tutaj.';
+
+  @override
+  String get statsAccessViaRole => 'z racji roli';
+
+  @override
+  String get statsAccessAlreadyHasAccess =>
+      'Ta osoba ma już dostęp z racji swojej roli.';
+
+  @override
+  String get statsAccessAdd => 'Dodaj osobę';
+
+  @override
+  String get statsAccessEmail => 'E-mail zarejestrowanego użytkownika';
+
+  @override
+  String get statsAccessScopeAll => 'Wszystkie mecze';
+
+  @override
+  String get statsAccessScopeMatch => 'Jeden mecz';
+
+  @override
+  String get statsAccessUserNotFound =>
+      'Brak zarejestrowanego użytkownika z tym adresem e-mail.';
+
+  @override
+  String get statsAccessRemove => 'Usuń';
+
+  @override
+  String get profileStatsICanRead => 'Statystyki, które mogę czytać';
+
+  @override
+  String get statsAccessNone => 'Nikt inny nie ma jeszcze dostępu.';
+
+  @override
+  String get statsAccessNoMatches => 'Ta drużyna nie ma jeszcze meczów.';
+
+  @override
+  String get profileStatsICanReadEmpty => 'Nikt nie udostępnił Ci statystyk.';
 }

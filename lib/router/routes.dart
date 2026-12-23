@@ -34,6 +34,14 @@ abstract class Routes {
   static String teamManagePath(String teamId) =>
       '/teams/${Uri.encodeComponent(teamId)}/manage';
 
+  /// Route pattern of the statistics access page of a team (S112): the owner, managers and statisticians
+  /// of the team (the page shows the controls to the owner and the statisticians only).
+  static const String teamStatistics = '/teams/:teamId/statistics';
+
+  /// The statistics access location for [teamId] (fills [teamStatistics]).
+  static String teamStatisticsPath(String teamId) =>
+      '/teams/${Uri.encodeComponent(teamId)}/statistics';
+
   /// Dev-only redirect routes of the static policy pages (S67). Netlify serves the files before
   /// the SPA fallback; the Flutter dev server does not, so these routes replace the document with
   /// `/index.html` of the page (web only, see `PolicyRedirectPage`).
