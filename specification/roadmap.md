@@ -376,7 +376,7 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 | S106 | Referee assignment notifications and "My refereeing" page | `2026-12-06_1415a-referee-assignment-notifications.md` | Done | deps: S63, S104, S64; NEW 2026-12-09 (requirement E) |
 | S65 | Referee result proposal and approval in GameGrid | `2026-12-06_1420-referee-result-submission.md` | Done | deps: S63, S34, S35, S69, S104; rescoped 2026-12-09 (requirement D): submission is a proposal, owner/admin approves |
 | S107 | Result approval UI for referee proposals | `2026-12-06_1420a-referee-result-approval-ui.md` | Done | deps: S65, S36; NEW 2026-12-09 (requirement D) |
-| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Draft | deps: S63, S65; NEW (split from S66); 2026-12-09: pending assignments with status |
+| S75 | RPC my_assigned_matches for the referee app | `2026-12-06_1422-my-assigned-matches-rpc.md` | Done | deps: S63, S65; NEW (split from S66); 2026-12-09: pending assignments with status |
 | S76 | Supabase Auth configuration for the referee app clients | `2026-12-06_1423-auth-config-for-referee-app.md` | Draft | deps: S65; NEW (from S66 decision) |
 | S66 | Referee app integration contract and identity decision | `2026-12-06_1425-referee-app-integration-contract.md` | Approved | deps: S65, S44, S75, S76; Decision record: complete switch to Supabase Auth (2026-12-06) |
 | S108 | Statistician role from a team staff declaration: schema and RPCs | `2026-12-09_1410-statistician-role-schema.md` | Draft | deps: S93, S94, S63; NEW 2026-12-09 (requirement C); S93 and S94 are in v0.8.1 |
