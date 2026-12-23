@@ -101,6 +101,7 @@ Draft, owner decisions of 2026-12-15 kept by decision 0020. Sign-in with an acco
 - [ ] Android intent filter with `autoVerify` for `/referee/<uuid>`; iOS associated domains; the hosted association files (`web/.well-known/`) still have TODO values (owner step in `hitl-todo.md`).
 - [ ] Sign-in to the SMYLE account as in section 1a (refereeApp spec `2026-12-17_0946-league-account-sign-in.md`); the claim spec adds the resume after sign-in with the scanned match kept in memory only (never log the token, never write it to disk or analytics).
 - [ ] Claim, start, push, submit and the stats flag as in section 3; every error text of contract section 7 handled.
+- [ ] Error handling follows the client guidance of contract sections 2, 3.3, 3.4 and 7 (map by `message`, refresh once on `PGRST301`, compare `rev` in the push result).
 - [ ] `rev` handling and an offline queue; restart recovery: if `start_match` says `match_already_started`, read the live row and continue with a higher `rev`.
 - [ ] Reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL`, `ENV_NAME` from the dart-defines (S86 phase B); no service-role key anywhere.
 - [ ] Local test with `mise run run-referee` and the curl walk-through in `agent_docs/referee-app-handoff.md`.
