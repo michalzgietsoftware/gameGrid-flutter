@@ -1,6 +1,6 @@
 # S76 Supabase Auth configuration for the referee app clients
 
-**Status:** Draft | **Release:** v0.9.0 Referee integration | **ID:** S76
+**Status:** Done | **Release:** v0.9.0 Referee integration | **ID:** S76
 
 **Depends on:** `2026-12-06_1420-referee-result-submission.md`
 
@@ -45,9 +45,9 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Acceptance criteria
 
-- [ ] Redirect URLs for both apps are listed; no wildcard that matches foreign hosts.
-- [ ] The referee app scheme value is a `TODO` placeholder until the referee app picks it (documented).
-- [ ] Token lifetime and refresh rotation values are written down with the reason.
+- [x] Redirect URLs for both apps are listed; no wildcard that matches foreign hosts.
+- [x] The referee app scheme value is a `TODO` placeholder until the referee app picks it (documented).
+- [x] Token lifetime and refresh rotation values are written down with the reason.
 
 ## Tests to write
 
@@ -60,9 +60,20 @@ None new (reuse existing keys; no hardcoded strings).
 
 ## Done when
 
-- [ ] Acceptance criteria above all checked
-- [ ] `flutter analyze` clean and `flutter test` green
-- [ ] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
-- [ ] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
-- [ ] Roadmap row status updated in `specification/roadmap.md`
+- [x] Acceptance criteria above all checked
+- [x] `flutter analyze` clean and `flutter test` green
+- [x] New strings present in both ARB files, `flutter gen-l10n` run, no hardcoded user-facing strings
+- [x] Relevant micro maps (`lib/**/AGENTS.md`) and `CLAUDE.md` updated if files/ownership changed
+- [x] Roadmap row status updated in `specification/roadmap.md`
 - [ ] One PR for this spec only
+
+## Backtrack
+
+1. **Scheme already decided (S86), no TODO.** `volleyref://auth-callback` is already in `supabase/config.toml` `[auth] additional_redirect_urls` and in `docs/auth-redirect-urls.md` (S86). The scheme is therefore a decided value, not a placeholder; the `TODO` rule of the acceptance criteria does not apply to it. The package id `io.github.aboshii.referee` is still an assumption (`hitl-todo.md`, S86) and is not an Auth value, so it is not written here.
+2. **Config change is comments only.** `jwt_expiry = 3600`, `enable_refresh_token_rotation = true` and `refresh_token_reuse_interval = 10` were already the values the spec asks for; they stay unchanged and only get a comment with the S76 reason. `jwt_expiry` is not shortened to a "short" value: a shorter lifetime was weighed against the contract text of `docs/referee-integration-guide.md` section 1a (its "Deleted account" paragraph cites 3600 s); the owner may decide otherwise, which then needs a change to that section too (outside this spec's file list).
+3. **Decision 0020 applied.** VolleyRef signs in directly with e-mail and password (decision 0020 supersedes 0010, which S66 cites for its identity line). `docs/auth-redirect-urls.md` now cites 0020 and the referee section states that `volleyref://auth-callback` is a reserved return target, not used by a flow yet.
+4. **Extra doc edit in `docs/auth-redirect-urls.md`.** Added a rate-limit table and a short hosted checklist; the spec lists the file, so no new file was created.
+5. **`docs/referee-app-contract.md`:** one link line added at the top, as the spec asks. No other change (S111 owns the contract update).
+6. **Email templates** (in the spec TLDR, not in the file table): no config change. The links already use `{{ .ConfirmationURL }}`; the hosted check is a line in `docs/auth-redirect-urls.md` and the existing S53 item.
+7. **Not run: `supabase start` accepts the config, and the manual sign-in from two redirect origins.** The local Supabase Docker stack is shared with another worktree, so it was not stopped or restarted. Only the TOML syntax was checked (`python3 -c "import tomllib ..."`). Owner check added to `hitl-todo.md` (S76 section).
+8. **`[auth.oauth_server] enabled = false`** was already present in `supabase/config.toml` (decision 0020 requires it); no change.

@@ -170,17 +170,19 @@ additional_redirect_urls = [
   "https://127.0.0.1:3000",
   "http://127.0.0.1:3000/auth/callback",
   "io.gamegrid.app://auth-callback",
-  # Referee app (VolleyRef, S86 A3): its own redirect scheme. The universal link host (SITE_URL, /referee/*)
-  # is not an auth redirect target and needs no entry. See docs/auth-redirect-urls.md.
+  # Referee app (VolleyRef, S76 / S86 A3): its own redirect scheme, decided in S86 (no TODO). The universal link host
+  # (SITE_URL, /referee/*) is not an auth redirect target and needs no entry. See docs/auth-redirect-urls.md.
   "volleyref://auth-callback",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
+# S76: kept at 3600 for the mobile clients (SDK refreshes silently); reasons in docs/auth-redirect-urls.md.
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
 # jwt_issuer = ""
 # Path to JWT signing key. DO NOT commit your signing keys file to git.
 # signing_keys_path = "./signing_keys.json"
 # If disabled, the refresh token will never expire.
+# S76: on for the mobile clients (a stolen refresh token works once). See docs/auth-redirect-urls.md.
 enable_refresh_token_rotation = true
 # Allows refresh tokens to be reused after expiry, up to the specified interval in seconds.
 # Requires enable_refresh_token_rotation = true.
