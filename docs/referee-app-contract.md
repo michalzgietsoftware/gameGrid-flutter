@@ -55,7 +55,13 @@ Body: {"p_match_id": "...", ...}   (argument names exactly as in the table)
   aborted assignment stops all writes at once, and a pending (not yet confirmed) referee cannot write at all.
 - Errors: a raised error carries its text in `message` (the table lists the texts). The HTTP status depends on
   PostgREST (a raised `P0001` is typically 400, `42501` typically 403); match on `message`, not on the status.
-  A call without a session (anon role) has no execute privilege and fails with "permission denied" (`42501`); do not rely on the text.
+  A call without a session (anon role) has no execute privilege and fails with the generic Postgres text
+  "permission denied for function ..." (`42501`), not with one of our identifiers; do not rely on the text.
+  `42501` is shared by `not_authenticated`, `not_match_referee`, `not_league_owner` and the other 42501 identifiers of
+  the table, so the code alone does not tell them apart: map by the identifier in `message` first, and treat a `42501`
+  whose message is none of them as "not signed in". An expired access token never reaches SQL: PostgREST answers
+  HTTP 401 with code `PGRST301` ("JWT expired"). The client refreshes the session once and retries the call; if the
+  retry fails again it signs the user out.
   `not_authenticated` is raised only when the role is `authenticated` but `auth.uid()` is null (not expected in practice).
   `claim_match_referee` RETURNS an `error` key instead of raising (`invalid_or_expired_claim`, `referee_role_required`).
   Check that key on every claim.
@@ -105,7 +111,12 @@ league side, S110 and S112). The referee app calls the other rows.
   attempt record (there is no match to attach it to).
   **Check the `error` key on every claim.** The same value covers every cause, on purpose.
 - A successful claim makes the caller a CONFIRMED referee at once (no owner step; the QR code is the owner's assignment).
-- Same user claiming again while still confirmed: returns the header again (idempotent).
+- Same user claiming again while still confirmed: returns the header again (idempotent). A repeat claim skips the
+  finished check, so after the result was approved it returns the header with `status` `FINISHED` instead of raising.
+  The first claim of a finished match raises `match_finished` (after the token check; a wrong token still returns
+  `invalid_or_expired_claim`). A repeat claim after the owner aborted the match or removed the assignment is no longer
+  idempotent: the confirmed assignment is gone, so the call returns `invalid_or_expired_claim` and records an attempt.
+  Check `status` of the header: on `FINISHED` the app opens the match read-only and does not start or push.
 - Rate limit: 5 failed attempts by one user on one match within 10 minutes. The 6th call raises `claim_rate_limited`
   before the token is checked. Parallel bursts can slightly exceed 5 (known, accepted: 128-bit tokens).
 - A second active referee for the same match raises `match_already_has_referee` (one active referee per match, Q-S86-6).
@@ -138,10 +149,16 @@ Length rule of `completed_sets` (checked by the server):
 
 Note the different shape from `set_scores` (section 3.4): here it is a plain array.
 
+- `serving` may be `null` or left out at any point of the match; any other value than `"home"` or `"away"` raises
+  `invalid_live_payload`.
 - `p_rev` is an integer 0..1000000. The row changes only when `p_rev` is GREATER than the stored `rev`. A stale or equal
   `rev` returns the stored row and raises nothing, so a retry after reconnect is safe. Undo is a normal push with a
-  higher `rev`.
+  higher `rev`. Because nothing is raised, the client must compare `rev` in the returned row with the `rev` it sent: a
+  higher stored `rev` means the push was not applied. The payload is validated before the `rev` comparison, so an
+  out-of-range payload raises `invalid_live_payload` even when its `rev` is stale.
 - Success returns the stored `match_live` row (section 4).
+- A final push (the state with 3 sets for one side) before `submit_match_result` is best effort: the submit does not
+  read `match_live`, so a failed or skipped final push never blocks it.
 - After `submit_match_result` no more pushes are accepted: `result_pending` while the proposal waits for the league
   owner, `result_rejected` after a rejection (3.4). `match_finished` after an approval.
 
@@ -158,6 +175,11 @@ Note the different shape from `set_scores` (section 3.4): here it is a plain arr
   the null check (`invalid_result`); the proposal state (`result_pending` while a proposal is pending, `result_rejected` after a
   rejection, where the referee may not resubmit, and `match_finished` after an approval); then `check_set_scores` (the set rules).
   Only when all checks pass is the proposal stored.
+- The set-rule messages are raised as plain `P0001` and reach the client unchanged. Some carry numbers (`set winner must
+  score at least 25 points in set 2`, `set must be won by at least 2 points in set 3`), so they cannot be matched by
+  equality. On submit, any `P0001` whose message is not one of the identifiers of the table in section 3 means "the
+  result breaks the rules": show the message and let the referee correct the sets. A set value that is not a number
+  fails earlier with a cast error (`22P02`); that is a bug in the app.
 - The proposal waits for the GameGrid league owner or admin. Each owner and admin gets one mail (S104 outbox).
   The live row is kept and frozen by the proposal (there is no separate `final` flag); pushes are refused as in 3.3.
 - Decision (GameGrid, owner or admin only):
@@ -274,8 +296,13 @@ Returned by `start_match` and `push_match_live`, and readable by everybody who c
 }
 ```
 
-Reads: `match_live` is selectable by anon and authenticated when the league is visible, and by the assigned referee
-even in a private league. Clients have no insert, update or delete on it. The row is kept while a result proposal is pending, and deleted by the owner's approval or by rejection (section 3.4).
+Reads: `match_live` is selectable by anon and authenticated when the league is visible, and by a referee with an active
+assignment (pending or confirmed) even in a private league. Clients have no insert, update or delete on it.
+After an app restart the referee reads the row (a select on `match_live` with the match id) and continues with a
+`rev` above the stored one. When the read returns nothing in a started match, the row is gone: the owner aborted the
+match (`abort_live_match` also deletes the assignment, so the next `push_match_live` or `start_match` raises
+`not_match_referee`), or a decision was made on the proposal (a push then raises `match_finished` after an approval and
+`result_rejected` after a rejection). Do not call `start_match` to recreate the row. The row is kept while a result proposal is pending, and deleted by the owner's approval or by rejection (section 3.4).
 
 ## 5. Home and away
 
@@ -336,7 +363,15 @@ Lock (trigger `guard_live_match` on `matches`):
 | `match_not_started` (statistics RPCs) | the match has not started | show the state and stop |
 | set-rule messages of `check_set_scores` (3.4) | the result breaks the volleyball rules | show the message, let the referee correct the sets |
 
-Server-side error texts are stable identifiers (the list above). Map on the `message` field.
+Server-side error texts are stable identifiers (the list above). Map on the `message` field, not on the code or the HTTP
+status (section 2): `42501` is shared by several identifiers, and an expired session is `PGRST301`, handled by one
+refresh and retry. Unknown `42501`: not signed in. Unknown `P0001` on `submit_match_result`: a set-rule message (3.4).
+
+Hints for the cases that look alike:
+
+- `result_pending` after a submit that timed out: the first call may have been stored. Do not submit again; show "result sent, waiting for the league owner".
+- `match_finished` on a push after the final submit is not an error to show: the owner approved, the match is closed.
+- The claim can fail without raising: check the `error` key first, then the header `status` (3.1).
 
 ## 8. Versioning
 
@@ -374,3 +409,4 @@ Version names are GameGrid release labels (`v0.X.0`, see the roadmap). The refer
   - Unchanged: the QR v2 format and `test/contract/referee_link_v2_vectors.json`, the payload version `v=2`, and the argument
     names of the S86 rows.
 - **S66 (docs, 2026-12-23):** added the Identity paragraph under the header (Supabase Auth only; decisions 0010 and 0020; link to the referee-app thread in the roadmap). No change to the RPCs or the QR format.
+- **docs, 2026-12-23:** client guidance from the VolleyRef claim spec review (error mapping by `message`, expired session, push and submit details, restart recovery, claim on a finished match). No SQL change.

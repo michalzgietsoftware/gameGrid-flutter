@@ -90,6 +90,8 @@ None.
 13. **Shared error vectors.** `test/contract/referee_rpc_errors_vectors.json` lists every RPC error of contract sections 3 and 7 by RPC. `test/contract/referee_rpc_errors_test.dart` checks each text and SQLSTATE against the latest definition of its RPC in `supabase/migrations` (the SQL that runs), with the helper `check_set_scores` for the set-rule messages.
 14. **Display of a rejected proposal (follow-up, not changed in S111).** After a rejection the match is SCHEDULED with `started_at` set and no `match_live` row; the client lock does not apply (`guard_live_match`). GameGrid's `matchDisplayStatus` (`lib/domain/match_display_status.dart`) still derives `live` from `started_at` alone, so such a match shows as live. Orchestrator decision: the display file is not changed here. Follow-up: derive live from the lock rule or from the `match_live` row. Contract section 6 notes the state.
 
+Recorded after close (2026-12-23, docs only): client guidance added to `docs/referee-app-contract.md` sections 2, 3.1, 3.3, 3.4, 4, 7 and 10 (error mapping by `message`, `PGRST301` refresh, push `rev` and `serving`, best-effort final push, restart recovery, repeat claim on a finished or aborted match), each checked against the migrations, after the VolleyRef claim spec review requested through the S134 session; one checklist line in `docs/referee-integration-guide.md` section 5 (section 1a untouched). Corrected from the review: the live row is kept while a proposal is pending (not deleted on submit), a push then raises `result_pending`, and `match_live_select_assigned` uses `is_match_referee_any` (pending or confirmed).
+
 ## Done when
 
 - [x] Acceptance criteria above all checked
