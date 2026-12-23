@@ -7,7 +7,7 @@ The app reads four required `--dart-define` values and one optional value in `li
 | `SUPABASE_URL` | Project URL (local: `http://127.0.0.1:54321` after `supabase start`) |
 | `SUPABASE_ANON_KEY` | Anon / publishable key (public by design; never the service-role key) |
 | `SITE_URL` | Public site URL. The single source for auth redirect values (`emailRedirectTo`, `redirectTo`) |
-| `ENV_NAME` | `local`, `integration` or `prod`. Only `local` and `prod` environments exist (decision 0016); `integration` stays a valid value |
+| `ENV_NAME` | `local`, `integration` or `prod`. `integration` is the test environment (branch `test`, its own site and database, decision 0021; the value turns on the feature flags like `prod`). `local` is the local stack, `prod` the production site (decision 0016) |
 | `APP_VERSION` | Optional (not validated). The output of `scripts/version.sh` (`git describe --tags --always --dirty`); shown in the footer of every page (S81). Absent: `unknown` |
 
 ## Run with a define file
@@ -46,7 +46,7 @@ The CI build workflows pass `SUPABASE_*` from secrets and `SITE_URL` / `ENV_NAME
 
 `mise run db-demo` runs `scripts/demo_data.sh`, which applies `supabase/demo_data.sql` inside the local DB container (`docker exec -i supabase_db_gamegrid psql ... ON_ERROR_STOP=1`; the container name comes from `project_id` in `supabase/config.toml`). It needs the local stack up (`mise run db-start`) and fails with a clear message when Docker, the supabase CLI or the stack is missing. `mise run db-reset-demo` runs `supabase db reset` first, then the same script. The SQL is idempotent (demo leagues are deleted by fixed id, then re-inserted) and ends with a verification block that rolls back the whole run if the lifecycle triggers give another status.
 
-Local test accounts (password `devpassword123` for all, never used on hosted projects): `demo-owner@example.com` (12 leagues in every status, long names, public leagues, two archived leagues that the app must not list), `demo-empty@example.com` (no leagues, empty state) and `dev-owner@example.com` (the three seed leagues). The script prints them and never prints keys or tokens.
+Local test accounts (password `devpassword123` for all, local only; the test project uses the `TEST_DEMO_PASSWORD` secret via `test-demo-data.yml`, S135; never production): `demo-owner@example.com` (12 leagues in every status, long names, public leagues, two archived leagues that the app must not list), `demo-empty@example.com` (no leagues, empty state) and `dev-owner@example.com` (the three seed leagues). The script prints them and never prints keys or tokens.
 
 Caveat: public demo leagues break the pgTAP row counts. Run `mise run db-reset` before `mise run db-test` (a `db-reset-demo` or `db-demo` run leaves the demo rows in place). The file is not in `config.toml [db.seed]`, so `db reset` never loads it on its own.
 

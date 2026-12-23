@@ -2,24 +2,30 @@ name: Supabase deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Hosted Supabase project to deploy to (decision 0021)'
+        type: choice
+        required: true
+        options: [test, production]
   workflow_run:
     workflows: [CI, Supabase]
     types: [completed]
-    branches: [master]
-
-concurrency:
-  group: supabase-deploy
-  cancel-in-progress: false
+    branches: [master, test]
 
 permissions:
   contents: read
 
 jobs:
-  push:
-    # Manual runs always; automatic runs only after a successful CI on master.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+  # Production project: manual run with target production, or automatic after a successful push CI on master.
+  production:
+    # The push check keeps a pull request run (a PR from a branch named master or test) out of the deploy.
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'production') || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'master') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: supabase-deploy-production
+      cancel-in-progress: false
     # Required reviewers on this Environment gate the job (see agent_docs/ci-cd.md).
     environment: production
     env:
@@ -49,6 +55,55 @@ jobs:
           version: '3.2.0'
 
       - name: Link production project
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Push migrations
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        run: supabase db push --remote --yes
+
+      - name: Deploy edge functions
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        run: supabase functions deploy --yes
+
+  # Test project (decision 0021): manual run with target test, or automatic after a successful push CI on test.
+  # Same steps as production, own Environment and own secrets (the test project's values).
+  test:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'test') || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'test') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: supabase-deploy-test
+      cancel-in-progress: false
+    # No reviewers on this Environment; deployment branches master and test (a workflow_run job runs with ref master, decision 0021).
+    environment: test
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      # Skips with a notice while the secrets are TODO/unset (TODO: agent_docs/ci-cd.md checklist).
+      - name: Check Supabase secrets
+        id: cfg
+        run: |
+          ok=true
+          for v in "$SUPABASE_ACCESS_TOKEN" "$SUPABASE_DB_PASSWORD" "$SUPABASE_PROJECT_REF"; do
+            if [ -z "$v" ] || [ "$v" = "TODO" ]; then ok=false; fi
+          done
+          echo "configured=$ok" >> "$GITHUB_OUTPUT"
+          if [ "$ok" != "true" ]; then echo "::notice::SUPABASE_ACCESS_TOKEN / SUPABASE_DB_PASSWORD / SUPABASE_PROJECT_REF not set (TODO); test deploy skipped."; fi
+
+      - uses: actions/checkout@v4
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: supabase/setup-cli@v1
+        if: ${{ steps.cfg.outputs.configured == 'true' }}
+        with:
+          version: '3.2.0'
+
+      - name: Link test project
         if: ${{ steps.cfg.outputs.configured == 'true' }}
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
 

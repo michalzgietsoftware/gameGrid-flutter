@@ -1,5 +1,7 @@
 # 0016 Greenfield production deploy: existing Netlify site, recreated database
 
+Amended by [0021](0021-test-environment-and-promotion-flow.md) (2026-12-23): a third environment `test` exists.
+
 **Date:** 2026-12-09 | **Decided by:** owner | **Specs:** S53, S50, S89
 
 ## Decision

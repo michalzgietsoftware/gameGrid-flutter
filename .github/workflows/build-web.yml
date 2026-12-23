@@ -3,7 +3,7 @@ name: Build web
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [test, master]
 
 concurrency:
   group: web-${{ github.ref }}
@@ -16,6 +16,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Build target (decision 0021): a push to master is production; a push to test and every pull request is the
+    # test environment (TEST_* values, ENV_NAME integration). Each value is (cond && production) || (!cond && test) || ''
+    # so that an empty production value never falls back to a test value (or the reverse); an empty value gives an
+    # app that shows ConfigErrorPage. A PR never reads production values.
+    env:
+      IS_PROD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+      SUPABASE_URL: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.SUPABASE_URL) || (!(github.event_name == 'push' && github.ref == 'refs/heads/master') && secrets.TEST_SUPABASE_URL) || '' }}
+      SUPABASE_ANON_KEY: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.SUPABASE_ANON_KEY) || (!(github.event_name == 'push' && github.ref == 'refs/heads/master') && secrets.TEST_SUPABASE_ANON_KEY) || '' }}
+      SITE_URL: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.SITE_URL) || (!(github.event_name == 'push' && github.ref == 'refs/heads/master') && vars.TEST_SITE_URL) || '' }}
+      ENV_NAME: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.ENV_NAME) || (!(github.event_name == 'push' && github.ref == 'refs/heads/master') && 'integration') || '' }}
     steps:
       # Full history and tags: scripts/version.sh (git describe) needs them for APP_VERSION.
       - uses: actions/checkout@v4
@@ -30,16 +40,15 @@ jobs:
 
       - run: flutter pub get
 
-      # SUPABASE_URL / SUPABASE_ANON_KEY are TODO until the owner provides them; empty values build an
-      # app that shows ConfigErrorPage (AppConfig.validate() is not empty), so CI stays green without secrets.
-      # SITE_URL and ENV_NAME are repository variables (agent_docs/ci-cd.md).
+      # Empty or TODO values build an app that shows ConfigErrorPage (AppConfig.validate() is not empty), so CI stays
+      # green without secrets. Values come from the job env above (agent_docs/ci-cd.md).
       - name: Build web
         run: |
           flutter build web --release \
-            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
-            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
-            --dart-define=SITE_URL="${{ vars.SITE_URL }}" \
-            --dart-define=ENV_NAME="${{ vars.ENV_NAME }}" \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            --dart-define=SITE_URL="$SITE_URL" \
+            --dart-define=ENV_NAME="$ENV_NAME" \
             --dart-define=APP_VERSION="$(scripts/version.sh)"
 
       - uses: actions/upload-artifact@v4
@@ -48,6 +57,8 @@ jobs:
           path: build/web
 
   # Hosting target lives ONLY in this job (Netlify). See agent_docs/ci-cd.md.
+  # Sites: master push -> production site (NETLIFY_SITE_ID, --prod); test push -> test site (TEST_NETLIFY_SITE_ID, --prod);
+  # pull request -> test site preview (TEST_NETLIFY_SITE_ID, alias pr-<number>). Production never serves a preview.
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -58,9 +69,11 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      # TODO: add repository secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID (agent_docs/ci-cd.md).
+      # TODO: add repository secrets NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID and TEST_NETLIFY_SITE_ID (agent_docs/ci-cd.md).
+      IS_PROD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      # The site id of the chosen target (same selection as the build env above).
+      NETLIFY_SITE_ID: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.NETLIFY_SITE_ID) || (!(github.event_name == 'push' && github.ref == 'refs/heads/master') && secrets.TEST_NETLIFY_SITE_ID) || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -72,12 +85,13 @@ jobs:
       - name: Check Netlify secrets
         id: cfg
         run: |
+          if [ "$IS_PROD" = "true" ]; then site_secret=NETLIFY_SITE_ID; else site_secret=TEST_NETLIFY_SITE_ID; fi
           if [ -n "$NETLIFY_AUTH_TOKEN" ] && [ "$NETLIFY_AUTH_TOKEN" != "TODO" ] \
              && [ -n "$NETLIFY_SITE_ID" ] && [ "$NETLIFY_SITE_ID" != "TODO" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::NETLIFY_AUTH_TOKEN / NETLIFY_SITE_ID not set (TODO); deploy skipped."
+            echo "::notice::NETLIFY_AUTH_TOKEN / $site_secret not set (TODO); deploy skipped."
           fi
 
       - uses: actions/setup-node@v4
@@ -86,12 +100,18 @@ jobs:
           node-version: '20'
 
       - name: Deploy production (master)
-        if: ${{ steps.cfg.outputs.configured == 'true' && github.event_name == 'push' }}
+        if: ${{ steps.cfg.outputs.configured == 'true' && env.IS_PROD == 'true' }}
         run: |
           npx --yes netlify-cli@17 deploy --dir=build/web --prod \
             --message "master ${GITHUB_SHA::7}" --json | tee deploy.json
 
-      - name: Deploy preview (pull request)
+      - name: Deploy test site (test push)
+        if: ${{ steps.cfg.outputs.configured == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/test' }}
+        run: |
+          npx --yes netlify-cli@17 deploy --dir=build/web --prod \
+            --message "test ${GITHUB_SHA::7}" --json | tee deploy.json
+
+      - name: Deploy preview (pull request, test site)
         id: preview
         if: ${{ steps.cfg.outputs.configured == 'true' && github.event_name == 'pull_request' }}
         run: |

@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['supabase/**', '.github/workflows/supabase.yml']
   push:
-    branches: [dev, master]
+    branches: [dev, test, master]
     paths: ['supabase/**', '.github/workflows/supabase.yml']
 
 concurrency:
