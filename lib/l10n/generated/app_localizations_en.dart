@@ -1560,4 +1560,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get conflictResultNotPending =>
       'This result is no longer waiting for approval.';
+
+  @override
+  String get staffLinkThisIsMe => 'This is me';
+
+  @override
+  String get staffLinkInvite => 'Invite to the statistician role';
+
+  @override
+  String get staffLinkInviteHint =>
+      'Send this link to the statistician. It works once and expires in 7 days.';
+
+  @override
+  String staffLinkDeclaration(String team) {
+    return 'I am the statistician of $team and will record statistics for its matches.';
+  }
+
+  @override
+  String get staffLinkDeclarationRequired =>
+      'Confirm the declaration to continue.';
+
+  @override
+  String staffLinkAccepted(String team) {
+    return 'You are now the statistician of $team.';
+  }
+
+  @override
+  String get staffLinkAcceptButton => 'Accept the role';
+
+  @override
+  String get staffLinkTitle => 'Statistician role';
+
+  @override
+  String get staffLinkSignInPrompt =>
+      'Sign in or create an account to accept the statistician role.';
+
+  @override
+  String get staffLinkSignIn => 'Sign in';
+
+  @override
+  String get staffLinkRegister => 'Create an account';
+
+  @override
+  String get staffLinkInvalid =>
+      'This link is invalid or has expired. Ask the team manager for a new one.';
+
+  @override
+  String get staffLinkRateLimited =>
+      'Too many failed attempts. Try again in a few minutes.';
+
+  @override
+  String get staffLinkLeave => 'Leave this role';
+
+  @override
+  String staffLinkLeft(String team) {
+    return 'You left the statistician role of $team.';
+  }
+
+  @override
+  String get staffLinkPaused => 'Paused: the team has no manager.';
+
+  @override
+  String get staffLinkLinkedBadge => 'Linked to an account';
+
+  @override
+  String get profileStatisticianRoles => 'My statistician roles';
+
+  @override
+  String get profileStatisticianRolesEmpty =>
+      'You are not the statistician of any team.';
+
+  @override
+  String get appErrorStaffNotStatistician =>
+      'This person is not in the statistician role.';
+
+  @override
+  String get appErrorStaffAlreadyLinked =>
+      'This team already has an account for this person, or the entry is already linked.';
+
+  @override
+  String get appErrorStaffNotLinked =>
+      'This entry is not linked to an account.';
+
+  @override
+  String staffLinkLeaveConfirm(String team) {
+    return 'You will lose the statistician role of $team and its access to the match statistics.';
+  }
+
+  @override
+  String get staffLinkOpenAgain =>
+      'Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.';
 }

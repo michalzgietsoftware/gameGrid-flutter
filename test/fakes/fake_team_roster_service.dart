@@ -1,5 +1,6 @@
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/staff_link.dart';
 import 'package:game_grid/models/team_person.dart';
 import 'package:game_grid/services/team_roster_service.dart';
 
@@ -28,6 +29,22 @@ class FakeTeamRosterService implements TeamRosterService {
   AppError? addError;
   AppError? updateError;
   AppError? deleteError;
+
+  /// S109 statistician links. [createdToken] is what [createStaffLink] returns; [claimToken] is the only
+  /// token [claimStaffLink] accepts (any other is `Conflict(claimInvalid)`).
+  AppError? linkSelfError;
+  AppError? createLinkError;
+  AppError? claimError;
+  AppError? peekError;
+  AppError? unlinkError;
+  AppError? myLinksError;
+  String createdToken = 'fake-token-0123456789abcdef';
+  String claimToken = 'fake-token-0123456789abcdef';
+  String claimTeamName = 'Aces';
+  DateTime linkExpiresAt = DateTime.utc(2027, 1, 7, 12);
+
+  /// The statistician links of the signed-in user (`myStaffLinks`).
+  List<StaffLink> staffLinks = <StaffLink>[];
 
   @override
   Future<Result<List<TeamPerson>>> list(String teamProfileId) async {
@@ -121,4 +138,88 @@ class FakeTeamRosterService implements TeamRosterService {
       consentTextVersion: consent ? input.consentTextVersion : null,
     );
   }
+
+  @override
+  Future<Result<void>> linkSelf(
+    String personId,
+    String declarationVersion,
+  ) async {
+    recorder.record('linkSelf', [personId, declarationVersion]);
+    if (linkSelfError != null) return Err(linkSelfError!);
+    final index = people.indexWhere((p) => p.id == personId);
+    if (index == -1) return const Err(NotFound());
+    people[index] = _withAccount(people[index], linked: true);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<ClaimLink>> createStaffLink(String personId) async {
+    recorder.record('createStaffLink', [personId]);
+    if (createLinkError != null) return Err(createLinkError!);
+    if (!people.any((p) => p.id == personId)) return const Err(NotFound());
+    return Ok(ClaimLink(token: createdToken, expiresAt: linkExpiresAt));
+  }
+
+  @override
+  Future<Result<String>> peekStaffLink(String token) async {
+    recorder.record('peekStaffLink', [token]);
+    if (peekError != null) return Err(peekError!);
+    if (token != claimToken) {
+      return const Err(Conflict(ConflictKind.claimInvalid));
+    }
+    return Ok(claimTeamName);
+  }
+
+  @override
+  Future<Result<String>> claimStaffLink(
+    String token,
+    String declarationVersion,
+  ) async {
+    recorder.record('claimStaffLink', [token, declarationVersion]);
+    if (claimError != null) return Err(claimError!);
+    if (token != claimToken) {
+      return const Err(Conflict(ConflictKind.claimInvalid));
+    }
+    return Ok(claimTeamName);
+  }
+
+  @override
+  Future<Result<void>> unlinkStaff(String personId) async {
+    recorder.record('unlinkStaff', [personId]);
+    if (unlinkError != null) return Err(unlinkError!);
+    final index = people.indexWhere((p) => p.id == personId);
+    final listed = staffLinks.any((l) => l.personId == personId);
+    if (index == -1 && !listed) return const Err(NotFound());
+    if (index != -1) people[index] = _withAccount(people[index], linked: false);
+    staffLinks.removeWhere((l) => l.personId == personId);
+    return const Ok<void>(null);
+  }
+
+  @override
+  Future<Result<List<StaffLink>>> myStaffLinks() async {
+    recorder.record('myStaffLinks');
+    if (myLinksError != null) return Err(myLinksError!);
+    return Ok(List.of(staffLinks));
+  }
+
+  TeamPerson _withAccount(TeamPerson p, {required bool linked}) => TeamPerson(
+    id: p.id,
+    teamProfileId: p.teamProfileId,
+    firstName: p.firstName,
+    lastName: p.lastName,
+    alias: p.alias,
+    heightCm: p.heightCm,
+    gender: p.gender,
+    birthYear: p.birthYear,
+    isMinor: p.isMinor,
+    roles: p.roles,
+    jerseyNumber: p.jerseyNumber,
+    position: p.position,
+    publicConsentAt: p.publicConsentAt,
+    publicConsentBy: p.publicConsentBy,
+    consentTextVersion: p.consentTextVersion,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+    isAccountLinked: linked,
+  );
 }

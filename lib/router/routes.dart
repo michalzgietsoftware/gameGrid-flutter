@@ -23,6 +23,10 @@ abstract class Routes {
   /// My refereeing (S106, signed in): the matches the user is assigned to as a referee.
   static const String myRefereeing = '/referee-assignments';
 
+  /// The statistician link landing page (S109, `/staff/claim#t=<token>`). The token is read from the
+  /// fragment only, never from the query, so it never reaches a log or a redirect value.
+  static const String staffClaim = '/staff/claim';
+
   /// Route pattern with the `:teamId` path parameter of the team editor (S97).
   static const String teamManage = '/teams/:teamId/manage';
 

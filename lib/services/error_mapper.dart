@@ -216,6 +216,36 @@ ConflictKind? invitationConflictFor(String key) => switch (key) {
   _ => null,
 };
 
+/// Maps an error of the statistician link RPCs (S108: `link_staff_self`, `create_staff_link`,
+/// `claim_staff_link`, `unlink_staff`, `my_staff_links`). The refusals are raised with a plain message,
+/// so the message is read first: `already_linked` and `not_linked` (P0001) and `not_a_statistician_entry`
+/// (P0001) get their kinds. `not_authenticated`, `not_team_manager` and `not_allowed` (42501),
+/// `person_not_found` (P0002) and the rest go to [mapError]. A `declaration_version_required` (22023) is a
+/// client bug and stays Unknown. The claim's `invalid_or_expired_claim` and `rate_limited` are returned
+/// values, not errors: the service maps them with [staffClaimConflictFor].
+AppError mapStaffLinkRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'not_a_statistician_entry':
+        return const Conflict(ConflictKind.notAStatisticianEntry);
+      case 'already_linked':
+        return const Conflict(ConflictKind.staffAlreadyLinked);
+      case 'not_linked':
+        return const Conflict(ConflictKind.staffNotLinked);
+    }
+  }
+  return mapError(e, st);
+}
+
+/// The conflict kind of the `{error: key}` value of `claim_staff_link` (S108): an invalid, used, revoked
+/// or expired token (also a missing role) is `claimInvalid`; five failed attempts in ten minutes is
+/// `claimRateLimited`. Any other key is null.
+ConflictKind? staffClaimConflictFor(String key) => switch (key) {
+  'invalid_or_expired_claim' => ConflictKind.claimInvalid,
+  'rate_limited' => ConflictKind.claimRateLimited,
+  _ => null,
+};
+
 AppError _fromAuth(AuthException e) {
   // Auth wraps every transport failure, including a timed-out request, in a retryable fetch error
   // (S52): no usable response, same as a lost connection.

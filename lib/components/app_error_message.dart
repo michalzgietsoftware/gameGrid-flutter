@@ -56,11 +56,14 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.linkRequestNotPending => l10n.appErrorLinkRequestNotPending,
     ConflictKind.teamNotLinked => l10n.appErrorTeamNotLinked,
     ConflictKind.teamProfileNotFound => l10n.appErrorTeamProfileNotFound,
+    ConflictKind.notAStatisticianEntry => l10n.appErrorStaffNotStatistician,
+    ConflictKind.staffAlreadyLinked => l10n.appErrorStaffAlreadyLinked,
+    ConflictKind.staffNotLinked => l10n.appErrorStaffNotLinked,
+    ConflictKind.claimInvalid => l10n.staffLinkInvalid,
+    ConflictKind.claimRateLimited => l10n.staffLinkRateLimited,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||
-    ConflictKind.claimInvalid ||
-    ConflictKind.claimRateLimited ||
     ConflictKind.matchAlreadyHasReferee ||
     ConflictKind.matchIsLive ||
     ConflictKind.statsWindowClosed ||

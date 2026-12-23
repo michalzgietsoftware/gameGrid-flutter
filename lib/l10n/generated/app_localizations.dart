@@ -2784,6 +2784,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This result is no longer waiting for approval.'**
   String get conflictResultNotPending;
+
+  /// Team editor: the manager links their own account to a statistician entry (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'This is me'**
+  String get staffLinkThisIsMe;
+
+  /// Team editor: creates a single-use link for a statistician entry (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to the statistician role'**
+  String get staffLinkInvite;
+
+  /// Under the invite link and QR code (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Send this link to the statistician. It works once and expires in 7 days.'**
+  String get staffLinkInviteHint;
+
+  /// Declaration checkbox of the statistician role, with the team name (S109). Its version is StatisticianDeclaration.version.
+  ///
+  /// In en, this message translates to:
+  /// **'I am the statistician of {team} and will record statistics for its matches.'**
+  String staffLinkDeclaration(String team);
+
+  /// Shown when the declaration checkbox is not ticked before the link is confirmed (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the declaration to continue.'**
+  String get staffLinkDeclarationRequired;
+
+  /// Success text after a statistician link is accepted or linked (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You are now the statistician of {team}.'**
+  String staffLinkAccepted(String team);
+
+  /// Accept page: confirms the declaration and claims the link (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the role'**
+  String get staffLinkAcceptButton;
+
+  /// Title of the accept page of a statistician link (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistician role'**
+  String get staffLinkTitle;
+
+  /// Accept page, signed out: the invitee signs in first; the token is kept (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to accept the statistician role.'**
+  String get staffLinkSignInPrompt;
+
+  /// Accept page, signed out: opens sign-in (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get staffLinkSignIn;
+
+  /// Accept page, signed out: opens registration (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get staffLinkRegister;
+
+  /// Accept page: the token is unknown, used, revoked, expired or the entry is not a statistician entry (S109). One text for all causes.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid or has expired. Ask the team manager for a new one.'**
+  String get staffLinkInvalid;
+
+  /// Accept page: more than 5 failed claims in 10 minutes (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Try again in a few minutes.'**
+  String get staffLinkRateLimited;
+
+  /// Profile: removes the statistician link and the role at once (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this role'**
+  String get staffLinkLeave;
+
+  /// Snackbar after leaving a statistician role (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You left the statistician role of {team}.'**
+  String staffLinkLeft(String team);
+
+  /// Profile: a statistician link of a team without a manager (S109, is_active false).
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the team has no manager.'**
+  String get staffLinkPaused;
+
+  /// Team editor: tooltip and semantics of the account icon on a linked statistician entry (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to an account'**
+  String get staffLinkLinkedBadge;
+
+  /// Profile: section with the statistician links of the signed-in user (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'My statistician roles'**
+  String get profileStatisticianRoles;
+
+  /// Profile: empty state of the statistician roles section (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You are not the statistician of any team.'**
+  String get profileStatisticianRolesEmpty;
+
+  /// Conflict: the entry does not have the statistician role (S108, not_a_statistician_entry).
+  ///
+  /// In en, this message translates to:
+  /// **'This person is not in the statistician role.'**
+  String get appErrorStaffNotStatistician;
+
+  /// Conflict: the entry is linked, or the account already holds an entry of this team (S108, already_linked).
+  ///
+  /// In en, this message translates to:
+  /// **'This team already has an account for this person, or the entry is already linked.'**
+  String get appErrorStaffAlreadyLinked;
+
+  /// Conflict: leave of an entry that is not linked (S108, not_linked).
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is not linked to an account.'**
+  String get appErrorStaffNotLinked;
+
+  /// Profile: confirmation text before leaving a statistician role (S109).
+  ///
+  /// In en, this message translates to:
+  /// **'You will lose the statistician role of {team} and its access to the match statistics.'**
+  String staffLinkLeaveConfirm(String team);
+
+  /// Accept page: signed in but the link token is gone (reload, e-mail confirmation or sign-in return) (S109). Replaces the removed unnamed declaration.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the invitation link again to accept the statistician role. The link was lost when the page reloaded or you came back from sign-in.'**
+  String get staffLinkOpenAgain;
 }
 
 class _AppLocalizationsDelegate

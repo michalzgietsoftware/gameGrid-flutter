@@ -202,6 +202,26 @@ Mapped by `mapMatchRefereeRpcError` in `lib/services/error_mapper.dart`: the mes
 
 `list_league_match_referees` (migration `20261222120000_list_league_match_referees.sql`) raises `not_authenticated` and `not_league_member` (42501), mapped by `mapError`.
 
+### Statistician link (S108 RPCs, S109 client; migration `20261222170000_statistician_role.sql`)
+
+Mapped by `mapStaffLinkRpcError` in `lib/services/error_mapper.dart`: the raised message is read first, then `mapError`. The two returned values of `claim_staff_link` (not exceptions) go through `staffClaimConflictFor`. The service is `SupabaseTeamRosterService` (`link_staff_self`, `create_staff_link`, `claim_staff_link`, `unlink_staff`, `my_staff_links`).
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_authenticated` | an RPC call without a user id | `Unauthenticated` |
+| `42501`, `not_team_manager` | link, invite or create by a user who does not manage the team | `Forbidden` |
+| `42501`, `not_allowed` | unlink by someone who is neither the linked account nor a manager of the team | `Forbidden` |
+| `22023`, `declaration_version_required` | the declaration version is missing or empty (the app always sends `StatisticianDeclaration.version`) | `Unknown` (a bug report, no user text) |
+| `P0002`, `person_not_found` | the entry does not exist or is not visible | `NotFound` |
+| `P0001`, `not_a_statistician_entry` | link or invite of an entry without the statistician role | `Conflict(notAStatisticianEntry)` (`appErrorStaffNotStatistician`) |
+| `P0001`, `already_linked` | the entry is linked, or the account already holds an entry of the team | `Conflict(staffAlreadyLinked)` (`appErrorStaffAlreadyLinked`) |
+| `P0001`, `not_linked` | leave of an entry that is not linked | `Conflict(staffNotLinked)` (`appErrorStaffNotLinked`) |
+| JSON `{"error": "invalid_or_expired_claim"}` (returned, NOT raised) | `claim_staff_link`: unknown, used, revoked or expired token, or an entry without the statistician role (attempt recorded) | `Conflict(claimInvalid)` (`staffLinkInvalid`), via `staffClaimConflictFor` |
+| JSON `{"error": "rate_limited"}` (returned, NOT raised) | `claim_staff_link`: more than 5 failed attempts in 10 minutes (no new attempt recorded) | `Conflict(claimRateLimited)` (`staffLinkRateLimited`), via `staffClaimConflictFor` |
+| `22P02`, message names `uuid` | a malformed person id | `NotFound` (`isInvalidUuid` in the roster service) |
+| JSON `{"team_name": ...}` from `peek_staff_link` (S109 iteration 2, read-only, NOT raised) | the team name of a token, for the declaration; claims nothing and spends nothing | `Ok(team name)` (`peekStaffLink`) |
+| JSON `{"error": "invalid_or_expired_claim"}` or `{"error": "rate_limited"}` from `peek_staff_link` | the same refusals as the claim, sharing its attempts bucket; a failed preview is recorded | `Conflict(claimInvalid)` / `Conflict(claimRateLimited)` (as above) |
+
 ## TODO
 
 - `23505` maps by constraint name for the roster indexes (S96: `team_people_jersey_unique`, `team_people_one_captain`); every other unique violation is `duplicateTeamName`. A new unique index that needs its own kind goes into `_namedConflict` in `error_mapper.dart`, matched by name, not by code alone.

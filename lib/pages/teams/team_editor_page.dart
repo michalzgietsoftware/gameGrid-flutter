@@ -9,6 +9,7 @@ import '../../components/page_heading.dart';
 import '../../components/policy_link.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
+import '../../controllers/staff_link_controller.dart';
 import '../../controllers/team_editor_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/result.dart';
@@ -36,6 +37,7 @@ class TeamEditorPage extends StatefulWidget {
 class _TeamEditorPageState extends State<TeamEditorPage> {
   bool _initialised = false;
   late TeamEditorController _controller;
+  late StaffLinkController _staffLinks;
 
   @override
   void didChangeDependencies() {
@@ -50,11 +52,13 @@ class _TeamEditorPageState extends State<TeamEditorPage> {
       deps.teamRoster!,
       deps.remoteConfig!,
     )..load();
+    _staffLinks = StaffLinkController(deps.teamRoster!);
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _staffLinks.dispose();
     super.dispose();
   }
 
@@ -71,7 +75,10 @@ class _TeamEditorPageState extends State<TeamEditorPage> {
       context,
       _controller,
       person: person,
+      staffLinks: _staffLinks,
     );
+    // A statistician link made in the form changes the roster outside the editor's saves (S109).
+    await _controller.refreshRoster();
     if (!saved || !mounted) return;
     const SnackbarService().showSuccess(context, l10n.personSaved);
   }
