@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/match_referee.dart';
+import 'package:game_grid/models/my_referee_assignment.dart';
 import 'package:game_grid/services/match_referee_service.dart';
 import 'package:game_grid/services/supabase/supabase_match_referee_service.dart';
 import 'package:game_grid/services/supabase_provider.dart';
@@ -188,5 +189,51 @@ void main() {
     final request = server.single();
     expect(request.path, '/rest/v1/rpc/set_referee_capability');
     expect(request.body, {'p_on': true});
+  });
+
+  test(
+    'myAssignments calls my_referee_assignments and maps the rows',
+    () async {
+      server.reply = const StubReply(200, [
+        {
+          'match_id': 'm1',
+          'league_name': 'Spring Cup',
+          'season_name': '2027',
+          'home_team_name': 'Blue',
+          'away_team_name': 'Red',
+          'scheduled_at': '2027-01-10T17:00:00+00:00',
+          'status': 'confirmed',
+        },
+      ]);
+      final result = await service.myAssignments();
+      expect(server.single().path, '/rest/v1/rpc/my_referee_assignments');
+      final rows = (result as Ok<List<MyRefereeAssignment>>).value;
+      expect(rows.single.matchId, 'm1');
+      expect(rows.single.leagueName, 'Spring Cup');
+      expect(rows.single.status, RefereeStatus.confirmed);
+      expect(rows.single.scheduledAt, DateTime.utc(2027, 1, 10, 17));
+    },
+  );
+
+  test('respond posts the match and the answer', () async {
+    server.reply = const StubReply(200, {
+      'match_id': 'm1',
+      'referee_user_id': 'user-owner',
+      'status': 'declined',
+    });
+    expect(await service.respond('m1', accept: false), isA<Ok<void>>());
+    final request = server.single();
+    expect(request.path, '/rest/v1/rpc/respond_match_referee');
+    expect(request.body, {'p_match_id': 'm1', 'p_accept': false});
+  });
+
+  test('respond maps assignment_not_pending to a rule conflict', () async {
+    server.reply = const StubReply(400, {
+      'code': 'P0001',
+      'message': 'assignment_not_pending',
+      'details': null,
+      'hint': null,
+    });
+    expect(errorOf(await service.respond('m1', accept: true)), isA<Conflict>());
   });
 }

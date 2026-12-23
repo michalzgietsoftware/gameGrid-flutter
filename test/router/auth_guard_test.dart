@@ -212,6 +212,16 @@ void main() {
     ),
     (SessionStatus.signedIn, '/teams', _allOn, false, null),
     (SessionStatus.signedIn, '/teams/p1/manage', _allOn, false, null),
+
+    // My refereeing (S106): protected like My teams.
+    (
+      SessionStatus.signedOut,
+      '/referee-assignments',
+      _allOn,
+      false,
+      '/login?redirect=%2Freferee-assignments',
+    ),
+    (SessionStatus.signedIn, '/referee-assignments', _allOn, false, null),
     (
       SessionStatus.unknown,
       '/teams/p1/manage',

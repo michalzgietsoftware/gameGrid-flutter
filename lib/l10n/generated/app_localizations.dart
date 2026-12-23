@@ -2676,6 +2676,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No referees found'**
   String get refereeNoResults;
+
+  /// Title of the My refereeing page and its menu entry (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'My refereeing'**
+  String get myRefereeingTitle;
+
+  /// My refereeing: section of matches waiting for the referee's answer (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get myRefereeingPending;
+
+  /// My refereeing: section of matches the referee has confirmed (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed matches'**
+  String get myRefereeingConfirmed;
+
+  /// My refereeing: button that accepts a pending match (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get myRefereeingConfirm;
+
+  /// My refereeing: button that declines a pending match; also the confirm button of the withdraw dialog (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get myRefereeingDecline;
+
+  /// My refereeing: question in the dialog before a confirmed referee withdraws (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw from this match? The league admin will be told.'**
+  String get myRefereeingWithdrawConfirm;
+
+  /// My refereeing: empty state when the referee has no pending or confirmed match (S106).
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments.'**
+  String get myRefereeingEmpty;
 }
 
 class _AppLocalizationsDelegate

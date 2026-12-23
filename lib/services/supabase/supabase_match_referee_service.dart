@@ -1,6 +1,7 @@
 import '../../domain/app_error.dart';
 import '../../domain/result.dart';
 import '../../models/match_referee.dart';
+import '../../models/my_referee_assignment.dart';
 import '../error_mapper.dart';
 import '../match_referee_service.dart';
 import '../supabase_provider.dart';
@@ -26,6 +27,8 @@ class SupabaseMatchRefereeService implements MatchRefereeService {
   static const String _unassignRpc = 'unassign_match_referee';
   static const String _hasCapabilityRpc = 'has_capability';
   static const String _setCapabilityRpc = 'set_referee_capability';
+  static const String _myAssignmentsRpc = 'my_referee_assignments';
+  static const String _respondRpc = 'respond_match_referee';
 
   @override
   Future<Result<List<MatchReferee>>> listForLeague(String leagueId) async {
@@ -96,6 +99,37 @@ class SupabaseMatchRefereeService implements MatchRefereeService {
       await provider.client.rpc(_setCapabilityRpc, params: {'p_on': on});
       return const Ok<void>(null);
     } catch (e, st) {
+      return Err(provider.report(mapMatchRefereeRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<List<MyRefereeAssignment>>> myAssignments() async {
+    try {
+      final data = await provider.client.rpc(_myAssignmentsRpc);
+      final rows = (data as List? ?? const [])
+          .map(
+            (row) => MyRefereeAssignment.fromJson(
+              Map<String, dynamic>.from(row as Map),
+            ),
+          )
+          .toList();
+      return Ok(rows);
+    } catch (e, st) {
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<void>> respond(String matchId, {required bool accept}) async {
+    try {
+      await provider.client.rpc(
+        _respondRpc,
+        params: {'p_match_id': matchId, 'p_accept': accept},
+      );
+      return const Ok<void>(null);
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
       return Err(provider.report(mapMatchRefereeRpcError(e, st)));
     }
   }

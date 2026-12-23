@@ -22,6 +22,7 @@ import '../pages/not_found_page.dart';
 import '../pages/policy/policy_redirect_page.dart';
 import '../pages/profile/profile_page.dart';
 import '../pages/public/public_league_page.dart';
+import '../pages/referee/my_referee_assignments_page.dart';
 import '../pages/splash_page.dart';
 import '../pages/teams/my_teams_page.dart';
 import '../pages/teams/team_editor_page.dart';
@@ -171,6 +172,10 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.myTeams,
         builder: (context, state) => const MyTeamsPage(),
+      ),
+      GoRoute(
+        path: Routes.myRefereeing,
+        builder: (context, state) => const MyRefereeAssignmentsPage(),
       ),
       GoRoute(
         path: Routes.teamManage,

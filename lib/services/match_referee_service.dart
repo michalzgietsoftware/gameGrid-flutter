@@ -1,5 +1,6 @@
 import '../domain/result.dart';
 import '../models/match_referee.dart';
+import '../models/my_referee_assignment.dart';
 
 /// Referee assignments of a league and the referee role of the signed-in user (S64, on the S63 RPCs).
 ///
@@ -24,4 +25,11 @@ abstract class MatchRefereeService {
 
   /// Turns the referee role of the signed-in user on or off. Off declines their open assignments.
   Future<Result<void>> setRefereeCapability(bool on);
+
+  /// The signed-in referee's pending and confirmed assignments of unfinished matches (S106).
+  Future<Result<List<MyRefereeAssignment>>> myAssignments();
+
+  /// Accepts (confirmed) or declines (declined) the caller's assignment of [matchId] (S106). Declining a
+  /// confirmed assignment withdraws from it. A match that has started is `Conflict(matchAlreadyStarted)`.
+  Future<Result<void>> respond(String matchId, {required bool accept});
 }

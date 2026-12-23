@@ -1499,4 +1499,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refereeNoResults => 'No referees found';
+
+  @override
+  String get myRefereeingTitle => 'My refereeing';
+
+  @override
+  String get myRefereeingPending => 'Waiting for your answer';
+
+  @override
+  String get myRefereeingConfirmed => 'Confirmed matches';
+
+  @override
+  String get myRefereeingConfirm => 'Confirm';
+
+  @override
+  String get myRefereeingDecline => 'Decline';
+
+  @override
+  String get myRefereeingWithdrawConfirm =>
+      'Withdraw from this match? The league admin will be told.';
+
+  @override
+  String get myRefereeingEmpty => 'No assignments.';
 }

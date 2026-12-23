@@ -9,6 +9,7 @@ import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
 import '../fakes/fake_invitation_service.dart';
 import '../fakes/fake_match_live_service.dart';
+import '../fakes/fake_match_referee_service.dart';
 import '../fakes/fake_league_member_service.dart';
 import '../fakes/fake_league_service.dart';
 import '../fakes/fake_preferences_service.dart';
@@ -41,6 +42,7 @@ AppDependencies fakeDependencies({
   FakeTeamProfileService? teamProfiles,
   FakeTeamRosterService? teamRoster,
   FakeTeamLinkService? teamLinks,
+  FakeMatchRefereeService? matchReferees,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -64,6 +66,7 @@ AppDependencies fakeDependencies({
     teamProfiles: teamProfiles ?? FakeTeamProfileService(),
     teamRoster: teamRoster ?? FakeTeamRosterService(),
     teamLinks: teamLinks ?? FakeTeamLinkService(),
+    matchReferees: matchReferees,
   );
 }
 
@@ -83,6 +86,7 @@ AppDependencies testAppDependencies({
   FakeTeamProfileService? teamProfiles,
   FakeTeamRosterService? teamRoster,
   FakeTeamLinkService? teamLinks,
+  FakeMatchRefereeService? matchReferees,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -101,4 +105,5 @@ AppDependencies testAppDependencies({
   teamProfiles: teamProfiles,
   teamRoster: teamRoster,
   teamLinks: teamLinks,
+  matchReferees: matchReferees,
 );

@@ -1498,5 +1498,19 @@
   "refereeFavouriteRemove": "Remove from favourites",
   "@refereeFavouriteRemove": {"description": "Referee picker: star button tooltip and label to remove the referee from the league favourites (S64, extra key, see the spec Backtrack)."},
   "refereeNoResults": "No referees found",
-  "@refereeNoResults": {"description": "Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack)."}
+  "@refereeNoResults": {"description": "Referee picker: the search with 3 or more characters found nobody (S64, extra key, see the spec Backtrack)."},
+  "myRefereeingTitle": "My refereeing",
+  "@myRefereeingTitle": {"description": "Title of the My refereeing page and its menu entry (S106)."},
+  "myRefereeingPending": "Waiting for your answer",
+  "@myRefereeingPending": {"description": "My refereeing: section of matches waiting for the referee's answer (S106)."},
+  "myRefereeingConfirmed": "Confirmed matches",
+  "@myRefereeingConfirmed": {"description": "My refereeing: section of matches the referee has confirmed (S106)."},
+  "myRefereeingConfirm": "Confirm",
+  "@myRefereeingConfirm": {"description": "My refereeing: button that accepts a pending match (S106)."},
+  "myRefereeingDecline": "Decline",
+  "@myRefereeingDecline": {"description": "My refereeing: button that declines a pending match; also the confirm button of the withdraw dialog (S106)."},
+  "myRefereeingWithdrawConfirm": "Withdraw from this match? The league admin will be told.",
+  "@myRefereeingWithdrawConfirm": {"description": "My refereeing: question in the dialog before a confirmed referee withdraws (S106)."},
+  "myRefereeingEmpty": "No assignments.",
+  "@myRefereeingEmpty": {"description": "My refereeing: empty state when the referee has no pending or confirmed match (S106)."}
 }
