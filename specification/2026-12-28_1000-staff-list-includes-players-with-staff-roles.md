@@ -1,6 +1,6 @@
 # S136 Staff list includes players with a staff role
 
-**Status:** Draft | **Release:** v0.9.1 Team editor polish | **ID:** S136
+**Status:** Draft | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S136
 
 **Depends on:** `2026-12-09_1335-my-teams-and-team-editor-ui.md`, `2026-12-09_1415-statistician-link-ui.md`
 

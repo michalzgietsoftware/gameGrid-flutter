@@ -27,8 +27,7 @@ v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolb
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
-v0.9.1  <- Team editor polish after the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list.  (1 spec)
-v0.9.2  <- Account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role.  (3 specs)
+v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role.  (4 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account.  (8 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
@@ -399,32 +398,20 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ---
 
-## v0.9.1 Team editor polish
+## v0.9.1 Team editor polish and account roles
 
-**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change.
+**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change. Also in v0.9.1: owner request of 2026-12-28 (decision 0023): a team manager who never runs a league should land on their teams, not on an empty league list. Account roles `organizer`, `team_owner` and `referee` say what an account may start; only the platform owner grants them, in the database. The dashboard shows the sections the roles or the user's data unlock, and the buttons follow the roles. Replaces the self-declared referee role of S63.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S136 | Staff list includes players with a staff role | `2026-12-28_1000-staff-list-includes-players-with-staff-roles.md` | Draft | deps: S97, S109; NEW: owner request 2026-12-28; changes the S97 rule `staff = no player role`; same entry in both lists |
-
-**Exit criteria:**
-
-- [ ] In My teams > team, a person with the roles player and statistician shows under Players and under Staff; the Staff entry shows only the staff roles, and editing or deleting it acts on the same entry.
-
----
-
-## v0.9.2 Account roles and role-based dashboard
-
-**Theme:** Owner request of 2026-12-28 (decision 0023): a team manager who never runs a league should land on their teams, not on an empty league list. Account roles `organizer`, `team_owner` and `referee` say what an account may start; only the platform owner grants them, in the database. The dashboard shows the sections the roles or the user's data unlock, and the buttons follow the roles. Replaces the self-declared referee role of S63.
-
-| ID | Spec | File | Status | Notes |
-|---|---|---|---|---|
 | S137 | Account roles: schema, creation gates and backfill | `2026-12-28_1010-account-roles-schema-and-gates.md` | Draft | deps: S63, S92, S108; NEW: backend, decision 0023; amends S63; edits `docs/referee-app-contract.md` (VolleyRef build follows) |
 | S138 | Account roles in the app: service, state and buttons | `2026-12-28_1020-account-roles-in-the-app.md` | Draft | deps: S137, S64, S97; NEW: decision 0023; profile referee switch becomes read-only |
 | S139 | Role-based dashboard | `2026-12-28_1030-role-based-dashboard.md` | Draft | deps: S138, S19, S106, S97; NEW: decision 0023; sections My teams, My leagues, My refereeing, Statistics |
 
 **Exit criteria:**
 
+- [ ] In My teams > team, a person with the roles player and statistician shows under Players and under Staff; the Staff entry shows only the staff roles, and editing or deleting it acts on the same entry.
 - [ ] An account without roles cannot create a league or a team (database refusal, pgTAP) and sees no create buttons; after the owner grants `team_owner` with `admin_set_account_role` it can create a team.
 - [ ] A team-owner-only account lands on a dashboard with only My teams; an invited league admin without `organizer` sees the league under My leagues.
 - [ ] The referee role cannot be self-declared any more; the VolleyRef contract says so and VolleyRef shows "ask the administrator".

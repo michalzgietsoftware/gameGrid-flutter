@@ -1,6 +1,6 @@
 # S138 Account roles in the app: service, state and buttons
 
-**Status:** Draft | **Release:** v0.9.2 Account roles and role-based dashboard | **ID:** S138
+**Status:** Draft | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S138
 
 **Depends on:** `2026-12-28_1010-account-roles-schema-and-gates.md`, `2026-12-06_1415-referee-assignment-ui.md`, `2026-12-09_1335-my-teams-and-team-editor-ui.md`
 

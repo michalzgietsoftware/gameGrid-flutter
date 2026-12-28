@@ -1,6 +1,6 @@
 # S137 Account roles: schema, creation gates and backfill
 
-**Status:** Draft | **Release:** v0.9.2 Account roles and role-based dashboard | **ID:** S137
+**Status:** Draft | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S137
 
 **Depends on:** `2026-12-06_1410-match-referee-assignment-schema.md`, `2026-12-09_1310-team-profiles-and-managers-schema.md`, `2026-12-09_1410-statistician-role-schema.md`
 

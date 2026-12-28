@@ -1,6 +1,6 @@
 # S139 Role-based dashboard
 
-**Status:** Draft | **Release:** v0.9.2 Account roles and role-based dashboard | **ID:** S139
+**Status:** Draft | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S139
 
 **Depends on:** `2026-12-28_1020-account-roles-in-the-app.md`, `2026-12-06_1030-dashboard-league-list-by-status.md`, `2026-12-06_1415a-referee-assignment-notifications.md`, `2026-12-09_1335-my-teams-and-team-editor-ui.md`
 
