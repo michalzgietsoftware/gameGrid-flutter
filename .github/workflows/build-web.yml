@@ -74,6 +74,11 @@ jobs:
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       # The site id of the chosen target (same selection as the build env above).
       NETLIFY_SITE_ID: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.NETLIFY_SITE_ID) || (!(github.event_name == 'push' && github.ref == 'refs/heads/master') && secrets.TEST_NETLIFY_SITE_ID) || '' }}
+    # Explicit bash runs steps with -eo pipefail (the default shell is bash -e only), so a failed
+    # `netlify deploy ... | tee deploy.json` fails the step instead of passing with tee's exit code.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
