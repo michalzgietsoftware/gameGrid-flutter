@@ -140,4 +140,42 @@ void main() {
     await signIn();
     expect(notified, greaterThan(0));
   });
+
+  test('a failed first read keeps the error and loaded false until a read succeeds', () async {
+    service.error = const Network();
+    session.start();
+    await signIn();
+    expect(roles.loaded, isFalse);
+    expect(roles.error, isA<Network>());
+
+    service.error = null;
+    await roles.refresh();
+    expect(roles.loaded, isTrue);
+    expect(roles.error, isNull);
+    expect(roles.has(AccountRole.organizer), isTrue);
+  });
+
+  test(
+    'a failed refresh after a successful read keeps the roles and no error',
+    () async {
+      session.start();
+      await signIn();
+      service.error = const Network();
+      await roles.refresh();
+      expect(roles.loaded, isTrue);
+      expect(roles.error, isNull);
+      expect(roles.has(AccountRole.organizer), isTrue);
+    },
+  );
+
+  test('sign-out clears the error', () async {
+    service.error = const Network();
+    session.start();
+    await signIn();
+    expect(roles.error, isNotNull);
+
+    auth.emit(AuthEvent.signedOut);
+    await _flush();
+    expect(roles.error, isNull);
+  });
 }

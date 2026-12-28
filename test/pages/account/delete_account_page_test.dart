@@ -25,10 +25,16 @@ import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_team_profile_service.dart';
+import '../../fakes/fake_team_roster_service.dart';
+import '../../fakes/fake_match_referee_service.dart';
 
 const _user = AppUser(id: 'user-1', email: 'player@example.com');
 
 AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
+  teamProfiles: FakeTeamProfileService(),
+  teamRoster: FakeTeamRosterService(),
+  matchReferees: FakeMatchRefereeService(),
   preferences: FakePreferencesService(),
   accountRoles: signedInAccountRoles(FakeAccountRoleService()),
   flags: const FeatureFlags.allOn(),

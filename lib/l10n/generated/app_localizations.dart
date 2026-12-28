@@ -614,6 +614,66 @@ abstract class AppLocalizations {
   /// **'Create New League'**
   String get dashboardCreateLeague;
 
+  /// Section title of the dashboard summary of the teams the user manages (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'My teams'**
+  String get dashboardSectionTeams;
+
+  /// Dashboard section title of the user's leagues (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'My leagues'**
+  String get dashboardSectionLeagues;
+
+  /// Dashboard section title of the referee assignments (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'My refereeing'**
+  String get dashboardSectionRefereeing;
+
+  /// Dashboard section title of the teams whose statistics the user keeps (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get dashboardSectionStatistics;
+
+  /// Dashboard link under the teams summary to the full My teams page (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'All my teams'**
+  String get dashboardAllTeams;
+
+  /// Dashboard link under the referee summary to the full My refereeing page (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'All assignments'**
+  String get dashboardAllAssignments;
+
+  /// Dashboard state when the account has no role and no data (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet'**
+  String get dashboardNoRolesTitle;
+
+  /// Body of the dashboard no-roles state (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no role yet. Ask the administrator, or open an invitation link you received.'**
+  String get dashboardNoRolesBody;
+
+  /// Dashboard section of a referee without assignments (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'No refereeing assignments yet.'**
+  String get dashboardRefereeingEmpty;
+
+  /// Dashboard section of a statistician without teams (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics yet.'**
+  String get dashboardStatisticsEmpty;
+
   /// Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.
   ///
   /// In en, this message translates to:

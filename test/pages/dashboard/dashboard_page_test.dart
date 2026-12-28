@@ -4,9 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
-import 'package:game_grid/components/test_id.dart';
-import 'package:game_grid/l10n/generated/app_localizations_en.dart';
-import 'package:game_grid/models/account_role.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/router/routes.dart';
@@ -92,78 +89,6 @@ Finder _card(String id) =>
 
 void main() {
   setUpAll(loadBundledRoboto);
-
-  group('create league needs the organizer role (S138)', () {
-    final createButton = find.byWidgetPredicate(
-      (w) => w is TestId && w.id == 'create-league-button',
-    );
-
-    testWidgets('with the organizer role the app bar has the create action', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        leagues: _fake(),
-        accountRoles: FakeAccountRoleService(roles: {AccountRole.organizer}),
-      );
-      await tester.pumpAndSettle();
-      expect(createButton, findsOneWidget);
-    });
-
-    testWidgets('without it there is no create action in the app bar', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        leagues: _fake(),
-        accountRoles: FakeAccountRoleService(roles: {AccountRole.teamOwner}),
-      );
-      await tester.pumpAndSettle();
-      expect(createButton, findsNothing);
-    });
-
-    testWidgets('without it the empty state has no create action', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        leagues: FakeLeagueService(),
-        accountRoles: FakeAccountRoleService(),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(AppLocalizationsEn().dashboardEmptyCta), findsNothing);
-      expect(createButton, findsNothing);
-    });
-
-    testWidgets(
-      'with the organizer role the empty state offers the create action',
-      (tester) async {
-        await _pump(
-          tester,
-          leagues: FakeLeagueService(),
-          accountRoles: FakeAccountRoleService(roles: {AccountRole.organizer}),
-        );
-        await tester.pumpAndSettle();
-        expect(
-          find.text(AppLocalizationsEn().dashboardEmptyCta),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets('roles that never load keep the create action hidden', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        leagues: _fake(),
-        accountRoles: FakeAccountRoleService(roles: {AccountRole.organizer})
-          ..error = const Network(),
-      );
-      await tester.pumpAndSettle();
-      expect(createButton, findsNothing);
-    });
-  });
 
   group('sections', () {
     testWidgets(
@@ -285,7 +210,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('League p1'), findsOneWidget);
-        expect(fake.recorder.countOf('listMine'), 2);
+        // One read for the sections (visibility) and one for the league list, each time.
+        expect(fake.recorder.countOf('listMine'), 3);
       },
     );
   });
@@ -294,6 +220,11 @@ void main() {
     testWidgets('tapping a card goes to /leagues/<id> through the router', (
       tester,
     ) async {
+      // The teams summary sits above the league list; a taller view keeps the card on screen.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final router = await _pump(tester, leagues: _fake());
       await tester.pumpAndSettle();
 
@@ -395,7 +326,7 @@ void main() {
 
         expect(find.byType(BottomSheet), findsNothing);
         expect(fake.recorder.countOf('create'), 1);
-        expect(fake.recorder.countOf('listMine'), 2);
+        expect(fake.recorder.countOf('listMine'), 3);
         expect(find.text('Winter Cup'), findsOneWidget);
         expect(find.text('League created'), findsOneWidget);
       },

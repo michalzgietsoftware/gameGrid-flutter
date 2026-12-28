@@ -89,7 +89,7 @@ AppDependencies fakeDependencies({
     teamProfiles: teamProfiles ?? FakeTeamProfileService(),
     teamRoster: teamRoster ?? FakeTeamRosterService(),
     teamLinks: teamLinks ?? FakeTeamLinkService(),
-    matchReferees: matchReferees,
+    matchReferees: matchReferees ?? FakeMatchRefereeService(),
     statisticsAccess: statisticsAccess,
     accountRoles: signedInAccountRoles(
       accountRoles ?? FakeAccountRoleService(roles: defaultTestAccountRoles()),

@@ -22,6 +22,9 @@ import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
 import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_router.dart';
+import '../fakes/fake_team_profile_service.dart';
+import '../fakes/fake_team_roster_service.dart';
+import '../fakes/fake_match_referee_service.dart';
 
 const _brandText = 'SMYLE-volley';
 
@@ -30,6 +33,9 @@ AppDependencies _deps() {
   final auth = FakeAuthService();
   final session = SessionController(auth)..start();
   return AppDependencies(
+    teamProfiles: FakeTeamProfileService(),
+    teamRoster: FakeTeamRosterService(),
+    matchReferees: FakeMatchRefereeService(),
     preferences: FakePreferencesService(),
     flags: FeatureFlags(
       registerAccount: true,

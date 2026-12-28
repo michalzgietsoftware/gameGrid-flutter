@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../domain/app_error.dart';
 import '../domain/result.dart';
 import '../models/account_role.dart';
 import '../services/account_role_service.dart';
@@ -24,6 +25,7 @@ class AccountRolesController extends ChangeNotifier {
 
   Set<AccountRole> _roles = const {};
   bool _loaded = false;
+  AppError? _error;
 
   /// The user whose roles are held, or null while signed out.
   String? _userId;
@@ -38,6 +40,10 @@ class AccountRolesController extends ChangeNotifier {
   /// True after the first successful read for the current session.
   bool get loaded => _loaded;
 
+  /// The error of the last read that failed before any read succeeded, or null. The dashboard shows it
+  /// with Retry (refresh). Cleared by the next successful read.
+  AppError? get error => _error;
+
   bool has(AccountRole role) => _roles.contains(role);
 
   /// Reads the roles again for the signed-in user. Does nothing while signed out.
@@ -46,11 +52,19 @@ class AccountRolesController extends ChangeNotifier {
     final generation = _generation;
     final result = await _service.myRoles();
     if (_disposed || generation != _generation) return;
-    // An Err keeps the previous set; the buttons stay as they were.
-    if (result case Ok<Set<AccountRole>>(:final value)) {
-      _roles = Set.unmodifiable(value);
-      _loaded = true;
-      notifyListeners();
+    switch (result) {
+      case Ok<Set<AccountRole>>(:final value):
+        _roles = Set.unmodifiable(value);
+        _loaded = true;
+        _error = null;
+        notifyListeners();
+      case Err<Set<AccountRole>>(:final error):
+        // An Err keeps the previous set; the buttons stay as they were. Before the first success the
+        // error is kept for the screen to show.
+        if (!_loaded) {
+          _error = error;
+          notifyListeners();
+        }
     }
   }
 
@@ -65,6 +79,7 @@ class AccountRolesController extends ChangeNotifier {
     _generation++;
     _roles = const {};
     _loaded = false;
+    _error = null;
     notifyListeners();
     if (userId != null) unawaited(refresh());
   }

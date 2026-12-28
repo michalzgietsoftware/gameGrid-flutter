@@ -292,6 +292,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardCreateLeague => 'Create New League';
 
   @override
+  String get dashboardSectionTeams => 'My teams';
+
+  @override
+  String get dashboardSectionLeagues => 'My leagues';
+
+  @override
+  String get dashboardSectionRefereeing => 'My refereeing';
+
+  @override
+  String get dashboardSectionStatistics => 'Statistics';
+
+  @override
+  String get dashboardAllTeams => 'All my teams';
+
+  @override
+  String get dashboardAllAssignments => 'All assignments';
+
+  @override
+  String get dashboardNoRolesTitle => 'No roles yet';
+
+  @override
+  String get dashboardNoRolesBody =>
+      'Your account has no role yet. Ask the administrator, or open an invitation link you received.';
+
+  @override
+  String get dashboardRefereeingEmpty => 'No refereeing assignments yet.';
+
+  @override
+  String get dashboardStatisticsEmpty => 'No statistics yet.';
+
+  @override
   String dashboardPlanned(int count) {
     return 'Planned Leagues ($count)';
   }

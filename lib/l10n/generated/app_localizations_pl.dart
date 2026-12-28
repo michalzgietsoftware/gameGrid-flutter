@@ -293,6 +293,38 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dashboardCreateLeague => 'Utwórz nową ligę';
 
   @override
+  String get dashboardSectionTeams => 'Moje drużyny';
+
+  @override
+  String get dashboardSectionLeagues => 'Moje ligi';
+
+  @override
+  String get dashboardSectionRefereeing => 'Moje sędziowanie';
+
+  @override
+  String get dashboardSectionStatistics => 'Statystyki';
+
+  @override
+  String get dashboardAllTeams => 'Wszystkie moje drużyny';
+
+  @override
+  String get dashboardAllAssignments => 'Wszystkie przydziały';
+
+  @override
+  String get dashboardNoRolesTitle => 'Nie masz jeszcze ról';
+
+  @override
+  String get dashboardNoRolesBody =>
+      'Twoje konto nie ma jeszcze żadnej roli. Poproś administratora albo otwórz otrzymany link z zaproszeniem.';
+
+  @override
+  String get dashboardRefereeingEmpty =>
+      'Nie masz jeszcze przydziałów sędziowskich.';
+
+  @override
+  String get dashboardStatisticsEmpty => 'Nie masz jeszcze statystyk.';
+
+  @override
   String dashboardPlanned(int count) {
     return 'Planowane ligi ($count)';
   }

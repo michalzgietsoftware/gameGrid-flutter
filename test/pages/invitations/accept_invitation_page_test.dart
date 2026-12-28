@@ -23,6 +23,9 @@ import '../../helpers/pump_app.dart';
 import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_team_profile_service.dart';
+import '../../fakes/fake_team_roster_service.dart';
+import '../../fakes/fake_match_referee_service.dart';
 
 const _token = 'raw-token-123';
 
@@ -36,6 +39,9 @@ AppDependencies _deps(InvitationAcceptService service) {
     buildInfo: BuildInfo(version: 'v1', envName: 'local'),
   );
   return AppDependencies(
+    teamProfiles: FakeTeamProfileService(),
+    teamRoster: FakeTeamRosterService(),
+    matchReferees: FakeMatchRefereeService(),
     preferences: base.preferences,
     accountRoles: signedInAccountRoles(FakeAccountRoleService()),
     flags: base.flags,

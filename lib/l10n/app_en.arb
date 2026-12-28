@@ -344,6 +344,46 @@
   "@dashboardCreateLeague": {
     "description": "Dashboard header button that opens the create league form. Disabled until the form exists (S20)."
   },
+  "dashboardSectionTeams": "My teams",
+  "@dashboardSectionTeams": {
+    "description": "Section title of the dashboard summary of the teams the user manages (S139)."
+  },
+  "dashboardSectionLeagues": "My leagues",
+  "@dashboardSectionLeagues": {
+    "description": "Dashboard section title of the user's leagues (S139)."
+  },
+  "dashboardSectionRefereeing": "My refereeing",
+  "@dashboardSectionRefereeing": {
+    "description": "Dashboard section title of the referee assignments (S139)."
+  },
+  "dashboardSectionStatistics": "Statistics",
+  "@dashboardSectionStatistics": {
+    "description": "Dashboard section title of the teams whose statistics the user keeps (S139)."
+  },
+  "dashboardAllTeams": "All my teams",
+  "@dashboardAllTeams": {
+    "description": "Dashboard link under the teams summary to the full My teams page (S139)."
+  },
+  "dashboardAllAssignments": "All assignments",
+  "@dashboardAllAssignments": {
+    "description": "Dashboard link under the referee summary to the full My refereeing page (S139)."
+  },
+  "dashboardNoRolesTitle": "No roles yet",
+  "@dashboardNoRolesTitle": {
+    "description": "Dashboard state when the account has no role and no data (S139)."
+  },
+  "dashboardNoRolesBody": "Your account has no role yet. Ask the administrator, or open an invitation link you received.",
+  "@dashboardNoRolesBody": {
+    "description": "Body of the dashboard no-roles state (S139)."
+  },
+  "dashboardRefereeingEmpty": "No refereeing assignments yet.",
+  "@dashboardRefereeingEmpty": {
+    "description": "Dashboard section of a referee without assignments (S139)."
+  },
+  "dashboardStatisticsEmpty": "No statistics yet.",
+  "@dashboardStatisticsEmpty": {
+    "description": "Dashboard section of a statistician without teams (S139)."
+  },
   "dashboardPlanned": "Planned Leagues ({count})",
   "@dashboardPlanned": {
     "description": "Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.",
