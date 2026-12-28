@@ -3,9 +3,12 @@ import 'package:flutter/foundation.dart';
 import '../domain/app_error.dart';
 import '../domain/result.dart';
 import '../models/account_role.dart';
+import '../models/invitation_answer.dart';
 import '../models/match_referee.dart';
+import '../models/my_league_invitation.dart';
 import '../models/my_referee_assignment.dart';
 import '../models/team_link_request.dart';
+import '../services/invitation_accept_service.dart';
 import '../services/match_referee_service.dart';
 import '../services/team_link_service.dart';
 import 'account_roles_controller.dart';
@@ -52,9 +55,23 @@ final class RefereeAssignmentItem extends PendingItem {
   DateTime get createdAt => assignment.scheduledAt;
 }
 
-/// The pending answers of the dashboard Notifications section (S141): the league requests of the teams
-/// the user manages, and the pending referee assignments (only with the referee role; without it the
-/// assignment read is not called).
+/// A pending league invitation of the user (S142): accepted or declined in the app, or through the e-mail
+/// link as before. Its sort key is the invitation's creation time.
+final class LeagueInvitationItem extends PendingItem {
+  const LeagueInvitationItem(this.invitation);
+
+  final MyLeagueInvitation invitation;
+
+  @override
+  String get id => invitation.id;
+
+  @override
+  DateTime get createdAt => invitation.createdAt;
+}
+
+/// The pending answers of the dashboard Notifications section (S141, S142): the league requests of the
+/// teams the user manages, the pending league invitations of the user, and the pending referee assignments
+/// (only with the referee role; without it the assignment read is not called).
 ///
 /// [load] is the first read and the retry (it shows [ViewState.loading]); [refresh] reads again in the
 /// background. [accept] and [decline] answer one item through its service: on success the item leaves
@@ -62,11 +79,17 @@ final class RefereeAssignmentItem extends PendingItem {
 /// a second one returns `Conflict(businessRuleViolation)` without a call. The section it belongs to is
 /// refreshed by the page, not here.
 class NotificationsController extends ChangeNotifier with LoadableController {
-  NotificationsController(this._links, this._referees, this._roles);
+  NotificationsController(
+    this._links,
+    this._referees,
+    this._roles,
+    this._invitations,
+  );
 
   final TeamLinkService _links;
   final MatchRefereeService _referees;
   final AccountRolesController _roles;
+  final InvitationAcceptService _invitations;
 
   List<PendingItem> _itemList = const [];
 
@@ -117,6 +140,10 @@ class NotificationsController extends ChangeNotifier with LoadableController {
           assignment.matchId,
           accept: accept,
         ),
+        LeagueInvitationItem(:final invitation) => await _respondInvitation(
+          invitation.id,
+          accept: accept,
+        ),
       };
       if (result is Ok<void>) {
         _itemList = _itemList
@@ -128,6 +155,18 @@ class NotificationsController extends ChangeNotifier with LoadableController {
       _busy.remove(item.id);
       notifyListeners();
     }
+  }
+
+  /// The invitation answer without its payload: the item leaves the list on success.
+  Future<Result<void>> _respondInvitation(
+    String invitationId, {
+    required bool accept,
+  }) async {
+    final result = await _invitations.respond(invitationId, accept: accept);
+    return switch (result) {
+      Ok<InvitationAnswer>() => const Ok<void>(null),
+      Err<InvitationAnswer>(:final error) => Err<void>(error),
+    };
   }
 
   Future<Result<void>> _fetch() async {
@@ -156,8 +195,17 @@ class NotificationsController extends ChangeNotifier with LoadableController {
           return Err<void>(error);
       }
     }
+    var invitations = const <MyLeagueInvitation>[];
+    final received = await _invitations.myInvitations();
+    switch (received) {
+      case Ok<List<MyLeagueInvitation>>(:final value):
+        invitations = value;
+      case Err<List<MyLeagueInvitation>>(:final error):
+        return Err<void>(error);
+    }
     final items = <PendingItem>[
       for (final request in links) TeamLinkItem(request),
+      for (final invitation in invitations) LeagueInvitationItem(invitation),
       for (final assignment in assignments)
         if (assignment.status == RefereeStatus.pending)
           RefereeAssignmentItem(assignment),

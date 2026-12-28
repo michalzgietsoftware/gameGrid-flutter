@@ -14,7 +14,7 @@ abstract class InvitationService {
   /// `Conflict(invitationDuplicatePending)`, too many invitations in an hour `Conflict(rateLimited)`.
   Future<Result<void>> invite(String leagueId, String email, LeagueRole role);
 
-  /// The pending invitations of [leagueId]: not accepted and not revoked, newest first. Expired ones are
+  /// The pending invitations of [leagueId]: not accepted, not revoked and not declined (S142), newest first. Expired ones are
   /// included; check [LeagueInvitation.isExpired].
   Future<Result<List<LeagueInvitation>>> listPending(String leagueId);
 

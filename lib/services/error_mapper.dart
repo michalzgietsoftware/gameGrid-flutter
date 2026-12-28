@@ -236,14 +236,16 @@ AppError mapInvitationRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
-/// The conflict kind of an `{error: key}` value of `accept_league_invitation` (S59), or null for a key
-/// the app does not know.
+/// The conflict kind of an `{error: key}` value of `accept_league_invitation` (S59) or
+/// `respond_league_invitation` (S142), or null for a key the app does not know.
 ConflictKind? invitationConflictFor(String key) => switch (key) {
   'invalid_token' => ConflictKind.invitationInvalid,
   'revoked' => ConflictKind.invitationRevoked,
   'already_accepted' => ConflictKind.invitationAlreadyAccepted,
   'expired' => ConflictKind.invitationExpired,
   'email_mismatch' => ConflictKind.invitationEmailMismatch,
+  'declined' => ConflictKind.invitationDeclined,
+  'email_not_confirmed' => ConflictKind.invitationEmailNotConfirmed,
   _ => null,
 };
 

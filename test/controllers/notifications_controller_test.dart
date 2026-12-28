@@ -6,11 +6,15 @@ import 'package:game_grid/controllers/notifications_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/account_role.dart';
+import 'package:game_grid/models/invitation_answer.dart';
+import 'package:game_grid/models/league_member.dart';
 import 'package:game_grid/models/match_referee.dart';
+import 'package:game_grid/models/my_league_invitation.dart';
 import 'package:game_grid/models/my_referee_assignment.dart';
 import 'package:game_grid/models/team_link_request.dart';
 
 import '../fakes/fake_account_role_service.dart';
+import '../fakes/fake_invitation_accept_service.dart';
 import '../fakes/fake_match_referee_service.dart';
 import '../fakes/fake_team_link_service.dart';
 import '../helpers/test_dependencies.dart';
@@ -25,6 +29,18 @@ TeamLinkRequest _request(String id, DateTime? createdAt) => TeamLinkRequest(
   leagueName: 'Summer Cup',
   season: '2027',
 );
+
+MyLeagueInvitation _invitation(String id, DateTime createdAt) =>
+    MyLeagueInvitation(
+      id: id,
+      leagueId: 'league-$id',
+      leagueName: 'Autumn Cup',
+      season: '2026',
+      role: LeagueRole.viewer,
+      invitedByName: 'Anna Owner',
+      createdAt: createdAt,
+      expiresAt: createdAt.add(const Duration(days: 7)),
+    );
 
 MyRefereeAssignment _assignment(
   String matchId, {
@@ -46,19 +62,22 @@ class _Fakes {
     this.roles = const {},
     List<TeamLinkRequest> requests = const [],
     List<MyRefereeAssignment> assignments = const [],
+    List<MyLeagueInvitation> invitations = const [],
   }) : links = FakeTeamLinkService(requests: [...requests]),
-       referees = FakeMatchRefereeService()..myRows = [...assignments];
+       referees = FakeMatchRefereeService()..myRows = [...assignments],
+       invites = FakeInvitationAcceptService()..invitations = [...invitations];
 
   final Set<AccountRole> roles;
   final FakeTeamLinkService links;
   final FakeMatchRefereeService referees;
+  final FakeInvitationAcceptService invites;
 
   Future<NotificationsController> build() async {
     final accountRoles = signedInAccountRoles(
       FakeAccountRoleService(roles: roles),
     );
     await accountRoles.refresh();
-    final c = NotificationsController(links, referees, accountRoles);
+    final c = NotificationsController(links, referees, accountRoles, invites);
     await c.load();
     return c;
   }
@@ -165,6 +184,7 @@ void main() {
           links,
           FakeMatchRefereeService(),
           accountRoles,
+          FakeInvitationAcceptService(),
         );
         links.incomingError = const Network();
         await retry.load();
@@ -197,6 +217,108 @@ void main() {
       expect(states, isNot(contains(ViewState.loading)));
       expect(c.items.map((i) => i.id), ['r2', 'r1']);
     });
+  });
+
+  group('league invitations (S142)', () {
+    test(
+      'an invitation is an item, sorted with the requests by creation',
+      () async {
+        final fakes = _Fakes(
+          requests: [_request('r1', DateTime.utc(2027, 1, 10))],
+          invitations: [_invitation('i1', DateTime.utc(2027, 1, 12))],
+        );
+        final c = await fakes.build();
+
+        expect(c.items.map((i) => i.id), ['i1', 'r1']);
+        expect(c.items.first, isA<LeagueInvitationItem>());
+        expect(c.showSection, isTrue);
+      },
+    );
+
+    test('a failed invitation read is an error of the controller', () async {
+      final fakes = _Fakes(
+        invitations: [_invitation('i1', DateTime.utc(2027))],
+      );
+      fakes.invites.readError = const Forbidden();
+      final c = await fakes.build();
+
+      expect(c.state, ViewState.error);
+      expect(c.items, isEmpty);
+    });
+
+    test(
+      'accept calls respond with accept true and removes the item',
+      () async {
+        final fakes = _Fakes(
+          invitations: [_invitation('i1', DateTime.utc(2027))],
+        );
+        final c = await fakes.build();
+
+        final result = await c.accept(c.items.single);
+
+        expect(result, isA<Ok<void>>());
+        expect(fakes.invites.answers.single, (id: 'i1', accept: true));
+        expect(c.items, isEmpty);
+      },
+    );
+
+    test(
+      'decline calls respond with accept false and removes the item',
+      () async {
+        final fakes = _Fakes(
+          invitations: [_invitation('i1', DateTime.utc(2027))],
+        );
+        final c = await fakes.build();
+
+        final result = await c.decline(c.items.single);
+
+        expect(result, isA<Ok<void>>());
+        expect(fakes.invites.answers.single, (id: 'i1', accept: false));
+        expect(c.items, isEmpty);
+      },
+    );
+
+    test('a refused answer keeps the item and returns the error', () async {
+      final fakes = _Fakes(invitations: [_invitation('i1', DateTime.utc(2027))])
+        ..invites.answerResult = const Err(
+          Conflict(ConflictKind.invitationDeclined),
+        );
+      final c = await fakes.build();
+
+      final result = await c.accept(c.items.single);
+
+      expect((result as Err<void>).error, isA<Conflict>());
+      expect(c.items.map((i) => i.id), ['i1']);
+      expect(c.isBusy('i1'), isFalse);
+    });
+
+    test(
+      'a second answer to the same invitation in flight is refused',
+      () async {
+        final gate = Completer<void>();
+        final invites = _GatedInvitations(gate)
+          ..invitations.add(_invitation('i1', DateTime.utc(2027)));
+        final accountRoles = signedInAccountRoles(FakeAccountRoleService());
+        await accountRoles.refresh();
+        final c = NotificationsController(
+          FakeTeamLinkService(),
+          FakeMatchRefereeService(),
+          accountRoles,
+          invites,
+        );
+        await c.load();
+        final item = c.items.single;
+
+        final first = c.accept(item);
+        expect(c.isBusy('i1'), isTrue);
+        final second = await c.decline(item);
+
+        expect(second, isA<Err<void>>());
+        gate.complete();
+        expect(await first, isA<Ok<void>>());
+        expect(invites.recorder.countOf('respond'), 1);
+      },
+    );
   });
 
   group('answers', () {
@@ -279,6 +401,7 @@ void main() {
         links,
         FakeMatchRefereeService(),
         accountRoles,
+        FakeInvitationAcceptService(),
       );
       await c.load();
       final item = c.items.single;
@@ -323,5 +446,21 @@ class _GatedRead extends FakeTeamLinkService {
   Future<Result<List<TeamLinkRequest>>> incomingRequests() async {
     if (holding) await gate.future;
     return super.incomingRequests();
+  }
+}
+
+/// Holds the answer to an invitation until [gate] completes.
+class _GatedInvitations extends FakeInvitationAcceptService {
+  _GatedInvitations(this.gate);
+
+  final Completer<void> gate;
+
+  @override
+  Future<Result<InvitationAnswer>> respond(
+    String invitationId, {
+    required bool accept,
+  }) async {
+    await gate.future;
+    return super.respond(invitationId, accept: accept);
   }
 }

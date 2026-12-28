@@ -301,6 +301,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardSectionNotifications => 'Notifications';
 
   @override
+  String notificationLeagueInvitation(
+    String inviter,
+    String league,
+    String season,
+    String role,
+  ) {
+    return '$inviter invites you to $league ($season) as $role.';
+  }
+
+  @override
+  String get leagueInvitationDeclined => 'Invitation declined.';
+
+  @override
+  String get leagueInvitationUnknownInviter => 'Someone from the league';
+
+  @override
+  String get invitationDeclined => 'This invitation was already declined.';
+
+  @override
+  String get invitationEmailNotConfirmed =>
+      'Confirm your e-mail address to answer this invitation.';
+
+  @override
   String notificationRefereeAssignment(
     String home,
     String away,

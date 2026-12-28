@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/invitation_acceptance.dart';
+import 'package:game_grid/models/invitation_answer.dart';
 import 'package:game_grid/models/league_member.dart';
+import 'package:game_grid/models/my_league_invitation.dart';
 import 'package:game_grid/services/error_mapper.dart';
 import 'package:game_grid/services/invitation_accept_service.dart';
 import 'package:game_grid/services/supabase/supabase_invitation_accept_service.dart';
@@ -71,6 +73,8 @@ void main() {
       'already_accepted': ConflictKind.invitationAlreadyAccepted,
       'expired': ConflictKind.invitationExpired,
       'email_mismatch': ConflictKind.invitationEmailMismatch,
+      'declined': ConflictKind.invitationDeclined,
+      'email_not_confirmed': ConflictKind.invitationEmailNotConfirmed,
     }.entries) {
       test('the ${entry.key} value is Conflict(${entry.value.name})', () async {
         server.reply = StubReply(200, {'error': entry.key});
@@ -157,7 +161,126 @@ void main() {
         ConflictKind.invitationInvalid,
       );
       expect(invitationConflictFor('revoked'), ConflictKind.invitationRevoked);
+      expect(
+        invitationConflictFor('declined'),
+        ConflictKind.invitationDeclined,
+      );
+      expect(
+        invitationConflictFor('email_not_confirmed'),
+        ConflictKind.invitationEmailNotConfirmed,
+      );
       expect(invitationConflictFor('nope'), isNull);
+    });
+  });
+
+  group('myInvitations', () {
+    test(
+      'calls my_league_invitations with no body and maps the rows',
+      () async {
+        server.reply = const StubReply(200, [
+          {
+            'id': 'i1',
+            'league_id': 'league-1',
+            'league_name': 'Autumn Cup',
+            'season': '2026',
+            'role': 'admin',
+            'invited_by_name': 'Anna Owner',
+            'created_at': '2027-01-10T10:00:00Z',
+            'expires_at': '2027-01-17T10:00:00Z',
+          },
+        ]);
+
+        final result = await service.myInvitations();
+
+        final request = server.single();
+        expect(request.method, 'POST');
+        expect(request.path, '/rest/v1/rpc/my_league_invitations');
+        final list = (result as Ok<List<MyLeagueInvitation>>).value;
+        expect(list.single.id, 'i1');
+        expect(list.single.leagueName, 'Autumn Cup');
+        expect(list.single.role, LeagueRole.admin);
+        expect(list.single.invitedByName, 'Anna Owner');
+      },
+    );
+
+    test('no user is Unauthenticated with no request', () async {
+      currentUser = null;
+
+      final result = await service.myInvitations();
+
+      expect((result as Err).error, isA<Unauthenticated>());
+      expect(server.requests, isEmpty);
+    });
+  });
+
+  group('respond', () {
+    test(
+      'accept calls respond_league_invitation with the id and the decision',
+      () async {
+        server.reply = const StubReply(200, {
+          'result': 'accepted',
+          'league_id': 'league-1',
+          'role': 'viewer',
+        });
+
+        final result = await service.respond('inv-1', accept: true);
+
+        final request = server.single();
+        expect(request.path, '/rest/v1/rpc/respond_league_invitation');
+        expect(request.body, {'p_invitation_id': 'inv-1', 'p_accept': true});
+        final answer = (result as Ok<InvitationAnswer>).value;
+        expect(answer.accepted, isTrue);
+        expect(answer.leagueId, 'league-1');
+        expect(answer.role, LeagueRole.viewer);
+      },
+    );
+
+    test('decline maps the declined result', () async {
+      server.reply = const StubReply(200, {
+        'result': 'declined',
+        'league_id': 'league-1',
+        'role': 'viewer',
+      });
+
+      final result = await service.respond('inv-1', accept: false);
+
+      expect(server.single().body, {
+        'p_invitation_id': 'inv-1',
+        'p_accept': false,
+      });
+      expect((result as Ok<InvitationAnswer>).value.accepted, isFalse);
+    });
+
+    test('not_found is NotFound', () async {
+      server.reply = const StubReply(200, {'error': 'not_found'});
+
+      final result = await service.respond('inv-1', accept: true);
+
+      expect((result as Err).error, isA<NotFound>());
+    });
+
+    test('a declined invitation is Conflict(invitationDeclined)', () async {
+      server.reply = const StubReply(200, {'error': 'declined'});
+
+      final result = await service.respond('inv-1', accept: true);
+
+      expect(
+        (result as Err).error,
+        isA<Conflict>().having(
+          (c) => c.kind,
+          'kind',
+          ConflictKind.invitationDeclined,
+        ),
+      );
+    });
+
+    test('no user is Unauthenticated with no request', () async {
+      currentUser = null;
+
+      final result = await service.respond('inv-1', accept: true);
+
+      expect((result as Err).error, isA<Unauthenticated>());
+      expect(server.requests, isEmpty);
     });
   });
 }

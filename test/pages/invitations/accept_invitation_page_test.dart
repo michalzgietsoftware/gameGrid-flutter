@@ -10,6 +10,8 @@ import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/invitation_acceptance.dart';
+import 'package:game_grid/models/invitation_answer.dart';
+import 'package:game_grid/models/my_league_invitation.dart';
 import 'package:game_grid/models/league_member.dart';
 import 'package:game_grid/pages/invitations/accept_invitation_page.dart';
 import 'package:game_grid/router/routes.dart';
@@ -105,6 +107,16 @@ class _GatedInvitationService implements InvitationAcceptService {
 
   void complete(Result<InvitationAcceptance> result) =>
       _completer.complete(result);
+
+  @override
+  Future<Result<List<MyLeagueInvitation>>> myInvitations() async =>
+      const Ok(<MyLeagueInvitation>[]);
+
+  @override
+  Future<Result<InvitationAnswer>> respond(
+    String invitationId, {
+    required bool accept,
+  }) async => throw UnimplementedError('the accept page does not answer by id');
 }
 
 void main() {

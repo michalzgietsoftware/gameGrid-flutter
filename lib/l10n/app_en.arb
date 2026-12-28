@@ -356,6 +356,24 @@
   "@dashboardSectionNotifications": {
     "description": "Dashboard section title of the answers waiting for the user (S141)."
   },
+  "notificationLeagueInvitation": "{inviter} invites you to {league} ({season}) as {role}.",
+  "@notificationLeagueInvitation": {
+    "description": "Notifications section: a pending league invitation of the user (S142). {inviter} is the inviter's name, {league} the league name, {season} the season, {role} the localized role name.",
+    "placeholders": {
+      "inviter": {"type": "String"},
+      "league": {"type": "String"},
+      "season": {"type": "String"},
+      "role": {"type": "String"}
+    }
+  },
+  "leagueInvitationDeclined": "Invitation declined.",
+  "@leagueInvitationDeclined": {"description": "Notifications section: a league invitation was declined (S142)."},
+  "leagueInvitationUnknownInviter": "Someone from the league",
+  "@leagueInvitationUnknownInviter": {"description": "Notifications section: stands in for the inviter's name when the profile has none (S142)."},
+  "invitationDeclined": "This invitation was already declined.",
+  "@invitationDeclined": {"description": "Notifications section: the invitation was declined before (S142)."},
+  "invitationEmailNotConfirmed": "Confirm your e-mail address to answer this invitation.",
+  "@invitationEmailNotConfirmed": {"description": "Notifications section: the account e-mail is not confirmed, so the invitation cannot be answered in the app (S142)."},
   "notificationRefereeAssignment": "You are asked to referee {home} vs {away} ({league}) on {date}.",
   "@notificationRefereeAssignment": {
     "description": "Notifications section: text of a pending referee assignment (S141). {home} and {away} are the team names, {league} the league name, {date} the date and time of the match.",

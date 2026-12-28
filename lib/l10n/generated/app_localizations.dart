@@ -632,6 +632,41 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get dashboardSectionNotifications;
 
+  /// Notifications section: a pending league invitation of the user (S142). {inviter} is the inviter's name, {league} the league name, {season} the season, {role} the localized role name.
+  ///
+  /// In en, this message translates to:
+  /// **'{inviter} invites you to {league} ({season}) as {role}.'**
+  String notificationLeagueInvitation(
+    String inviter,
+    String league,
+    String season,
+    String role,
+  );
+
+  /// Notifications section: a league invitation was declined (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation declined.'**
+  String get leagueInvitationDeclined;
+
+  /// Notifications section: stands in for the inviter's name when the profile has none (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'Someone from the league'**
+  String get leagueInvitationUnknownInviter;
+
+  /// Notifications section: the invitation was declined before (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already declined.'**
+  String get invitationDeclined;
+
+  /// Notifications section: the account e-mail is not confirmed, so the invitation cannot be answered in the app (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your e-mail address to answer this invitation.'**
+  String get invitationEmailNotConfirmed;
+
   /// Notifications section: text of a pending referee assignment (S141). {home} and {away} are the team names, {league} the league name, {date} the date and time of the match.
   ///
   /// In en, this message translates to:

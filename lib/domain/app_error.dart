@@ -151,6 +151,12 @@ enum ConflictKind {
   /// The signed-in account has another e-mail address than the invitation (S62).
   invitationEmailMismatch,
 
+  /// The invitation was declined by the invitee (S142). A later answer is refused the same way.
+  invitationDeclined,
+
+  /// The account's e-mail is not confirmed, so the invitation cannot be answered by id (S142).
+  invitationEmailNotConfirmed,
+
   /// An invitation to this address is already pending for the league (S60, 409 duplicate_pending).
   invitationDuplicatePending,
 

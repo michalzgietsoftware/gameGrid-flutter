@@ -23,6 +23,7 @@ import '../../models/account_role.dart';
 import '../../models/league_summary.dart';
 import 'create_league_dialog.dart';
 import 'league_card.dart';
+import 'notification_refresh.dart';
 import 'leagues_section.dart';
 import 'notifications_section.dart';
 import 'refereeing_section.dart';
@@ -86,7 +87,12 @@ class _DashboardPageState extends State<DashboardPage> {
     final links = deps.teamLinks;
     final referees = deps.matchReferees;
     if (links != null && referees != null) {
-      _notifications = NotificationsController(links, referees, _roles);
+      _notifications = NotificationsController(
+        links,
+        referees,
+        _roles,
+        deps.invitations,
+      );
       _roles.addListener(_loadNotificationsWhenRolesKnown);
       _loadNotificationsWhenRolesKnown();
     }
@@ -100,15 +106,6 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     _notificationsRequested = true;
     notifications.load();
-  }
-
-  /// An answer in the Notifications section refreshes the section the item belongs to (S141).
-  void _afterNotificationAnswered(PendingItem item) {
-    final section = switch (item) {
-      TeamLinkItem() => DashboardSection.teams,
-      RefereeAssignmentItem() => DashboardSection.refereeing,
-    };
-    _sections.refreshSection(section);
   }
 
   @override
@@ -340,7 +337,12 @@ class _DashboardPageState extends State<DashboardPage> {
       // Listed only while the controller exists and shows (see _body).
       DashboardSection.notifications => NotificationsSection(
         controller: _notifications!,
-        onAnswered: _afterNotificationAnswered,
+        onAnswered: (item, {required accept}) => refreshAfterNotificationAnswer(
+          item,
+          accept: accept,
+          sections: _sections,
+          leagues: _controller,
+        ),
       ),
       DashboardSection.teams => TeamsSection(
         controller: _sections,

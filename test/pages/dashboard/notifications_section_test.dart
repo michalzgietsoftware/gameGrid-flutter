@@ -20,6 +20,7 @@ import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_invitation_accept_service.dart';
 import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_match_referee_service.dart';
 import '../../fakes/fake_preferences_service.dart';
@@ -73,7 +74,12 @@ class _Section {
       FakeAccountRoleService(roles: const {AccountRole.referee}),
     );
     await accountRoles.refresh();
-    final c = NotificationsController(links, referees, accountRoles);
+    final c = NotificationsController(
+      links,
+      referees,
+      accountRoles,
+      FakeInvitationAcceptService(),
+    );
     await c.load();
     await pumpApp(
       tester,
@@ -86,7 +92,8 @@ class _Section {
               builder: (context, _) => c.showSection
                   ? NotificationsSection(
                       controller: c,
-                      onAnswered: answered.add,
+                      onAnswered: (item, {required accept}) =>
+                          answered.add(item),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -259,6 +266,7 @@ void main() {
         links,
         FakeMatchRefereeService(),
         accountRoles,
+        FakeInvitationAcceptService(),
       );
       await c.load();
       await pumpApp(
@@ -269,7 +277,10 @@ void main() {
               ListenableBuilder(
                 listenable: c,
                 builder: (context, _) => c.showSection
-                    ? NotificationsSection(controller: c, onAnswered: (_) {})
+                    ? NotificationsSection(
+                        controller: c,
+                        onAnswered: (_, {required accept}) {},
+                      )
                     : const SizedBox.shrink(),
               ),
             ],

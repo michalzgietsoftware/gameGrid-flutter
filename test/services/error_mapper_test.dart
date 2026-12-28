@@ -300,4 +300,21 @@ void main() {
       },
     );
   });
+
+  group('invitationConflictFor (S59, S62, S142)', () {
+    test('the S142 keys declined and email_not_confirmed have their kinds', () {
+      expect(
+        invitationConflictFor('declined'),
+        ConflictKind.invitationDeclined,
+      );
+      expect(
+        invitationConflictFor('email_not_confirmed'),
+        ConflictKind.invitationEmailNotConfirmed,
+      );
+    });
+
+    test('an unknown key has no kind (the caller reports it as Unknown)', () {
+      expect(invitationConflictFor('decision_required'), isNull);
+    });
+  });
 }

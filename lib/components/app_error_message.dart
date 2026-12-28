@@ -50,6 +50,9 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.invitationAlreadyAccepted => l10n.invitationAlreadyAccepted,
     ConflictKind.invitationExpired => l10n.invitationExpired,
     ConflictKind.invitationEmailMismatch => l10n.invitationEmailMismatch,
+    ConflictKind.invitationDeclined => l10n.invitationDeclined,
+    ConflictKind.invitationEmailNotConfirmed =>
+      l10n.invitationEmailNotConfirmed,
     ConflictKind.invitationDuplicatePending => l10n.inviteDuplicatePending,
     ConflictKind.teamAlreadyLinked => l10n.appErrorTeamAlreadyLinked,
     ConflictKind.linkRequestPending => l10n.appErrorLinkRequestPending,

@@ -8,20 +8,23 @@ import '../../controllers/notifications_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/league_member.dart';
+import '../../models/my_league_invitation.dart';
 import '../../models/my_referee_assignment.dart';
 import '../../models/team_link_request.dart';
 import '../teams/link_accept_dialog.dart';
 import '../teams/team_messages.dart';
 import 'dashboard_section_frame.dart';
 
-/// Notifications section of the dashboard (S141), the first section: every answer that waits for the
+/// Notifications section of the dashboard (S141, S142), the first section: every answer that waits for the
 /// user, newest first. A league request (S98) shows its sentence with Accept (asks first, as on My
-/// teams) and Decline; a pending referee assignment (S106) shows its line with Confirm and Decline.
-/// Each item is one full-width [RequestCard].
+/// teams) and Decline; a pending league invitation (S142) shows its sentence with Accept and Decline (no
+/// dialog); a pending referee assignment (S106) shows its line with Confirm and Decline. Each item is one
+/// full-width [RequestCard].
 ///
 /// The page shows the section only while [NotificationsController.showSection]. [onAnswered] tells the
-/// page an answer went through, so it refreshes the section the item belongs to. A refused answer shows
-/// its message and keeps the item.
+/// page an answer went through (and whether it accepted), so it refreshes what the item changes. A refused
+/// answer shows its message and keeps the item.
 class NotificationsSection extends StatefulWidget {
   const NotificationsSection({
     super.key,
@@ -31,8 +34,8 @@ class NotificationsSection extends StatefulWidget {
 
   final NotificationsController controller;
 
-  /// Called after an answer succeeded, with the item that was answered.
-  final ValueChanged<PendingItem> onAnswered;
+  /// Called after an answer succeeded, with the item that was answered and whether it was accepted.
+  final void Function(PendingItem item, {required bool accept}) onAnswered;
 
   @override
   State<NotificationsSection> createState() => _NotificationsSectionState();
@@ -75,6 +78,11 @@ class _NotificationsSectionState extends State<NotificationsSection> {
                   context,
                   item,
                   assignment,
+                ),
+                LeagueInvitationItem(:final invitation) => _invitationCard(
+                  context,
+                  item,
+                  invitation,
                 ),
               },
             ),
@@ -119,14 +127,19 @@ class _NotificationsSectionState extends State<NotificationsSection> {
     final snackbar = const SnackbarService();
     switch (result) {
       case Ok<void>():
-        widget.onAnswered(item);
-        // A referee answer has no success text (the S106 section shows none either).
-        if (item case TeamLinkItem()) {
-          final l10n = AppLocalizations.of(context);
-          snackbar.showSuccess(
-            context,
-            accept ? l10n.linkRequestAccepted : l10n.linkRequestDeclined,
-          );
+        widget.onAnswered(item, accept: accept);
+        // A referee answer and an accepted invitation have no success text (the sections they change show it).
+        final l10n = AppLocalizations.of(context);
+        switch (item) {
+          case TeamLinkItem():
+            snackbar.showSuccess(
+              context,
+              accept ? l10n.linkRequestAccepted : l10n.linkRequestDeclined,
+            );
+          case LeagueInvitationItem() when !accept:
+            snackbar.showSuccess(context, l10n.leagueInvitationDeclined);
+          case RefereeAssignmentItem() || LeagueInvitationItem():
+            break;
         }
       case Err<void>(:final error):
         snackbar.showError(
@@ -152,6 +165,35 @@ class _NotificationsSectionState extends State<NotificationsSection> {
           onPressed: busy || _confirming.contains(item.id)
               ? null
               : () => _acceptLink(context, item, request),
+          child: Text(l10n.linkRequestAccept),
+        ),
+        OutlinedButton(
+          onPressed: busy ? null : () => _answer(context, item, accept: false),
+          child: Text(l10n.linkRequestDecline),
+        ),
+      ],
+    );
+  }
+
+  Widget _invitationCard(
+    BuildContext context,
+    PendingItem item,
+    MyLeagueInvitation invitation,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final busy = widget.controller.isBusy(item.id);
+    return RequestCard(
+      text: Text(
+        l10n.notificationLeagueInvitation(
+          invitation.invitedByName ?? l10n.leagueInvitationUnknownInviter,
+          invitation.leagueName,
+          invitation.season,
+          _roleLabel(l10n, invitation.role),
+        ),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: busy ? null : () => _answer(context, item, accept: true),
           child: Text(l10n.linkRequestAccept),
         ),
         OutlinedButton(
@@ -194,3 +236,9 @@ class _NotificationsSectionState extends State<NotificationsSection> {
     );
   }
 }
+
+String _roleLabel(AppLocalizations l10n, LeagueRole role) => switch (role) {
+  LeagueRole.owner => l10n.roleOwner,
+  LeagueRole.admin => l10n.roleAdmin,
+  LeagueRole.viewer => l10n.roleViewer,
+};

@@ -190,6 +190,19 @@ The entry RPC `add_team_with_link_request`, the renewal in `request_team_link` a
 | `P0001`, `team_declined` | a schedule with a declined entry (the app leaves them out, so only a race reaches it) | `Conflict(businessRuleViolation)` |
 | `P0002`, `league_not_found` | add for a league id that does not exist (unreachable for a non-member, who gets `not_league_admin`) | `NotFound` |
 
+### League invitations in the app (S142, migration `20261228130000_league_invitations_in_app.sql`)
+
+`respond_league_invitation(id, accept)` and `accept_league_invitation(token)` share one logic in the database, so their `{error: key}` values are the same kinds (`invitationConflictFor` in `error_mapper.dart`, read by `SupabaseInvitationAcceptService`). `my_league_invitations()` returns rows and no error key.
+
+| Code or key | Meaning | `AppError` |
+|---|---|---|
+| `{error: declined}` | the invitation was declined (by the invitee in the app; the token path too) | `Conflict(invitationDeclined)` |
+| `{error: email_not_confirmed}` | respond only: the account's e-mail is not confirmed (same rule as `my_league_invitations`) | `Conflict(invitationEmailNotConfirmed)` |
+| `{error: not_found}` | respond only: no invitation with this id | `NotFound` (mapped in `SupabaseInvitationAcceptService.respond`, not in `invitationConflictFor`) |
+| `{error: revoked}`, `already_accepted`, `expired`, `email_mismatch`, `invalid_token` | unchanged from S59 and S62 | `Conflict(invitation...)` as before |
+| `42501`, `not_authenticated` | no session, from either RPC | `Unauthenticated` (`mapInvitationRpcError`) |
+| `22023`, `decision_required` | respond with a null `accept` | `Unknown`. Unreachable from the app: the client always sends a boolean, so it is not given a kind |
+
 ### Statistics access (S112 client over S110, migration `20261222200000_my_statistics_grants.sql` for the two reads)
 
 Mapped by `mapStatsAccessRpcError` and `statsGrantConflictFor` in `lib/services/error_mapper.dart`. The service is `SupabaseStatisticsAccessService`.
