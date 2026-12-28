@@ -15,9 +15,10 @@ import '../services/team_roster_service.dart';
 import 'account_roles_controller.dart';
 import 'base_controller.dart';
 
-/// The sections of the dashboard (S139), in display order. A new section goes at the top of the enum
-/// (S141 adds notifications first).
-enum DashboardSection { teams, leagues, refereeing, statistics }
+/// The sections of the dashboard, in display order (S139, S141). [notifications] (S141) is read by
+/// NotificationsController and shown by the page only while something waits; this controller never
+/// reads or shows it. A new section goes at the top of the enum.
+enum DashboardSection { notifications, teams, leagues, refereeing, statistics }
 
 /// Dashboard sections (S139): which sections show, from the account roles and each section's data.
 ///
@@ -30,6 +31,8 @@ enum DashboardSection { teams, leagues, refereeing, statistics }
 ///
 /// The leagues section only decides its visibility here (the league list itself is the dashboard
 /// league controller's). [respond] answers a pending referee assignment and reads the list again.
+/// [refreshSection] reads one section again without its loading state (the page calls it after an answer
+/// in the Notifications section).
 class DashboardSectionsController extends ChangeNotifier
     with LoadableController {
   DashboardSectionsController(
@@ -45,6 +48,14 @@ class DashboardSectionsController extends ChangeNotifier
   final LeagueService _leagues;
   final MatchRefereeService _referees;
   final TeamRosterService _roster;
+
+  /// The sections this controller reads (all but notifications).
+  static const List<DashboardSection> dataSections = [
+    DashboardSection.teams,
+    DashboardSection.leagues,
+    DashboardSection.refereeing,
+    DashboardSection.statistics,
+  ];
 
   /// The summaries show at most this many rows; the full pages show the rest.
   static const int teamsPreviewLimit = 6;
@@ -100,27 +111,27 @@ class DashboardSectionsController extends ChangeNotifier
   ];
 
   /// True once every section has answered and none is visible: the page shows the no-roles state.
-  bool get noRoles =>
-      _settled.length == DashboardSection.values.length && visible.isEmpty;
+  bool get noRoles => _settled.length == dataSections.length && visible.isEmpty;
 
   /// First read of all sections. Shows [ViewState.loading] and never fails as a whole.
   Future<void> load() => run(() async {
-    await Future.wait([
-      for (final section in DashboardSection.values) _read(section),
-    ]);
+    await Future.wait([for (final section in dataSections) _read(section)]);
     return const Ok<void>(null);
   });
 
   /// Reads all sections again without their loading state (pull to refresh).
   Future<void> refresh() async {
     await Future.wait([
-      for (final section in DashboardSection.values)
-        _read(section, showLoading: false),
+      for (final section in dataSections) _read(section, showLoading: false),
     ]);
   }
 
   /// Reads one section again (its Retry).
   Future<void> retry(DashboardSection section) => _read(section);
+
+  /// Reads one section again without its loading state: after an answer in another section (S141).
+  Future<void> refreshSection(DashboardSection section) =>
+      _read(section, showLoading: false);
 
   /// Accepts ([accept] true) or declines a pending assignment of [matchId]. A second answer for the same
   /// match while one is in flight returns `Conflict(businessRuleViolation)` without a call.
@@ -146,6 +157,8 @@ class DashboardSectionsController extends ChangeNotifier
   bool _isVisible(DashboardSection section) {
     if (_errors[section] != null) return true;
     return switch (section) {
+      // The page decides on its own (pending items), never this controller.
+      DashboardSection.notifications => false,
       DashboardSection.teams =>
         _roles.has(AccountRole.teamOwner) || _teamList.isNotEmpty,
       DashboardSection.leagues =>
@@ -195,6 +208,9 @@ class DashboardSectionsController extends ChangeNotifier
         final result = await _roster.myStaffLinks();
         if (result case Ok<List<StaffLink>>(:final value)) _links = value;
         return _errorOf(result);
+      // Read by NotificationsController (S141); no read here.
+      case DashboardSection.notifications:
+        return null;
     }
   }
 

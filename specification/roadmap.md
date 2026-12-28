@@ -409,7 +409,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S138 | Account roles in the app: service, state and buttons | `2026-12-28_1020-account-roles-in-the-app.md` | Done | deps: S137, S64, S97; NEW: decision 0023; profile referee switch becomes read-only |
 | S139 | Role-based dashboard | `2026-12-28_1030-role-based-dashboard.md` | Done | deps: S138, S19, S106, S97; NEW: decision 0023; sections My teams, My leagues, My refereeing, Statistics |
 | S140 | Team invitation to a league: cancel removes the entry, decline marks it | `2026-12-28_1040-cancel-team-invitation-removes-entry.md` | Done | deps: S94, S98, S132; NEW: owner decisions 2026-12-28 (option A for cancel; decline red with renew, left out of the schedule and start conditions, removed at schedule or start); backend + UI |
-| S141 | Dashboard notifications section and full-width request cards | `2026-12-28_1050-dashboard-notifications-section.md` | Draft | deps: S139, S98, S106; NEW: owner request 2026-12-28; league requests and referee assignments |
+| S141 | Dashboard notifications section and full-width request cards | `2026-12-28_1050-dashboard-notifications-section.md` | Done | deps: S139, S98, S106; NEW: owner request 2026-12-28; league requests and referee assignments |
 | S142 | League invitations in the app | `2026-12-28_1100-league-invitations-in-the-app.md` | Draft | deps: S141, S59, S62; NEW: owner request 2026-12-28; `my_league_invitations`, `respond_league_invitation`, decline |
 
 **Exit criteria:**

@@ -299,6 +299,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dashboardSectionLeagues => 'Moje ligi';
 
   @override
+  String get dashboardSectionNotifications => 'Powiadomienia';
+
+  @override
+  String notificationRefereeAssignment(
+    String home,
+    String away,
+    String league,
+    String date,
+  ) {
+    return 'Prośba o sędziowanie meczu $home - $away ($league) w dniu $date.';
+  }
+
+  @override
   String get dashboardSectionRefereeing => 'Moje sędziowanie';
 
   @override

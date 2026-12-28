@@ -14,6 +14,7 @@ import '../../controllers/dashboard_controller.dart';
 import '../../controllers/dashboard_sections_controller.dart';
 import '../../controllers/league_actions_controller.dart';
 import '../../controllers/league_visibility_controller.dart';
+import '../../controllers/notifications_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/league_rules.dart';
 import '../../domain/result.dart';
@@ -23,13 +24,15 @@ import '../../models/league_summary.dart';
 import 'create_league_dialog.dart';
 import 'league_card.dart';
 import 'leagues_section.dart';
+import 'notifications_section.dart';
 import 'refereeing_section.dart';
 import 'statistics_section.dart';
 import 'teams_section.dart';
 
-/// Dashboard (`/dashboard`, S19, S139): a page of sections, each shown when the user's account role or
-/// data unlocks it, in the fixed order My teams, My leagues, My refereeing, Statistics. A section with
-/// neither a role nor content is left out; with no section at all the no-roles state shows.
+/// Dashboard (`/dashboard`, S19, S139, S141): a page of sections, each shown when the user's account role or
+/// data unlocks it, in the fixed order Notifications (only while an answer waits, S141), My teams, My
+/// leagues, My refereeing, Statistics. A section with neither a role nor content is left out; with no
+/// section at all the no-roles state shows.
 ///
 /// The page builds the controllers from [Dependencies] and loads them on each visit (a new page instance).
 /// The section widgets render their own state; this page owns the league actions (delete, archive,
@@ -49,6 +52,10 @@ class _DashboardPageState extends State<DashboardPage> {
   late LeagueVisibilityController _visibility;
   late LeagueRules _rules;
   late AccountRolesController _roles;
+
+  /// Null without the team link or referee service (partial test dependencies): the section is not built.
+  NotificationsController? _notifications;
+  bool _notificationsRequested = false;
 
   @override
   void didChangeDependencies() {
@@ -76,10 +83,38 @@ class _DashboardPageState extends State<DashboardPage> {
       onVersionMismatch: () => _controller.refresh(),
     );
     _visibility = LeagueVisibilityController(deps.leagues);
+    final links = deps.teamLinks;
+    final referees = deps.matchReferees;
+    if (links != null && referees != null) {
+      _notifications = NotificationsController(links, referees, _roles);
+      _roles.addListener(_loadNotificationsWhenRolesKnown);
+      _loadNotificationsWhenRolesKnown();
+    }
+  }
+
+  /// The notifications read the referee role, so they load once the roles are known (once per visit).
+  void _loadNotificationsWhenRolesKnown() {
+    final notifications = _notifications;
+    if (notifications == null || _notificationsRequested || !_roles.loaded) {
+      return;
+    }
+    _notificationsRequested = true;
+    notifications.load();
+  }
+
+  /// An answer in the Notifications section refreshes the section the item belongs to (S141).
+  void _afterNotificationAnswered(PendingItem item) {
+    final section = switch (item) {
+      TeamLinkItem() => DashboardSection.teams,
+      RefereeAssignmentItem() => DashboardSection.refereeing,
+    };
+    _sections.refreshSection(section);
   }
 
   @override
   void dispose() {
+    _roles.removeListener(_loadNotificationsWhenRolesKnown);
+    _notifications?.dispose();
     _controller.dispose();
     _sections.dispose();
     _actions.dispose();
@@ -224,9 +259,13 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  /// Pull to refresh: the league list and the section data, both in the background.
+  /// Pull to refresh: the league list, the section data and the notifications, in the background.
   Future<void> _refreshAll() async {
-    await Future.wait([_controller.refresh(), _sections.refresh()]);
+    await Future.wait([
+      _controller.refresh(),
+      _sections.refresh(),
+      if (_notifications != null) _notifications!.refresh(),
+    ]);
   }
 
   @override
@@ -246,6 +285,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 _controller,
                 _actions,
                 _visibility,
+                ?_notifications,
               ]),
               builder: (context, _) => _body(context),
             ),
@@ -266,9 +306,17 @@ class _DashboardPageState extends State<DashboardPage> {
       }
       return const LoadingView(skeleton: true);
     }
-    final visible = _sections.visible;
+    // Notifications come first, and only while something waits (or its read failed).
+    final notifications = _notifications;
+    final visible = [
+      if (notifications != null && notifications.showSection)
+        DashboardSection.notifications,
+      ..._sections.visible,
+    ];
     if (visible.isEmpty) {
-      if (_sections.noRoles) return _noRoles(context);
+      if (_sections.noRoles && (notifications?.settled ?? true)) {
+        return _noRoles(context);
+      }
       return const LoadingView(skeleton: true);
     }
     return RefreshIndicator(
@@ -285,11 +333,15 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  /// One section widget. A new section (S141 adds notifications) is one more case here, at the
-  /// position its enum value has.
+  /// One section widget. A new section is one more case here, at the position its enum value has.
   Widget _sectionView(BuildContext context, DashboardSection section) {
     final lifecycle = Dependencies.of(context).flags.lifecycle;
     return switch (section) {
+      // Listed only while the controller exists and shows (see _body).
+      DashboardSection.notifications => NotificationsSection(
+        controller: _notifications!,
+        onAnswered: _afterNotificationAnswered,
+      ),
       DashboardSection.teams => TeamsSection(
         controller: _sections,
         canCreate: _roles.has(AccountRole.teamOwner),

@@ -352,6 +352,20 @@
   "@dashboardSectionLeagues": {
     "description": "Dashboard section title of the user's leagues (S139)."
   },
+  "dashboardSectionNotifications": "Notifications",
+  "@dashboardSectionNotifications": {
+    "description": "Dashboard section title of the answers waiting for the user (S141)."
+  },
+  "notificationRefereeAssignment": "You are asked to referee {home} vs {away} ({league}) on {date}.",
+  "@notificationRefereeAssignment": {
+    "description": "Notifications section: text of a pending referee assignment (S141). {home} and {away} are the team names, {league} the league name, {date} the date and time of the match.",
+    "placeholders": {
+      "home": {"type": "String"},
+      "away": {"type": "String"},
+      "league": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
   "dashboardSectionRefereeing": "My refereeing",
   "@dashboardSectionRefereeing": {
     "description": "Dashboard section title of the referee assignments (S139)."

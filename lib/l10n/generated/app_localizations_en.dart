@@ -298,6 +298,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardSectionLeagues => 'My leagues';
 
   @override
+  String get dashboardSectionNotifications => 'Notifications';
+
+  @override
+  String notificationRefereeAssignment(
+    String home,
+    String away,
+    String league,
+    String date,
+  ) {
+    return 'You are asked to referee $home vs $away ($league) on $date.';
+  }
+
+  @override
   String get dashboardSectionRefereeing => 'My refereeing';
 
   @override

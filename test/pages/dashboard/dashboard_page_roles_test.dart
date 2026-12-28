@@ -253,7 +253,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text(en.dashboardSectionRefereeing), findsOneWidget);
-        await tester.tap(find.text(en.myRefereeingConfirm));
+        // The assignment shows in Notifications (first) and in My refereeing: the first Confirm is the
+        // notification's, and one answer refreshes both.
+        await tester.tap(find.text(en.myRefereeingConfirm).first);
         await tester.pumpAndSettle();
 
         expect(referees.recorder.countOf('respond'), 1);

@@ -626,6 +626,23 @@ abstract class AppLocalizations {
   /// **'My leagues'**
   String get dashboardSectionLeagues;
 
+  /// Dashboard section title of the answers waiting for the user (S141).
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get dashboardSectionNotifications;
+
+  /// Notifications section: text of a pending referee assignment (S141). {home} and {away} are the team names, {league} the league name, {date} the date and time of the match.
+  ///
+  /// In en, this message translates to:
+  /// **'You are asked to referee {home} vs {away} ({league}) on {date}.'**
+  String notificationRefereeAssignment(
+    String home,
+    String away,
+    String league,
+    String date,
+  );
+
   /// Dashboard section title of the referee assignments (S139).
   ///
   /// In en, this message translates to:

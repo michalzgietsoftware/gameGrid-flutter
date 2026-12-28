@@ -136,6 +136,8 @@
   "dashboardCreateLeague": "Utwórz nową ligę",
   "dashboardSectionTeams": "Moje drużyny",
   "dashboardSectionLeagues": "Moje ligi",
+  "dashboardSectionNotifications": "Powiadomienia",
+  "notificationRefereeAssignment": "Prośba o sędziowanie meczu {home} - {away} ({league}) w dniu {date}.",
   "dashboardSectionRefereeing": "Moje sędziowanie",
   "dashboardSectionStatistics": "Statystyki",
   "dashboardAllTeams": "Wszystkie moje drużyny",

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_error_message.dart';
+import '../../components/request_card.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/link_requests_controller.dart';
@@ -10,6 +11,7 @@ import '../../domain/app_error.dart';
 import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team_link_request.dart';
+import 'link_accept_dialog.dart';
 import 'team_messages.dart';
 
 /// Manager inbox on `/teams` (S98): the league requests for the teams the signed-in user manages.
@@ -56,7 +58,7 @@ class _LinkRequestsSectionState extends State<LinkRequestsSection> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => _AcceptDialog(
+      builder: (_) => LinkAcceptDialog(
         text: requestSentence(l10n, request),
         showNote: request.leagueIsPublic == true,
       ),
@@ -109,18 +111,6 @@ class _LinkRequestsSectionState extends State<LinkRequestsSection> {
   }
 }
 
-/// The request text: the league and season, or the unknown-league text when either is not readable
-/// (a private league hides its embed). The team is the manager's own profile.
-String requestSentence(AppLocalizations l10n, TeamLinkRequest request) {
-  final team = request.profileName ?? request.teamName ?? '';
-  final league = request.leagueName;
-  final season = request.season;
-  if (league == null || season == null) {
-    return l10n.linkRequestTextUnknownLeague(team);
-  }
-  return l10n.linkRequestText(league, season, team);
-}
-
 class _Requests extends StatelessWidget {
   const _Requests({
     required this.controller,
@@ -135,43 +125,37 @@ class _Requests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Stretch: each request card takes the full width, as the cards of the dashboard do (S141).
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.linkRequestsTitle,
-          style: Theme.of(context).textTheme.titleMedium,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            l10n.linkRequestsTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         for (final request in controller.requests)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(requestSentence(l10n, request)),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      FilledButton(
-                        onPressed: controller.isResponding(request.id)
-                            ? null
-                            : () => onAccept(request),
-                        child: Text(l10n.linkRequestAccept),
-                      ),
-                      OutlinedButton(
-                        onPressed: controller.isResponding(request.id)
-                            ? null
-                            : () => onDecline(request),
-                        child: Text(l10n.linkRequestDecline),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: RequestCard(
+              text: Text(requestSentence(l10n, request)),
+              actions: [
+                FilledButton(
+                  onPressed: controller.isResponding(request.id)
+                      ? null
+                      : () => onAccept(request),
+                  child: Text(l10n.linkRequestAccept),
+                ),
+                OutlinedButton(
+                  onPressed: controller.isResponding(request.id)
+                      ? null
+                      : () => onDecline(request),
+                  child: Text(l10n.linkRequestDecline),
+                ),
+              ],
             ),
           ),
         const SizedBox(height: AppSpacing.md),
@@ -202,43 +186,6 @@ class _LoadError extends StatelessWidget {
           TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
         ],
       ),
-    );
-  }
-}
-
-/// Accept confirmation: the request text, and the public-league note when [showNote] is set.
-/// Pops true on accept, false or null on cancel.
-class _AcceptDialog extends StatelessWidget {
-  const _AcceptDialog({required this.text, required this.showNote});
-
-  final String text;
-  final bool showNote;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text),
-          if (showNote) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.linkRequestAcceptNote),
-          ],
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.linkRequestAccept),
-        ),
-      ],
     );
   }
 }

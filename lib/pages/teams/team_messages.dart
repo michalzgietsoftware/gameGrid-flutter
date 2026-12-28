@@ -4,6 +4,7 @@ import '../../components/app_error_message.dart';
 import '../../domain/app_error.dart';
 import '../../domain/roster_rules.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/team_link_request.dart';
 import '../../models/team_person.dart';
 
 /// Localised text of a roster role (S97). Exhaustive, so a new role fails to compile here.
@@ -87,4 +88,17 @@ String teamErrorMessage(
     }
   }
   return appErrorMessage(context, error);
+}
+
+/// The text of a league link request (S98): the league and season, or the unknown-league text when either
+/// is not readable (a private league hides its embed). The team is the manager's own profile. Shared by
+/// My teams and the dashboard notifications (S141).
+String requestSentence(AppLocalizations l10n, TeamLinkRequest request) {
+  final team = request.profileName ?? request.teamName ?? '';
+  final league = request.leagueName;
+  final season = request.season;
+  if (league == null || season == null) {
+    return l10n.linkRequestTextUnknownLeague(team);
+  }
+  return l10n.linkRequestText(league, season, team);
 }
