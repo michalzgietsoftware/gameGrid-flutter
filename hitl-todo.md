@@ -91,6 +91,12 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 - [ ] S106 (owner): review the EN and PL wording of the referee assignment emails (`supabase/functions/email-worker/templates/referee_assignment_requested.ts`, `referee_assignment_cancelled.ts`, `referee_assignment_declined.ts`); the copy was written by the implementation agent.
 - [ ] v0.9.0 exit boxes 1 and 4 (owner, manual): in the running app assign a referee and check the greyed avatar, the in-app entry on the referee's "My refereeing" page and the e-mail (see the S104 line above); with VolleyRef check that `my_match_access` hides the tabs a user may not open. Then tick both boxes in `specification/roadmap.md`.
 
+## Account roles (S137, decision 0023): owner items
+
+- [ ] S137 (owner, test project): after the migrations `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql` are applied, grant the roles the test accounts need in the SQL editor as postgres, one statement each: `select public.admin_set_account_role('<e-mail>', 'organizer', true);`, `select public.admin_set_account_role('<e-mail>', 'team_owner', true);`, `select public.admin_set_account_role('<e-mail>', 'referee', true);`. Existing league owners and team owners are backfilled by the migration; the referee rows stay as they are.
+- [ ] S137 (owner, production project): the same grants in the production SQL editor, after the release that carries the two migrations. Grant `organizer` and `team_owner` to the accounts that run leagues and teams, and `referee` only to accounts that are assigned matches. Decision 0023: no user can grant a role to themself.
+- [ ] S137 (owner, VolleyRef): ship a VolleyRef build that reads the new error `role_granted_by_admin` (from `set_referee_capability(true)`) and shows "ask the administrator" instead of offering a self-declaration; `referee_role_required` now means the same. The vectors file `test/contract/referee_rpc_errors_vectors.json` is committed in the referee repo too: copy the new `set_referee_capability` entry there.
+
 ## Test environment (S135, decision 0021): owner items
 
 - [x] S135 step 1 (owner, done; the test environment deploys, 2026-12-23): create the test Netlify site (no Git link, no builds; deploys from Actions only) and set its environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the test project (anon key only; S68 edge function).

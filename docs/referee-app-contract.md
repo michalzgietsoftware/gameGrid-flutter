@@ -1,7 +1,7 @@
 # GameGrid to VolleyRef contract
 
-**For:** the VolleyRef referee app (`refereeApp` repository). **Owner spec:** S86 (`specification/2026-12-08_0950-referee-app-link-contract.md`). **v0.9.0 update:** S111 (`specification/2026-12-09_1425-referee-app-contract-v3.md`).
-**Source of truth:** the migrations `supabase/migrations/20261208140000_referee_link_schema.sql` to `20261208150200_referee_link_fixes2.sql`, and for GameGrid v0.9.0 the migrations `20261222100000_referee_role_and_assignment_states.sql` to `20261222190000_match_statistics.sql` (changelog in section 10).
+**For:** the VolleyRef referee app (`refereeApp` repository). **Owner spec:** S86 (`specification/2026-12-08_0950-referee-app-link-contract.md`). **v0.9.0 update:** S111 (`specification/2026-12-09_1425-referee-app-contract-v3.md`). **v0.9.1 update:** S137 (account roles, decision 0023).
+**Source of truth:** the migrations `supabase/migrations/20261208140000_referee_link_schema.sql` to `20261208150200_referee_link_fixes2.sql`, and for GameGrid v0.9.0 the migrations `20261222100000_referee_role_and_assignment_states.sql` to `20261222190000_match_statistics.sql`, and for v0.9.1 `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql` (changelog in section 10).
 If this page and the SQL disagree, the SQL wins; open an issue in GameGrid. The error texts of sections 3 and 7 are checked against the migrations by `test/contract/referee_rpc_errors_test.dart` (vectors: `test/contract/referee_rpc_errors_vectors.json`).
 
 Both apps use ONE Supabase project and its Auth users. The referee app calls the RPCs below directly with the
@@ -77,7 +77,7 @@ use SQLSTATE `P0001` unless shown as `42501`. "Returned" means a JSON value, not
 |---|---|---|---|
 | `claim_match_referee(p_match_id uuid, p_token text)` | signed-in user with the referee role (3.6) | match header (3.1); returned `{"error":"invalid_or_expired_claim"}` or `{"error":"referee_role_required"}` | `not_authenticated` (42501); `claim_rate_limited`; `match_finished`; `match_already_has_referee`; returned: `invalid_or_expired_claim`, `referee_role_required` |
 | `respond_match_referee(p_match_id uuid, p_accept boolean)` | the assigned user | the assignment row (3.6) | `not_authenticated` (42501); `invalid_argument` (`p_accept` null); `not_match_referee` (42501); `match_already_started`; `assignment_not_pending` |
-| `set_referee_capability(p_on boolean)` | any signed-in user | nothing (`void`) | `not_authenticated` (42501); `invalid_argument` (`p_on` null) |
+| `set_referee_capability(p_on boolean)` | any signed-in user | nothing (`void`) | `not_authenticated` (42501); `invalid_argument` (`p_on` null); `role_granted_by_admin` (raised, `p_on` true: the referee role is granted by the GameGrid administrator, S137) |
 | `start_match(p_match_id uuid, p_home_is_team_a boolean)` | CONFIRMED referee | live row (section 4), `rev` 0 | `not_authenticated` (42501); `not_match_referee` (42501); `match_finished`; `match_already_started`; `invalid_live_payload` (`p_home_is_team_a` null) |
 | `push_match_live(p_match_id uuid, p_rev integer, p_live jsonb)` | CONFIRMED referee | the stored live row | `not_authenticated` (42501); `not_match_referee` (42501); `match_finished`; `match_not_started`; `result_pending`; `result_rejected`; `invalid_live_payload` |
 | `submit_match_result(p_match_id uuid, p_home_score smallint, p_away_score smallint, p_set_scores jsonb)` | CONFIRMED referee | `{"status":"pending_approval"}` (jsonb, 3.4) | `not_authenticated` (42501); `not_match_referee` (42501); `match_finished`; `match_not_started`; `invalid_result`; `result_pending`; `result_rejected`; the set-rule messages (3.4) |
@@ -104,8 +104,8 @@ league side, S110 and S112). The referee app calls the other rows.
 - Success: `{"match_id", "league_id", "league_name", "scheduled_at", "home": {"id", "name"}, "away": {"id", "name"}, "status"}`.
   `status` is `SCHEDULED` or `FINISHED`.
 - Caller without the referee role (S63): the call **returns** `{"error":"referee_role_required"}` before the token is
-  checked. No attempt is recorded and the token stays valid. VolleyRef offers the user's own declaration
-  (`set_referee_capability(true)`, section 3.6) and then claims again. A claim never grants the role.
+  checked. No attempt is recorded and the token stays valid. VolleyRef tells the user to ask the GameGrid
+  administrator, who grants the role (S137, section 3.6), and then claims again. A claim never grants the role.
 - Invalid token (wrong, unknown, expired, revoked, already claimed by someone else):
   the call **returns** `{"error":"invalid_or_expired_claim"}`. It does NOT raise, so the failed attempt is recorded. If the match does not exist, the same error is returned without an
   attempt record (there is no match to attach it to).
@@ -224,9 +224,11 @@ At most one `pending` or `confirmed` row per match. The owner assigns and unassi
   caller on this match); `match_already_started` (after the start, also for a withdrawal); `assignment_not_pending`
   (accept when not pending or when the match is FINISHED or its scheduled start has passed; decline when already declined,
   expired or revoked). A decline or withdrawal notifies the owner (GameGrid side).
-- `set_referee_capability(p_on boolean)` (any signed-in user): `true` declares the referee role on the caller's own
-  profile; this is the only way to get it. `false` withdraws the role and declines the caller's pending and confirmed
-  assignments of matches that have not started. Returns nothing (`void`). Errors: `not_authenticated` (42501), `invalid_argument` (null).
+- `set_referee_capability(p_on boolean)` (any signed-in user): `false` withdraws the caller's referee role and declines
+  the caller's pending and confirmed assignments of matches that have not started. Returns nothing (`void`). `true` is
+  refused with `role_granted_by_admin` (P0001) and changes nothing: since S137 (decision 0023) only the GameGrid platform
+  owner grants the referee role, in the database (`admin_set_account_role`, not callable by the app). Errors:
+  `not_authenticated` (42501), `invalid_argument` (null), `role_granted_by_admin` (`true`).
 - `my_assigned_matches()` (any signed-in user; VolleyRef uses this one): the caller's pending and confirmed assignments of
   matches that are not FINISHED, ordered by `scheduled_at`, private leagues included. Columns: `match_id uuid`,
   `league_id uuid`, `league_name text`, `home_team text`, `away_team text`, `scheduled_at timestamptz`, `status text`
@@ -347,7 +349,8 @@ Lock (trigger `guard_live_match` on `matches`):
 | Message | Meaning | Suggested handling |
 |---|---|---|
 | `invalid_or_expired_claim` (returned) | wrong, expired, revoked or used token | show "code not valid, ask the owner for a new code" |
-| `referee_role_required` (returned) | the user has no referee role | offer "declare me as a referee" (`set_referee_capability(true)`), then claim again; the token is still valid |
+| `referee_role_required` (returned) | the user has no referee role | ask the user to contact the GameGrid administrator, who grants the role; then claim again. The token is still valid. Do not offer a self-declaration |
+| `role_granted_by_admin` (raised, P0001) | `set_referee_capability(true)` was called | the role is granted by the administrator, not declared: show "ask the administrator" and do not retry |
 | `claim_rate_limited` | too many failed claims | wait 10 minutes; no retry loop |
 | `match_already_has_referee` | another referee is assigned | ask the owner to revoke, or stop |
 | `match_already_started` / `match_not_started` | state does not fit the call | after an app restart, read the live row and continue with `push_match_live` (a higher `rev`); do not start again |
@@ -392,6 +395,11 @@ Hints for the cases that look alike:
 - Result correction after finish beyond the owner rule above (S69).
 
 ## 10. Changelog
+
+- **GameGrid v0.9.1, account roles** (S137, decision 0023; the change ships with the v0.9.1 release of GameGrid):
+  - `set_referee_capability(true)` raises `role_granted_by_admin` (P0001) and writes nothing; `false` works as before.
+  - `referee_role_required` now means "ask the administrator": the referee role is granted by the platform owner, not by the user.
+  - New migrations `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql`.
 
 Version names are GameGrid release labels (`v0.X.0`, see the roadmap). The referee app has its own versions.
 

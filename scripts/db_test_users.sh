@@ -2,8 +2,10 @@
 # Helper for the DB integration tests (S49): confirms or purges the test users on the LOCAL Supabase stack.
 # Only addresses matching s49-*@example.test are touched; no other row is read or written.
 # Usage:
-#   scripts/db_test_users.sh confirm <email>   mark one test address as confirmed (the local Auth config
-#                                              requires confirmation; called by integration_test_db)
+#   scripts/db_test_users.sh confirm <email>   mark one test address as confirmed and grant organizer and
+#                                              team_owner (the local Auth config requires confirmation; called by
+#                                              integration_test_db)
+#   scripts/db_test_users.sh grant <email> referee   grant one account role (referee only) to one test address
 #   scripts/db_test_users.sh purge             delete the leagues, profiles and auth users of all test
 #                                              addresses (called by scripts/run_db_tests.sh on exit)
 # The SQL goes through `docker exec psql` in the DB container (container name from supabase/config.toml).
@@ -37,6 +39,33 @@ case "${1:-}" in
 update auth.users
 set email_confirmed_at = coalesce(email_confirmed_at, now())
 where email = :'email';
+-- S137: test accounts create leagues and teams, so they hold organizer and team_owner (granted, idempotent)
+insert into public.user_capabilities (user_id, capability, source)
+select u.id, c.capability::public.user_capability, 'granted'
+from auth.users u
+cross join (values ('organizer'), ('team_owner')) as c(capability)
+where u.email = :'email'
+on conflict (user_id, capability) do nothing;
+SQL
+    ;;
+  grant)
+    email=${2:-}
+    role=${3:-}
+    if ! printf '%s
+' "$email" | grep -Eq "$pattern"; then
+      echo "error: refusing to grant a role to an address outside s49-*@example.test." >&2
+      exit 1
+    fi
+    if [ "$role" != "referee" ]; then
+      echo "error: only the referee role can be granted by this script (organizer and team_owner come with confirm)." >&2
+      exit 1
+    fi
+    docker exec -i "$container" psql -U postgres -d postgres -q -v ON_ERROR_STOP=1 -v email="$email" -v role="$role" <<'SQL'
+insert into public.user_capabilities (user_id, capability, source)
+select u.id, :'role'::public.user_capability, 'granted'
+from auth.users u
+where u.email = :'email'
+on conflict (user_id, capability) do nothing;
 SQL
     ;;
   purge)
@@ -53,7 +82,7 @@ commit;
 SQL
     ;;
   *)
-    echo "usage: scripts/db_test_users.sh confirm <email> | purge" >&2
+    echo "usage: scripts/db_test_users.sh confirm <email> | grant <email> referee | purge" >&2
     exit 2
     ;;
 esac

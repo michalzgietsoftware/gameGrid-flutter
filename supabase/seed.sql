@@ -37,6 +37,12 @@ on conflict do nothing;
 -- Lifecycle triggers decide the status: inserting a finished match moves a league to STARTED,
 -- and a league with no SCHEDULED match left becomes FINISHED. So PLANNED needs no matches,
 -- and STARTED/FINISHED are reached by inserting matches in the order below.
+-- account roles (S137, decision 0023): the dev owner creates leagues and teams in the app (granted, as the owner would)
+insert into user_capabilities (user_id, capability, source) values
+  ('5eed0000-0000-0000-0000-000000000101', 'organizer', 'granted'),
+  ('5eed0000-0000-0000-0000-000000000101', 'team_owner', 'granted')
+on conflict (user_id, capability) do nothing;
+
 insert into leagues (id, name, season_name, user_id, start_date, finished_at, is_public, created_by, updated_by)
 values
   ('a0000000-0000-0000-0000-000000000001', 'Dev Planned League', '2027', '5eed0000-0000-0000-0000-000000000101',

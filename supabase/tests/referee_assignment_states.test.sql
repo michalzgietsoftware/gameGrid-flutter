@@ -70,9 +70,9 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('c0000000-0000-0000-0000-000000000009', 'b0000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000002', now() + interval '8 days'),
   ('c0000000-0000-0000-0000-00000000000a', 'b0000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000001', 'b1000000-0000-0000-0000-000000000002', now() + interval '9 days');
 
--- C holds the referee role from the fixtures; P declares it in the test, N never does
-insert into public.user_capabilities (user_id, capability) values
-  ('aaaaaaaa-0000-0000-0000-000000000006', 'referee');
+-- C holds the referee role from the fixtures (granted by the owner, S137); P gets it from the owner in the test, N never does
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000006', 'referee', 'granted');
 
 -- M8 is finished before any assignment (the owner's direct entry, as postgres)
 update public.matches
@@ -126,10 +126,15 @@ select is((select count(*)::int from public.matches where id = 'c0000000-0000-00
   'anon reads no match of a private league');
 select pg_temp.as_postgres();
 
--- 17-25: the referee role (P declares it, S is a stranger, N has never declared it)
+-- 17-25: the referee role (the owner grants it to P, S is a stranger, N has never had it)
+-- S137: a user cannot declare the role; the owner grants it (source granted), so the claim tests below stay valid
+select pg_temp.as_postgres();
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000005', 'referee', 'granted');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000005');
-select lives_ok($$ select public.set_referee_capability(true) $$, 'a user declares the referee role in the profile');
-select is(public.has_capability('aaaaaaaa-0000-0000-0000-000000000005', 'referee'), true, 'the declared role is held');
+select throws_ok($$ select public.set_referee_capability(true) $$, 'P0001', 'role_granted_by_admin',
+  'a user cannot declare the referee role in the profile (granted by the owner, decision 0023)');
+select is(public.has_capability('aaaaaaaa-0000-0000-0000-000000000005', 'referee'), true, 'the role granted by the owner is held');
 select is(public.has_capability('aaaaaaaa-0000-0000-0000-000000000005', 'nonsense'), false, 'an unknown capability name is false, not an error');
 select throws_ok($$ select public.set_referee_capability(null) $$, 'P0001', 'invalid_argument', 'a null capability request is refused');
 select is((select count(*)::int from public.user_capabilities), 1, 'the referee reads own capability row');
@@ -288,9 +293,9 @@ select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000002');
 select throws_ok($$ select public.assign_match_referee('c0000000-0000-0000-0000-000000000005', 'aaaaaaaa-0000-0000-0000-000000000005') $$,
   'P0001', 'not_a_referee', 'a user without the role cannot be assigned again');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000005');
-select lives_ok($$ select public.set_referee_capability(true) $$, 'P declares the role again');
+select throws_ok($$ select public.set_referee_capability(true) $$, 'P0001', 'role_granted_by_admin', 'P cannot declare the role again');
 select is((select status::text from public.match_referees where match_id = 'c0000000-0000-0000-0000-000000000005'
-           and referee_user_id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'declined', 'declining is not undone by declaring the role again');
+           and referee_user_id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'declined', 'declining is not undone by a refused declaration');
 select pg_temp.as_postgres();
 
 -- 79-85: QR claims. N (no role) is refused before the token and nothing is recorded; then N declares and claims.
@@ -307,7 +312,11 @@ select ok((select claimed_at is null from public.match_referee_invites where mat
 select ok(not exists (select 1 from public.user_capabilities where user_id = 'aaaaaaaa-0000-0000-0000-000000000007'),
   'the refused claim does not create the role');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000007');
-select lives_ok($$ select public.set_referee_capability(true) $$, 'N declares the role in the profile');
+select throws_ok($$ select public.set_referee_capability(true) $$, 'P0001', 'role_granted_by_admin', 'N cannot declare the role in the profile');
+select pg_temp.as_postgres();
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000007', 'referee', 'granted');
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000007');
 select is(public.claim_match_referee('c0000000-0000-0000-0000-000000000009', current_setting('test.inv9')::jsonb ->> 'token') ->> 'match_id',
   'c0000000-0000-0000-0000-000000000009', 'with the role the same token claims the match');
 select pg_temp.as_postgres();
@@ -315,6 +324,10 @@ select is((select status::text from public.match_referees where match_id = 'c000
            and referee_user_id = 'aaaaaaaa-0000-0000-0000-000000000007'), 'confirmed', 'a claim creates a confirmed assignment');
 
 -- M10: a pending assignment of P is confirmed by the QR claim of P
+-- the owner grants P the role again (S137: no self-declaration), so the admin can assign P
+select pg_temp.as_postgres();
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000005', 'referee', 'granted');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000002');
 select is(public.assign_match_referee('c0000000-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000005') ->> 'status',
   'pending', 'the admin assigns P to M10 (pending)');
