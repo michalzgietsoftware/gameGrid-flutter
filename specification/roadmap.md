@@ -27,12 +27,12 @@ v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolb
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
-v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role.  (4 specs)
+v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role, with a notifications section; team invitations to a league: cancel removes the entry, decline marks it red until the schedule or the start; league invitations in the app.  (7 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account.  (8 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-122 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+125 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -408,6 +408,9 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S137 | Account roles: schema, creation gates and backfill | `2026-12-28_1010-account-roles-schema-and-gates.md` | Draft | deps: S63, S92, S108; NEW: backend, decision 0023; amends S63; edits `docs/referee-app-contract.md` (VolleyRef build follows) |
 | S138 | Account roles in the app: service, state and buttons | `2026-12-28_1020-account-roles-in-the-app.md` | Draft | deps: S137, S64, S97; NEW: decision 0023; profile referee switch becomes read-only |
 | S139 | Role-based dashboard | `2026-12-28_1030-role-based-dashboard.md` | Draft | deps: S138, S19, S106, S97; NEW: decision 0023; sections My teams, My leagues, My refereeing, Statistics |
+| S140 | Team invitation to a league: cancel removes the entry, decline marks it | `2026-12-28_1040-cancel-team-invitation-removes-entry.md` | Draft | deps: S94, S98, S132; NEW: owner decisions 2026-12-28 (option A for cancel; decline red with renew, left out of the schedule and start conditions, removed at schedule or start); backend + UI |
+| S141 | Dashboard notifications section and full-width request cards | `2026-12-28_1050-dashboard-notifications-section.md` | Draft | deps: S139, S98, S106; NEW: owner request 2026-12-28; league requests and referee assignments |
+| S142 | League invitations in the app | `2026-12-28_1100-league-invitations-in-the-app.md` | Draft | deps: S141, S59, S62; NEW: owner request 2026-12-28; `my_league_invitations`, `respond_league_invitation`, decline |
 
 **Exit criteria:**
 
@@ -416,6 +419,8 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] A team-owner-only account lands on a dashboard with only My teams; an invited league admin without `organizer` sees the league under My leagues.
 - [ ] The referee role cannot be self-declared any more; the VolleyRef contract says so and VolleyRef shows "ask the administrator".
 - [ ] Existing league owners and team owners keep creating after the backfill.
+- [ ] Cancelling a team invitation removes the entry; a declined invitation shows red with "Renew invitation", is left out of the schedule and the start conditions and is removed when the schedule is generated or the league starts.
+- [ ] The dashboard shows pending league requests, referee assignments and league invitations in a Notifications section with full-width cards, answerable there.
 
 ---
 
