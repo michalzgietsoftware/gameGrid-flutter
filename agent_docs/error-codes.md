@@ -175,6 +175,21 @@ The five RPCs raise with the code shown. The mapping is in `error_mapper.dart` (
 | `P0002`, `link_request_not_found` | respond, revoke for a request id that does not exist | `NotFound` |
 | `22023`, `decision_required` | respond with a null decision | `Unknown` (the client always sends a boolean) |
 
+### Team invitation entries (S140, migration `20261228120000_team_invitation_entry.sql`)
+
+The entry RPC `add_team_with_link_request`, the renewal in `request_team_link` and the schedule raise these codes. The mapping is in `error_mapper.dart` (`_namedConflict`, by message, so the code does not matter). The service is `SupabaseTeamLinkService` (`addTeamWithLinkRequest`, `declinedForLeague`) and `SupabaseScheduleService`.
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_league_admin` | add or renew by a viewer or stranger | `Forbidden` |
+| `42501`, `league_not_planned` | add or renew in a league that is not PLANNED | `Conflict(leagueStateForbidsTeamChange)` |
+| `P0001`, `team_name_required` | the trimmed name is empty | `Validation({name: required})` |
+| `P0001`, `team_name_too_long` | the trimmed name is longer than 100 characters | `Validation({name: tooLong})` |
+| `P0001`, `duplicate_team_name` | the name is already used in the league | `Conflict(duplicateTeamName)` |
+| `P0001`, `team_profile_mismatch` | renew of a declined entry for another profile than its declined request | `Conflict(businessRuleViolation)` |
+| `P0001`, `team_declined` | a schedule with a declined entry (the app leaves them out, so only a race reaches it) | `Conflict(businessRuleViolation)` |
+| `P0002`, `league_not_found` | add for a league id that does not exist (unreachable for a non-member, who gets `not_league_admin`) | `NotFound` |
+
 ### Statistics access (S112 client over S110, migration `20261222200000_my_statistics_grants.sql` for the two reads)
 
 Mapped by `mapStatsAccessRpcError` and `statsGrantConflictFor` in `lib/services/error_mapper.dart`. The service is `SupabaseStatisticsAccessService`.

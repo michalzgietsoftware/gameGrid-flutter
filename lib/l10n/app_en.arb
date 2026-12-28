@@ -681,9 +681,28 @@
   "@teamLinkRevoked": {
     "description": "Success snackbar after a pending link request was cancelled (S98)."
   },
-  "teamLinkRequestFailed": "The team was added, but the link request failed.",
-  "@teamLinkRequestFailed": {
-    "description": "Error snackbar when the team was added but the link request after a suggestion pick failed (S98). The reason is shown after it."
+  "teamLinkRevokeRemoveConfirm": "Cancel the invitation and remove {team} from the league?",
+  "@teamLinkRevokeRemoveConfirm": {
+    "description": "Confirm dialog before cancelling the invitation of an entry added for it (S140): the entry is removed too.",
+    "placeholders": {
+      "team": {"type": "String", "example": "Ajax"}
+    }
+  },
+  "teamLinkRevokedRemoved": "Invitation cancelled, team removed from the league.",
+  "@teamLinkRevokedRemoved": {
+    "description": "Success snackbar after the invitation of an added entry was cancelled and the entry removed (S140)."
+  },
+  "teamLinkDeclinedNote": "The team's owner declined to take part. The team is removed when the schedule is created or the league starts.",
+  "@teamLinkDeclinedNote": {
+    "description": "Note on the red card of a declined invitation (S140), shown to every league member."
+  },
+  "teamLinkRenew": "Renew invitation",
+  "@teamLinkRenew": {
+    "description": "Action on a declined invitation card (S140), owner and admin only: sends a new invitation to the same team."
+  },
+  "teamLinkRenewed": "Invitation sent again.",
+  "@teamLinkRenewed": {
+    "description": "Success snackbar after a declined invitation was renewed (S140)."
   },
   "linkRequestsTitle": "League requests",
   "@linkRequestsTitle": {

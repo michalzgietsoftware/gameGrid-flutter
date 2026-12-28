@@ -1004,11 +1004,35 @@ abstract class AppLocalizations {
   /// **'Request cancelled.'**
   String get teamLinkRevoked;
 
-  /// Error snackbar when the team was added but the link request after a suggestion pick failed (S98). The reason is shown after it.
+  /// Confirm dialog before cancelling the invitation of an entry added for it (S140): the entry is removed too.
   ///
   /// In en, this message translates to:
-  /// **'The team was added, but the link request failed.'**
-  String get teamLinkRequestFailed;
+  /// **'Cancel the invitation and remove {team} from the league?'**
+  String teamLinkRevokeRemoveConfirm(String team);
+
+  /// Success snackbar after the invitation of an added entry was cancelled and the entry removed (S140).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation cancelled, team removed from the league.'**
+  String get teamLinkRevokedRemoved;
+
+  /// Note on the red card of a declined invitation (S140), shown to every league member.
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s owner declined to take part. The team is removed when the schedule is created or the league starts.'**
+  String get teamLinkDeclinedNote;
+
+  /// Action on a declined invitation card (S140), owner and admin only: sends a new invitation to the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew invitation'**
+  String get teamLinkRenew;
+
+  /// Success snackbar after a declined invitation was renewed (S140).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent again.'**
+  String get teamLinkRenewed;
 
   /// Heading of the manager inbox of link requests on the teams page (S98).
   ///

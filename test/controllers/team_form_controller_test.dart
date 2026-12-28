@@ -285,14 +285,14 @@ void main() {
     Future<(TeamFormController, FakeTeamService, FakeTeamLinkService)>
     setUpForm({FakeTeamLinkService? links}) async {
       final fake = FakeTeamService();
-      final linkService = links ?? FakeTeamLinkService();
+      final linkService = links ?? FakeTeamLinkService(teams: fake);
       final teams = await _teamsOn(fake);
       final form = TeamFormController(teams, links: linkService);
       return (form, fake, linkService);
     }
 
     test(
-      'adds the entry, then requests the link with the new team id',
+      'a suggestion pick adds the entry and its request in one call',
       () async {
         final (form, fake, links) = await setUpForm();
 
@@ -303,10 +303,10 @@ void main() {
         );
 
         expect(outcome, TeamSubmitOutcome.saved);
-        expect(_argsOf(fake, 'add'), ['l1', 'Lions', null]);
-        expect(links.recorder.calls.single.method, 'requestLink');
-        expect(links.recorder.calls.single.args, ['team-1', 'profile-1']);
-        expect(form.linkError, isNull);
+        expect(fake.recorder.countOf('add'), 0);
+        expect(links.recorder.calls.single.method, 'addTeamWithLinkRequest');
+        expect(links.recorder.calls.single.args, ['l1', 'Lions', 'profile-1']);
+        expect(fake.teams.map((t) => t.name), ['Lions']);
       },
     );
 
@@ -318,7 +318,6 @@ void main() {
       await form.submit(name: 'Lions', logoUrl: '', suggestion: profile);
 
       expect(form.linkOutcome, TeamLinkOutcome.pending);
-      expect(form.linkError, isNull);
     });
 
     test('a team without a manager is linked at once', () async {
@@ -336,33 +335,29 @@ void main() {
       expect(form.linkOutcome, TeamLinkOutcome.linkedNow);
     });
 
-    test(
-      'a failed link keeps the saved entry and sets linkOutcome failed',
-      () async {
-        final links = FakeTeamLinkService()
-          ..requestLinkError = const Conflict(ConflictKind.teamAlreadyLinked);
-        final (form, fake, _) = await setUpForm(links: links);
+    test('a refused request saves nothing and sets the banner error', () async {
+      final links = FakeTeamLinkService()
+        ..addWithLinkError = const Conflict(ConflictKind.teamProfileNotFound);
+      final (form, fake, _) = await setUpForm(links: links);
 
-        final outcome = await form.submit(
-          name: 'Lions',
-          logoUrl: '',
-          suggestion: profile,
-        );
+      final outcome = await form.submit(
+        name: 'Lions',
+        logoUrl: '',
+        suggestion: profile,
+      );
 
-        expect(outcome, TeamSubmitOutcome.saved);
-        expect(fake.teams.map((t) => t.name), ['Lions']);
-        expect(form.linkOutcome, TeamLinkOutcome.failed);
-        expect(form.linkError, isA<Conflict>());
-        expect(form.bannerError, isNull);
-        expect(form.isSubmitting, isFalse);
-      },
-    );
+      expect(outcome, TeamSubmitOutcome.failed);
+      expect(fake.teams, isEmpty);
+      expect(form.linkOutcome, isNull);
+      expect(form.bannerError, isA<Conflict>());
+      expect(form.isSubmitting, isFalse);
+    });
 
-    test('a duplicate name requests no link', () async {
+    test('a duplicate name is the name error and saves nothing', () async {
       final fake = FakeTeamService(
         teams: [Team(id: 't0', leagueId: 'l1', name: 'Lions')],
       );
-      final links = FakeTeamLinkService();
+      final links = FakeTeamLinkService(teams: fake);
       final form = TeamFormController(await _teamsOn(fake), links: links);
 
       final outcome = await form.submit(
@@ -373,7 +368,7 @@ void main() {
 
       expect(outcome, TeamSubmitOutcome.failed);
       expect(form.fieldErrors.name, TeamFieldCode.duplicate);
-      expect(links.recorder.countOf('requestLink'), 0);
+      expect(fake.teams.map((t) => t.id), ['t0']);
       expect(form.linkOutcome, isNull);
     });
 
@@ -382,29 +377,29 @@ void main() {
 
       await form.submit(name: 'Lions', logoUrl: '');
 
+      expect(links.recorder.countOf('addTeamWithLinkRequest'), 0);
       expect(links.recorder.countOf('requestLink'), 0);
       expect(form.linkOutcome, isNull);
     });
 
     test('the suggestion name can differ from the typed name', () async {
-      final (form, fake, _) = await setUpForm();
+      final (form, _, links) = await setUpForm();
 
       await form.submit(name: 'Lwy', logoUrl: '', suggestion: profile);
 
-      expect(_argsOf(fake, 'add'), ['l1', 'Lwy', null]);
+      expect(links.recorder.calls.single.args, ['l1', 'Lwy', 'profile-1']);
     });
 
     test('a new submit clears the previous link outcome', () async {
-      final links = FakeTeamLinkService()..requestLinkError = const Network();
+      final links = FakeTeamLinkService()
+        ..nextLinkStatus = TeamLinkStatus.pending;
       final (form, _, _) = await setUpForm(links: links);
       await form.submit(name: 'Lions', logoUrl: '', suggestion: profile);
-      expect(form.linkOutcome, TeamLinkOutcome.failed);
+      expect(form.linkOutcome, TeamLinkOutcome.pending);
 
-      links.requestLinkError = null;
       await form.submit(name: 'Tigers', logoUrl: '');
 
       expect(form.linkOutcome, isNull);
-      expect(form.linkError, isNull);
     });
 
     test('edit mode ignores the suggestion', () async {

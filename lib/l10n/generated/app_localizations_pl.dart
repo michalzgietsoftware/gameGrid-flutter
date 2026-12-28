@@ -524,8 +524,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get teamLinkRevoked => 'Prośba anulowana.';
 
   @override
-  String get teamLinkRequestFailed =>
-      'Drużyna została dodana, ale prośba o powiązanie się nie udała.';
+  String teamLinkRevokeRemoveConfirm(String team) {
+    return 'Anulować zaproszenie i usunąć $team z ligi?';
+  }
+
+  @override
+  String get teamLinkRevokedRemoved =>
+      'Zaproszenie anulowane, drużyna usunięta z ligi.';
+
+  @override
+  String get teamLinkDeclinedNote =>
+      'Właściciel drużyny odmówił udziału. Drużyna zostanie usunięta po utworzeniu terminarza lub starcie ligi.';
+
+  @override
+  String get teamLinkRenew => 'Ponów zaproszenie';
+
+  @override
+  String get teamLinkRenewed => 'Zaproszenie wysłane ponownie.';
 
   @override
   String get linkRequestsTitle => 'Prośby lig';

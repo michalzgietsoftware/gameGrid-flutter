@@ -95,4 +95,44 @@ void main() {
     expect(linked == unlinked, isFalse);
     expect(linked.hashCode == unlinked.hashCode, isFalse);
   });
+
+  group('Team invitation state (S140)', () {
+    test('reads added_for_link and link_declined_at', () {
+      final team = Team.fromJson(
+        _row()
+          ..['added_for_link'] = true
+          ..['link_declined_at'] = '2027-01-02T10:00:00+00:00',
+      );
+
+      expect(team.addedForLink, isTrue);
+      expect(team.linkDeclinedAt, DateTime.utc(2027, 1, 2, 10));
+      expect(team.isDeclined, isTrue);
+    });
+
+    test('an entry added for a link and not declined is not declined', () {
+      final team = Team.fromJson(_row()..['added_for_link'] = true);
+
+      expect(team.addedForLink, isTrue);
+      expect(team.isDeclined, isFalse);
+    });
+
+    test(
+      'a declined mark on an entry not added for a link is not declined',
+      () {
+        final team = Team.fromJson(
+          _row()..['link_declined_at'] = '2027-01-02T10:00:00+00:00',
+        );
+
+        expect(team.isDeclined, isFalse);
+      },
+    );
+
+    test('a row without the columns is an ordinary entry', () {
+      final team = Team.fromJson(_row());
+
+      expect(team.addedForLink, isFalse);
+      expect(team.linkDeclinedAt, isNull);
+      expect(Team.isDeclinedJson(false, null), isFalse);
+    });
+  });
 }

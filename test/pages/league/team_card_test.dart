@@ -201,4 +201,84 @@ void main() {
       expect(find.text('Cancel request'), findsOneWidget);
     });
   });
+
+  group('declined invitation (S140)', () {
+    Team declinedTeam() => Team(
+      id: 't1',
+      leagueId: 'l1',
+      name: 'Lions',
+      addedForLink: true,
+      linkDeclinedAt: DateTime.utc(2027, 1, 2),
+    );
+
+    const note =
+        "The team's owner declined to take part. The team is removed when the schedule is created or the league starts.";
+
+    testWidgets('a declined card is red with the note and no link badge', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        TeamCard(
+          team: declinedTeam(),
+          editable: true,
+          link: TeamLinkState.declined,
+        ),
+      );
+
+      expect(find.text(note), findsOneWidget);
+      expect(find.text('Waiting for the team manager'), findsNothing);
+      final card = tester.widget<Card>(find.byType(Card));
+      final scheme = Theme.of(tester.element(find.byType(Card))).colorScheme;
+      expect(card.color, scheme.errorContainer);
+    });
+
+    testWidgets('a viewer sees the note and no Renew invitation', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        TeamCard(
+          team: declinedTeam(),
+          editable: true,
+          link: TeamLinkState.declined,
+          onRenew: () {},
+        ),
+      );
+
+      expect(find.text(note), findsOneWidget);
+      expect(find.text('Renew invitation'), findsNothing);
+    });
+
+    testWidgets('owner or admin sees Renew invitation and it calls back', (
+      tester,
+    ) async {
+      var renewed = 0;
+      await _pump(
+        tester,
+        TeamCard(
+          team: declinedTeam(),
+          editable: true,
+          link: TeamLinkState.declined,
+          canManageLink: true,
+          onRenew: () => renewed++,
+        ),
+      );
+
+      await tester.tap(find.text('Renew invitation'));
+      await tester.pump();
+
+      expect(renewed, 1);
+    });
+
+    test(
+      'teamLinkStateOf: a declined entry is declined, whatever the map says',
+      () {
+        expect(
+          teamLinkStateOf(declinedTeam(), const {}),
+          TeamLinkState.declined,
+        );
+      },
+    );
+  });
 }

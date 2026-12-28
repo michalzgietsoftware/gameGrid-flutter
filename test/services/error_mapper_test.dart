@@ -171,6 +171,54 @@ void main() {
       _pg('P0001', 'team_not_linked'),
       isA<Conflict>().having((e) => e.kind, 'kind', ConflictKind.teamNotLinked),
     ),
+    'S140 team_declined (P0001) is a business rule': (
+      _pg('P0001', 'team_declined'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+    ),
+    'S140 team_profile_mismatch (P0001) is a business rule': (
+      _pg('P0001', 'team_profile_mismatch'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+    ),
+    'S140 duplicate_team_name (P0001) is a duplicate name': (
+      _pg('P0001', 'duplicate_team_name'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.duplicateTeamName,
+      ),
+    ),
+    'S140 league_not_planned (42501) is a league state conflict': (
+      _pg('42501', 'league_not_planned'),
+      isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.leagueStateForbidsTeamChange,
+      ),
+    ),
+    'S140 team_name_required (P0001) is a name validation': (
+      _pg('P0001', 'team_name_required'),
+      isA<Validation>().having((e) => e.fieldErrors, 'fieldErrors', {
+        'name': 'required',
+      }),
+    ),
+    'S140 team_name_too_long (P0001) is a name validation': (
+      _pg('P0001', 'team_name_too_long'),
+      isA<Validation>().having((e) => e.fieldErrors, 'fieldErrors', {
+        'name': 'tooLong',
+      }),
+    ),
+    'S140 league_not_found (P0002) is NotFound': (
+      _pg('P0002', 'league_not_found'),
+      isA<NotFound>(),
+    ),
     'P0001 team_profile_not_found': (
       _pg('P0001', 'team_profile_not_found'),
       isA<Conflict>().having(

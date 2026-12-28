@@ -199,7 +199,16 @@
   "teamUnlinkNote": "Wpis zostaje w lidze, ale nie jest już powiązany z drużyną.",
   "teamUnlinked": "Drużyna odłączona.",
   "teamLinkRevoked": "Prośba anulowana.",
-  "teamLinkRequestFailed": "Drużyna została dodana, ale prośba o powiązanie się nie udała.",
+  "teamLinkRevokeRemoveConfirm": "Anulować zaproszenie i usunąć {team} z ligi?",
+  "@teamLinkRevokeRemoveConfirm": {
+    "placeholders": {
+      "team": {"type": "String", "example": "Ajax"}
+    }
+  },
+  "teamLinkRevokedRemoved": "Zaproszenie anulowane, drużyna usunięta z ligi.",
+  "teamLinkDeclinedNote": "Właściciel drużyny odmówił udziału. Drużyna zostanie usunięta po utworzeniu terminarza lub starcie ligi.",
+  "teamLinkRenew": "Ponów zaproszenie",
+  "teamLinkRenewed": "Zaproszenie wysłane ponownie.",
   "linkRequestsTitle": "Prośby lig",
   "linkRequestText": "{league} ({season}) chce dodać drużynę {team}. Potwierdź tylko, jeśli Twoja drużyna naprawdę gra w tej lidze.",
   "linkRequestTextUnknownLeague": "Liga chce dodać drużynę {team}. Potwierdź tylko, jeśli Twoja drużyna naprawdę gra w tej lidze.",

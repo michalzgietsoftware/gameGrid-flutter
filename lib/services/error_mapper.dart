@@ -82,6 +82,22 @@ AppError? _namedConflict(PostgrestException e) {
   if (message == 'team_profile_not_found') {
     return const Conflict(ConflictKind.teamProfileNotFound);
   }
+  // S140: the invitation entry refusals of add_team_with_link_request, renew and the schedule.
+  if (message == 'team_name_required') {
+    return const Validation({'name': 'required'}, null);
+  }
+  if (message == 'team_name_too_long') {
+    return const Validation({'name': 'tooLong'}, null);
+  }
+  if (message == 'duplicate_team_name') {
+    return const Conflict(ConflictKind.duplicateTeamName);
+  }
+  if (message == 'league_not_planned') {
+    return const Conflict(ConflictKind.leagueStateForbidsTeamChange);
+  }
+  if (message == 'team_declined' || message == 'team_profile_mismatch') {
+    return const Conflict(ConflictKind.businessRuleViolation);
+  }
   if (e.code == '23505') {
     if (message.contains('team_people_jersey_unique')) {
       return const Conflict(ConflictKind.duplicateJerseyNumber);

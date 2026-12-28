@@ -521,8 +521,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamLinkRevoked => 'Request cancelled.';
 
   @override
-  String get teamLinkRequestFailed =>
-      'The team was added, but the link request failed.';
+  String teamLinkRevokeRemoveConfirm(String team) {
+    return 'Cancel the invitation and remove $team from the league?';
+  }
+
+  @override
+  String get teamLinkRevokedRemoved =>
+      'Invitation cancelled, team removed from the league.';
+
+  @override
+  String get teamLinkDeclinedNote =>
+      'The team\'s owner declined to take part. The team is removed when the schedule is created or the league starts.';
+
+  @override
+  String get teamLinkRenew => 'Renew invitation';
+
+  @override
+  String get teamLinkRenewed => 'Invitation sent again.';
 
   @override
   String get linkRequestsTitle => 'League requests';

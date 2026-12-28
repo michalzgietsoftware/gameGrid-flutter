@@ -31,6 +31,7 @@ class SupabaseTeamLinkService implements TeamLinkService {
   static const String _respondRpc = 'respond_team_link';
   static const String _revokeRpc = 'revoke_team_link_request';
   static const String _unlinkRpc = 'unlink_team';
+  static const String _addWithRequestRpc = 'add_team_with_link_request';
 
   /// The manager inbox: the league side is embedded through the entry, the profile name through the
   /// profile. The `team_managers` embed is filtered on the caller, so only the teams the caller manages
@@ -79,6 +80,50 @@ class SupabaseTeamLinkService implements TeamLinkService {
         params: {'p_team_id': teamId, 'p_team_profile_id': teamProfileId},
       );
       return Ok(_firstResult(data));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<TeamLinkResult>> addTeamWithLinkRequest({
+    required String leagueId,
+    required String name,
+    required String teamProfileId,
+  }) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final data = await provider.client.rpc(
+        _addWithRequestRpc,
+        params: {
+          'p_league_id': leagueId,
+          'p_name': name,
+          'p_team_profile_id': teamProfileId,
+        },
+      );
+      return Ok(_firstResult(data));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<List<TeamLinkRequest>>> declinedForLeague(
+    String leagueId,
+  ) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      final rows = await provider.client
+          .from(_table)
+          .select(_leagueColumns)
+          .eq('status', 'declined')
+          .eq('teams.league_id', leagueId)
+          .order('decided_at', ascending: false);
+      return Ok(rows.map(TeamLinkRequest.fromJson).toList());
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(provider.report(mapError(e, st)));

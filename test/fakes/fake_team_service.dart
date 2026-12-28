@@ -111,8 +111,30 @@ class FakeTeamService implements TeamService {
       name: current.name,
       logoUrl: current.logoUrl,
       teamProfileId: teamProfileId,
+      addedForLink: current.addedForLink,
+      linkDeclinedAt: current.linkDeclinedAt,
     );
   }
+
+  /// Sets the decline mark of the entry [teamId] (S140) as the server does on a declined invitation, or
+  /// clears it. Not a recorded call: the link fake calls it.
+  void markDeclined(String teamId, {required bool declined}) {
+    final index = teams.indexWhere((t) => t.id == teamId);
+    if (index == -1) return;
+    final current = teams[index];
+    teams[index] = Team(
+      id: current.id,
+      leagueId: current.leagueId,
+      name: current.name,
+      logoUrl: current.logoUrl,
+      teamProfileId: current.teamProfileId,
+      addedForLink: current.addedForLink,
+      linkDeclinedAt: declined ? DateTime.utc(2027, 1, 1) : null,
+    );
+  }
+
+  /// Removes the entry [teamId] as the server does when an added entry's invitation is cancelled.
+  void removeTeam(String teamId) => teams.removeWhere((t) => t.id == teamId);
 
   bool _nameTaken(String leagueId, String name, {String? exceptId}) => teams
       .any((t) => t.leagueId == leagueId && t.name == name && t.id != exceptId);

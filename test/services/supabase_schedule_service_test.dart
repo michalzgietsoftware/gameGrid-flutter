@@ -403,6 +403,36 @@ void main() {
       );
     });
   });
+
+  group('declined invitations (S140)', () {
+    test(
+      'a declined entry is not a team: three active teams is notEnoughTeams',
+      () async {
+        final queue = replies();
+        queue[1] = StubReply(200, [
+          {'id': 'team-a', 'added_for_link': false, 'link_declined_at': null},
+          {'id': 'team-b', 'added_for_link': false, 'link_declined_at': null},
+          {'id': 'team-c', 'added_for_link': false, 'link_declined_at': null},
+          {
+            'id': 'team-d',
+            'added_for_link': true,
+            'link_declined_at': '2027-01-02T10:00:00+00:00',
+          },
+        ]);
+        server.queue.addAll(queue);
+
+        final error = _errorOf(
+          await service.generate('league-1', options: options),
+        );
+
+        expect((error as Conflict).kind, ConflictKind.notEnoughTeams);
+        expect(
+          paths(),
+          isNot(contains('/rest/v1/rpc/generate_league_schedule')),
+        );
+      },
+    );
+  });
 }
 
 /// The rows sent in the RPC body (`p_matches`).
