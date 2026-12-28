@@ -127,7 +127,7 @@ class SupabaseLeagueService implements LeagueService {
           .single();
       return Ok(League.fromJson(row));
     } catch (e, st) {
-      return Err(provider.report(mapError(e, st)));
+      return Err(provider.report(mapAccountRoleInsertError(e, st)));
     }
   }
 

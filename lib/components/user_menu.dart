@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app_dependencies.dart';
+import '../controllers/account_roles_controller.dart';
 import '../design/tokens.dart';
 import '../domain/result.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../models/account_role.dart';
 import '../router/routes.dart';
 import 'app_error_message.dart';
 import 'snackbar_service.dart';
@@ -33,24 +35,14 @@ class UserMenu extends StatefulWidget {
 class _UserMenuState extends State<UserMenu> {
   bool _loggingOut = false;
   bool _initialised = false;
-
-  /// True when the signed-in user holds the referee role (S106): the "My refereeing" entry shows. A failed
-  /// read hides the entry; the page itself reports errors.
-  bool _isReferee = false;
+  late AccountRolesController _roles;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialised) return;
     _initialised = true;
-    final service = Dependencies.of(context).matchReferees;
-    if (service == null) return;
-    service.hasRefereeCapability().then((result) {
-      if (!mounted) return;
-      if (result case Ok<bool>(:final value)) {
-        setState(() => _isReferee = value);
-      }
-    });
+    _roles = Dependencies.of(context).accountRoles;
   }
 
   void _onSelected(_UserMenuAction action) {
@@ -110,7 +102,8 @@ class _UserMenuState extends State<UserMenu> {
           value: _UserMenuAction.myTeams,
           child: Text(l10n.myTeamsTitle),
         ),
-        if (_isReferee)
+        // The entry follows the referee account role (S138); the menu is built each time it opens.
+        if (_roles.has(AccountRole.referee))
           PopupMenuItem<_UserMenuAction>(
             value: _UserMenuAction.myRefereeing,
             child: Text(l10n.myRefereeingTitle),

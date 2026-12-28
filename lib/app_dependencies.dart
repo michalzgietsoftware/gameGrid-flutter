@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'controllers/account_roles_controller.dart';
 import 'controllers/connectivity_controller.dart';
 import 'controllers/session_controller.dart';
 import 'domain/build_info.dart';
@@ -41,6 +42,7 @@ class AppDependencies {
     required this.matchLive,
     required this.fileDownload,
     required this.invitations,
+    required this.accountRoles,
     this.connectivity,
     this.leagueMembers,
     this.leagueInvitations,
@@ -85,6 +87,11 @@ class AppDependencies {
 
   /// Offline banner state and the reconnect hook (S52). Null in tests that do not start it.
   final ConnectivityController? connectivity;
+
+  /// The account roles of the signed-in user (S138, decision 0023): one controller for the app, built
+  /// by `bootstrapApp` on `my_account_roles`. The buttons that need a role read it; it holds no role
+  /// until its first read.
+  final AccountRolesController accountRoles;
 
   final PreferencesService preferences;
 

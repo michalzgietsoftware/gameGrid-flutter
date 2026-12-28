@@ -10,6 +10,7 @@ import '../../components/loading_view.dart';
 import '../../components/page_heading.dart';
 import '../../components/snackbar_service.dart';
 import '../../components/test_id.dart';
+import '../../controllers/account_roles_controller.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../controllers/league_actions_controller.dart';
@@ -19,6 +20,7 @@ import '../../design/tokens.dart';
 import '../../domain/league_rules.dart';
 import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/account_role.dart';
 import '../../models/league_summary.dart';
 import 'create_league_dialog.dart';
 import 'league_card.dart';
@@ -45,6 +47,7 @@ class _DashboardPageState extends State<DashboardPage> {
   late LeagueActionsController _actions;
   late LeagueVisibilityController _visibility;
   late LeagueRules _rules;
+  late AccountRolesController _roles;
 
   @override
   void didChangeDependencies() {
@@ -52,6 +55,7 @@ class _DashboardPageState extends State<DashboardPage> {
     if (_initialised) return;
     _initialised = true;
     final deps = Dependencies.of(context);
+    _roles = deps.accountRoles;
     _rules = LeagueRules(deps.flags);
     _controller = DashboardController(
       deps.leagues,
@@ -213,37 +217,45 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AppScaffold(
-      title: l10n.dashboardTitle,
-      actions: [
-        TestId(
-          'create-league-button',
-          child: TextButton(
-            onPressed: _createLeague,
-            child: Text(
-              l10n.dashboardCreateLeague,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+    // Creating a league needs the organizer role (S138); the database refuses it otherwise.
+    return ListenableBuilder(
+      listenable: _roles,
+      builder: (context, _) {
+        final canCreate = _roles.has(AccountRole.organizer);
+        return AppScaffold(
+          title: l10n.dashboardTitle,
+          actions: [
+            if (canCreate)
+              TestId(
+                'create-league-button',
+                child: TextButton(
+                  onPressed: _createLeague,
+                  child: Text(
+                    l10n.dashboardCreateLeague,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+          ],
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageHeading(l10n.dashboardTitle),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([
+                    _controller,
+                    _actions,
+                    _visibility,
+                  ]),
+                  builder: (context, _) => _body(context),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PageHeading(l10n.dashboardTitle),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: Listenable.merge([
-                _controller,
-                _actions,
-                _visibility,
-              ]),
-              builder: (context, _) => _body(context),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -265,13 +277,15 @@ class _DashboardPageState extends State<DashboardPage> {
       );
     }
     if (controller.total == 0) {
+      final canCreate = _roles.has(AccountRole.organizer);
       return _refreshable(
         EmptyView(
           icon: Icons.sports_volleyball,
           title: l10n.dashboardEmptyTitle,
           body: l10n.dashboardEmptyBody,
-          actionLabel: l10n.dashboardEmptyCta,
-          onAction: _createLeague,
+          // Without the organizer role the empty state has no create action at all.
+          actionLabel: canCreate ? l10n.dashboardEmptyCta : null,
+          onAction: canCreate ? _createLeague : null,
         ),
       );
     }

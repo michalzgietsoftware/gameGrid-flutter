@@ -1204,6 +1204,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get myTeamsNoTeamOwnerRole =>
+      'Creating teams needs the team owner role. Ask the administrator.';
+
+  @override
   String get myTeamsLimitReached => 'You have reached the team limit.';
 
   @override
@@ -1488,8 +1492,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This person has not turned on the referee role.';
 
   @override
-  String get profileIAmReferee =>
-      'I am a referee (league admins can find me and assign me to matches)';
+  String get profileRefereeHeld => 'You are a referee.';
+
+  @override
+  String get profileRefereeNotHeld =>
+      'You are not a referee. The administrator grants this role.';
+
+  @override
+  String get profileRefereeWithdraw => 'Withdraw referee role';
+
+  @override
+  String get profileRefereeWithdrawConfirm =>
+      'Withdraw the referee role? Your open assignments will be declined. Only the administrator can give it back.';
 
   @override
   String get refereeFavouriteAdd => 'Add to favourites';
@@ -1637,6 +1651,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appErrorStaffAlreadyLinked =>
       'This team already has an account for this person, or the entry is already linked.';
+
+  @override
+  String get accountRoleRequired =>
+      'You do not have the role for this action. Ask the administrator.';
 
   @override
   String get appErrorStaffNotLinked =>

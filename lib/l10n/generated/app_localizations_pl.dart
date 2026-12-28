@@ -1206,6 +1206,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get myTeamsNoTeamOwnerRole =>
+      'Tworzenie drużyn wymaga roli właściciela drużyny. Poproś administratora.';
+
+  @override
   String get myTeamsLimitReached => 'Osiągnięto limit drużyn.';
 
   @override
@@ -1489,8 +1493,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get refereeNotAReferee => 'Ta osoba nie włączyła roli sędziego.';
 
   @override
-  String get profileIAmReferee =>
-      'Jestem sędzią (administratorzy lig mogą mnie znaleźć i przypisać do meczu)';
+  String get profileRefereeHeld => 'Jesteś sędzią.';
+
+  @override
+  String get profileRefereeNotHeld =>
+      'Nie jesteś sędzią. Tę rolę nadaje administrator.';
+
+  @override
+  String get profileRefereeWithdraw => 'Zrezygnuj z roli sędziego';
+
+  @override
+  String get profileRefereeWithdrawConfirm =>
+      'Zrezygnować z roli sędziego? Twoje otwarte przydziały zostaną odrzucone. Przywrócić ją może tylko administrator.';
 
   @override
   String get refereeFavouriteAdd => 'Dodaj do ulubionych';
@@ -1637,6 +1651,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get appErrorStaffAlreadyLinked =>
       'Ta drużyna ma już konto dla tej osoby, albo wpis jest już połączony.';
+
+  @override
+  String get accountRoleRequired =>
+      'Nie masz roli potrzebnej do tej akcji. Poproś administratora.';
 
   @override
   String get appErrorStaffNotLinked => 'Ten wpis nie jest połączony z kontem.';

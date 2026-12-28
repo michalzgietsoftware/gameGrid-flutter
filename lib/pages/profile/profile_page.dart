@@ -65,10 +65,10 @@ class _ProfilePageState extends State<ProfilePage> {
     _initialised = true;
     final deps = Dependencies.of(context);
     _password = ChangePasswordController(deps.auth);
-    // The referee switch (S64) is left out without the referee service.
+    // The referee status (S64, S138) is left out without the match referee service.
     final matchReferees = deps.matchReferees;
     if (matchReferees != null) {
-      _referee = RefereeCapabilityController(matchReferees)..load();
+      _referee = RefereeCapabilityController(matchReferees, deps.accountRoles);
     }
     // The statistician roles list (S109) is left out without the team roster service.
     final teamRoster = deps.teamRoster;

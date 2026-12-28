@@ -22,6 +22,8 @@ import '../fakes/fake_match_service.dart';
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
+import '../helpers/test_dependencies.dart';
+import '../fakes/fake_account_role_service.dart';
 
 const _config = AppConfig(
   supabaseUrl: 'http://127.0.0.1:54321',
@@ -50,6 +52,7 @@ class _SigningOutAuth extends FakeAuthService {
 
 AppDependencies _dependencies(_SigningOutAuth auth) => AppDependencies(
   preferences: FakePreferencesService(),
+  accountRoles: signedInAccountRoles(FakeAccountRoleService()),
   flags: const FeatureFlags.allOn(),
   buildInfo: const BuildInfo(version: 'v0.2.0', envName: 'local'),
   auth: auth,

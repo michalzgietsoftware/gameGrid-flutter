@@ -63,6 +63,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.statsAlreadyHasAccess => l10n.statsAccessAlreadyHasAccess,
     ConflictKind.claimInvalid => l10n.staffLinkInvalid,
     ConflictKind.claimRateLimited => l10n.staffLinkRateLimited,
+    ConflictKind.accountRoleRequired => l10n.accountRoleRequired,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||

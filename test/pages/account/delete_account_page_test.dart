@@ -23,11 +23,14 @@ import '../../fakes/fake_schedule_service.dart';
 import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_router.dart';
+import '../../helpers/test_dependencies.dart';
+import '../../fakes/fake_account_role_service.dart';
 
 const _user = AppUser(id: 'user-1', email: 'player@example.com');
 
 AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
   preferences: FakePreferencesService(),
+  accountRoles: signedInAccountRoles(FakeAccountRoleService()),
   flags: const FeatureFlags.allOn(),
   buildInfo: const BuildInfo(version: 'v0.2.0', envName: 'local'),
   auth: auth,

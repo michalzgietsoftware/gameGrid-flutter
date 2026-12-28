@@ -1,9 +1,13 @@
 import 'package:game_grid/app_dependencies.dart';
+import 'package:game_grid/controllers/account_roles_controller.dart';
 import 'package:game_grid/controllers/session_controller.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/models/account_role.dart';
+import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/services/preferences_service.dart';
 
+import '../fakes/fake_account_role_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
@@ -21,6 +25,22 @@ import '../fakes/fake_team_roster_service.dart';
 import '../fakes/fake_statistics_access_service.dart';
 import '../fakes/fake_team_link_service.dart';
 import '../fakes/fake_team_service.dart';
+
+/// The roles a test account holds unless a test passes its own (organizer, team owner and referee).
+Set<AccountRole> defaultTestAccountRoles() => {
+  AccountRole.organizer,
+  AccountRole.teamOwner,
+  AccountRole.referee,
+};
+
+/// An [AccountRolesController] over [service] for a signed-in user. It has its own started session, so the
+/// app's session (and the router) stay as the test set them up.
+AccountRolesController signedInAccountRoles(FakeAccountRoleService service) {
+  final auth = FakeAuthService()
+    ..currentUser = const AppUser(id: 'user-1', email: 'user@example.com');
+  final session = SessionController(auth)..start();
+  return AccountRolesController(service, session);
+}
 
 /// [AppDependencies] built from fakes: [FakeAuthService] with an unstarted [SessionController] on it,
 /// [FakeLeagueService], [FakeLeagueMemberService], [FakeTeamService], [FakeScheduleService],
@@ -45,6 +65,7 @@ AppDependencies fakeDependencies({
   FakeTeamLinkService? teamLinks,
   FakeMatchRefereeService? matchReferees,
   FakeStatisticsAccessService? statisticsAccess,
+  FakeAccountRoleService? accountRoles,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -70,6 +91,9 @@ AppDependencies fakeDependencies({
     teamLinks: teamLinks ?? FakeTeamLinkService(),
     matchReferees: matchReferees,
     statisticsAccess: statisticsAccess,
+    accountRoles: signedInAccountRoles(
+      accountRoles ?? FakeAccountRoleService(roles: defaultTestAccountRoles()),
+    ),
   );
 }
 
@@ -90,6 +114,7 @@ AppDependencies testAppDependencies({
   FakeTeamRosterService? teamRoster,
   FakeTeamLinkService? teamLinks,
   FakeMatchRefereeService? matchReferees,
+  FakeAccountRoleService? accountRoles,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -109,4 +134,5 @@ AppDependencies testAppDependencies({
   teamRoster: teamRoster,
   teamLinks: teamLinks,
   matchReferees: matchReferees,
+  accountRoles: accountRoles,
 );

@@ -8,7 +8,9 @@ import 'package:game_grid/domain/validators/league_validators.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/services/league_service.dart';
 
+import '../fakes/fake_account_role_service.dart';
 import '../fakes/fake_league_service.dart';
+import '../helpers/test_dependencies.dart';
 
 /// Fixed "now": 7 Dec 2026 at 15:30 local.
 final _now = DateTime(2026, 12, 7, 15, 30);
@@ -186,6 +188,36 @@ void main() {
 
       expect(c.fieldErrors.name, LeagueFieldCode.controlCharacter);
       expect(fake.recorder.countOf('create'), 0);
+    });
+  });
+
+  group('a refused create for a missing account role (S138)', () {
+    test('reads the account roles again', () async {
+      final fake = FakeLeagueService()
+        ..createError = const Conflict(ConflictKind.accountRoleRequired);
+      final accountRoles = FakeAccountRoleService();
+      final roles = signedInAccountRoles(accountRoles);
+      await Future<void>.delayed(Duration.zero);
+      final c = CreateLeagueController(fake, () => _now, accountRoles: roles);
+
+      final league = await c.submit(name: 'League', season: '2027');
+
+      expect(league, isNull);
+      expect(c.bannerError, const Conflict(ConflictKind.accountRoleRequired));
+      // One read when the user signed in, one after the refusal.
+      expect(accountRoles.recorder.countOf('myRoles'), 2);
+    });
+
+    test('another failure does not read the roles again', () async {
+      final fake = FakeLeagueService()..createError = const Network();
+      final accountRoles = FakeAccountRoleService();
+      final roles = signedInAccountRoles(accountRoles);
+      await Future<void>.delayed(Duration.zero);
+      final c = CreateLeagueController(fake, () => _now, accountRoles: roles);
+
+      await c.submit(name: 'League', season: '2027');
+
+      expect(accountRoles.recorder.countOf('myRoles'), 1);
     });
   });
 }

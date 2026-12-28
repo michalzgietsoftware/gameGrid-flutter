@@ -9,6 +9,7 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/account_role.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,7 +24,8 @@ import '../fakes/fake_supabase_helpers.dart';
 import '../helpers/pump_router.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
-import '../fakes/fake_match_referee_service.dart';
+import '../fakes/fake_account_role_service.dart';
+import '../helpers/test_dependencies.dart' show signedInAccountRoles;
 
 const _email = 'player@example.com';
 
@@ -41,7 +43,7 @@ class _GatedAuth extends FakeAuthService {
 /// Dependencies for a signed-in user on [auth], with the session started.
 AppDependencies _signedIn(
   FakeAuthService auth, {
-  FakeMatchRefereeService? referees,
+  FakeAccountRoleService? accountRoles,
 }) {
   auth.currentUser = const AppUser(id: 'user-1', email: _email);
   final session = SessionController(auth);
@@ -59,7 +61,9 @@ AppDependencies _signedIn(
     matches: FakeMatchService(),
     fileDownload: FakeFileDownloadService(),
     invitations: FakeInvitationAcceptService(),
-    matchReferees: referees,
+    accountRoles: signedInAccountRoles(
+      accountRoles ?? FakeAccountRoleService(),
+    ),
   );
 }
 
@@ -178,7 +182,7 @@ void main() {
     tester,
   ) async {
     final auth = FakeAuthService();
-    await _pump(tester, _signedIn(auth, referees: FakeMatchRefereeService()));
+    await _pump(tester, _signedIn(auth));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(UserMenu));
@@ -190,8 +194,13 @@ void main() {
     tester,
   ) async {
     final auth = FakeAuthService();
-    final referees = FakeMatchRefereeService()..capability = true;
-    final router = await _pump(tester, _signedIn(auth, referees: referees));
+    final router = await _pump(
+      tester,
+      _signedIn(
+        auth,
+        accountRoles: FakeAccountRoleService(roles: {AccountRole.referee}),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(UserMenu));

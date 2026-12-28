@@ -9,12 +9,14 @@ import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/page_heading.dart';
 import '../../components/snackbar_service.dart';
+import '../../controllers/account_roles_controller.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/my_teams_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/account_role.dart';
 import '../../models/team_profile.dart';
 import '../../router/routes.dart';
 import 'link_requests_section.dart';
@@ -25,6 +27,7 @@ import 'team_messages.dart';
 /// action. A row opens the team editor; the delete button asks first (owner only on the server).
 ///
 /// The controller is created in State from [Dependencies] and loaded on each visit. The create
+/// button needs the team owner account role (S138): without it a short note replaces the button. The
 /// button is disabled at the limit; the server's own refusal is shown as text too.
 class MyTeamsPage extends StatefulWidget {
   const MyTeamsPage({super.key});
@@ -36,6 +39,7 @@ class MyTeamsPage extends StatefulWidget {
 class _MyTeamsPageState extends State<MyTeamsPage> {
   bool _initialised = false;
   late MyTeamsController _controller;
+  late AccountRolesController _roles;
 
   @override
   void didChangeDependencies() {
@@ -44,8 +48,12 @@ class _MyTeamsPageState extends State<MyTeamsPage> {
     _initialised = true;
     final deps = Dependencies.of(context);
     // bootstrapApp and the test helper always wire both services.
-    _controller = MyTeamsController(deps.teamProfiles!, deps.remoteConfig!)
-      ..load();
+    _roles = deps.accountRoles;
+    _controller = MyTeamsController(
+      deps.teamProfiles!,
+      deps.remoteConfig!,
+      accountRoles: _roles,
+    )..load();
   }
 
   @override
@@ -94,7 +102,7 @@ class _MyTeamsPageState extends State<MyTeamsPage> {
       title: l10n.myTeamsTitle,
       backPath: Routes.dashboard,
       body: ListenableBuilder(
-        listenable: _controller,
+        listenable: Listenable.merge([_controller, _roles]),
         builder: (context, _) {
           switch (_controller.state) {
             case ViewState.idle:
@@ -108,6 +116,7 @@ class _MyTeamsPageState extends State<MyTeamsPage> {
             case ViewState.ready:
               return _Content(
                 controller: _controller,
+                roles: _roles,
                 onCreate: _create,
                 onOpen: (team) => context.go(Routes.teamManagePath(team.id)),
                 onDelete: _delete,
@@ -122,12 +131,14 @@ class _MyTeamsPageState extends State<MyTeamsPage> {
 class _Content extends StatelessWidget {
   const _Content({
     required this.controller,
+    required this.roles,
     required this.onCreate,
     required this.onOpen,
     required this.onDelete,
   });
 
   final MyTeamsController controller;
+  final AccountRolesController roles;
   final VoidCallback onCreate;
   final ValueChanged<TeamProfile> onOpen;
   final ValueChanged<TeamProfile> onDelete;
@@ -147,19 +158,28 @@ class _Content extends StatelessWidget {
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: AppSpacing.sm),
-        FilledButton(
-          onPressed: controller.canCreate ? onCreate : null,
-          child: Text(l10n.teamCreate),
-        ),
-        if (!controller.canCreate) ...[
-          const SizedBox(height: AppSpacing.sm),
+        // Hidden while the roles are not read yet, so no button flashes and then disappears.
+        if (roles.has(AccountRole.teamOwner)) ...[
+          FilledButton(
+            onPressed: controller.canCreate ? onCreate : null,
+            child: Text(l10n.teamCreate),
+          ),
+          if (!controller.canCreate) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.myTeamsLimitReached,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ] else if (roles.loaded)
           Text(
-            l10n.myTeamsLimitReached,
+            l10n.myTeamsNoTeamOwnerRole,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        ],
         const SizedBox(height: AppSpacing.md),
         // The inbox (S98) is hidden when it has nothing to show; it never hides the list below.
         const LinkRequestsSection(),

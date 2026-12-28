@@ -204,4 +204,9 @@ enum ConflictKind {
   /// The person already reads the statistics through a role, or already holds the grant (S112, the
   /// `already_has_access` result of `grant_statistics_access`).
   statsAlreadyHasAccess,
+
+  /// The signed-in account lacks the account role the action needs (S138, decision 0023): creating a
+  /// league needs `organizer`, creating a team needs `team_owner`, and `role_granted_by_admin` refuses
+  /// the referee role the user may not declare. Pages show "ask the administrator".
+  accountRoleRequired,
 }

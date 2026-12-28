@@ -2119,6 +2119,12 @@ abstract class AppLocalizations {
   /// **'{count} of {limit} teams'**
   String myTeamsCounter(int count, int limit);
 
+  /// My teams: the account has no team owner role, so no create action (S138, decision 0023).
+  ///
+  /// In en, this message translates to:
+  /// **'Creating teams needs the team owner role. Ask the administrator.'**
+  String get myTeamsNoTeamOwnerRole;
+
   /// Message when the server refuses a new team at the limit (S97).
   ///
   /// In en, this message translates to:
@@ -2653,11 +2659,29 @@ abstract class AppLocalizations {
   /// **'This person has not turned on the referee role.'**
   String get refereeNotAReferee;
 
-  /// Profile: switch that turns on the referee role (S64, set_referee_capability).
+  /// Profile: the account holds the referee role (S138).
   ///
   /// In en, this message translates to:
-  /// **'I am a referee (league admins can find me and assign me to matches)'**
-  String get profileIAmReferee;
+  /// **'You are a referee.'**
+  String get profileRefereeHeld;
+
+  /// Profile: the account does not hold the referee role; only the administrator grants it (S138).
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a referee. The administrator grants this role.'**
+  String get profileRefereeNotHeld;
+
+  /// Profile: button and dialog title that withdraw the referee role (S138).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw referee role'**
+  String get profileRefereeWithdraw;
+
+  /// Profile: confirmation before the referee role is withdrawn; open assignments are declined (S138).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw the referee role? Your open assignments will be declined. Only the administrator can give it back.'**
+  String get profileRefereeWithdrawConfirm;
 
   /// Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack).
   ///
@@ -2910,6 +2934,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This team already has an account for this person, or the entry is already linked.'**
   String get appErrorStaffAlreadyLinked;
+
+  /// Conflict: the account lacks the account role the action needs (S138, decision 0023).
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have the role for this action. Ask the administrator.'**
+  String get accountRoleRequired;
 
   /// Conflict: leave of an entry that is not linked (S108, not_linked).
   ///

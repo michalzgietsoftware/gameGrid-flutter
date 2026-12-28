@@ -27,6 +27,8 @@ import '../fakes/fake_match_live_service.dart';
 import '../fakes/fake_preferences_service.dart';
 import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_router.dart';
+import '../helpers/test_dependencies.dart';
+import '../fakes/fake_account_role_service.dart';
 
 const _email = 'player@example.com';
 const _longEmail =
@@ -45,6 +47,7 @@ AppDependencies _deps({
   session.start();
   return AppDependencies(
     preferences: FakePreferencesService(),
+    accountRoles: signedInAccountRoles(FakeAccountRoleService()),
     flags: FeatureFlags(
       registerAccount: registerAccount,
       deleteLeague: true,

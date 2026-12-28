@@ -15,17 +15,14 @@ import '../../helpers/stub_http_server.dart';
 void main() {
   late StubHttpServer server;
   late SupabaseClient client;
-  String? currentUser = 'user-owner';
   late MatchRefereeService service;
 
   setUp(() async {
     server = StubHttpServer();
     await server.start();
     client = SupabaseClient(server.url, 'anon-key');
-    currentUser = 'user-owner';
     service = SupabaseMatchRefereeService(
       provider: SupabaseProvider(client: client),
-      currentUserId: () => currentUser,
     );
   });
 
@@ -157,38 +154,12 @@ void main() {
     );
   });
 
-  test(
-    'hasRefereeCapability asks has_capability for the signed-in user',
-    () async {
-      server.reply = const StubReply(200, true);
-
-      final result = await service.hasRefereeCapability();
-
-      final request = server.single();
-      expect(request.path, '/rest/v1/rpc/has_capability');
-      expect(request.body, {'p_user': 'user-owner', 'p_cap': 'referee'});
-      expect((result as Ok<bool>).value, isTrue);
-    },
-  );
-
-  test(
-    'hasRefereeCapability with no user is Unauthenticated without a request',
-    () async {
-      currentUser = null;
-      expect(
-        errorOf(await service.hasRefereeCapability()),
-        isA<Unauthenticated>(),
-      );
-      expect(server.requests, isEmpty);
-    },
-  );
-
-  test('setRefereeCapability posts the flag', () async {
+  test('withdrawRefereeCapability posts p_on false only', () async {
     server.reply = const StubReply(200, '');
-    expect(await service.setRefereeCapability(true), isA<Ok<void>>());
+    expect(await service.withdrawRefereeCapability(), isA<Ok<void>>());
     final request = server.single();
     expect(request.path, '/rest/v1/rpc/set_referee_capability');
-    expect(request.body, {'p_on': true});
+    expect(request.body, {'p_on': false});
   });
 
   test(

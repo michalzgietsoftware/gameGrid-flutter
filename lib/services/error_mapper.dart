@@ -169,7 +169,22 @@ AppError mapMatchRefereeRpcError(Object e, StackTrace st) {
         return const Conflict(ConflictKind.matchAlreadyStarted);
       case 'match_finished':
         return const Conflict(ConflictKind.matchFinished);
+      case 'role_granted_by_admin':
+        return const Conflict(ConflictKind.accountRoleRequired);
     }
+  }
+  return mapError(e, st);
+}
+
+/// Maps an error of the league insert, which needs the `organizer` account role (S137 policy `leagues_insert`).
+/// Its only RLS condition is the role, as the client always sends the caller's own id, so the RLS refusal
+/// (42501) becomes accountRoleRequired. Anything else goes to [mapError]. The team profile insert is not
+/// mapped here: its policy also needs a confirmed e-mail, so the controller decides from the roles (S138).
+AppError mapAccountRoleInsertError(Object e, StackTrace st) {
+  if (e is PostgrestException &&
+      e.code == '42501' &&
+      e.message.contains('row-level security')) {
+    return const Conflict(ConflictKind.accountRoleRequired);
   }
   return mapError(e, st);
 }

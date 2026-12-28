@@ -66,12 +66,16 @@ class ConnectivityFrame extends StatefulWidget {
     super.key,
     required this.connectivity,
     required this.child,
+    this.onResumed,
   });
 
   final ConnectivityController connectivity;
 
   /// The navigator (or any app content).
   final Widget child;
+
+  /// Runs on every return to the foreground (S138: the account roles are read again).
+  final VoidCallback? onResumed;
 
   @override
   State<ConnectivityFrame> createState() => _ConnectivityFrameState();
@@ -96,6 +100,7 @@ class _ConnectivityFrameState extends State<ConnectivityFrame>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       widget.connectivity.resume();
+      widget.onResumed?.call();
     } else {
       widget.connectivity.pause();
     }

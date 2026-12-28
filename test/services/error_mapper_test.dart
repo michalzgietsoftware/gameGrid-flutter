@@ -214,4 +214,42 @@ void main() {
 
     expect(mapped, isA<Unknown>().having((e) => e.cause, 'cause', cause));
   });
+
+  group('account roles (S138)', () {
+    test('an RLS refusal of a league insert is accountRoleRequired', () {
+      final error = PostgrestException(
+        code: '42501',
+        message:
+            'new row violates row-level security policy for table "leagues"',
+      );
+      expect(
+        mapAccountRoleInsertError(error, _stackTrace),
+        const Conflict(ConflictKind.accountRoleRequired),
+      );
+    });
+
+    test('other insert refusals keep the generic mapping', () {
+      expect(
+        mapAccountRoleInsertError(_pg('42501', 'not_allowed'), _stackTrace),
+        const Forbidden(),
+      );
+      expect(
+        mapAccountRoleInsertError(_pg('23505', 'duplicate'), _stackTrace),
+        const Conflict(ConflictKind.duplicateTeamName),
+      );
+    });
+
+    test(
+      'role_granted_by_admin of set_referee_capability is accountRoleRequired',
+      () {
+        expect(
+          mapMatchRefereeRpcError(
+            _pg('P0001', 'role_granted_by_admin'),
+            _stackTrace,
+          ),
+          const Conflict(ConflictKind.accountRoleRequired),
+        );
+      },
+    );
+  });
 }

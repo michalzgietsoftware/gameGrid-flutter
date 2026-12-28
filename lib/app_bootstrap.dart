@@ -1,4 +1,5 @@
 import 'app_dependencies.dart';
+import 'controllers/account_roles_controller.dart';
 import 'controllers/connectivity_controller.dart';
 import 'controllers/locale_controller.dart';
 import 'controllers/session_controller.dart';
@@ -7,6 +8,7 @@ import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/file_download_factory.dart';
+import 'services/supabase/supabase_account_role_service.dart';
 import 'services/supabase/supabase_connectivity_probe.dart';
 import 'services/supabase/supabase_favourite_referee_service.dart';
 import 'services/supabase/supabase_match_referee_service.dart';
@@ -87,6 +89,11 @@ Future<AppBootstrap> bootstrapApp({
   );
   await localeController.load();
   final session = SessionController(auth);
+  // The account roles of the signed-in user are read on sign-in and cleared on sign-out (S138).
+  final accountRoles = AccountRolesController(
+    SupabaseAccountRoleService(provider: provider),
+    session,
+  );
   // The league service reads the owner through the auth service and the client on every call.
   final leagues = SupabaseLeagueService(
     provider: provider,
@@ -148,6 +155,7 @@ Future<AppBootstrap> bootstrapApp({
       fileDownload: createFileDownloadService(),
       invitations: invitations,
       connectivity: connectivity,
+      accountRoles: accountRoles,
       remoteConfig: SupabaseRemoteConfigService(provider: provider),
       teamProfiles: SupabaseTeamProfileService(
         provider: provider,
@@ -155,10 +163,7 @@ Future<AppBootstrap> bootstrapApp({
       ),
       teamRoster: SupabaseTeamRosterService(provider: provider),
       statisticsAccess: SupabaseStatisticsAccessService(provider: provider),
-      matchReferees: SupabaseMatchRefereeService(
-        provider: provider,
-        currentUserId: () => auth.currentUser?.id,
-      ),
+      matchReferees: SupabaseMatchRefereeService(provider: provider),
       favouriteReferees: SupabaseFavouriteRefereeService(
         provider: provider,
         currentUserId: () => auth.currentUser?.id,

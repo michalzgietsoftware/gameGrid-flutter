@@ -20,11 +20,10 @@ abstract class MatchRefereeService {
   /// Frees the slot of [matchId]. Owner or admin only. A live match is `Conflict(matchIsLive)`.
   Future<Result<void>> unassign(String matchId);
 
-  /// True when the signed-in user has turned on the referee role (S63, `has_capability`).
-  Future<Result<bool>> hasRefereeCapability();
-
-  /// Turns the referee role of the signed-in user on or off. Off declines their open assignments.
-  Future<Result<void>> setRefereeCapability(bool on);
+  /// Withdraws the referee role of the signed-in user, which declines their open assignments (S63, S137).
+  /// Only the platform owner grants the role (decision 0023), so the app never turns it on: the database
+  /// refuses `set_referee_capability(true)` with `role_granted_by_admin`.
+  Future<Result<void>> withdrawRefereeCapability();
 
   /// The signed-in referee's pending and confirmed assignments of unfinished matches (S106).
   Future<Result<List<MyRefereeAssignment>>> myAssignments();
