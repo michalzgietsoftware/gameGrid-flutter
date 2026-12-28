@@ -2,6 +2,8 @@
 
 **Status:** Done | **Release:** v0.9.0 Referee integration | **ID:** S63
 
+**Amended 2026-12-28 by decision 0023 and S137:** the referee role is no longer self-declared. Only the platform owner grants it (`admin_set_account_role`); `set_referee_capability(true)` is refused with `role_granted_by_admin`, `false` (withdraw) still works. Wherever this spec says the role comes from the profile declaration, read "granted by the platform owner". The rest of S63 stands.
+
 **Depends on:** `2026-12-06_1335-rls-policies-rewrite.md`
 
 ## TLDR
@@ -114,6 +116,8 @@ None. Decided 2026-12-09 (owner): the referee role comes only from self-declarat
   - Tests changed for the intentional rules: `referee_link_rpcs` (referees hold the role in the fixtures, one assertion that the claim confirms; the pending-referee refusals are in `referee_assignment_states` instead); `referee_link_schema` (explicit status, one referee row set to declined because of the one-active rule, owner and stranger deletes now 42501); `rls_matrix` (explicit status, delete expectations 42501, `match_referees_delete_owner` removed from the catalogue, plan minus one); `one_time_result_entry` and `finished_match_guards` (explicit status confirmed for their referee fixture).
   - Not verified: the backfill of existing rows to confirmed (no rows exist at a reset from zero, so the default cannot be tested in pgTAP).
   - Not covered by pgTAP (verifier minor, iteration 2): re-assigning an expired row after the match was rescheduled to a future time. The code path is the same update as for declined and revoked rows, which are tested.
+
+- 2026-12-28 (owner, decision 0023): the self-declared referee role is replaced by a role the platform owner grants; see the amendment note under the header and S137 (`2026-12-28_1010-account-roles-schema-and-gates.md`). The migration of this spec is not edited; S137 adds a new one.
 
 ## Done when
 
