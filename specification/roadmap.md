@@ -404,7 +404,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S136 | Staff list includes players with a staff role | `2026-12-28_1000-staff-list-includes-players-with-staff-roles.md` | Draft | deps: S97, S109; NEW: owner request 2026-12-28; changes the S97 rule `staff = no player role`; same entry in both lists |
+| S136 | Staff list includes players with a staff role | `2026-12-28_1000-staff-list-includes-players-with-staff-roles.md` | Done | deps: S97, S109; NEW: owner request 2026-12-28; changes the S97 rule `staff = no player role`; same entry in both lists |
 | S137 | Account roles: schema, creation gates and backfill | `2026-12-28_1010-account-roles-schema-and-gates.md` | Done | deps: S63, S92, S108; NEW: backend, decision 0023; amends S63; edits `docs/referee-app-contract.md` (VolleyRef build follows) |
 | S138 | Account roles in the app: service, state and buttons | `2026-12-28_1020-account-roles-in-the-app.md` | Draft | deps: S137, S64, S97; NEW: decision 0023; profile referee switch becomes read-only |
 | S139 | Role-based dashboard | `2026-12-28_1030-role-based-dashboard.md` | Draft | deps: S138, S19, S106, S97; NEW: decision 0023; sections My teams, My leagues, My refereeing, Statistics |
