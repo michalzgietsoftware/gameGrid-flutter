@@ -27,12 +27,12 @@ v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolb
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
-v0.9.1  <- Team editor polish after the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list.  (1 spec)
+v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role, with a notifications section; team invitations to a league: cancel removes the entry, decline marks it red until the schedule or the start; league invitations in the app.  (7 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account.  (8 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-119 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+125 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -45,7 +45,7 @@ v1.0.0  <- migration complete + next phase shipped (Backlog items decide the res
 | Login min length; redirect to `/login` | S11, S12 | No min length on login; `/login?redirect=<safe path>` | [0005](../docs/decisions/0005-auth-login-and-redirects.md) |
 | Optional extras | S24, S29, S37, S41 | S24 to v0.8.0; S29 Backlog; S37 in scope; S41 realtime Backlog | [0006](../docs/decisions/0006-optional-extras-scope.md) |
 | Old RPC/view security gaps (Q-06, Q-07) | S31, S38, S45, S49 | Closed by the squashed migrations; pgTAP in `supabase/tests/` | [0007](../docs/decisions/0007-security-gaps-closed-by-squashed-migrations.md) |
-| Role set | S54, S56, S63 | owner / admin / viewer, plus `referee` scoped to a match | [0008](../docs/decisions/0008-roles.md) |
+| Role set | S54, S56, S63, S137 | owner / admin / viewer, plus `referee` scoped to a match; account roles `organizer`, `team_owner`, `referee` granted by the platform owner (2026-12-28) | [0008](../docs/decisions/0008-roles.md), [0023](../docs/decisions/0023-account-roles-granted-by-the-platform-owner.md) |
 | Email provider | S60 | NOT decided: Backlog; transport interface + Inbucket dev impl | [0009](../docs/decisions/0009-transactional-email-provider-open.md) |
 | Referee app identity | S66, S75, S76 | Complete switch to Supabase Auth; referee-app side is a Backlog thread | [0010](../docs/decisions/0010-referee-app-identity-complete-switch.md) |
 | Release labels | all | v0.X.0 is for the new project only | [0011](../docs/decisions/0011-release-labels-migration-series.md) |
@@ -398,17 +398,29 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ---
 
-## v0.9.1 Team editor polish
+## v0.9.1 Team editor polish and account roles
 
-**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change.
+**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change. Also in v0.9.1: owner request of 2026-12-28 (decision 0023): a team manager who never runs a league should land on their teams, not on an empty league list. Account roles `organizer`, `team_owner` and `referee` say what an account may start; only the platform owner grants them, in the database. The dashboard shows the sections the roles or the user's data unlock, and the buttons follow the roles. Replaces the self-declared referee role of S63.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
 | S136 | Staff list includes players with a staff role | `2026-12-28_1000-staff-list-includes-players-with-staff-roles.md` | Draft | deps: S97, S109; NEW: owner request 2026-12-28; changes the S97 rule `staff = no player role`; same entry in both lists |
+| S137 | Account roles: schema, creation gates and backfill | `2026-12-28_1010-account-roles-schema-and-gates.md` | Draft | deps: S63, S92, S108; NEW: backend, decision 0023; amends S63; edits `docs/referee-app-contract.md` (VolleyRef build follows) |
+| S138 | Account roles in the app: service, state and buttons | `2026-12-28_1020-account-roles-in-the-app.md` | Draft | deps: S137, S64, S97; NEW: decision 0023; profile referee switch becomes read-only |
+| S139 | Role-based dashboard | `2026-12-28_1030-role-based-dashboard.md` | Draft | deps: S138, S19, S106, S97; NEW: decision 0023; sections My teams, My leagues, My refereeing, Statistics |
+| S140 | Team invitation to a league: cancel removes the entry, decline marks it | `2026-12-28_1040-cancel-team-invitation-removes-entry.md` | Draft | deps: S94, S98, S132; NEW: owner decisions 2026-12-28 (option A for cancel; decline red with renew, left out of the schedule and start conditions, removed at schedule or start); backend + UI |
+| S141 | Dashboard notifications section and full-width request cards | `2026-12-28_1050-dashboard-notifications-section.md` | Draft | deps: S139, S98, S106; NEW: owner request 2026-12-28; league requests and referee assignments |
+| S142 | League invitations in the app | `2026-12-28_1100-league-invitations-in-the-app.md` | Draft | deps: S141, S59, S62; NEW: owner request 2026-12-28; `my_league_invitations`, `respond_league_invitation`, decline |
 
 **Exit criteria:**
 
 - [ ] In My teams > team, a person with the roles player and statistician shows under Players and under Staff; the Staff entry shows only the staff roles, and editing or deleting it acts on the same entry.
+- [ ] An account without roles cannot create a league or a team (database refusal, pgTAP) and sees no create buttons; after the owner grants `team_owner` with `admin_set_account_role` it can create a team.
+- [ ] A team-owner-only account lands on a dashboard with only My teams; an invited league admin without `organizer` sees the league under My leagues.
+- [ ] The referee role cannot be self-declared any more; the VolleyRef contract says so and VolleyRef shows "ask the administrator".
+- [ ] Existing league owners and team owners keep creating after the backfill.
+- [ ] Cancelling a team invitation removes the entry; a declined invitation shows red with "Renew invitation", is left out of the schedule and the start conditions and is removed when the schedule is generated or the league starts.
+- [ ] The dashboard shows pending league requests, referee assignments and league invitations in a Notifications section with full-width cards, answerable there.
 
 ---
 

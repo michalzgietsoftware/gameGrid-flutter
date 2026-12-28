@@ -157,8 +157,14 @@ flowchart LR
     S111["S111 VolleyRef contract update (assignments, approval, stats)"]
     S112["S112 Statistics access list UI"]
   end
-  subgraph v0_9_1["v0.9.1 Team editor polish"]
+  subgraph v0_9_1["v0.9.1 Team editor polish and account roles"]
     S136["S136 Staff list includes players with a staff role"]
+    S137["S137 Account roles: schema, creation gates and backfill"]
+    S138["S138 Account roles in the app: service, state and buttons"]
+    S139["S139 Role-based dashboard"]
+    S140["S140 Team invitation: cancel removes, decline marks"]
+    S141["S141 Dashboard notifications section"]
+    S142["S142 League invitations in the app"]
   end
   subgraph v0_10_0["v0.10.0 Teams & managers"]
     S95["S95 Team visibility, seen state, public projection"]
@@ -325,6 +331,25 @@ flowchart LR
   S67 --> S134
   S97 --> S136
   S109 --> S136
+  S63 --> S137
+  S92 --> S137
+  S108 --> S137
+  S137 --> S138
+  S64 --> S138
+  S97 --> S138
+  S138 --> S139
+  S19 --> S139
+  S106 --> S139
+  S97 --> S139
+  S94 --> S140
+  S98 --> S140
+  S132 --> S140
+  S139 --> S141
+  S98 --> S141
+  S106 --> S141
+  S141 --> S142
+  S59 --> S142
+  S62 --> S142
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -469,9 +494,11 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
 | 15 | S122 (v0.8.0), S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
 | 16 | S123 (v0.8.0), S124 (v0.8.0), S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
-| 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
-| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1) |
-| 19 | S111 (v0.9.0) |
+| 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0), S137 (v0.9.1) |
+| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1), S138 (v0.9.1), S140 (v0.9.1) |
+| 19 | S111 (v0.9.0), S139 (v0.9.1) |
+| 20 | S141 (v0.9.1) |
+| 21 | S142 (v0.9.1) |
 
 ## Critical path (migration)
 
