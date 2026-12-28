@@ -27,11 +27,12 @@ v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolb
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
+v0.9.1  <- Team editor polish after the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list.  (1 spec)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account.  (8 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-118 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+119 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -394,6 +395,20 @@ Still open: the email provider and sender domain (Backlog), the referee-app migr
 - [x] Contract document and golden QR test in place; identity decision recorded (complete switch to Supabase Auth, S66); `my_assigned_matches` (S75) and auth configuration (S76) done. The referee-app side is a Backlog thread.
 
 Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db` 2220 passed): boxes 2, 3 and 5 are proven by pgTAP and Dart tests (standings follow from the match becoming finished only on approval; S76 is documentation, its hosted values are owner steps in `hitl-todo.md`). Boxes 1 and 4 stay open until a manual check: real e-mail delivery of the assignment notices and the in-app notice in the running app (the outbox rows and the greyed avatar widget are tested); `my_match_access` gating of the VolleyRef tabs needs the referee app (the RPC is tested).
+
+---
+
+## v0.9.1 Team editor polish
+
+**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S136 | Staff list includes players with a staff role | `2026-12-28_1000-staff-list-includes-players-with-staff-roles.md` | Draft | deps: S97, S109; NEW: owner request 2026-12-28; changes the S97 rule `staff = no player role`; same entry in both lists |
+
+**Exit criteria:**
+
+- [ ] In My teams > team, a person with the roles player and statistician shows under Players and under Staff; the Staff entry shows only the staff roles, and editing or deleting it acts on the same entry.
 
 ---
 

@@ -157,6 +157,9 @@ flowchart LR
     S111["S111 VolleyRef contract update (assignments, approval, stats)"]
     S112["S112 Statistics access list UI"]
   end
+  subgraph v0_9_1["v0.9.1 Team editor polish"]
+    S136["S136 Staff list includes players with a staff role"]
+  end
   subgraph v0_10_0["v0.10.0 Teams & managers"]
     S95["S95 Team visibility, seen state, public projection"]
     S99["S99 Claim link for a league entry: schema and RPCs"]
@@ -320,6 +323,8 @@ flowchart LR
   S14 --> S134
   S15 --> S134
   S67 --> S134
+  S97 --> S136
+  S109 --> S136
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -465,7 +470,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 15 | S122 (v0.8.0), S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
 | 16 | S123 (v0.8.0), S124 (v0.8.0), S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
 | 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0) |
-| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0) |
+| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1) |
 | 19 | S111 (v0.9.0) |
 
 ## Critical path (migration)
