@@ -74,7 +74,7 @@ None.
 - [x] Revoking `referee` with the helper declines the same assignments as `set_referee_capability(false)` (pgTAP).
 - [x] `my_account_roles()` returns the stored roles of the caller only, plus `statistician` when derived (pgTAP).
 - [x] After the migration, every league owner holds `organizer` and every team owner holds `team_owner` (pgTAP on fixture data).
-- [ ] `supabase test db`, `mise run test-db` and `mise run e2e` pass with the updated fixtures. (`supabase test db` and `mise run test-db` pass; `mise run e2e` not run yet, owner check before merge.)
+- [x] `supabase test db`, `mise run test-db` and `mise run e2e` pass with the updated fixtures. (`mise run e2e` run on 2026-12-29 on the full v0.9.1 branch: 6 passed.)
 
 ## Tests to write
 
