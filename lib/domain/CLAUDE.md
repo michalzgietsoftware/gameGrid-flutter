@@ -39,6 +39,7 @@ match_qr_payload.dart - matchQrPayloadV1(MatchDetail) (S44, renamed S86, no long
 match_visibility.dart - canView(LeagueInfo, viewerId) (public league, or the owner) and isOwner(LeagueInfo, viewerId) (S42): a signed-out viewer (null) is never the owner; a private league for others is NotFound in the service, never Forbidden
 result_policy.dart - kAllowResultOverwrite = false (decision 0002; S69, v0.8.0: a result is entered once, the database refuses a second entry); the default of MatchService.submitResult reads it (S35)
 build_info.dart - BuildInfo(version, envName): parses the `git describe` string (tag, commitsAhead, shortSha, dirty) and the footer label; `unknown` when empty
+tournament/group_sizes.dart - groupSizes(teams, groups) -> GroupSizesResult (S146: sizes differ by at most one, the first `n mod g` groups get the extra team; 3 to 8 per group, 4 to 64 teams; GroupSizeError tooFewTeams, tooManyTeams, groupTooSmall, groupTooLarge, noGroups), validGroupCounts(teams), validateDrawOptions(teamIds, groups, seeded) -> DrawOptionsError? (S146), groupName(index) (A to P, RangeError outside 0 to 15); shared vectors test/contract/group_sizes_vectors.json
 ```
 
 ## Who calls whom
