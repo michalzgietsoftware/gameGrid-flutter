@@ -1,14 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/base_controller.dart';
+import 'package:game_grid/controllers/account_roles_controller.dart';
 import 'package:game_grid/controllers/my_teams_controller.dart';
+import 'package:game_grid/controllers/session_controller.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/domain/consent_texts.dart';
+import 'package:game_grid/models/account_role.dart';
 import 'package:game_grid/models/team_profile.dart';
 import 'package:game_grid/services/remote_config_service.dart';
 
+import '../fakes/fake_account_role_service.dart';
+import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_remote_config_service.dart';
 import '../fakes/fake_team_profile_service.dart';
+import '../helpers/test_dependencies.dart';
 
 TeamProfile _team(String id, String name, {TeamManagerRole? role}) =>
     TeamProfile(
@@ -240,6 +246,58 @@ void main() {
       controller.dispose();
       await future;
       expect(controller.teams, isEmpty);
+    });
+  });
+
+  group('create and the team owner role (S138)', () {
+    test(
+      'a refusal without the team owner role is accountRoleRequired',
+      () async {
+        final teams = FakeTeamProfileService()..createError = const Forbidden();
+        final roles = signedInAccountRoles(FakeAccountRoleService());
+        await Future<void>.delayed(Duration.zero);
+        final c = MyTeamsController(
+          teams,
+          FakeRemoteConfigService(),
+          accountRoles: roles,
+        );
+        final result = await c.create(name: 'Team A');
+        expect(
+          (result as Err<TeamProfile>).error,
+          const Conflict(ConflictKind.accountRoleRequired),
+        );
+        expect(roles.has(AccountRole.teamOwner), isFalse);
+      },
+    );
+
+    test('a refusal with the role held stays Forbidden (for example an unconfirmed e-mail)', () async {
+      final teams = FakeTeamProfileService()..createError = const Forbidden();
+      final roles = signedInAccountRoles(
+        FakeAccountRoleService(roles: {AccountRole.teamOwner}),
+      );
+      await Future<void>.delayed(Duration.zero);
+      final c = MyTeamsController(
+        teams,
+        FakeRemoteConfigService(),
+        accountRoles: roles,
+      );
+      final result = await c.create(name: 'Team A');
+      expect((result as Err<TeamProfile>).error, const Forbidden());
+    });
+
+    test('a refusal before the roles are read stays Forbidden', () async {
+      final teams = FakeTeamProfileService()..createError = const Forbidden();
+      final roles = AccountRolesController(
+        FakeAccountRoleService(),
+        SessionController(FakeAuthService()),
+      );
+      final c = MyTeamsController(
+        teams,
+        FakeRemoteConfigService(),
+        accountRoles: roles,
+      );
+      final result = await c.create(name: 'Team A');
+      expect((result as Err<TeamProfile>).error, const Forbidden());
     });
   });
 }

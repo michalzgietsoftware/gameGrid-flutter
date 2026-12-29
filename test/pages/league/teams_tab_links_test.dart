@@ -77,6 +77,8 @@ class _Host extends StatelessWidget {
             revokeTeamLink(context, teams: controller, team: team),
         onUnlink: (team) =>
             showUnlinkTeamDialog(context, teams: controller, team: team),
+        onRenew: (team) =>
+            renewTeamInvitation(context, teams: controller, team: team),
       ),
     );
   }
@@ -219,5 +221,91 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Unlink team'), findsOneWidget);
     expect(find.text('Cancel request'), findsOneWidget);
+  });
+
+  testWidgets(
+    'cancelling an invitation of an added entry asks first and removes it',
+    (tester) async {
+      final teams = FakeTeamService(
+        teams: [
+          Team(id: 't2', leagueId: 'l1', name: 'Tigers', addedForLink: true),
+        ],
+      );
+      final links = FakeTeamLinkService(
+        teams: teams,
+        requests: [
+          const TeamLinkRequest(
+            id: 'r2',
+            teamId: 't2',
+            teamProfileId: 'p2',
+            status: TeamLinkStatus.pending,
+          ),
+        ],
+      );
+      await _pump(tester, teams: teams, links: links);
+
+      await tester.tap(find.text('Cancel request'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Cancel the invitation and remove Tigers from the league?'),
+        findsOneWidget,
+      );
+      expect(links.recorder.countOf('revoke'), 0);
+
+      // The dialog title and its confirm button both read "Cancel request"; the button comes last.
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text('Cancel request'),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(links.recorder.countOf('revoke'), 1);
+      expect(find.text('Tigers'), findsNothing);
+      expect(
+        find.text('Invitation cancelled, team removed from the league.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('a declined entry is red, and the owner renews it', (
+    tester,
+  ) async {
+    final teams = FakeTeamService(
+      teams: [
+        Team(
+          id: 't4',
+          leagueId: 'l1',
+          name: 'Owls',
+          addedForLink: true,
+          linkDeclinedAt: DateTime.utc(2027, 1, 2),
+        ),
+      ],
+    );
+    final links = FakeTeamLinkService(teams: teams)
+      ..declined.add(
+        const TeamLinkRequest(
+          id: 'd4',
+          teamId: 't4',
+          teamProfileId: 'p4',
+          status: TeamLinkStatus.declined,
+        ),
+      );
+    await _pump(tester, teams: teams, links: links);
+
+    expect(
+      find.textContaining("The team's owner declined to take part."),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Renew invitation'));
+    await tester.pumpAndSettle();
+
+    expect(_argsOf(links, 'requestLink'), ['t4', 'p4']);
+    expect(find.text('Invitation sent again.'), findsOneWidget);
+    expect(find.textContaining("The team's owner declined"), findsNothing);
   });
 }

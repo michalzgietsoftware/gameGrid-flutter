@@ -50,6 +50,9 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.invitationAlreadyAccepted => l10n.invitationAlreadyAccepted,
     ConflictKind.invitationExpired => l10n.invitationExpired,
     ConflictKind.invitationEmailMismatch => l10n.invitationEmailMismatch,
+    ConflictKind.invitationDeclined => l10n.invitationDeclined,
+    ConflictKind.invitationEmailNotConfirmed =>
+      l10n.invitationEmailNotConfirmed,
     ConflictKind.invitationDuplicatePending => l10n.inviteDuplicatePending,
     ConflictKind.teamAlreadyLinked => l10n.appErrorTeamAlreadyLinked,
     ConflictKind.linkRequestPending => l10n.appErrorLinkRequestPending,
@@ -63,6 +66,7 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.statsAlreadyHasAccess => l10n.statsAccessAlreadyHasAccess,
     ConflictKind.claimInvalid => l10n.staffLinkInvalid,
     ConflictKind.claimRateLimited => l10n.staffLinkRateLimited,
+    ConflictKind.accountRoleRequired => l10n.accountRoleRequired,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||
     ConflictKind.businessRuleViolation ||

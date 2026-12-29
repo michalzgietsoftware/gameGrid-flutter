@@ -65,7 +65,9 @@ REF=$(login demo-empty@example.com)
 INVITE=$(rpc create_referee_invite "$OWNER" "{\"p_match_id\":\"$MATCH\"}")
 TOKEN=$(echo "$INVITE" | jq -r .token)        # returned once; the owner's QR carries the same value
 
-rpc set_referee_capability "$REF" '{"p_on":true}'   # S63: the referee role is declared in the profile first (returns nothing)
+# S137: the referee role is granted by the platform owner, not declared. On the local stack, as postgres
+# ($DB_URL from `supabase status -o env`): returns 'granted' the first time, 'unchanged' after that
+psql "$DB_URL" -c "select public.admin_set_account_role('demo-empty@example.com', 'referee', true);"
 rpc claim_match_referee "$REF" "{\"p_match_id\":\"$MATCH\",\"p_token\":\"$TOKEN\"}"   # header, or {"error": ...}
 rpc start_match "$REF" "{\"p_match_id\":\"$MATCH\",\"p_home_is_team_a\":true}"
 rpc push_match_live "$REF" "{\"p_match_id\":\"$MATCH\",\"p_rev\":1,\"p_live\":{\"current_set\":1,\"home_points\":5,\"away_points\":3,\"home_sets\":0,\"away_sets\":0,\"completed_sets\":[],\"serving\":\"home\"}}"
@@ -83,7 +85,8 @@ Check each result against the contract (section 3): the claim returns the header
 
 - a wrong token, or a random match uuid: `{"error":"invalid_or_expired_claim"}` (returned, not raised);
 - a sixth failed claim within 10 minutes: `claim_rate_limited`;
-- a claim by a user without the referee role (run it before `set_referee_capability`): `{"error":"referee_role_required"}`, no attempt recorded, the same token still works afterwards;
+- a claim by a user without the referee role (run it before the `admin_set_account_role` grant above): `{"error":"referee_role_required"}`, no attempt recorded, the same token still works afterwards;
+- `set_referee_capability` with `{"p_on":true}` by that user: `role_granted_by_admin` (raised; the role is never self-declared);
 - a second referee on the same match: `match_already_has_referee`;
 - `push_match_live` with `p_rev` not greater than the stored one: the stored row comes back and nothing changes.
 - a second `submit_match_result` while the proposal is pending: `result_pending`; after a rejection `result_rejected` (the referee may not resubmit); after approval `match_finished`.
@@ -111,7 +114,7 @@ returns it as `confirmed`. Negative cases (run them at the step named in bracket
 - `respond_match_referee` with `p_accept` true a second time: `assignment_not_pending`;
 - `respond_match_referee` by the owner, who has no assignment row: `not_match_referee`;
 - `assign_match_referee` on `MATCH` (it has started in step A): `match_already_started` (`match_finished` if the result was approved). `match_already_has_referee` needs a second, unstarted match that already has an active referee;
-- `set_referee_capability` with `{"p_on":false}` declines the pending and confirmed assignments of unstarted matches (run it last, then set it back to `true`);
+- `set_referee_capability` with `{"p_on":false}` declines the pending and confirmed assignments of unstarted matches (run it last; to grant the role again, run the `admin_set_account_role` line above);
 - `respond_match_referee` with `p_accept` false declines the assignment, `my_assigned_matches` no longer lists it, and the owner can assign another referee.
 
 Assignments are refused for a match whose scheduled start has passed (`match_already_started`), so use a match that starts later.

@@ -1,6 +1,6 @@
 # RBAC: league roles and permission matrix (DRAFT)
 
-**Status: DRAFT.** Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). S56 shipped: RLS decides by `league_members` through the helpers. Admin may edit league settings, status and visibility, teams (while PLANNED), schedule and results; only the owner archives or deletes a league. Member management (S122): the owner adds a confirmed user by e-mail as admin or viewer, changes admin and viewer roles and removes members; a non-owner member leaves; the admin lists the members (names, no e-mail addresses). Invitations of people without an account are not built (S59, S60, S62).
+**Status: DRAFT for the league roles.** The account roles (organizer, team owner, referee) are settled by decision 0023 and S137: see "Account roles" below. Written in S54 (schema). The matrix is a proposal to be finalised by S55 (helper functions) and S56 (policy rewrite). S56 shipped: RLS decides by `league_members` through the helpers. Admin may edit league settings, status and visibility, teams (while PLANNED), schedule and results; only the owner archives or deletes a league. Member management (S122): the owner adds a confirmed user by e-mail as admin or viewer, changes admin and viewer roles and removes members; a non-owner member leaves; the admin lists the members (names, no e-mail addresses). Invitations of people without an account are not built (S59, S60, S62).
 
 Sources: `specification/2026-12-06_1325-league-members-schema.md` (S54), `docs/decisions/0008-roles.md`, `agent_docs/supabase-rls-rbac.md`.
 
@@ -13,6 +13,22 @@ Sources: `specification/2026-12-06_1325-league-members-schema.md` (S54), `docs/d
 | `viewer` | one league | `league_members` (role `viewer`) | Reads a league that is not public (private leagues). Public leagues are readable by everyone. |
 | `referee` | one match | `match_referees` (S63, not a league role) | Enters live data and results of one assigned match. Never a row in `league_members`. |
 | team manager | one team | `team_managers` (S92, not a league role) | Edits own team, proposes results for own matches. Decision 0008. |
+
+## Account roles (S137, decision 0023)
+
+System roles of an account, stored in `user_capabilities` (enum `user_capability`). They sit next to the scoped roles above and do not replace them.
+
+| Account role | Gates | Granted by | Stored in |
+|---|---|---|---|
+| `organizer` | creating a league (`leagues_insert`, with the owner row created as before) | the platform owner | `user_capabilities` |
+| `team_owner` | creating a team profile (`team_profiles_insert`; the team limit `max_teams_per_manager` still applies) | the platform owner | `user_capabilities` |
+| `referee` | an assignment (`assign_match_referee`) and a QR claim (`claim_match_referee`) | the platform owner | `user_capabilities` |
+
+- Only the platform owner grants or revokes an account role, in SQL as postgres: `select public.admin_set_account_role('<e-mail>', 'organizer' | 'team_owner' | 'referee', true);` (`false` revokes; it answers `granted`, `revoked`, `unchanged` or `no_user`). No API role can execute it. There is no admin screen yet.
+- The client cannot grant a role: `set_referee_capability(true)` raises `role_granted_by_admin`. A user can still withdraw their own referee role (`set_referee_capability(false)`), which declines their open assignments of unstarted matches.
+- Scoped roles are not account roles: a league admin, a team manager, a match referee and a statistician (derived, S108) keep their own rules. Accepting a league invitation, a statistician link or a team link request needs no account role.
+- Backfill (S137): league owners hold `organizer`, team owners hold `team_owner`, and existing referee rows keep `referee`.
+- `my_account_roles()` returns the caller's stored roles plus `statistician` when derived, so the app asks once.
 
 The `league_role` enum holds only `owner`, `admin` and `viewer`. Referees and team managers are scoped to a match or a team, so a league-wide row for them would grant too much.
 

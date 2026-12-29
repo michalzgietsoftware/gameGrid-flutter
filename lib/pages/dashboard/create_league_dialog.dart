@@ -5,6 +5,7 @@ import '../../app_dependencies.dart';
 import '../../components/app_error_message.dart';
 import '../../components/breakpoints.dart';
 import '../../components/test_id.dart';
+import '../../controllers/account_roles_controller.dart';
 import '../../controllers/create_league_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/validators/league_validators.dart';
@@ -24,7 +25,9 @@ Future<League?> showCreateLeague(
   BuildContext context, {
   DateTime Function()? now,
 }) async {
-  final leagues = Dependencies.of(context).leagues;
+  final deps = Dependencies.of(context);
+  final leagues = deps.leagues;
+  final accountRoles = deps.accountRoles;
   final clock = now ?? DateTime.now;
   // Set as soon as the server creates the league, so the result is kept even when the route is
   // closed before the save completes (see `_CreateLeagueFormState._submit`).
@@ -40,6 +43,7 @@ Future<League?> showCreateLeague(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: _CreateLeagueForm(
                   leagues: leagues,
+                  accountRoles: accountRoles,
                   clock: clock,
                   onCreated: onCreated,
                 ),
@@ -70,6 +74,7 @@ Future<League?> showCreateLeague(
               ),
               child: _CreateLeagueForm(
                 leagues: leagues,
+                accountRoles: accountRoles,
                 clock: clock,
                 onCreated: onCreated,
               ),
@@ -84,11 +89,15 @@ Future<League?> showCreateLeague(
 class _CreateLeagueForm extends StatefulWidget {
   const _CreateLeagueForm({
     required this.leagues,
+    required this.accountRoles,
     required this.clock,
     required this.onCreated,
   });
 
   final LeagueService leagues;
+
+  /// The account roles, read again after a refusal for a missing role (S138).
+  final AccountRolesController accountRoles;
   final DateTime Function() clock;
 
   /// Called with the league as soon as it exists, before the form is closed.
@@ -104,6 +113,7 @@ class _CreateLeagueFormState extends State<_CreateLeagueForm> {
   late final CreateLeagueController _controller = CreateLeagueController(
     widget.leagues,
     widget.clock,
+    accountRoles: widget.accountRoles,
   );
 
   @override

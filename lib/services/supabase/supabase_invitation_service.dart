@@ -11,7 +11,7 @@ import '../supabase_provider.dart';
 /// [InvitationService] (S61): [invite] calls the Edge Function `invite-member` (S60) through
 /// `functions.invoke`, which sends the apikey and the user's JWT; [listPending] and [revoke] use the
 /// `league_invitations` table under RLS (S59: clients read every column but `token_hash`, and may only
-/// set `revoked_at`).
+/// set `revoked_at`). Pending means not accepted, not revoked and not declined (S142).
 ///
 /// With no user every method returns Unauthenticated without a request. The client is read on every call.
 class SupabaseInvitationService implements InvitationService {
@@ -28,9 +28,9 @@ class SupabaseInvitationService implements InvitationService {
   static const String _inviteFunction = 'invite-member';
   static const String _table = 'league_invitations';
 
-  /// The columns a client may read (no `token_hash`, S59).
+  /// The columns a client may read (no `token_hash`, S59; `declined_at` since S142).
   static const String _columns =
-      'id, league_id, email, role, created_at, expires_at, accepted_at, revoked_at';
+      'id, league_id, email, role, created_at, expires_at, accepted_at, revoked_at, declined_at';
 
   @override
   Future<Result<void>> invite(
@@ -73,6 +73,7 @@ class SupabaseInvitationService implements InvitationService {
           .eq('league_id', leagueId)
           .filter('accepted_at', 'is', null)
           .filter('revoked_at', 'is', null)
+          .filter('declined_at', 'is', null)
           .order('created_at', ascending: false);
       final list = (rows as List).cast<Map<String, dynamic>>();
       return Ok(list.map(LeagueInvitation.fromJson).toList());
@@ -92,6 +93,7 @@ class SupabaseInvitationService implements InvitationService {
           .eq('id', invitationId)
           .filter('accepted_at', 'is', null)
           .filter('revoked_at', 'is', null)
+          .filter('declined_at', 'is', null)
           .select('id');
       // RLS and the pending filter both leave no row here: nothing to revoke for this caller.
       if ((rows as List).isEmpty) return const Err(NotFound());

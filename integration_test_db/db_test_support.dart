@@ -124,6 +124,19 @@ Future<void> _confirmEmail(String email) async {
   }
 }
 
+/// Grants the referee role to a test user through scripts/db_test_users.sh grant (S137: a client cannot declare it).
+Future<void> grantReferee(DbTestUser user) async {
+  final script =
+      Platform.environment['S49_USERS_SCRIPT'] ?? 'scripts/db_test_users.sh';
+  final result = await Process.run(script, ['grant', user.email, 'referee']);
+  if (result.exitCode != 0) {
+    throw StateError(
+      'Could not grant the referee role to ${user.email} (scripts/db_test_users.sh exit '
+      '${result.exitCode}): ${result.stderr}',
+    );
+  }
+}
+
 /// Deletes the leagues by id through [owner]'s client (RLS allows only the owner). Teams and
 /// matches go with them (cascade). Ids that are already gone are ignored.
 Future<void> removeLeagues(DbTestUser owner, Iterable<String> leagueIds) async {

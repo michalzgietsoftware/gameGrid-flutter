@@ -30,6 +30,11 @@ import '../../fakes/fake_supabase_helpers.dart';
 import '../../helpers/pump_app.dart';
 import '../../fakes/fake_file_download_service.dart';
 import '../../fakes/fake_invitation_accept_service.dart';
+import '../../helpers/test_dependencies.dart';
+import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_team_profile_service.dart';
+import '../../fakes/fake_team_roster_service.dart';
+import '../../fakes/fake_match_referee_service.dart';
 
 const _user = AppUser(id: 'user-1', email: 'player@example.com');
 
@@ -49,7 +54,11 @@ class _SigningOutAuth extends FakeAuthService {
 }
 
 AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
+  teamProfiles: FakeTeamProfileService(),
+  teamRoster: FakeTeamRosterService(),
+  matchReferees: FakeMatchRefereeService(),
   preferences: FakePreferencesService(),
+  accountRoles: signedInAccountRoles(FakeAccountRoleService()),
   flags: const FeatureFlags.allOn(),
   buildInfo: const BuildInfo(version: 'v0.2.0', envName: 'local'),
   auth: auth,

@@ -4,6 +4,9 @@ create extension if not exists pgtap with schema extensions;
 select plan(8);
 
 insert into auth.users (id, email) values ('aaaaaaaa-0000-0000-0000-000000000001', 'owner@test.io');
+-- account roles (S137): granted by the owner, never by the app; the fixture creates leagues or teams as authenticated
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'organizer', 'granted');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001","role":"authenticated"}', true);

@@ -43,6 +43,7 @@ class TeamsTab extends StatelessWidget {
     this.canManageLink = false,
     this.onRevoke,
     this.onUnlink,
+    this.onRenew,
   });
 
   final TeamsController controller;
@@ -58,6 +59,9 @@ class TeamsTab extends StatelessWidget {
   final bool canManageLink;
   final ValueChanged<Team>? onRevoke;
   final ValueChanged<Team>? onUnlink;
+
+  /// Renews a declined invitation (S140), owner and admin only.
+  final ValueChanged<Team>? onRenew;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +121,7 @@ class TeamsTab extends StatelessWidget {
                   // result of the previous league.
                   key: ValueKey(league.id),
                   league: league,
-                  teamCount: controller.teams.length,
+                  teamCount: controller.activeTeamCount,
                   teamsReady: controller.state == ViewState.ready,
                   rules: rules,
                   schedule: schedule,
@@ -189,6 +193,7 @@ class TeamsTab extends StatelessWidget {
               canManageLink: canManageLink,
               onRevoke: onRevoke == null ? null : () => onRevoke!(team),
               onUnlink: onUnlink == null ? null : () => onUnlink!(team),
+              onRenew: onRenew == null ? null : () => onRenew!(team),
             ),
           );
         },

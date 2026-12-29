@@ -43,13 +43,29 @@ abstract class TeamLinkService {
   });
 
   /// Links the league entry [teamId] to [teamProfileId] (league owner or admin). A team with managers
-  /// gets a pending request; a team without managers is linked at once. Refusals: `Conflict` for an
+  /// gets a pending request; a team without managers is linked at once. On a declined entry (S140) it
+  /// renews the invitation: a new pending request for the same profile (`teamProfileMismatch` for another
+  /// profile, `leagueStateForbidsTeamChange` when the league is not PLANNED). Refusals: `Conflict` for an
   /// entry already linked (`teamAlreadyLinked`), a pending request (`linkRequestPending`) or a profile
   /// that does not exist (`teamProfileNotFound`); `Forbidden` for a caller who is not an admin.
   Future<Result<TeamLinkResult>> requestLink({
     required String teamId,
     required String teamProfileId,
   });
+
+  /// Adds an entry named [name] to [leagueId] and sends its link request to [teamProfileId] in one call
+  /// (S140, league owner or admin). The entry exists only when the request succeeds: a refused request
+  /// (a name rule, a duplicate name, an unknown profile, a league that is not PLANNED) adds nothing.
+  Future<Result<TeamLinkResult>> addTeamWithLinkRequest({
+    required String leagueId,
+    required String name,
+    required String teamProfileId,
+  });
+
+  /// Declined invitations of the entries of [leagueId] (S140, league owner or admin): the requests whose
+  /// status is declined, newest first. The renewal needs the profile of the declined request, which the
+  /// team row does not carry.
+  Future<Result<List<TeamLinkRequest>>> declinedForLeague(String leagueId);
 
   /// Pending requests for the teams the signed-in user manages, newest first (the manager inbox).
   /// The league side of a request is read from the embeds; it may be null (see [TeamLinkRequest]).

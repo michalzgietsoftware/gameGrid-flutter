@@ -1,5 +1,6 @@
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/team.dart';
 import 'package:game_grid/models/team_link_request.dart';
 import 'package:game_grid/models/team_profile_suggestion.dart';
 import 'package:game_grid/services/team_link_service.dart';
@@ -14,7 +15,10 @@ import 'fake_team_service.dart';
 /// slow older response can arrive after a newer one (stale-response tests). [requests] is what the
 /// inbox and [pendingForLeague] return (pending ones only). Set an `*Error` field to make that method
 /// fail with the error. A successful [respond] or [revoke] removes the request from [requests], so a
-/// test can assert the server state with a later read. Every call is recorded in [recorder].
+/// test can assert the server state with a later read. [declined] is what [declinedForLeague] returns.
+/// [addTeamWithLinkRequest] adds the entry to [teams] (a refused call adds nothing), as the S140 RPC does;
+/// a revoke of an added entry removes it, and [requestLink] on a declined entry renews it. Every call is
+/// recorded in [recorder].
 class FakeTeamLinkService implements TeamLinkService {
   FakeTeamLinkService({
     List<TeamProfileSuggestion>? suggestions,
@@ -37,6 +41,9 @@ class FakeTeamLinkService implements TeamLinkService {
   /// The requests the inbox and [pendingForLeague] return.
   final List<TeamLinkRequest> requests;
 
+  /// The declined requests [declinedForLeague] returns (S140).
+  final List<TeamLinkRequest> declined = <TeamLinkRequest>[];
+
   /// Extra wait before [search] answers for a query (keyed by the query as sent, untrimmed).
   final Map<String, Duration> searchDelays = {};
 
@@ -50,8 +57,11 @@ class FakeTeamLinkService implements TeamLinkService {
   AppError? respondError;
   AppError? revokeError;
   AppError? unlinkError;
+  AppError? addWithLinkError;
+  AppError? declinedError;
 
   int _nextRequest = 1;
+  int _nextTeam = 1;
 
   @override
   Future<Result<List<TeamProfileSuggestion>>> search(
@@ -71,12 +81,59 @@ class FakeTeamLinkService implements TeamLinkService {
   }
 
   @override
+  Future<Result<TeamLinkResult>> addTeamWithLinkRequest({
+    required String leagueId,
+    required String name,
+    required String teamProfileId,
+  }) async {
+    recorder.record('addTeamWithLinkRequest', [leagueId, name, teamProfileId]);
+    if (addWithLinkError != null) return Err(addWithLinkError!);
+    final entries = teams;
+    if (entries != null &&
+        entries.teams.any((t) => t.leagueId == leagueId && t.name == name)) {
+      return const Err(Conflict(ConflictKind.duplicateTeamName));
+    }
+    final teamId = 'team-${_nextTeam++}';
+    entries?.teams.add(
+      Team(
+        id: teamId,
+        leagueId: leagueId,
+        name: name,
+        // The server clears the flag when the team has no manager and the request is accepted at once.
+        addedForLink: nextLinkStatus != TeamLinkStatus.accepted,
+      ),
+    );
+    return _linkRequest(teamId, teamProfileId);
+  }
+
+  @override
+  Future<Result<List<TeamLinkRequest>>> declinedForLeague(
+    String leagueId,
+  ) async {
+    recorder.record('declinedForLeague', [leagueId]);
+    if (declinedError != null) return Err(declinedError!);
+    return Ok(List.of(declined));
+  }
+
+  @override
   Future<Result<TeamLinkResult>> requestLink({
     required String teamId,
     required String teamProfileId,
   }) async {
     recorder.record('requestLink', [teamId, teamProfileId]);
     if (requestLinkError != null) return Err(requestLinkError!);
+    final entries = teams;
+    if (entries != null) {
+      final declinedHere = declined.where((r) => r.teamId == teamId);
+      if (declinedHere.isNotEmpty) {
+        declined.removeWhere((r) => r.teamId == teamId);
+        entries.markDeclined(teamId, declined: false);
+      }
+    }
+    return _linkRequest(teamId, teamProfileId);
+  }
+
+  Result<TeamLinkResult> _linkRequest(String teamId, String teamProfileId) {
     final id = 'request-${_nextRequest++}';
     final status = nextLinkStatus;
     if (status == TeamLinkStatus.accepted) {
@@ -122,7 +179,15 @@ class FakeTeamLinkService implements TeamLinkService {
   Future<Result<void>> revoke(String requestId) async {
     recorder.record('revoke', [requestId]);
     if (revokeError != null) return Err(revokeError!);
+    final request = requests.where((r) => r.id == requestId).firstOrNull;
     _resolve(requestId);
+    final entries = teams;
+    if (request != null && entries != null) {
+      final added = entries.teams.where((t) => t.id == request.teamId);
+      if (added.isNotEmpty && added.single.addedForLink) {
+        entries.removeTeam(request.teamId);
+      }
+    }
     return const Ok<void>(null);
   }
 

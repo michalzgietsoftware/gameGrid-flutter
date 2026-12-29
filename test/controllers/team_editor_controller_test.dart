@@ -145,6 +145,42 @@ void main() {
       controller.dispose();
     });
 
+    test(
+      'S136: a person with a staff role is in staff, a player-only one is not',
+      () async {
+        final fx = _Fixture(
+          people: [
+            _person(
+              'ps',
+              'Ana',
+              'Nowak',
+              roles: const [TeamRole.player, TeamRole.statistician],
+            ),
+            _person(
+              'pc',
+              'Ewa',
+              'Lis',
+              roles: const [TeamRole.player, TeamRole.captain],
+            ),
+            _person(
+              'h1',
+              'Jan',
+              'Kot',
+              roles: const [TeamRole.headCoach],
+              position: null,
+            ),
+          ],
+        );
+        final controller = fx.controller();
+        await controller.load();
+
+        // The service order is by last name (Kot, Lis, Nowak).
+        expect(controller.players.map((p) => p.id), ['pc', 'ps']);
+        expect(controller.staff.map((p) => p.id), ['h1', 'ps']);
+        controller.dispose();
+      },
+    );
+
     test('saveDetails trims, and a blank city clears it', () async {
       final fx = _Fixture();
       final controller = fx.controller();

@@ -3,8 +3,9 @@
 # Only addresses matching e2e-<8 to 40 lowercase letters or digits>@example.test are touched. The same
 # regex guards the email argument and the SQL, so no other row is read or written.
 # Usage:
-#   scripts/e2e_test_users.sh confirm <email>   mark one test address as confirmed (the local Auth config
-#                                               requires confirmation; called by e2e/helpers/users.ts)
+#   scripts/e2e_test_users.sh confirm <email>   mark one test address as confirmed and grant organizer and
+#                                               team_owner (the local Auth config requires confirmation; called
+#                                               by e2e/helpers/users.ts)
 #   scripts/e2e_test_users.sh purge             delete the leagues, profiles and auth users of all e2e test
 #                                               addresses (called by e2e/helpers/teardown.ts and run_e2e.sh)
 # The SQL goes through `docker exec psql` in the DB container (container name from supabase/config.toml).
@@ -40,6 +41,14 @@ update auth.users
 set email_confirmed_at = coalesce(email_confirmed_at, now())
 where email = :'email'
   and email ~ '^e2e-[a-z0-9]{8,40}@example\.test$';
+-- S137: e2e accounts create leagues and teams, so they hold organizer and team_owner (granted, idempotent)
+insert into public.user_capabilities (user_id, capability, source)
+select u.id, c.capability::public.user_capability, 'granted'
+from auth.users u
+cross join (values ('organizer'), ('team_owner')) as c(capability)
+where u.email = :'email'
+  and u.email ~ '^e2e-[a-z0-9]{8,40}@example\.test$'
+on conflict (user_id, capability) do nothing;
 SQL
     ;;
   purge)

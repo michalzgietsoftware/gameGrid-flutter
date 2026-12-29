@@ -9,6 +9,7 @@ import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../fakes/fake_account_role_service.dart';
 import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_preferences_service.dart';
 import '../../helpers/bundled_fonts.dart';
@@ -54,12 +55,14 @@ Future<GoRouter> _pump(
   required FakeLeagueService leagues,
   FeatureFlags flags = _lifecycleOn,
   Locale locale = const Locale('en'),
+  FakeAccountRoleService? accountRoles,
 }) {
   final deps = fakeDependencies(
     preferences: FakePreferencesService(),
     flags: flags,
     buildInfo: const BuildInfo(version: 'v0.3.0', envName: 'local'),
     leagues: leagues,
+    accountRoles: accountRoles,
   );
   return pumpTestRouter(
     tester,
@@ -207,7 +210,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('League p1'), findsOneWidget);
-        expect(fake.recorder.countOf('listMine'), 2);
+        // One read for the sections (visibility) and one for the league list, each time.
+        expect(fake.recorder.countOf('listMine'), 3);
       },
     );
   });
@@ -216,6 +220,11 @@ void main() {
     testWidgets('tapping a card goes to /leagues/<id> through the router', (
       tester,
     ) async {
+      // The teams summary sits above the league list; a taller view keeps the card on screen.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(800, 1600);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final router = await _pump(tester, leagues: _fake());
       await tester.pumpAndSettle();
 
@@ -317,7 +326,7 @@ void main() {
 
         expect(find.byType(BottomSheet), findsNothing);
         expect(fake.recorder.countOf('create'), 1);
-        expect(fake.recorder.countOf('listMine'), 2);
+        expect(fake.recorder.countOf('listMine'), 3);
         expect(find.text('Winter Cup'), findsOneWidget);
         expect(find.text('League created'), findsOneWidget);
       },

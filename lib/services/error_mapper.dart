@@ -82,6 +82,22 @@ AppError? _namedConflict(PostgrestException e) {
   if (message == 'team_profile_not_found') {
     return const Conflict(ConflictKind.teamProfileNotFound);
   }
+  // S140: the invitation entry refusals of add_team_with_link_request, renew and the schedule.
+  if (message == 'team_name_required') {
+    return const Validation({'name': 'required'}, null);
+  }
+  if (message == 'team_name_too_long') {
+    return const Validation({'name': 'tooLong'}, null);
+  }
+  if (message == 'duplicate_team_name') {
+    return const Conflict(ConflictKind.duplicateTeamName);
+  }
+  if (message == 'league_not_planned') {
+    return const Conflict(ConflictKind.leagueStateForbidsTeamChange);
+  }
+  if (message == 'team_declined' || message == 'team_profile_mismatch') {
+    return const Conflict(ConflictKind.businessRuleViolation);
+  }
   if (e.code == '23505') {
     if (message.contains('team_people_jersey_unique')) {
       return const Conflict(ConflictKind.duplicateJerseyNumber);
@@ -169,7 +185,22 @@ AppError mapMatchRefereeRpcError(Object e, StackTrace st) {
         return const Conflict(ConflictKind.matchAlreadyStarted);
       case 'match_finished':
         return const Conflict(ConflictKind.matchFinished);
+      case 'role_granted_by_admin':
+        return const Conflict(ConflictKind.accountRoleRequired);
     }
+  }
+  return mapError(e, st);
+}
+
+/// Maps an error of the league insert, which needs the `organizer` account role (S137 policy `leagues_insert`).
+/// Its only RLS condition is the role, as the client always sends the caller's own id, so the RLS refusal
+/// (42501) becomes accountRoleRequired. Anything else goes to [mapError]. The team profile insert is not
+/// mapped here: its policy also needs a confirmed e-mail, so the controller decides from the roles (S138).
+AppError mapAccountRoleInsertError(Object e, StackTrace st) {
+  if (e is PostgrestException &&
+      e.code == '42501' &&
+      e.message.contains('row-level security')) {
+    return const Conflict(ConflictKind.accountRoleRequired);
   }
   return mapError(e, st);
 }
@@ -205,14 +236,16 @@ AppError mapInvitationRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
-/// The conflict kind of an `{error: key}` value of `accept_league_invitation` (S59), or null for a key
-/// the app does not know.
+/// The conflict kind of an `{error: key}` value of `accept_league_invitation` (S59) or
+/// `respond_league_invitation` (S142), or null for a key the app does not know.
 ConflictKind? invitationConflictFor(String key) => switch (key) {
   'invalid_token' => ConflictKind.invitationInvalid,
   'revoked' => ConflictKind.invitationRevoked,
   'already_accepted' => ConflictKind.invitationAlreadyAccepted,
   'expired' => ConflictKind.invitationExpired,
   'email_mismatch' => ConflictKind.invitationEmailMismatch,
+  'declined' => ConflictKind.invitationDeclined,
+  'email_not_confirmed' => ConflictKind.invitationEmailNotConfirmed,
   _ => null,
 };
 

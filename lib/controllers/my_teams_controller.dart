@@ -4,9 +4,11 @@ import '../domain/app_error.dart';
 import '../domain/result.dart';
 import '../domain/consent_texts.dart';
 import '../domain/validators/team_validators.dart';
+import '../models/account_role.dart';
 import '../models/team_profile.dart';
 import '../services/remote_config_service.dart';
 import '../services/team_profile_service.dart';
+import 'account_roles_controller.dart';
 import 'base_controller.dart';
 
 /// My teams page (S97): the team profiles the signed-in user manages, the team limit and the create
@@ -18,11 +20,18 @@ import 'base_controller.dart';
 /// leaves the list as it was. A delete by a manager who is not the owner returns `Err(NotFound)`
 /// (RLS hides the row); the page shows its own message for it. A create at the limit returns
 /// `Err(Conflict(teamLimitReached))`, the answer of the server when the limit was lowered meanwhile.
+///
+/// With [accountRoles] (S138) a create refused with Forbidden, while the loaded roles lack `team_owner`,
+/// returns `Err(Conflict(accountRoleRequired))` and reads the roles again. The same refusal with the role
+/// held (an unconfirmed e-mail, for example) stays Forbidden.
 class MyTeamsController extends ChangeNotifier with LoadableController {
-  MyTeamsController(this._teams, this._config);
+  MyTeamsController(this._teams, this._config, {this.accountRoles});
 
   final TeamProfileService _teams;
   final RemoteConfigService _config;
+
+  /// The account roles of the signed-in user (S138), or null when the page does not check them.
+  final AccountRolesController? accountRoles;
 
   List<TeamProfile> _teamList = const [];
   int _limit = RemoteConfigKeys.maxTeamsPerManagerDefault;
@@ -68,6 +77,18 @@ class MyTeamsController extends ChangeNotifier with LoadableController {
       declarationVersion: TeamDeclaration.version,
     );
     if (result is Ok<TeamProfile>) await _refresh();
+    return _roleRefusal(result);
+  }
+
+  /// Forbidden without the `team_owner` role is the account role refusal of the insert policy (S137).
+  Future<Result<TeamProfile>> _roleRefusal(Result<TeamProfile> result) async {
+    final roles = accountRoles;
+    if (result case Err<TeamProfile>(:final error) when error is Forbidden) {
+      if (roles != null && roles.loaded && !roles.has(AccountRole.teamOwner)) {
+        await roles.refresh();
+        return const Err(Conflict(ConflictKind.accountRoleRequired));
+      }
+    }
     return result;
   }
 

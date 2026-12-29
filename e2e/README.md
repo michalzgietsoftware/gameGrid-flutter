@@ -94,7 +94,7 @@ Reuse the legacy `data-testid` names where they existed. Set in `lib/**` with `T
 | `login-email` | email field (auth/login_page.dart) | `email-input` |
 | `login-password` | password field (auth/login_page.dart) | `password-input` |
 | `login-submit` | sign-in button (auth/login_page.dart) | submit button |
-| `create-league-button` | header "Create New League" (dashboard/dashboard_page.dart) | button by text |
+| `create-league-button` | header "Create New League" (dashboard/leagues_section.dart) | button by text |
 | `create-league-name` | league name field (dashboard/create_league_dialog.dart) | `league-name-input` |
 | `create-league-season` | season field (dashboard/create_league_dialog.dart) | `season-name-input` |
 | `create-league-submit` | create button (dashboard/create_league_dialog.dart) | `create-league-submit` |

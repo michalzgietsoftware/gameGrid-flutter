@@ -176,5 +176,32 @@ void main() {
       // Dispose the controller so its pending 20 s timer does not outlive the test.
       connectivity.dispose();
     });
+
+    testWidgets(
+      'runs onResumed when the app returns to the foreground (S138)',
+      (tester) async {
+        final connectivity = ConnectivityController(_CountingProbe());
+        var resumed = 0;
+        await pumpApp(
+          tester,
+          ConnectivityFrame(
+            connectivity: connectivity,
+            onResumed: () => resumed++,
+            child: const SizedBox(),
+          ),
+          deps: testAppDependencies(),
+        );
+
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        expect(resumed, 0);
+
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        expect(resumed, 1);
+
+        connectivity.dispose();
+      },
+    );
   });
 }

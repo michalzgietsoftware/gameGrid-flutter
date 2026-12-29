@@ -11,6 +11,9 @@ insert into auth.users (id, email) values
   ('bbbbbbbb-0000-0000-0000-000000000002', 'rlm-admin@test.io'),
   ('cccccccc-0000-0000-0000-000000000003', 'rlm-viewer@test.io'),
   ('dddddddd-0000-0000-0000-000000000004', 'rlm-stranger@test.io');
+-- account roles (S137): granted by the owner, never by the app; the fixture creates leagues or teams as authenticated
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'organizer', 'granted');
 
 -- fixtures as the superuser (no auth.uid(): the owner rows come from the insert trigger)
 insert into public.leagues (id, name, season_name, user_id, start_date, created_by, updated_by, is_public, status) values

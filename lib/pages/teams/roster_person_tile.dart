@@ -7,17 +7,22 @@ import 'team_messages.dart';
 
 /// One person of the roster in the team editor (S97): name and nickname, the roles and, for a
 /// player, the number and position. Tap edits; the trailing button deletes (the page confirms).
+///
+/// [staffView] (S136) is the Staff list: the staff roles only, no number, position or captain, so a
+/// player-statistician shows as a statistician there.
 class RosterPersonTile extends StatelessWidget {
   const RosterPersonTile({
     super.key,
     required this.person,
     required this.onEdit,
     required this.onDelete,
+    this.staffView = false,
   });
 
   final TeamPerson person;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final bool staffView;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +30,12 @@ class RosterPersonTile extends StatelessWidget {
     final theme = Theme.of(context);
     final name = '${person.firstName} ${person.lastName}';
     final details = [
-      if (person.jerseyNumber != null) '#${person.jerseyNumber}',
-      if (person.position != null) positionLabel(l10n, person.position!),
+      if (!staffView && person.jerseyNumber != null) '#${person.jerseyNumber}',
+      if (!staffView && person.position != null)
+        positionLabel(l10n, person.position!),
       for (final role in person.roles)
-        if (role != TeamRole.player) teamRoleLabel(l10n, role),
+        if (staffView ? role.isStaff : role != TeamRole.player)
+          teamRoleLabel(l10n, role),
     ];
     return Card(
       child: ListTile(

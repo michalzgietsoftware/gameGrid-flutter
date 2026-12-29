@@ -123,6 +123,13 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('c1000000-0000-0000-0000-000000000003', 'tp-stranger@test.io', now()),
   ('d1000000-0000-0000-0000-000000000004', 'tp-unconfirmed@test.io', null),
   ('e1000000-0000-0000-0000-000000000005', 'tp-fallback@test.io', now());
+-- account roles (S137): granted by the owner, never by the app; the fixture creates leagues or teams as authenticated
+insert into public.user_capabilities (user_id, capability, source) values
+  ('e1000000-0000-0000-0000-000000000005', 'team_owner', 'granted');
+-- account roles (S137): granted by the owner, never by the app; the fixture creates leagues or teams as authenticated
+insert into public.user_capabilities (user_id, capability, source) values
+  ('a1000000-0000-0000-0000-000000000001', 'team_owner', 'granted'),
+  ('b1000000-0000-0000-0000-000000000002', 'team_owner', 'granted');
 
 --
 -- 2. create: the creator becomes exactly one owner row (as the owner, through the API role)

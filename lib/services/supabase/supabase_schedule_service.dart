@@ -7,11 +7,13 @@ import '../../domain/schedule/round_robin.dart';
 import '../../domain/schedule/schedule_options_window.dart';
 import '../../domain/schedule/schedule_window.dart';
 import '../../models/schedule_options.dart';
+import '../../models/team.dart';
 import '../error_mapper.dart';
 import '../schedule_service.dart';
 import '../supabase_provider.dart';
 
 /// [ScheduleService] on top of PostgREST (preconditions) and the RPC `generate_league_schedule`.
+/// Declined invitation entries (S140) are not counted as teams.
 ///
 /// Preconditions are read with `limit(1)` lists, not `maybeSingle` (see `supabase_team_service.dart`
 /// for why). Only when they pass, the pairings and dates are built in Dart and one RPC call replaces
@@ -90,14 +92,24 @@ class SupabaseScheduleService implements ScheduleService {
     return rows.isNotEmpty;
   }
 
-  /// Team ids of the league, ordered by id (legacy: pairing order is the id order).
+  /// Team ids of the league, ordered by id (legacy: pairing order is the id order). Declined invitations
+  /// (S140) are not teams and are left out, as the SQL rule `team_is_declined` does.
   Future<List<String>> _teamIds(String leagueId) async {
     final rows = await provider.client
         .from(_teams)
-        .select('id')
+        .select('id,added_for_link,link_declined_at')
         .eq('league_id', leagueId)
         .order('id', ascending: true);
-    return [for (final row in rows) row['id'] as String];
+    return [
+      for (final row in rows)
+        if (!Team.isDeclinedJson(
+          row['added_for_link'] as bool? ?? false,
+          row['link_declined_at'] == null
+              ? null
+              : DateTime.parse(row['link_declined_at'] as String),
+        ))
+          row['id'] as String,
+    ];
   }
 
   Future<bool> _hasFinishedMatch(String leagueId) async {

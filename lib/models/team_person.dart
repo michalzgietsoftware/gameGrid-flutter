@@ -20,6 +20,9 @@ enum TeamRole {
 
   final String wire;
 
+  /// A staff role: every role except player and captain (captain is a player attribute).
+  bool get isStaff => this != TeamRole.player && this != TeamRole.captain;
+
   static TeamRole fromWire(String wire) => values.firstWhere(
     (role) => role.wire == wire,
     orElse: () => throw FormatException('unknown team_role: $wire'),

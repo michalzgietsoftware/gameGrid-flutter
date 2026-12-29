@@ -293,6 +293,74 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dashboardCreateLeague => 'Utwórz nową ligę';
 
   @override
+  String get dashboardSectionTeams => 'Moje drużyny';
+
+  @override
+  String get dashboardSectionLeagues => 'Moje ligi';
+
+  @override
+  String get dashboardSectionNotifications => 'Powiadomienia';
+
+  @override
+  String notificationLeagueInvitation(
+    String inviter,
+    String league,
+    String season,
+    String role,
+  ) {
+    return '$inviter zaprasza Cię do ligi $league ($season) jako $role.';
+  }
+
+  @override
+  String get leagueInvitationDeclined => 'Zaproszenie odrzucone.';
+
+  @override
+  String get leagueInvitationUnknownInviter => 'Ktoś z ligi';
+
+  @override
+  String get invitationDeclined => 'To zaproszenie zostało już odrzucone.';
+
+  @override
+  String get invitationEmailNotConfirmed =>
+      'Potwierdź adres e-mail, aby odpowiedzieć na to zaproszenie.';
+
+  @override
+  String notificationRefereeAssignment(
+    String home,
+    String away,
+    String league,
+    String date,
+  ) {
+    return 'Prośba o sędziowanie meczu $home - $away ($league) w dniu $date.';
+  }
+
+  @override
+  String get dashboardSectionRefereeing => 'Moje sędziowanie';
+
+  @override
+  String get dashboardSectionStatistics => 'Statystyki';
+
+  @override
+  String get dashboardAllTeams => 'Wszystkie moje drużyny';
+
+  @override
+  String get dashboardAllAssignments => 'Wszystkie przydziały';
+
+  @override
+  String get dashboardNoRolesTitle => 'Nie masz jeszcze ról';
+
+  @override
+  String get dashboardNoRolesBody =>
+      'Twoje konto nie ma jeszcze żadnej roli. Poproś administratora albo otwórz otrzymany link z zaproszeniem.';
+
+  @override
+  String get dashboardRefereeingEmpty =>
+      'Nie masz jeszcze przydziałów sędziowskich.';
+
+  @override
+  String get dashboardStatisticsEmpty => 'Nie masz jeszcze statystyk.';
+
+  @override
   String dashboardPlanned(int count) {
     return 'Planowane ligi ($count)';
   }
@@ -524,8 +592,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get teamLinkRevoked => 'Prośba anulowana.';
 
   @override
-  String get teamLinkRequestFailed =>
-      'Drużyna została dodana, ale prośba o powiązanie się nie udała.';
+  String teamLinkRevokeRemoveConfirm(String team) {
+    return 'Anulować zaproszenie i usunąć $team z ligi?';
+  }
+
+  @override
+  String get teamLinkRevokedRemoved =>
+      'Zaproszenie anulowane, drużyna usunięta z ligi.';
+
+  @override
+  String get teamLinkDeclinedNote =>
+      'Właściciel drużyny odmówił udziału. Drużyna zostanie usunięta po utworzeniu terminarza lub starcie ligi.';
+
+  @override
+  String get teamLinkRenew => 'Ponów zaproszenie';
+
+  @override
+  String get teamLinkRenewed => 'Zaproszenie wysłane ponownie.';
 
   @override
   String get linkRequestsTitle => 'Prośby lig';
@@ -1206,6 +1289,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get myTeamsNoTeamOwnerRole =>
+      'Tworzenie drużyn wymaga roli właściciela drużyny. Poproś administratora.';
+
+  @override
   String get myTeamsLimitReached => 'Osiągnięto limit drużyn.';
 
   @override
@@ -1489,8 +1576,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get refereeNotAReferee => 'Ta osoba nie włączyła roli sędziego.';
 
   @override
-  String get profileIAmReferee =>
-      'Jestem sędzią (administratorzy lig mogą mnie znaleźć i przypisać do meczu)';
+  String get profileRefereeHeld => 'Jesteś sędzią.';
+
+  @override
+  String get profileRefereeNotHeld =>
+      'Nie jesteś sędzią. Tę rolę nadaje administrator.';
+
+  @override
+  String get profileRefereeWithdraw => 'Zrezygnuj z roli sędziego';
+
+  @override
+  String get profileRefereeWithdrawConfirm =>
+      'Zrezygnować z roli sędziego? Twoje otwarte przydziały zostaną odrzucone. Przywrócić ją może tylko administrator.';
 
   @override
   String get refereeFavouriteAdd => 'Dodaj do ulubionych';
@@ -1637,6 +1734,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get appErrorStaffAlreadyLinked =>
       'Ta drużyna ma już konto dla tej osoby, albo wpis jest już połączony.';
+
+  @override
+  String get accountRoleRequired =>
+      'Nie masz roli potrzebnej do tej akcji. Poproś administratora.';
 
   @override
   String get appErrorStaffNotLinked => 'Ten wpis nie jest połączony z kontem.';

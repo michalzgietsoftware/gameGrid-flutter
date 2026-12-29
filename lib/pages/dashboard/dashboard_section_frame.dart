@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import '../../components/app_error_message.dart';
+import '../../components/loading_view.dart';
+import '../../controllers/base_controller.dart';
+import '../../design/tokens.dart';
+import '../../domain/app_error.dart';
+import '../../l10n/generated/app_localizations.dart';
+
+/// Frame of one dashboard section (S139): a heading with an optional action, then the body of a
+/// loaded section, a short loading row while the first read runs, or the error with Retry. The
+/// section keeps its own state, so one failing section does not hide the others.
+class DashboardSectionFrame extends StatelessWidget {
+  const DashboardSectionFrame({
+    super.key,
+    required this.title,
+    required this.state,
+    required this.error,
+    required this.onRetry,
+    required this.child,
+    this.action,
+  });
+
+  final String title;
+  final ViewState state;
+  final AppError? error;
+  final VoidCallback onRetry;
+  final Widget child;
+
+  /// Shown at the end of the heading (for example Create team), or null.
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = switch (state) {
+      ViewState.idle ||
+      ViewState.loading => const LoadingView(skeleton: true, rowCount: 2),
+      ViewState.error => _ErrorRow(error: error!, onRetry: onRetry),
+      ViewState.ready => child,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          // The page gutter is the only side padding: section content lines up with the league cards.
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Row(
+            children: [
+              // Both parts may shrink: a long action label ellipsises instead of overflowing the row.
+              Flexible(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              if (action != null) Flexible(child: action!),
+            ],
+          ),
+        ),
+        body,
+      ],
+    );
+  }
+}
+
+class _ErrorRow extends StatelessWidget {
+  const _ErrorRow({required this.error, required this.onRetry});
+
+  final AppError error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(child: Text(appErrorMessage(context, error))),
+        TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
+      ],
+    );
+  }
+}

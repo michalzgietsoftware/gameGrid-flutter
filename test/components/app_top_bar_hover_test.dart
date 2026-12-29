@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/components/app_scaffold.dart';
+import 'package:game_grid/controllers/account_roles_controller.dart';
 import 'package:game_grid/controllers/session_controller.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:go_router/go_router.dart';
 
+import '../fakes/fake_account_role_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
@@ -20,6 +22,9 @@ import '../fakes/fake_schedule_service.dart';
 import '../fakes/fake_team_service.dart';
 import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_router.dart';
+import '../fakes/fake_team_profile_service.dart';
+import '../fakes/fake_team_roster_service.dart';
+import '../fakes/fake_match_referee_service.dart';
 
 const _brandText = 'SMYLE-volley';
 
@@ -28,6 +33,9 @@ AppDependencies _deps() {
   final auth = FakeAuthService();
   final session = SessionController(auth)..start();
   return AppDependencies(
+    teamProfiles: FakeTeamProfileService(),
+    teamRoster: FakeTeamRosterService(),
+    matchReferees: FakeMatchRefereeService(),
     preferences: FakePreferencesService(),
     flags: FeatureFlags(
       registerAccount: true,
@@ -38,6 +46,7 @@ AppDependencies _deps() {
     buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
     auth: auth,
     session: session,
+    accountRoles: AccountRolesController(FakeAccountRoleService(), session),
     leagues: FakeLeagueService(),
     teams: FakeTeamService(),
     schedule: FakeScheduleService(),

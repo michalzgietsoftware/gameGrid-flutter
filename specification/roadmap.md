@@ -27,11 +27,12 @@ v0.7.2  <- UI polish after the first use of v0.7.1: a one-row league share toolb
 v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email outbox, invitations by email, role management UI, one-time results, version handling.  (12 specs)
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
-v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account.  (8 specs)
+v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role, with a notifications section; team invitations to a league: cancel removes the entry, decline marks it red until the schedule or the start; league invitations in the app.  (7 specs)
+v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account; one-day tournaments (groups and knockout, group draw, bracket view), league playoffs (also generated automatically at the end of the season) and match rules sent to VolleyRef (best of 3, timeouts, substitutions), group draw in the database with a public draw log and redraw by the league owner, and walkovers.  (25 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-118 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+142 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -44,7 +45,7 @@ v1.0.0  <- migration complete + next phase shipped (Backlog items decide the res
 | Login min length; redirect to `/login` | S11, S12 | No min length on login; `/login?redirect=<safe path>` | [0005](../docs/decisions/0005-auth-login-and-redirects.md) |
 | Optional extras | S24, S29, S37, S41 | S24 to v0.8.0; S29 Backlog; S37 in scope; S41 realtime Backlog | [0006](../docs/decisions/0006-optional-extras-scope.md) |
 | Old RPC/view security gaps (Q-06, Q-07) | S31, S38, S45, S49 | Closed by the squashed migrations; pgTAP in `supabase/tests/` | [0007](../docs/decisions/0007-security-gaps-closed-by-squashed-migrations.md) |
-| Role set | S54, S56, S63 | owner / admin / viewer, plus `referee` scoped to a match | [0008](../docs/decisions/0008-roles.md) |
+| Role set | S54, S56, S63, S137 | owner / admin / viewer, plus `referee` scoped to a match; account roles `organizer`, `team_owner`, `referee` granted by the platform owner (2026-12-28) | [0008](../docs/decisions/0008-roles.md), [0023](../docs/decisions/0023-account-roles-granted-by-the-platform-owner.md) |
 | Email provider | S60 | NOT decided: Backlog; transport interface + Inbucket dev impl | [0009](../docs/decisions/0009-transactional-email-provider-open.md) |
 | Referee app identity | S66, S75, S76 | Complete switch to Supabase Auth; referee-app side is a Backlog thread | [0010](../docs/decisions/0010-referee-app-identity-complete-switch.md) |
 | Release labels | all | v0.X.0 is for the new project only | [0011](../docs/decisions/0011-release-labels-migration-series.md) |
@@ -397,9 +398,35 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ---
 
+## v0.9.1 Team editor polish and account roles
+
+**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change. Also in v0.9.1: owner request of 2026-12-28 (decision 0023): a team manager who never runs a league should land on their teams, not on an empty league list. Account roles `organizer`, `team_owner` and `referee` say what an account may start; only the platform owner grants them, in the database. The dashboard shows the sections the roles or the user's data unlock, and the buttons follow the roles. Replaces the self-declared referee role of S63.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S136 | Staff list includes players with a staff role | `2026-12-28_1000-staff-list-includes-players-with-staff-roles.md` | Done | deps: S97, S109; NEW: owner request 2026-12-28; changes the S97 rule `staff = no player role`; same entry in both lists |
+| S137 | Account roles: schema, creation gates and backfill | `2026-12-28_1010-account-roles-schema-and-gates.md` | Done | deps: S63, S92, S108; NEW: backend, decision 0023; amends S63; edits `docs/referee-app-contract.md` (VolleyRef build follows) |
+| S138 | Account roles in the app: service, state and buttons | `2026-12-28_1020-account-roles-in-the-app.md` | Done | deps: S137, S64, S97; NEW: decision 0023; profile referee switch becomes read-only |
+| S139 | Role-based dashboard | `2026-12-28_1030-role-based-dashboard.md` | Done | deps: S138, S19, S106, S97; NEW: decision 0023; sections My teams, My leagues, My refereeing, Statistics |
+| S140 | Team invitation to a league: cancel removes the entry, decline marks it | `2026-12-28_1040-cancel-team-invitation-removes-entry.md` | Done | deps: S94, S98, S132; NEW: owner decisions 2026-12-28 (option A for cancel; decline red with renew, left out of the schedule and start conditions, removed at schedule or start); backend + UI |
+| S141 | Dashboard notifications section and full-width request cards | `2026-12-28_1050-dashboard-notifications-section.md` | Done | deps: S139, S98, S106; NEW: owner request 2026-12-28; league requests and referee assignments |
+| S142 | League invitations in the app | `2026-12-28_1100-league-invitations-in-the-app.md` | Done | deps: S141, S59, S62; NEW: owner request 2026-12-28; `my_league_invitations`, `respond_league_invitation`, decline |
+
+**Exit criteria:**
+
+- [ ] In My teams > team, a person with the roles player and statistician shows under Players and under Staff; the Staff entry shows only the staff roles, and editing or deleting it acts on the same entry.
+- [ ] An account without roles cannot create a league or a team (database refusal, pgTAP) and sees no create buttons; after the owner grants `team_owner` with `admin_set_account_role` it can create a team.
+- [ ] A team-owner-only account lands on a dashboard with only My teams; an invited league admin without `organizer` sees the league under My leagues.
+- [ ] The referee role cannot be self-declared any more; the VolleyRef contract says so and VolleyRef shows "ask the administrator".
+- [ ] Existing league owners and team owners keep creating after the backfill.
+- [ ] Cancelling a team invitation removes the entry; a declined invitation shows red with "Renew invitation", is left out of the schedule and the start conditions and is removed when the schedule is generated or the league starts.
+- [ ] The dashboard shows pending league requests, referee assignments and league invitations in a Notifications section with full-width cards, answerable there.
+
+---
+
 ## v0.10.0 Teams & managers
 
-**Theme:** NEXT PHASE (owner request 2026-12-09): the public and claim parts of the team feature built on v0.8.1: effective team visibility (forced public while in an ongoing public league, one-time notice), public team page, claim links for league entries (also to register, with the team assigned on email confirmation) and player photos. Design record S90.
+**Theme:** NEXT PHASE (owner request 2026-12-09): the public and claim parts of the team feature built on v0.8.1: effective team visibility (forced public while in an ongoing public league, one-time notice), public team page, claim links for league entries (also to register, with the team assigned on email confirmation) and player photos. Design record S90. Also in v0.10.0 (owner request 2026-12-29, design record S145): one-day tournaments that start with groups or with a knockout bracket, a random group draw with seeded teams, a bracket view generated from the number of teams, fixed rules for uneven cases (for example 15 teams in 4 groups: 4, 4, 4, 3), and a playoff that turns a league into a knockout stage after its regular season. S146-S149 and S153 are pure Dart or presentation and can start once S145 is approved; S150 needs S56.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
@@ -411,6 +438,23 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S129 | Referee app integration (VolleyRef with the web app) | `2026-12-15_1040-referee-app-integration-release.md` | Draft | deps: S86, S85, S130; NEW 2026-12-15 (owner request): scanner and RPC client in the referee repo, real-device check, guide kept in sync |
 | S130 | Claim without an account: anonymous referee and activation | `2026-12-15_1035-claim-without-account-anonymous-referee.md` | Draft | deps: S86, S76; NEW 2026-12-15 (owner), rescoped 2026-12-17 by decision 0020 (Firebase link dropped): anonymous sign-in, e-mail activation, 7-day cleanup, anonymous-user audit; open: S63 `referee_role_required` for anonymous claims |
 | S134 | SMYLE account web flows for VolleyRef: client hint and account deletion | `2026-12-17_1000-smyle-account-web-flows.md` | Done | deps: S13, S14, S15, S67; NEW 2026-12-17 (owner, decision 0020): `client=volleyref` on register/reset/callback, `/account/delete` with Edge Function, VolleyRef policy update; contract v1 in `docs/referee-integration-guide.md` section 1a |
+| S145 | Tournaments (groups and knockout, one day) and league playoffs: design record | `2026-12-29_1100-tournaments-design-record.md` | Draft | deps: S30, S38, S132; NEW: owner request 2026-12-29; Q1-Q6 decided 2026-12-29 (best of 3 with rules for VolleyRef, playoff after FINISHED and automatic, FIVB cross-group method, one-time draw in the database, walkover, halves rule); Q7 decided 2026-12-29 (redraw by the league owner, public draw log); T1-T17 confirmation waits for the owner |
+| S146 | Tournament group sizes and draw options | `2026-12-29_1105-tournament-groups-domain.md` | Draft | deps: S145; NEW: pure Dart; the draw itself is in the database (S151) |
+| S147 | Group ranking, tie-breaks and qualification | `2026-12-29_1110-group-ranking-and-qualification-domain.md` | Draft | deps: S38, S145, S146; NEW: pure Dart; head-to-head and small points for tournaments and playoffs only |
+| S148 | Knockout bracket builder | `2026-12-29_1115-knockout-bracket-domain.md` | Draft | deps: S145, S147; NEW: pure Dart; byes, seeding, same-group avoidance |
+| S149 | One-day tournament timetable | `2026-12-29_1120-one-day-timetable-domain.md` | Draft | deps: S30, S145, S148; NEW: pure Dart; courts and slots |
+| S150 | Tournament schema and RLS | `2026-12-29_1125-tournament-schema-and-rls.md` | Draft | deps: S56, S132, S145; NEW: backend; additive |
+| S158 | Match rules: schema, validation and the VolleyRef contract | `2026-12-29_1127-match-rules-schema-and-contract.md` | Draft | deps: S69, S65, S86, S111, S150; NEW: owner decision 2026-12-29 (S145 Q1); contract agreed with the refereeApp session 2026-12-29; additive inside QR v2 |
+| S160 | Walkover result | `2026-12-29_1132-walkover-result.md` | Draft | deps: S69, S158, S151; NEW: owner decision 2026-12-29 (S145 Q4); full win, sets 25:0 |
+| S151 | Tournament RPCs, knockout advancement, lifecycle and result locks | `2026-12-29_1130-tournament-rpcs-and-advancement.md` | Draft | deps: S71, S69, S65, S124, S150; NEW: backend; changes the FINISHED rule and `generate_league_schedule` |
+| S152 | Tournament service, models and fakes | `2026-12-29_1135-tournament-service-and-models.md` | Draft | deps: S146, S147, S148, S149, S151; NEW |
+| S159 | Match rules in the app: model, scoring, result entry and settings form | `2026-12-29_1137-match-rules-in-the-app.md` | Draft | deps: S38, S158, S152; NEW; may split at implementation |
+| S153 | Bracket view component | `2026-12-29_1140-bracket-view-component.md` | Draft | deps: S73, S79, S148; NEW; 2 to 64 places, dev gallery samples |
+| S154 | Create a tournament and draw the groups | `2026-12-29_1145-create-tournament-and-draw-ui.md` | Draft | deps: S20, S152, S159; NEW |
+| S155 | Tournament pages: groups, bracket and knockout generation | `2026-12-29_1150-tournament-groups-and-bracket-pages.md` | Draft | deps: S39, S45, S160, S153, S154; NEW; admin and public; may split at implementation |
+| S157 | Playoff auto-generation in the database (SQL ranking with Dart parity) | `2026-12-29_1152-playoff-auto-generation-in-db.md` | Draft | deps: S104, S141, S147, S148, S151; NEW: owner decision 2026-12-29 (S145 Q5) |
+| S161 | Redraw by the league owner and the public draw log | `2026-12-29_1157-draw-reset-and-public-draw-log.md` | Draft | deps: S151, S155; NEW: owner decision 2026-12-29 (S145 Q7, amended: league owner, not the platform admin) |
+| S156 | League playoff: a league moves into a knockout stage | `2026-12-29_1155-league-playoff-stage.md` | Draft | deps: S83, S155, S157; NEW: owner request 2026-12-29; also for FINISHED leagues, Table and Playoff tabs on one link |
 
 **Exit criteria:**
 
@@ -419,6 +463,12 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] The public team page shows only the S95 projection: number and position without consent, no gender, nothing personal for minors (checkbox or age below `minor_age_threshold`).
 - [ ] The GDPR items of `hitl-todo.md` confirmed by the owner before S102/S103 ship.
 - [ ] A referee scans the match QR in VolleyRef, scores the match live and submits the result; the web app shows it (S129).
+- [ ] An owner creates a groups tournament for 15 teams in 4 groups (4, 4, 4, 3), runs the draw in the database with seeded teams (teams frozen, draw shown publicly), plays the group stage, settles a tie by hand, and the bracket of 8 (no group pair in round 1, group pairs in opposite halves) runs to the final; the tournament then shows FINISHED (S146-S155).
+- [ ] The league owner draws again with a public reason; both draws, the cancellation and the redraw count stay readable in the public draw history; league admins cannot redraw (S161).
+- [ ] A walkover ends a match as a full win with 25:0 sets, is marked "w.o." and advances the winner in the bracket (S160).
+- [ ] A knockout-only tournament of 5 teams shows a bracket of 8 with 3 byes, generated from the team count (S148, S153).
+- [ ] A league with an automatic playoff goes from its last regular match straight into the playoff bracket without showing FINISHED; a FINISHED league can add a playoff and reopens; Table and Playoff tabs on the same link, also public (S156, S157).
+- [ ] A best-of-3 match claimed in VolleyRef receives its rules (sets to win, timeout length, substitutions) and its 2:1 result is accepted; best of 5 stays the default (S158, S159).
 
 ---
 
@@ -437,8 +487,7 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Team logo upload to Storage | S29 (see Deferred specs below) | Needs bucket migration + picker dependency. Until then: URL field + default avatar (S73). |
 | Standings view returns NULL (not 0) points/wins for teams without points | squash open question | Client coalesces (S38 computes in Dart); a view fix is a small migration if another client needs it. |
 | **Referee app moves identity to Supabase Auth (GameGrid)** (CROSS-PROJECT thread) | decision 0010 | **Not started, needs its own brainstorming.** Section below. |
-| Tournament formats: knockout, single round robin, double elimination, Swiss, ladder | old roadmap v0.5.0 | Old code has `SchedulingAlgorithm` stubs; `generateSingleRoundRobin` exists in the old scheduler (port with S30 when needed). |
-| Cup + group-stage tournaments | old roadmap v1.0.0 | Needs a tournament model; revisit RBAC polymorphism then. |
+| Tournament formats: double elimination, Swiss, ladder, multi-day tournaments, consolation brackets | old roadmap v0.5.0 | Groups + knockout (one day), knockout and league playoffs are specified in v0.10.0 (S145-S156); the rest stays here. |
 | Edit league name/season after creation | old roadmap v0.?.0 | Small spec once RBAC is in. |
 | Manual add and remove of matches | old roadmap v0.?.0 | Result correction itself is S69 (v0.8.0). |
 | Team roster (players with name and number) | old roadmap | Specified in v0.10.0 (S93, S97). |
@@ -449,13 +498,14 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Player profiles, player accounts, player self-consent link | S90 D9 | **Not planned** (owner decision 2026-12-09). |
 | Per-user team limit overrides | S90 section 4 | Together with the monetisation tiers idea. |
 | Name sync from a team profile to linked league entries | S90 section 1 | v1 copies the name at link time. |
+| Public league landing page: league info, next and last matches, table, bracket and the draw log | owner request 2026-12-29 | Builds on S45 (public league page) and S161 (`draw_log`). Needs a spec. |
 | Link-preview meta for public team pages | S102 non-goal | Extends S68. |
 | Co-manager invitations for a team | S92 non-goal | `team_manager_role` `manager` exists. |
 | Archived leagues view and restore | inventory SCR-DASHBOARD | Archive is currently one-way in UI. |
 | DB-side lifecycle enforcement for team writes | S22 open question | Folded into S56 unless dropped. |
 | Unique team name per league (DB constraint) | Q-08, squash open question | Uniqueness is enforced only in the app (S27 check); a DB unique index needs a data check on production first. |
 | One round per week scheduling / smarter dates | Q-04 | Parity first (S30). |
-| Head-to-head and point-ratio tie-breakers | RULE-SORT | Current rule: points, set ratio, name. |
+| Head-to-head and point-ratio tie-breakers | RULE-SORT | Current rule: points, set ratio, name. Tournaments and playoffs get them in S147; leagues keep RULE-SORT. |
 | Ownership transfer | S61 non-goal |  |
 | Monitoring/crash reporting (old project: none; Sentry mentioned in TODO) | README | Add Crashlytics/Sentry decision. |
 | Live scoring from the referee app | old roadmap v1.0.0 | Builds on v0.9.0 contract. |

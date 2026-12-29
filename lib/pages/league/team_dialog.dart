@@ -20,21 +20,20 @@ import 'team_suggestions.dart';
 const double _dialogMaxWidth = 480;
 
 /// What a saved form hands back to [showTeamDialog]: the link outcome of a suggestion pick (null
-/// without a pick) and the failure text of a failed link request (null otherwise).
+/// without a pick).
 class _SaveResult {
-  const _SaveResult({this.linkOutcome, this.linkFailure});
+  const _SaveResult({this.linkOutcome});
 
   final TeamLinkOutcome? linkOutcome;
-  final String? linkFailure;
 }
 
 /// Opens the add team form (no [team]) or the edit form of [team] (S27): a dialog on wide screens,
 /// a bottom sheet on narrow ones. Same layout rules as the create league form (S20).
 ///
 /// [links] (S98, add mode only) turns on the type-ahead suggestions under the name field. Without it the
-/// dialog has no search. Picking a suggestion adds the entry and requests its link; the snackbar after
-/// the save depends on the outcome: linked at once (the team has no manager), the normal added text
-/// when the request waits for the manager, or an error when the request failed.
+/// dialog has no search. Picking a suggestion adds the entry and its link request in one call (S140); the
+/// snackbar after the save shows linked at once (the team has no manager) or the normal added text when
+/// the request waits for the manager. A refused request saves nothing and the form shows the error.
 ///
 /// Completes with true when the team was saved (the snackbar is shown here, and [teams] has
 /// refreshed). False when the form was closed without a save, including an edit with nothing changed.
@@ -87,19 +86,14 @@ Future<bool> showTeamDialog(
           ),
         );
   if (result == null) return false;
-  final failure = result.linkFailure;
-  if (failure != null) {
-    const SnackbarService().showErrorOn(messenger, failure);
-  } else {
-    const SnackbarService().showSuccessOn(
-      messenger,
-      result.linkOutcome == TeamLinkOutcome.linkedNow
-          ? l10n.teamLinkedNoManager
-          : team == null
-          ? l10n.teamAdded
-          : l10n.teamUpdated,
-    );
-  }
+  const SnackbarService().showSuccessOn(
+    messenger,
+    result.linkOutcome == TeamLinkOutcome.linkedNow
+        ? l10n.teamLinkedNoManager
+        : team == null
+        ? l10n.teamAdded
+        : l10n.teamUpdated,
+  );
   return true;
 }
 
@@ -193,25 +187,13 @@ class _TeamFormState extends State<_TeamForm> {
     if (!mounted) return;
     switch (outcome) {
       case TeamSubmitOutcome.saved:
-        Navigator.of(context).pop(
-          _SaveResult(
-            linkOutcome: _controller.linkOutcome,
-            linkFailure: _linkFailureText(),
-          ),
-        );
+        Navigator.of(context)
+            .pop(_SaveResult(linkOutcome: _controller.linkOutcome));
       case TeamSubmitOutcome.unchanged:
         Navigator.of(context).pop();
       case TeamSubmitOutcome.notSent || TeamSubmitOutcome.failed:
         break;
     }
-  }
-
-  /// The error text of a failed link request after a save, or null.
-  String? _linkFailureText() {
-    final error = _controller.linkError;
-    if (error == null) return null;
-    final l10n = AppLocalizations.of(context);
-    return '${l10n.teamLinkRequestFailed} ${appErrorMessage(context, error)}';
   }
 
   @override
