@@ -1794,4 +1794,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileStatsICanReadEmpty => 'No statistics are shared with you.';
+
+  @override
+  String get adminPanel => 'Admin panel';
+
+  @override
+  String get adminTabUsers => 'Users';
+
+  @override
+  String get adminTabActivity => 'Activity';
+
+  @override
+  String get adminSearchHint => 'Search by e-mail or name';
+
+  @override
+  String get adminNoUsers => 'No accounts match.';
+
+  @override
+  String get adminLoadMore => 'Load more';
+
+  @override
+  String get adminEmailConfirmed => 'E-mail confirmed';
+
+  @override
+  String get adminEmailNotConfirmed => 'E-mail not confirmed';
+
+  @override
+  String adminCreatedAt(String date) {
+    return 'Registered $date';
+  }
+
+  @override
+  String adminLastSignIn(String date) {
+    return 'Last sign-in $date';
+  }
+
+  @override
+  String get adminLastSignInNever => 'Never signed in';
+
+  @override
+  String get adminRoles => 'Account roles';
+
+  @override
+  String get adminRoleOrganizer => 'Organizer';
+
+  @override
+  String get adminRoleTeamOwner => 'Team owner';
+
+  @override
+  String get adminRoleReferee => 'Referee';
+
+  @override
+  String get adminRoleAdmin => 'Administrator';
+
+  @override
+  String get adminRevokeRefereeConfirm =>
+      'Revoke the referee role? The user\'s open assignments will be declined.';
+
+  @override
+  String get adminRoleGranted => 'Role granted.';
+
+  @override
+  String get adminRoleRevoked => 'Role revoked.';
+
+  @override
+  String get adminNoActivity => 'No admin activity yet.';
+
+  @override
+  String adminActionRoleGranted(String actor, String role, String target) {
+    return '$actor granted $role to $target';
+  }
+
+  @override
+  String adminActionRoleRevoked(String actor, String role, String target) {
+    return '$actor revoked $role from $target';
+  }
+
+  @override
+  String get roleNotAssignable =>
+      'This role can only be granted in the database.';
+
+  @override
+  String get adminAccount => 'Account';
+
+  @override
+  String get adminFullName => 'Full name';
+
+  @override
+  String get adminEditFullName => 'Change name';
+
+  @override
+  String get adminChangeEmail => 'Change e-mail';
+
+  @override
+  String get adminNewEmail => 'New e-mail address';
+
+  @override
+  String get adminChangeEmailNote =>
+      'The user is signed out on every device and signs in with the new address.';
+
+  @override
+  String get adminSendReset => 'Send password reset link';
+
+  @override
+  String adminSendResetConfirm(String email) {
+    return 'Send a password reset link to $email?';
+  }
+
+  @override
+  String get adminResetSent => 'Reset link sent.';
+
+  @override
+  String get adminEmailChanged => 'E-mail changed.';
+
+  @override
+  String get adminFullNameChanged => 'Name changed.';
+
+  @override
+  String get adminEmailTaken =>
+      'This e-mail address is already used by another account.';
+
+  @override
+  String get adminSameEmail => 'This is the current address.';
+
+  @override
+  String get adminNoEmail => 'This account has no e-mail address.';
+
+  @override
+  String adminActionPasswordResetSent(String actor, String target) {
+    return '$actor sent a password reset link to $target';
+  }
+
+  @override
+  String adminActionEmailChanged(String actor, String target) {
+    return '$actor changed the e-mail of $target';
+  }
+
+  @override
+  String adminActionFullNameChanged(String actor, String target) {
+    return '$actor changed the name of $target';
+  }
 }

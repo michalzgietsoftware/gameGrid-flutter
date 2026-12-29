@@ -1795,4 +1795,142 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profileStatsICanReadEmpty => 'Nikt nie udostępnił Ci statystyk.';
+
+  @override
+  String get adminPanel => 'Panel administratora';
+
+  @override
+  String get adminTabUsers => 'Użytkownicy';
+
+  @override
+  String get adminTabActivity => 'Aktywność';
+
+  @override
+  String get adminSearchHint => 'Szukaj po e-mailu lub imieniu i nazwisku';
+
+  @override
+  String get adminNoUsers => 'Brak pasujących kont.';
+
+  @override
+  String get adminLoadMore => 'Pokaż więcej';
+
+  @override
+  String get adminEmailConfirmed => 'E-mail potwierdzony';
+
+  @override
+  String get adminEmailNotConfirmed => 'E-mail niepotwierdzony';
+
+  @override
+  String adminCreatedAt(String date) {
+    return 'Zarejestrowano $date';
+  }
+
+  @override
+  String adminLastSignIn(String date) {
+    return 'Ostatnie logowanie $date';
+  }
+
+  @override
+  String get adminLastSignInNever => 'Nigdy się nie zalogował(a)';
+
+  @override
+  String get adminRoles => 'Role konta';
+
+  @override
+  String get adminRoleOrganizer => 'Organizator';
+
+  @override
+  String get adminRoleTeamOwner => 'Właściciel drużyny';
+
+  @override
+  String get adminRoleReferee => 'Sędzia';
+
+  @override
+  String get adminRoleAdmin => 'Administrator';
+
+  @override
+  String get adminRevokeRefereeConfirm =>
+      'Odebrać rolę sędziego? Otwarte przydziały użytkownika zostaną odrzucone.';
+
+  @override
+  String get adminRoleGranted => 'Rola nadana.';
+
+  @override
+  String get adminRoleRevoked => 'Rola odebrana.';
+
+  @override
+  String get adminNoActivity => 'Brak działań administratora.';
+
+  @override
+  String adminActionRoleGranted(String actor, String role, String target) {
+    return '$actor nadał(a) rolę $role użytkownikowi $target';
+  }
+
+  @override
+  String adminActionRoleRevoked(String actor, String role, String target) {
+    return '$actor odebrał(a) rolę $role użytkownikowi $target';
+  }
+
+  @override
+  String get roleNotAssignable => 'Tę rolę można nadać tylko w bazie danych.';
+
+  @override
+  String get adminAccount => 'Konto';
+
+  @override
+  String get adminFullName => 'Imię i nazwisko';
+
+  @override
+  String get adminEditFullName => 'Zmień imię i nazwisko';
+
+  @override
+  String get adminChangeEmail => 'Zmień e-mail';
+
+  @override
+  String get adminNewEmail => 'Nowy adres e-mail';
+
+  @override
+  String get adminChangeEmailNote =>
+      'Użytkownik zostanie wylogowany na wszystkich urządzeniach i zaloguje się nowym adresem.';
+
+  @override
+  String get adminSendReset => 'Wyślij link do zmiany hasła';
+
+  @override
+  String adminSendResetConfirm(String email) {
+    return 'Wysłać link do zmiany hasła na adres $email?';
+  }
+
+  @override
+  String get adminResetSent => 'Link wysłany.';
+
+  @override
+  String get adminEmailChanged => 'E-mail zmieniony.';
+
+  @override
+  String get adminFullNameChanged => 'Imię i nazwisko zmienione.';
+
+  @override
+  String get adminEmailTaken => 'Ten adres e-mail ma już inne konto.';
+
+  @override
+  String get adminSameEmail => 'To jest obecny adres.';
+
+  @override
+  String get adminNoEmail => 'To konto nie ma adresu e-mail.';
+
+  @override
+  String adminActionPasswordResetSent(String actor, String target) {
+    return '$actor wysłał(a) link do zmiany hasła użytkownikowi $target';
+  }
+
+  @override
+  String adminActionEmailChanged(String actor, String target) {
+    return '$actor zmienił(a) e-mail użytkownika $target';
+  }
+
+  @override
+  String adminActionFullNameChanged(String actor, String target) {
+    return '$actor zmienił(a) imię i nazwisko użytkownika $target';
+  }
 }

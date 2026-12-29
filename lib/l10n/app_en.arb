@@ -1837,5 +1837,241 @@
   "profileStatsICanReadEmpty": "No statistics are shared with you.",
   "@profileStatsICanReadEmpty": {
     "description": "Profile section: the signed-in user holds no grant (S112)."
+  },
+  "adminPanel": "Admin panel",
+  "@adminPanel": {
+    "description": "Menu entry and page title of the admin panel (S143)."
+  },
+  "adminTabUsers": "Users",
+  "@adminTabUsers": {
+    "description": "Admin panel: Users tab."
+  },
+  "adminTabActivity": "Activity",
+  "@adminTabActivity": {
+    "description": "Admin panel: Activity tab."
+  },
+  "adminSearchHint": "Search by e-mail or name",
+  "@adminSearchHint": {
+    "description": "Admin panel: hint of the account search field."
+  },
+  "adminNoUsers": "No accounts match.",
+  "@adminNoUsers": {
+    "description": "Admin panel: empty search result."
+  },
+  "adminLoadMore": "Load more",
+  "@adminLoadMore": {
+    "description": "Admin panel: button that loads the next page of a list."
+  },
+  "adminEmailConfirmed": "E-mail confirmed",
+  "@adminEmailConfirmed": {
+    "description": "Admin panel: account details, the e-mail is confirmed."
+  },
+  "adminEmailNotConfirmed": "E-mail not confirmed",
+  "@adminEmailNotConfirmed": {
+    "description": "Admin panel: account details, the e-mail is not confirmed."
+  },
+  "adminCreatedAt": "Registered {date}",
+  "@adminCreatedAt": {
+    "description": "Admin panel: account details, registration date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 7, 2026"
+      }
+    }
+  },
+  "adminLastSignIn": "Last sign-in {date}",
+  "@adminLastSignIn": {
+    "description": "Admin panel: account details, last sign-in date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 7, 2026"
+      }
+    }
+  },
+  "adminLastSignInNever": "Never signed in",
+  "@adminLastSignInNever": {
+    "description": "Admin panel: account details, the account never signed in."
+  },
+  "adminRoles": "Account roles",
+  "@adminRoles": {
+    "description": "Admin panel: heading of the role switches."
+  },
+  "adminRoleOrganizer": "Organizer",
+  "@adminRoleOrganizer": {
+    "description": "Admin panel: account role organizer."
+  },
+  "adminRoleTeamOwner": "Team owner",
+  "@adminRoleTeamOwner": {
+    "description": "Admin panel: account role team owner."
+  },
+  "adminRoleReferee": "Referee",
+  "@adminRoleReferee": {
+    "description": "Admin panel: account role referee."
+  },
+  "adminRoleAdmin": "Administrator",
+  "@adminRoleAdmin": {
+    "description": "Admin panel: account role platform admin (shown, never switched)."
+  },
+  "adminRevokeRefereeConfirm": "Revoke the referee role? The user's open assignments will be declined.",
+  "@adminRevokeRefereeConfirm": {
+    "description": "Admin panel: confirmation before the referee role is revoked."
+  },
+  "adminRoleGranted": "Role granted.",
+  "@adminRoleGranted": {
+    "description": "Admin panel: snackbar after a role was granted."
+  },
+  "adminRoleRevoked": "Role revoked.",
+  "@adminRoleRevoked": {
+    "description": "Admin panel: snackbar after a role was revoked."
+  },
+  "adminNoActivity": "No admin activity yet.",
+  "@adminNoActivity": {
+    "description": "Admin panel: empty audit log."
+  },
+  "adminActionRoleGranted": "{actor} granted {role} to {target}",
+  "@adminActionRoleGranted": {
+    "description": "Admin panel: audit log line of a granted role.",
+    "placeholders": {
+      "actor": {
+        "type": "String",
+        "example": "admin@example.com"
+      },
+      "role": {
+        "type": "String",
+        "example": "Referee"
+      },
+      "target": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "adminActionRoleRevoked": "{actor} revoked {role} from {target}",
+  "@adminActionRoleRevoked": {
+    "description": "Admin panel: audit log line of a revoked role.",
+    "placeholders": {
+      "actor": {
+        "type": "String",
+        "example": "admin@example.com"
+      },
+      "role": {
+        "type": "String",
+        "example": "Referee"
+      },
+      "target": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "roleNotAssignable": "This role can only be granted in the database.",
+  "@roleNotAssignable": {
+    "description": "Conflict: the admin panel cannot grant or revoke platform_admin (S143, role_not_assignable)."
+  },
+  "adminAccount": "Account",
+  "@adminAccount": {
+    "description": "Admin panel: heading of the account block in the account details (S144)."
+  },
+  "adminFullName": "Full name",
+  "@adminFullName": {
+    "description": "Admin panel: label of the full name; also the field name in the validation messages (S144)."
+  },
+  "adminEditFullName": "Change name",
+  "@adminEditFullName": {
+    "description": "Admin panel: action and dialog title to change the user's full name (S144)."
+  },
+  "adminChangeEmail": "Change e-mail",
+  "@adminChangeEmail": {
+    "description": "Admin panel: action and dialog title to change the user's e-mail (S144)."
+  },
+  "adminNewEmail": "New e-mail address",
+  "@adminNewEmail": {
+    "description": "Admin panel: label of the new e-mail field (S144)."
+  },
+  "adminChangeEmailNote": "The user is signed out on every device and signs in with the new address.",
+  "@adminChangeEmailNote": {
+    "description": "Admin panel: note in the change e-mail dialog (S144)."
+  },
+  "adminSendReset": "Send password reset link",
+  "@adminSendReset": {
+    "description": "Admin panel: action and dialog title to send the user a password reset link (S144)."
+  },
+  "adminSendResetConfirm": "Send a password reset link to {email}?",
+  "@adminSendResetConfirm": {
+    "description": "Admin panel: confirmation before the reset link is sent (S144).",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "adminResetSent": "Reset link sent.",
+  "@adminResetSent": {
+    "description": "Admin panel: snackbar after the reset link was sent (S144)."
+  },
+  "adminEmailChanged": "E-mail changed.",
+  "@adminEmailChanged": {
+    "description": "Admin panel: snackbar after the e-mail was changed (S144)."
+  },
+  "adminFullNameChanged": "Name changed.",
+  "@adminFullNameChanged": {
+    "description": "Admin panel: snackbar after the name was changed (S144)."
+  },
+  "adminEmailTaken": "This e-mail address is already used by another account.",
+  "@adminEmailTaken": {
+    "description": "Conflict: the new e-mail belongs to another account (S144, email_taken)."
+  },
+  "adminSameEmail": "This is the current address.",
+  "@adminSameEmail": {
+    "description": "Conflict: the new e-mail is the current one (S144, same_email)."
+  },
+  "adminNoEmail": "This account has no e-mail address.",
+  "@adminNoEmail": {
+    "description": "Conflict: the account has no e-mail address to send the password reset link to (S144, no_email)."
+  },
+  "adminActionPasswordResetSent": "{actor} sent a password reset link to {target}",
+  "@adminActionPasswordResetSent": {
+    "description": "Admin panel: audit log line of a sent password reset link (S144).",
+    "placeholders": {
+      "actor": {
+        "type": "String",
+        "example": "admin@example.com"
+      },
+      "target": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "adminActionEmailChanged": "{actor} changed the e-mail of {target}",
+  "@adminActionEmailChanged": {
+    "description": "Admin panel: audit log line of a changed e-mail (S144).",
+    "placeholders": {
+      "actor": {
+        "type": "String",
+        "example": "admin@example.com"
+      },
+      "target": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "adminActionFullNameChanged": "{actor} changed the name of {target}",
+  "@adminActionFullNameChanged": {
+    "description": "Admin panel: audit log line of a changed name (S144).",
+    "placeholders": {
+      "actor": {
+        "type": "String",
+        "example": "admin@example.com"
+      },
+      "target": {
+        "type": "String",
+        "example": "user@example.com"
+      }
+    }
   }
 }

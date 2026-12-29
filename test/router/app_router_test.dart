@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/l10n/generated/app_localizations.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/account_role.dart';
+import 'package:game_grid/pages/admin/admin_page.dart';
 import 'package:game_grid/pages/dashboard/dashboard_page.dart';
 import 'package:game_grid/pages/dev_gallery_page.dart';
 import 'package:game_grid/pages/auth/auth_callback_page.dart';
@@ -29,6 +31,7 @@ import 'package:go_router/go_router.dart';
 
 import '../fakes/fake_preferences_service.dart';
 import '../helpers/test_dependencies.dart';
+import '../fakes/fake_account_role_service.dart';
 import '../fakes/fake_league_service.dart';
 
 Future<GoRouter> pumpRouter(WidgetTester tester, String location) async {
@@ -318,6 +321,48 @@ void main() {
 
     test('enabling it without a LocaleController fails fast', () {
       expect(() => createRouter(enableDevGallery: true), throwsAssertionError);
+    });
+  });
+
+  group('admin panel (S143)', () {
+    Future<void> pumpAdmin(WidgetTester tester, Set<AccountRole> roles) async {
+      final router = createRouter();
+      await tester.pumpWidget(
+        Dependencies(
+          dependencies: testAppDependencies(
+            accountRoles: FakeAccountRoleService(roles: roles),
+          ),
+          child: MaterialApp.router(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      router.go(Routes.admin);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('/admin without platform_admin shows the not-found view', (
+      tester,
+    ) async {
+      await pumpAdmin(tester, {AccountRole.organizer, AccountRole.referee});
+
+      expect(find.byType(AdminPage), findsOneWidget);
+      expect(find.byType(NotFoundPage), findsOneWidget);
+      expect(find.byType(TabBar), findsNothing);
+    });
+
+    testWidgets('/admin with platform_admin shows the panel', (tester) async {
+      await pumpAdmin(tester, {AccountRole.platformAdmin});
+
+      expect(find.byType(NotFoundPage), findsNothing);
+      expect(find.byType(TabBar), findsOneWidget);
     });
   });
 

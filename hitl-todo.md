@@ -97,6 +97,14 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 - [ ] S137 (owner, production project): the same grants in the production SQL editor, after the release that carries the two migrations. Grant `organizer` and `team_owner` to the accounts that run leagues and teams, and `referee` only to accounts that are assigned matches. Decision 0023: no user can grant a role to themself.
 - [ ] S137 (owner, VolleyRef): ship a VolleyRef build that reads the new error `role_granted_by_admin` (from `set_referee_capability(true)`) and shows "ask the administrator" instead of offering a self-declaration; `referee_role_required` now means the same. The vectors file `test/contract/referee_rpc_errors_vectors.json` is committed in the referee repo too: copy the new `set_referee_capability` entry there.
 
+## Admin panel (S143, decision 0024): owner items
+
+- [ ] S143 (owner, test project): after the migrations `20261229100000_platform_admin_value.sql` and `20261229100100_admin_panel.sql` are applied, grant yourself the admin role once in the SQL editor as postgres: `select public.admin_set_account_role('<your e-mail>', 'platform_admin', true);` (it answers `granted`). Sign in again or reopen the app; the user menu then shows "Admin panel".
+- [ ] S143 (owner, production project): the same statement in the production SQL editor, after the release that carries the two migrations. Decision 0024: the panel cannot grant `platform_admin`, so each admin is added here by SQL; for now only the owner is an admin.
+
+- [ ] S144: `supabase-deploy.yml` pushes the migrations `20261229110000_admin_account_actions.sql` and `20261229120000_admin_account_actions_hardening.sql` and deploys the Edge Function `admin-account` with every other function (no new secret): on the push to `test` to the test project, on the push to `master` to production. Check that `SITE_URL` is set as a function secret per project (already done on test) and that `<SITE_URL>/auth/callback` is on the Auth redirect list. The reset mail needs Auth mail: until SMTP is set up (S104) the built-in mailer and its limits apply, so a reset link may be delayed or refused (`rate_limited`).
+- [ ] S144 (owner, test project): send a reset link to a test account and check that the mail arrives; change a test account's name and e-mail, sign in with the new address, and see the three actions in the Activity tab.
+
 ## Test environment (S135, decision 0021): owner items
 
 - [x] S135 step 1 (owner, done; the test environment deploys, 2026-12-23): create the test Netlify site (no Git link, no builds; deploys from Actions only) and set its environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the test project (anon key only; S68 edge function).

@@ -8,6 +8,7 @@ import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/services/preferences_service.dart';
 
 import '../fakes/fake_account_role_service.dart';
+import '../fakes/fake_admin_service.dart';
 import '../fakes/fake_auth_service.dart';
 import '../fakes/fake_file_download_service.dart';
 import '../fakes/fake_invitation_accept_service.dart';
@@ -66,6 +67,7 @@ AppDependencies fakeDependencies({
   FakeMatchRefereeService? matchReferees,
   FakeStatisticsAccessService? statisticsAccess,
   FakeAccountRoleService? accountRoles,
+  FakeAdminService? admin,
   String siteUrl = '',
 }) {
   final auth = FakeAuthService();
@@ -91,6 +93,7 @@ AppDependencies fakeDependencies({
     teamLinks: teamLinks ?? FakeTeamLinkService(),
     matchReferees: matchReferees ?? FakeMatchRefereeService(),
     statisticsAccess: statisticsAccess,
+    admin: admin ?? FakeAdminService(),
     accountRoles: signedInAccountRoles(
       accountRoles ?? FakeAccountRoleService(roles: defaultTestAccountRoles()),
     ),
@@ -115,6 +118,7 @@ AppDependencies testAppDependencies({
   FakeTeamLinkService? teamLinks,
   FakeMatchRefereeService? matchReferees,
   FakeAccountRoleService? accountRoles,
+  FakeAdminService? admin,
   String siteUrl = '',
 }) => fakeDependencies(
   preferences: FakePreferencesService(),
@@ -135,4 +139,5 @@ AppDependencies testAppDependencies({
   teamLinks: teamLinks,
   matchReferees: matchReferees,
   accountRoles: accountRoles,
+  admin: admin,
 );

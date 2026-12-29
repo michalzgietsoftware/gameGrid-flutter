@@ -225,6 +225,15 @@ void main() {
       '/login?redirect=%2Freferee-assignments',
     ),
     (SessionStatus.signedIn, '/referee-assignments', _allOn, false, null),
+    // Admin panel (S143): signed in only; the page itself shows not-found without platform_admin.
+    (
+      SessionStatus.signedOut,
+      '/admin',
+      _allOn,
+      false,
+      '/login?redirect=%2Fadmin',
+    ),
+    (SessionStatus.signedIn, '/admin', _allOn, false, null),
     // Statistics access (S112): protected like the team editor (the statisticians need it too).
     (
       SessionStatus.signedOut,

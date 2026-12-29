@@ -90,6 +90,7 @@ Future<GoRouter> _pump(WidgetTester tester, AppDependencies deps) {
       labelledRoute('/', 'landing page'),
       labelledRoute('/profile', 'profile page'),
       labelledRoute('/referee-assignments', 'referee page'),
+      labelledRoute('/admin', 'admin page'),
     ],
   );
 }
@@ -218,5 +219,52 @@ void main() {
       router.routerDelegate.currentConfiguration.uri.path,
       '/referee-assignments',
     );
+  });
+
+  testWidgets('a user without platform_admin has no Admin panel entry', (
+    tester,
+  ) async {
+    final auth = FakeAuthService();
+    await _pump(
+      tester,
+      _signedIn(
+        auth,
+        accountRoles: FakeAccountRoleService(
+          roles: {
+            AccountRole.organizer,
+            AccountRole.teamOwner,
+            AccountRole.referee,
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(UserMenu));
+    await tester.pumpAndSettle();
+
+    expect(_item('Admin panel'), findsNothing);
+    expect(_item('Profile'), findsOneWidget);
+  });
+
+  testWidgets('an admin sees Admin panel and it opens /admin', (tester) async {
+    final auth = FakeAuthService();
+    final router = await _pump(
+      tester,
+      _signedIn(
+        auth,
+        accountRoles: FakeAccountRoleService(
+          roles: {AccountRole.platformAdmin},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(UserMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(_item('Admin panel'));
+    await tester.pumpAndSettle();
+
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/admin');
   });
 }
