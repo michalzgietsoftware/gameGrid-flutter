@@ -83,12 +83,12 @@ set status = 'FINISHED', home_score = 3, away_score = 0,
     set_scores = '{"sets":[{"home":25,"away":20},{"home":25,"away":22},{"home":25,"away":18}]}'::jsonb
 where id = 'a6300000-0000-0000-0000-000000000008';
 
--- the referee role is granted in the fixtures for R, R2, R3 and P; the Polish profile is P's preferred locale
-insert into public.user_capabilities (user_id, capability) values
-  ('a6000000-0000-0000-0000-000000000003', 'referee'),
-  ('a6000000-0000-0000-0000-000000000004', 'referee'),
-  ('a6000000-0000-0000-0000-000000000005', 'referee'),
-  ('a6000000-0000-0000-0000-000000000006', 'referee');
+-- the referee role is granted by the owner (source granted, S137) in the fixtures for R, R2, R3 and P; the Polish profile is P's preferred locale
+insert into public.user_capabilities (user_id, capability, source) values
+  ('a6000000-0000-0000-0000-000000000003', 'referee', 'granted'),
+  ('a6000000-0000-0000-0000-000000000004', 'referee', 'granted'),
+  ('a6000000-0000-0000-0000-000000000005', 'referee', 'granted'),
+  ('a6000000-0000-0000-0000-000000000006', 'referee', 'granted');
 update public.profiles set preferred_locale = 'pl' where id = 'a6000000-0000-0000-0000-000000000006';
 
 -- M6 and M7: started pending assignments that the expiry job must expire (M6 by the admin, M7 with no assigned_by)

@@ -26,6 +26,7 @@ class GameGridApp extends StatelessWidget {
     required this.session,
     required this.flags,
     this.connectivity,
+    this.onResumed,
   }) : _locale = localeController ?? ValueNotifier<Locale?>(null),
        _router = createRouter(
          refresh: session,
@@ -59,6 +60,9 @@ class GameGridApp extends StatelessWidget {
   /// Drives the offline banner above the app (S52). Null hides it.
   final ConnectivityController? connectivity;
 
+  /// Runs when the app returns to the foreground (S138); only used with [connectivity].
+  final VoidCallback? onResumed;
+
   /// Listened to for locale changes; a no-op notifier when [localeController] is null.
   final Listenable _locale;
   final GoRouter _router;
@@ -89,7 +93,11 @@ class GameGridApp extends StatelessWidget {
           }
           final connectivity = this.connectivity;
           if (connectivity == null) return child!;
-          return ConnectivityFrame(connectivity: connectivity, child: child!);
+          return ConnectivityFrame(
+            connectivity: connectivity,
+            onResumed: onResumed,
+            child: child!,
+          );
         },
       ),
     );

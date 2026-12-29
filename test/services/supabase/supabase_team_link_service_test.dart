@@ -389,6 +389,124 @@ void main() {
       expect(server.requests, isEmpty);
     });
   });
+
+  group('addTeamWithLinkRequest (S140)', () {
+    test(
+      'calls add_team_with_link_request with league, name and profile',
+      () async {
+        server.reply = StubReply(200, [
+          {'team_id': 't1', 'request_id': 'r1', 'status': 'pending'},
+        ]);
+
+        final result = await service.addTeamWithLinkRequest(
+          leagueId: 'l1',
+          name: 'Lions',
+          teamProfileId: 'p1',
+        );
+
+        final request = server.single();
+        expect(request.path, '/rest/v1/rpc/add_team_with_link_request');
+        expect(request.body, {
+          'p_league_id': 'l1',
+          'p_name': 'Lions',
+          'p_team_profile_id': 'p1',
+        });
+        final ok = result as Ok<TeamLinkResult>;
+        expect(ok.value.requestId, 'r1');
+        expect(ok.value.status, TeamLinkStatus.pending);
+      },
+    );
+
+    test(
+      'a team without managers comes back accepted (linked at once)',
+      () async {
+        server.reply = StubReply(200, [
+          {'team_id': 't1', 'request_id': 'r1', 'status': 'accepted'},
+        ]);
+
+        final result = await service.addTeamWithLinkRequest(
+          leagueId: 'l1',
+          name: 'Lions',
+          teamProfileId: 'p2',
+        );
+
+        expect((result as Ok<TeamLinkResult>).value.isLinked, isTrue);
+      },
+    );
+
+    test('a duplicate name is Conflict(duplicateTeamName)', () async {
+      server.reply = _pg(400, 'P0001', 'duplicate_team_name');
+
+      final error = _errorOf(
+        await service.addTeamWithLinkRequest(
+          leagueId: 'l1',
+          name: 'Lions',
+          teamProfileId: 'p1',
+        ),
+      );
+
+      expect((error as Conflict).kind, ConflictKind.duplicateTeamName);
+    });
+
+    test('a league that is not PLANNED is a Conflict(leagueStateForbidsTeamChange)', () async {
+      server.reply = _pg(403, '42501', 'league_not_planned');
+
+      final error = _errorOf(
+        await service.addTeamWithLinkRequest(
+          leagueId: 'l1',
+          name: 'Lions',
+          teamProfileId: 'p1',
+        ),
+      );
+
+      expect(
+        (error as Conflict).kind,
+        ConflictKind.leagueStateForbidsTeamChange,
+      );
+    });
+
+    test('a name that is too long is a Validation on name', () async {
+      server.reply = _pg(400, 'P0001', 'team_name_too_long');
+
+      final error = _errorOf(
+        await service.addTeamWithLinkRequest(
+          leagueId: 'l1',
+          name: 'x',
+          teamProfileId: 'p1',
+        ),
+      );
+
+      expect((error as Validation).fieldErrors, {'name': 'tooLong'});
+    });
+  });
+
+  group('declinedForLeague (S140)', () {
+    test(
+      'reads the declined requests of the league, newest decision first',
+      () async {
+        server.reply = StubReply(200, [
+          {
+            'id': 'r9',
+            'team_id': 't9',
+            'team_profile_id': 'p9',
+            'status': 'declined',
+            'teams': {'name': 'Bears', 'league_id': 'l1'},
+          },
+        ]);
+
+        final result = await service.declinedForLeague('l1');
+
+        final request = server.single();
+        expect(request.path, '/rest/v1/team_link_requests');
+        expect(request.query['status'], 'eq.declined');
+        expect(request.query['teams.league_id'], 'eq.l1');
+        expect(request.query['order'], 'decided_at.desc.nullslast');
+        final rows = (result as Ok<List<TeamLinkRequest>>).value;
+        expect(rows.single.teamProfileId, 'p9');
+        expect(rows.single.status, TeamLinkStatus.declined);
+      },
+    );
+  });
 }
 
 /// A PostgREST error body for a raised message (the code is the SQLSTATE the RPC raises with).

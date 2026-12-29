@@ -11,6 +11,9 @@ insert into auth.users (id, email) values
   ('cccccccc-0000-0000-0000-000000000003', 'lm-viewer@test.io'),
   ('dddddddd-0000-0000-0000-000000000004', 'lm-stranger@test.io'),
   ('55555555-0000-0000-0000-000000000005', 'lm-deleted@test.io');
+-- account roles (S137): granted by the owner, never by the app; the fixture creates leagues or teams as authenticated
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'organizer', 'granted');
 
 -- 1-8: schema
 select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid = 'public.league_role'::regtype),

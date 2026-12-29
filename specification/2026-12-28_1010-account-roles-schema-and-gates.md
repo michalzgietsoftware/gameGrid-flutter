@@ -1,6 +1,6 @@
 # S137 Account roles: schema, creation gates and backfill
 
-**Status:** Draft | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S137
+**Status:** Done | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S137
 
 **Depends on:** `2026-12-06_1410-match-referee-assignment-schema.md`, `2026-12-09_1310-team-profiles-and-managers-schema.md`, `2026-12-09_1410-statistician-role-schema.md`
 
@@ -67,14 +67,14 @@ None.
 
 ## Acceptance criteria
 
-- [ ] A user without `organizer` cannot insert a league (42501); with it they can, and the owner row is created as before (pgTAP).
-- [ ] A user without `team_owner` cannot insert a team profile; with it they can, up to `max_teams_per_manager` (pgTAP).
-- [ ] `set_referee_capability(true)` raises `role_granted_by_admin` and writes nothing; `false` removes the role and declines the open assignments (pgTAP).
-- [ ] `admin_set_account_role` grants and revokes by e-mail, answers `no_user` for an unknown address, and `anon`, `authenticated` and `service_role` cannot execute it (pgTAP `function_privs_are`).
-- [ ] Revoking `referee` with the helper declines the same assignments as `set_referee_capability(false)` (pgTAP).
-- [ ] `my_account_roles()` returns the stored roles of the caller only, plus `statistician` when derived (pgTAP).
-- [ ] After the migration, every league owner holds `organizer` and every team owner holds `team_owner` (pgTAP on fixture data).
-- [ ] `supabase test db`, `mise run test-db` and `mise run e2e` pass with the updated fixtures.
+- [x] A user without `organizer` cannot insert a league (42501); with it they can, and the owner row is created as before (pgTAP).
+- [x] A user without `team_owner` cannot insert a team profile; with it they can, up to `max_teams_per_manager` (pgTAP).
+- [x] `set_referee_capability(true)` raises `role_granted_by_admin` and writes nothing; `false` removes the role and declines the open assignments (pgTAP).
+- [x] `admin_set_account_role` grants and revokes by e-mail, answers `no_user` for an unknown address, and `anon`, `authenticated` and `service_role` cannot execute it (pgTAP `function_privs_are`).
+- [x] Revoking `referee` with the helper declines the same assignments as `set_referee_capability(false)` (pgTAP).
+- [x] `my_account_roles()` returns the stored roles of the caller only, plus `statistician` when derived (pgTAP).
+- [x] After the migration, every league owner holds `organizer` and every team owner holds `team_owner` (pgTAP on fixture data).
+- [x] `supabase test db`, `mise run test-db` and `mise run e2e` pass with the updated fixtures. (`mise run e2e` run on 2026-12-29 on the full v0.9.1 branch: 6 passed.)
 
 ## Tests to write
 
@@ -89,3 +89,35 @@ None.
 ## Done when
 
 The standard checklist; on the test project the owner grants `team_owner` to a fresh account with the helper and that account can create a team, while a second fresh account cannot.
+
+## Backtrack
+
+Slice A (backend SQL, implement run 1):
+
+- Migration timestamps are `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql` (the spec said `<ts>` and `<ts+1>`).
+- `set_referee_capability` and the new `decline_open_referee_assignments` use `set search_path = ''` with qualified names, as the project rule requires; the old body used `public`. Signature, return type and grants are unchanged.
+- `set_referee_capability(false)` still deletes the referee row before the shared decline, so the decline runs for every withdrawal (as before).
+- `admin_set_account_role` raises `invalid_argument` (22023) for a null e-mail, role or flag; the spec did not say. Revoking `referee` declines the open assignments even when the account does not hold the role, the same as `set_referee_capability(false)`.
+- `admin_set_account_role` takes the first confirmed account whose e-mail matches (case-insensitive, trimmed); Supabase keeps e-mails unique, so no tie-break was added.
+- `my_account_roles()` is granted to `authenticated` only and revoked from `anon` (the spec did not say which role may call it).
+- `supabase/CLAUDE.md` (migration and test file map) is updated in the same change, as its own rule requires; the spec's file table did not list it.
+- pgTAP: the started-match fixture sets `app.referee_rpc` around its insert (the guard rejects a started insert otherwise); the backfill check re-runs the migration's two insert statements on the fixtures, because a migration cannot run again inside the test.
+
+Slice B (fixtures and scripts, implement run 1):
+
+- Two pgTAP files asserted that a user can declare the referee role with `set_referee_capability(true)` (`referee_assignment_states`, 17-25, and the claim steps 79-85; `referee_assignment_notifications`). Those steps now get the role from the owner (an insert with source `granted` as postgres); the declaration itself is asserted as refused with `role_granted_by_admin` (same test count, plans unchanged). Decision 0023.
+- Slice A correction: `decline_open_referee_assignments` had dropped the S106 `referee_assignment_declined` mail per declined row. It calls `referee_assignment_enqueue` again now (`20261228100100_account_roles.sql`); the migration was not applied anywhere yet.
+- `scripts/db_test_users.sh confirm` also grants `organizer` and `team_owner` (source `granted`); a new `grant <email> referee` subcommand (referee only, same s49 guard) serves the claim test in `integration_test_db/rls_matrix_test.dart` through `grantReferee`.
+- `scripts/e2e_test_users.sh confirm` also grants `organizer` and `team_owner` to e2e-* addresses (same regex guard); `e2e/helpers/users.ts` only gets a comment.
+- `supabase/demo_data.sql`: the demo owner gets `organizer` and `team_owner`. The spec said demo referees get `referee`, but the demo data has no referee account, so none is added.
+- (Slice B, superseded by the next bullet in slice C.) `supabase/seed.sql` (dev-owner) was not changed in slice B.
+
+Slice C (seed and docs, implement run 1):
+
+- `supabase/seed.sql` (not in the spec table): the local dev owner `dev-owner@example.com` gets `organizer` and `team_owner` (source `granted`), so the app keeps working locally.
+- `supabase/demo_data.sql`: the demo has no referee account, so no account gets `referee` there; only `demo-owner` gets `organizer` and `team_owner` (slice B).
+- Slice B fixtures: only the 13 pgTAP files that failed after slice A were changed; the other files that create leagues or teams as `authenticated` pass as they are.
+- `test/contract/referee_rpc_errors_vectors.json` (not in the spec table): a `set_referee_capability` entry with `role_granted_by_admin`, so the contract test checks the new text. The VolleyRef repository keeps its own copy of this file (`hitl-todo.md`).
+- `role_granted_by_admin` is raised without an `errcode` (it is P0001 by default), as the contract test requires for P0001 texts.
+- Docs changed: `docs/referee-app-contract.md` (section 3 table, 3.1, 3.6, section 7, changelog, source line), `agent_docs/referee-app-handoff.md` (the claim script grants `referee` with `admin_set_account_role` on the local stack instead of calling `set_referee_capability(true)`), `docs/rbac.md` (new "Account roles" section; the league matrix stays DRAFT), `agent_docs/supabase-rls-rbac.md` (S63 paragraph corrected, S137 paragraph added), `hitl-todo.md` (new "Account roles (S137)" section: test grants, production grants, VolleyRef build).
+- Not changed: `lib/controllers/referee_capability_controller.dart` and its service (`set_referee_capability` in `SupabaseMatchRefereeService`) still call `set_referee_capability(true)`. The app's "I am a referee" switch fails with `role_granted_by_admin` until S138/S139 replace it.

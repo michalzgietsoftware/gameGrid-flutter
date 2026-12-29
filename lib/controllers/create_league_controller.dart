@@ -5,18 +5,25 @@ import '../domain/result.dart';
 import '../domain/validators/league_validators.dart';
 import '../models/league.dart';
 import '../services/league_service.dart';
+import 'account_roles_controller.dart';
 
 /// State and submit of the create league form (S20, DLG-CREATE-LEAGUE). Pages forward the field
 /// values and show the errors; no logic in views.
 ///
 /// One controller per opening of the form: the dialog creates it and disposes it on close, so
 /// the form starts empty every time. [_clock] supplies "now" (default start date and validation).
+///
+/// With [accountRoles] (S138) a create refused with `Conflict(accountRoleRequired)` reads the account
+/// roles again, so the dashboard's create action follows the refusal.
 class CreateLeagueController extends ChangeNotifier {
-  CreateLeagueController(this._leagues, this._clock)
+  CreateLeagueController(this._leagues, this._clock, {this.accountRoles})
     : _startDate = _dayOf(_clock());
 
   final LeagueService _leagues;
   final DateTime Function() _clock;
+
+  /// The account roles of the signed-in user (S138), or null when the form does not check them.
+  final AccountRolesController? accountRoles;
 
   DateTime _startDate;
   bool _isPublic = false;
@@ -92,6 +99,9 @@ class CreateLeagueController extends ChangeNotifier {
       case Err<League>(:final error):
         _bannerError = error;
         _notify();
+        if (error case Conflict(kind: ConflictKind.accountRoleRequired)) {
+          await accountRoles?.refresh();
+        }
         return null;
     }
   }

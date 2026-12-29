@@ -8,17 +8,14 @@ import '../models/team_profile_suggestion.dart';
 import '../services/team_link_service.dart';
 import 'teams_controller.dart';
 
-/// Result of the link request sent after a create with a suggestion (S98). Only set when a suggestion
-/// was picked; the entry exists in every case.
+/// Result of the link request sent with a create from a suggestion (S98, S140). Only set when a suggestion
+/// was picked and saved; a refused request saves nothing (the banner or the name error shows why).
 enum TeamLinkOutcome {
   /// The team has no manager: the entry is linked at once.
   linkedNow,
 
   /// The team has a manager: the request waits for an answer.
   pending,
-
-  /// The request was refused or failed. The entry is saved without the link ([TeamFormController.linkError]).
-  failed,
 }
 
 /// What a [TeamFormController.submit] call did. The page closes on [saved] and [unchanged].
@@ -33,7 +30,7 @@ enum TeamSubmitOutcome {
   saved,
 
   /// The server refused: a duplicate name sets [TeamFormController.fieldErrors], anything else sets
-  /// [TeamFormController.bannerError].
+  /// [TeamFormController.bannerError]. With a suggestion, a refused link request saves nothing either.
   failed,
 }
 
@@ -54,9 +51,9 @@ class TeamFormErrors {
 /// logo is a clear (null) only when the team had one. Nothing changed closes without a request.
 /// Writes go through [TeamsController], so the list refreshes after a save.
 ///
-/// Create mode with a [TeamProfileSuggestion] (S98): after the entry is added, [links] requests the
-/// link to the suggested profile. A failed link does not fail the submit: the entry is saved and
-/// [linkOutcome] is [TeamLinkOutcome.failed] with [linkError] set.
+/// Create mode with a [TeamProfileSuggestion] (S98, S140): the entry and its link request are one call
+/// ([TeamLinkService.addTeamWithLinkRequest]). A refused request saves nothing, so the failure is the
+/// submit's failure; a saved one sets [linkOutcome].
 class TeamFormController extends ChangeNotifier {
   TeamFormController(this._teams, {this.team, this.links});
 
@@ -71,7 +68,6 @@ class TeamFormController extends ChangeNotifier {
   TeamFormErrors _errors = const TeamFormErrors();
   AppError? _bannerError;
   TeamLinkOutcome? _linkOutcome;
-  AppError? _linkError;
   bool _submitting = false;
   bool _disposed = false;
 
@@ -83,11 +79,8 @@ class TeamFormController extends ChangeNotifier {
   /// The failure of the last submit that was not a duplicate name, or null.
   AppError? get bannerError => _bannerError;
 
-  /// The link result of the last submit that picked a suggestion, or null.
+  /// The link result of the last saved submit that picked a suggestion, or null.
   TeamLinkOutcome? get linkOutcome => _linkOutcome;
-
-  /// The error of the link request when [linkOutcome] is [TeamLinkOutcome.failed], otherwise null.
-  AppError? get linkError => _linkError;
 
   bool get isSubmitting => _submitting;
 
@@ -107,7 +100,6 @@ class TeamFormController extends ChangeNotifier {
     final logo = trimmedLogo.isEmpty ? null : trimmedLogo;
     _bannerError = null;
     _linkOutcome = null;
-    _linkError = null;
     _errors = TeamFormErrors(
       name: validateTeamName(trimmedName),
       logoUrl: validateLogoUrl(trimmedLogo),
@@ -121,10 +113,11 @@ class TeamFormController extends ChangeNotifier {
     if (current == null) {
       _submitting = true;
       _notify();
-      final result = await _teams.add(trimmedName, logo);
-      if (result case Ok<Team>(:final value) when suggestion != null) {
-        await _requestLink(value.id, suggestion);
+      final service = links;
+      if (suggestion != null && service != null) {
+        return _addWithLink(service, trimmedName, suggestion);
       }
+      final result = await _teams.add(trimmedName, logo);
       return _finish(result);
     }
 
@@ -145,29 +138,33 @@ class TeamFormController extends ChangeNotifier {
     return _finish(result);
   }
 
-  /// Requests the link of the new entry [teamId]. Its failure is kept in [linkError], not thrown.
-  /// The list and the pending requests are re-read after the request (Ok or Err), so the new entry
-  /// shows its link state (pending or linked) without a reload.
-  Future<void> _requestLink(
-    String teamId,
+  /// Adds the entry and its link request in one call (S140). A saved entry refreshes the list and the
+  /// badges; a refused request saves nothing and is the submit's failure.
+  Future<TeamSubmitOutcome> _addWithLink(
+    TeamLinkService service,
+    String name,
     TeamProfileSuggestion suggestion,
   ) async {
-    final service = links;
-    if (service == null) return;
-    final result = await service.requestLink(
-      teamId: teamId,
+    final result = await service.addTeamWithLinkRequest(
+      leagueId: _teams.leagueId,
+      name: name,
       teamProfileId: suggestion.id,
     );
-    await _teams.refresh();
-    switch (result) {
-      case Ok<TeamLinkResult>(:final value):
-        _linkOutcome = value.isLinked
-            ? TeamLinkOutcome.linkedNow
-            : TeamLinkOutcome.pending;
-      case Err<TeamLinkResult>(:final error):
-        _linkOutcome = TeamLinkOutcome.failed;
-        _linkError = error;
-    }
+    _submitting = false;
+    final outcome = switch (result) {
+      Ok<TeamLinkResult>(:final value) => _linked(value),
+      Err<TeamLinkResult>(:final error) => _fail(error),
+    };
+    if (result is Ok<TeamLinkResult>) await _teams.refresh();
+    _notify();
+    return outcome;
+  }
+
+  TeamSubmitOutcome _linked(TeamLinkResult value) {
+    _linkOutcome = value.isLinked
+        ? TeamLinkOutcome.linkedNow
+        : TeamLinkOutcome.pending;
+    return TeamSubmitOutcome.saved;
   }
 
   TeamSubmitOutcome _finish(Result<Team> result) {

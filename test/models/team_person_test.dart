@@ -137,4 +137,20 @@ void main() {
       expect(text, isNot(contains('Kowalska')));
     });
   });
+
+  group('TeamRole.isStaff (S136)', () {
+    test('is false for player and captain only', () {
+      final notStaff = {TeamRole.player, TeamRole.captain};
+
+      for (final role in TeamRole.values) {
+        expect(role.isStaff, !notStaff.contains(role), reason: role.wire);
+      }
+    });
+
+    test('is true for every other role', () {
+      expect(TeamRole.statistician.isStaff, isTrue);
+      expect(TeamRole.headCoach.isStaff, isTrue);
+      expect(TeamRole.president.isStaff, isTrue);
+    });
+  });
 }

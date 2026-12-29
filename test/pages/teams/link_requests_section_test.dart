@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/components/request_card.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/l10n/generated/app_localizations_en.dart';
@@ -284,4 +285,41 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  // S141: the request cards are full width, as the team cards of My teams are (same list, same padding).
+  for (final width in [1200.0, 360.0]) {
+    testWidgets(
+      'request cards are as wide as a team card at ${width.toInt()} dp',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await pumpApp(
+          tester,
+          Scaffold(
+            body: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const LinkRequestsSection(),
+                Card(
+                  key: const ValueKey('team-card'),
+                  child: ListTile(title: Text('Aces')),
+                ),
+              ],
+            ),
+          ),
+          deps: testAppDependencies(
+            teamLinks: FakeTeamLinkService(requests: [_request()]),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final request = tester.getSize(find.byType(RequestCard));
+        final team = tester.getSize(find.byKey(const ValueKey('team-card')));
+        expect(request.width, team.width);
+        expect(request.width, width - 32);
+      },
+    );
+  }
 }

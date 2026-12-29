@@ -62,7 +62,8 @@
     "set_referee_capability": {
       "raised": [
         {"message": "not_authenticated", "sqlstate": "42501"},
-        {"message": "invalid_argument", "sqlstate": "P0001"}
+        {"message": "invalid_argument", "sqlstate": "P0001"},
+        {"message": "role_granted_by_admin", "sqlstate": "P0001"}
       ]
     },
     "my_assigned_matches": {

@@ -30,6 +30,7 @@ class TeamsController extends ChangeNotifier with LoadableController {
 
   List<Team> _teamList = const [];
   Map<String, TeamLinkRequest> _pending = const {};
+  Map<String, TeamLinkRequest> _declined = const {};
   AppError? _refreshError;
 
   /// Team ids with a delete in flight (duplicate calls are refused).
@@ -44,6 +45,15 @@ class TeamsController extends ChangeNotifier with LoadableController {
   /// The pending link request of each team (team id to request), from the last successful read.
   /// Empty for a viewer, who cannot read pending requests, and without [links].
   Map<String, TeamLinkRequest> get pendingByTeam => Map.unmodifiable(_pending);
+
+  /// The declined invitation of each entry (S140, team id to request), from the last successful read.
+  /// Empty for a viewer and without [links]. The renewal reads the profile from it.
+  Map<String, TeamLinkRequest> get declinedByTeam =>
+      Map.unmodifiable(_declined);
+
+  /// The teams that count for the schedule and the start conditions: the entries without a declined
+  /// invitation (S140, `Team.isDeclined`).
+  int get activeTeamCount => _teamList.where((team) => !team.isDeclined).length;
 
   /// The error of the last background refresh that failed, or null. Cleared by the next successful
   /// fetch. The list stays on screen while this is set.
@@ -138,6 +148,36 @@ class TeamsController extends ChangeNotifier with LoadableController {
     }
   }
 
+  /// Renews the invitation of a declined entry (S140, league owner or admin): a new pending request to the
+  /// profile of its declined request. Without [links] or without a declined request the result is a
+  /// Conflict with no call. A second call for a team whose change is still in flight is refused the same way.
+  Future<Result<void>> renewInvitation(Team team) async {
+    final service = links;
+    if (service == null) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    final request = _declined[team.id];
+    if (request == null) {
+      return const Err(Conflict(ConflictKind.linkRequestNotPending));
+    }
+    if (!_linkChanging.add(team.id)) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    try {
+      final result = await service.requestLink(
+        teamId: team.id,
+        teamProfileId: request.teamProfileId,
+      );
+      if (result is Ok<TeamLinkResult>) await _refresh();
+      return switch (result) {
+        Ok<TeamLinkResult>() => const Ok<void>(null),
+        Err<TeamLinkResult>(:final error) => Err<void>(error),
+      };
+    } finally {
+      _linkChanging.remove(team.id);
+    }
+  }
+
   /// Quiet re-read of the list and the pending requests (S98), for a change made outside this
   /// controller: a link request after an add changes the badges, not the list the add returned. Never
   /// enters [ViewState.loading]; a failure is kept in [refreshError] and never thrown.
@@ -172,13 +212,18 @@ class TeamsController extends ChangeNotifier with LoadableController {
     return _apply(value);
   }
 
-  /// Reads the pending requests of the league. A failure is ignored: the map keeps its last value.
+  /// Reads the pending and the declined requests of the league (S140 adds the declined ones). A failure
+  /// is ignored: each map keeps its last value.
   Future<void> _loadPending() async {
     final service = links;
     if (service == null) return;
-    final result = await service.pendingForLeague(leagueId);
-    if (result case Ok<List<TeamLinkRequest>>(:final value)) {
+    final pending = await service.pendingForLeague(leagueId);
+    if (pending case Ok<List<TeamLinkRequest>>(:final value)) {
       _pending = {for (final request in value) request.teamId: request};
+    }
+    final declined = await service.declinedForLeague(leagueId);
+    if (declined case Ok<List<TeamLinkRequest>>(:final value)) {
+      _declined = {for (final request in value) request.teamId: request};
     }
   }
 

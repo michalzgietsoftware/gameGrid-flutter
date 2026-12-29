@@ -9,29 +9,35 @@ import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
 import '../../components/page_heading.dart';
 import '../../components/snackbar_service.dart';
-import '../../components/test_id.dart';
-import '../../controllers/base_controller.dart';
+import '../../controllers/account_roles_controller.dart';
 import '../../controllers/dashboard_controller.dart';
+import '../../controllers/dashboard_sections_controller.dart';
 import '../../controllers/league_actions_controller.dart';
 import '../../controllers/league_visibility_controller.dart';
-import '../../design/component_tokens.dart';
+import '../../controllers/notifications_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/league_rules.dart';
 import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/account_role.dart';
 import '../../models/league_summary.dart';
 import 'create_league_dialog.dart';
 import 'league_card.dart';
+import 'notification_refresh.dart';
+import 'leagues_section.dart';
+import 'notifications_section.dart';
+import 'refereeing_section.dart';
+import 'statistics_section.dart';
+import 'teams_section.dart';
 
-/// Grid widths: one column below [_twoColumnsFrom], two up to [_threeColumnsFrom], then three.
-const double _twoColumnsFrom = 600;
-const double _threeColumnsFrom = 900;
-
-/// Dashboard (S19, `/dashboard`, SCR-DASHBOARD list part).
+/// Dashboard (`/dashboard`, S19, S139, S141): a page of sections, each shown when the user's account role or
+/// data unlocks it, in the fixed order Notifications (only while an answer waits, S141), My teams, My
+/// leagues, My refereeing, Statistics. A section with neither a role nor content is left out; with no
+/// section at all the no-roles state shows.
 ///
-/// Shows the user's leagues in Planned / Active / Finished sections when `league.lifecycle` is on
-/// (empty sections are left out), otherwise one flat list in the same order. The controller is
-/// created here from [Dependencies]; a new visit builds a new page, so the list loads again on return.
+/// The page builds the controllers from [Dependencies] and loads them on each visit (a new page instance).
+/// The section widgets render their own state; this page owns the league actions (delete, archive,
+/// visibility, create) and their snackbars.
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
@@ -42,9 +48,15 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   bool _initialised = false;
   late DashboardController _controller;
+  late DashboardSectionsController _sections;
   late LeagueActionsController _actions;
   late LeagueVisibilityController _visibility;
   late LeagueRules _rules;
+  late AccountRolesController _roles;
+
+  /// Null without the team link or referee service (partial test dependencies): the section is not built.
+  NotificationsController? _notifications;
+  bool _notificationsRequested = false;
 
   @override
   void didChangeDependencies() {
@@ -52,10 +64,19 @@ class _DashboardPageState extends State<DashboardPage> {
     if (_initialised) return;
     _initialised = true;
     final deps = Dependencies.of(context);
+    _roles = deps.accountRoles;
     _rules = LeagueRules(deps.flags);
     _controller = DashboardController(
       deps.leagues,
       connectivity: deps.connectivity,
+    )..load();
+    // bootstrapApp and the test helper always wire these services.
+    _sections = DashboardSectionsController(
+      deps.accountRoles,
+      deps.teamProfiles!,
+      deps.leagues,
+      deps.matchReferees!,
+      deps.teamRoster!,
     )..load();
     _actions = LeagueActionsController(
       deps.leagues,
@@ -63,11 +84,36 @@ class _DashboardPageState extends State<DashboardPage> {
       onVersionMismatch: () => _controller.refresh(),
     );
     _visibility = LeagueVisibilityController(deps.leagues);
+    final links = deps.teamLinks;
+    final referees = deps.matchReferees;
+    if (links != null && referees != null) {
+      _notifications = NotificationsController(
+        links,
+        referees,
+        _roles,
+        deps.invitations,
+      );
+      _roles.addListener(_loadNotificationsWhenRolesKnown);
+      _loadNotificationsWhenRolesKnown();
+    }
+  }
+
+  /// The notifications read the referee role, so they load once the roles are known (once per visit).
+  void _loadNotificationsWhenRolesKnown() {
+    final notifications = _notifications;
+    if (notifications == null || _notificationsRequested || !_roles.loaded) {
+      return;
+    }
+    _notificationsRequested = true;
+    notifications.load();
   }
 
   @override
   void dispose() {
+    _roles.removeListener(_loadNotificationsWhenRolesKnown);
+    _notifications?.dispose();
     _controller.dispose();
+    _sections.dispose();
     _actions.dispose();
     _visibility.dispose();
     super.dispose();
@@ -210,24 +256,20 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  /// Pull to refresh: the league list, the section data and the notifications, in the background.
+  Future<void> _refreshAll() async {
+    await Future.wait([
+      _controller.refresh(),
+      _sections.refresh(),
+      if (_notifications != null) _notifications!.refresh(),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
       title: l10n.dashboardTitle,
-      actions: [
-        TestId(
-          'create-league-button',
-          child: TextButton(
-            onPressed: _createLeague,
-            child: Text(
-              l10n.dashboardCreateLeague,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
-      ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -235,9 +277,12 @@ class _DashboardPageState extends State<DashboardPage> {
           Expanded(
             child: ListenableBuilder(
               listenable: Listenable.merge([
+                _roles,
+                _sections,
                 _controller,
                 _actions,
                 _visibility,
+                ?_notifications,
               ]),
               builder: (context, _) => _body(context),
             ),
@@ -247,88 +292,94 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  /// The sections, or a placeholder while the roles (or the first section reads) are pending.
   Widget _body(BuildContext context) {
-    final controller = _controller;
-    final l10n = AppLocalizations.of(context);
-    if (!controller.hasLoaded) {
-      if (controller.state == ViewState.error) {
-        return _refreshable(
-          ErrorView(error: controller.error!, onRetry: controller.load),
-        );
+    // The sections wait for the roles: a role decides whether a section shows at all. A first read that
+    // failed shows its error with Retry, not a placeholder that never ends.
+    if (!_roles.loaded) {
+      final roleError = _roles.error;
+      if (roleError != null) {
+        return ErrorView(error: roleError, onRetry: _roles.refresh);
       }
       return const LoadingView(skeleton: true);
     }
-    if (controller.state == ViewState.error) {
-      // A failed refresh: the error replaces the list, Retry tries again.
-      return _refreshable(
-        ErrorView(error: controller.error!, onRetry: controller.refresh),
-      );
+    // Notifications come first, and only while something waits (or its read failed).
+    final notifications = _notifications;
+    final visible = [
+      if (notifications != null && notifications.showSection)
+        DashboardSection.notifications,
+      ..._sections.visible,
+    ];
+    if (visible.isEmpty) {
+      if (_sections.noRoles && (notifications?.settled ?? true)) {
+        return _noRoles(context);
+      }
+      return const LoadingView(skeleton: true);
     }
-    if (controller.total == 0) {
-      return _refreshable(
-        EmptyView(
-          icon: Icons.sports_volleyball,
-          title: l10n.dashboardEmptyTitle,
-          body: l10n.dashboardEmptyBody,
-          actionLabel: l10n.dashboardEmptyCta,
-          onAction: _createLeague,
-        ),
-      );
-    }
-    final lifecycle = Dependencies.of(context).flags.lifecycle;
-    final groups = controller.groups;
     return RefreshIndicator(
-      onRefresh: controller.refresh,
+      onRefresh: _refreshAll,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        children: [
+          for (final section in visible) ...[
+            _sectionView(context, section),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// One section widget. A new section is one more case here, at the position its enum value has.
+  Widget _sectionView(BuildContext context, DashboardSection section) {
+    final lifecycle = Dependencies.of(context).flags.lifecycle;
+    return switch (section) {
+      // Listed only while the controller exists and shows (see _body).
+      DashboardSection.notifications => NotificationsSection(
+        controller: _notifications!,
+        onAnswered: (item, {required accept}) => refreshAfterNotificationAnswer(
+          item,
+          accept: accept,
+          sections: _sections,
+          leagues: _controller,
+        ),
+      ),
+      DashboardSection.teams => TeamsSection(
+        controller: _sections,
+        canCreate: _roles.has(AccountRole.teamOwner),
+      ),
+      DashboardSection.leagues => LeaguesSection(
+        controller: _controller,
+        lifecycle: lifecycle,
+        // Creating a league needs the organizer role (S138); the database refuses it otherwise.
+        canCreate: _roles.has(AccountRole.organizer),
+        onCreate: _createLeague,
+        cardFor: (league) => _card(context, league, lifecycle),
+      ),
+      DashboardSection.refereeing => RefereeingSection(controller: _sections),
+      DashboardSection.statistics => StatisticsSection(controller: _sections),
+    };
+  }
+
+  /// The no-roles state: nothing to show until the account gets a role or data.
+  Widget _noRoles(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return RefreshIndicator(
+      onRefresh: _refreshAll,
       child: LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = _columnsFor(constraints.maxWidth);
-          final sections = lifecycle
-              ? [
-                  _Section(
-                    title: l10n.dashboardPlanned(groups.planned.length),
-                    leagues: groups.planned,
-                  ),
-                  _Section(
-                    title: l10n.dashboardActive(groups.started.length),
-                    leagues: groups.started,
-                  ),
-                  _Section(
-                    title: l10n.dashboardFinished(groups.finished.length),
-                    leagues: groups.finished,
-                  ),
-                ]
-              : [
-                  _Section(
-                    title: null,
-                    leagues: [
-                      ...groups.planned,
-                      ...groups.started,
-                      ...groups.finished,
-                    ],
-                  ),
-                ];
-          return ListView(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            children: [
-              for (final section in sections)
-                if (section.leagues.isNotEmpty) ...[
-                  if (section.title != null) ...[
-                    Text(
-                      section.title!,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                  _CardGrid(
-                    leagues: section.leagues,
-                    columns: columns,
-                    cardFor: (league) => _card(context, league, lifecycle),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
-            ],
-          );
-        },
+        builder: (context, constraints) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: constraints.maxHeight,
+              child: EmptyView(
+                icon: Icons.person_outline,
+                title: l10n.dashboardNoRolesTitle,
+                body: l10n.dashboardNoRolesBody,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -342,79 +393,6 @@ class _DashboardPageState extends State<DashboardPage> {
       actions: _actionsFor(context, league),
       onVisibilityChanged: (value) => _setVisibility(league, value),
       visibilityBusy: _visibility.busyIds.contains(league.id),
-    );
-  }
-
-  /// Wraps a state view so pull-to-refresh works while it is shown.
-  Widget _refreshable(Widget child) {
-    return RefreshIndicator(
-      onRefresh: _controller.refresh,
-      child: LayoutBuilder(
-        builder: (context, constraints) => ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [SizedBox(height: constraints.maxHeight, child: child)],
-        ),
-      ),
-    );
-  }
-}
-
-int _columnsFor(double width) {
-  if (width >= _threeColumnsFrom) return 3;
-  if (width >= _twoColumnsFrom) return 2;
-  return 1;
-}
-
-/// One titled group of leagues. A null [title] is the flat list (lifecycle flag off).
-class _Section {
-  const _Section({required this.title, required this.leagues});
-
-  final String? title;
-  final List<LeagueSummary> leagues;
-}
-
-/// Cards in rows of [columns]. Rows are plain Rows (no nested scrolling inside the page list).
-class _CardGrid extends StatelessWidget {
-  const _CardGrid({
-    required this.leagues,
-    required this.columns,
-    required this.cardFor,
-  });
-
-  final List<LeagueSummary> leagues;
-  final int columns;
-  final LeagueCard Function(LeagueSummary league) cardFor;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var start = 0; start < leagues.length; start += columns) {
-      final end = start + columns > leagues.length
-          ? leagues.length
-          : start + columns;
-      final rowLeagues = leagues.sublist(start, end);
-      if (rows.isNotEmpty) {
-        rows.add(const SizedBox(height: AppComponentTokens.listGap));
-      }
-      rows.add(
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < columns; i++) ...[
-              if (i > 0) const SizedBox(width: AppComponentTokens.listGap),
-              Expanded(
-                child: i < rowLeagues.length
-                    ? cardFor(rowLeagues[i])
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: rows,
     );
   }
 }

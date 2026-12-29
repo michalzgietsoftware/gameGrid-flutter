@@ -10,29 +10,23 @@ import 'fake_supabase_helpers.dart';
 ///
 /// [rows] is what [listForLeague] returns (one entry per match). [assign] stores a pending row for the user
 /// (name and avatar null, as the RPC returns them) and refuses a match that already has an active row;
-/// [unassign] turns the active row into revoked. [capability] is the referee role of the signed-in user.
+/// [unassign] turns the active row into revoked. [withdrawRefereeCapability] only records the call (the
+/// referee role itself is read from the account roles, S138).
 /// Set an `*Error` field to make that method fail. Every call is recorded in [recorder].
 class FakeMatchRefereeService implements MatchRefereeService {
-  FakeMatchRefereeService({
-    List<MatchReferee>? rows,
-    this.capability = false,
-    CallRecorder? recorder,
-  }) : rows = rows ?? <MatchReferee>[],
-       recorder = recorder ?? CallRecorder();
+  FakeMatchRefereeService({List<MatchReferee>? rows, CallRecorder? recorder})
+    : rows = rows ?? <MatchReferee>[],
+      recorder = recorder ?? CallRecorder();
 
   final CallRecorder recorder;
 
   /// The assignments [listForLeague] returns, one per match.
   List<MatchReferee> rows;
 
-  /// The referee role of the signed-in user.
-  bool capability;
-
   AppError? listError;
   AppError? assignError;
   AppError? unassignError;
-  AppError? capabilityError;
-  AppError? setCapabilityError;
+  AppError? withdrawError;
   AppError? myAssignmentsError;
   AppError? respondError;
 
@@ -84,17 +78,9 @@ class FakeMatchRefereeService implements MatchRefereeService {
   }
 
   @override
-  Future<Result<bool>> hasRefereeCapability() async {
-    recorder.record('hasRefereeCapability');
-    if (capabilityError != null) return Err(capabilityError!);
-    return Ok(capability);
-  }
-
-  @override
-  Future<Result<void>> setRefereeCapability(bool on) async {
-    recorder.record('setRefereeCapability', [on]);
-    if (setCapabilityError != null) return Err(setCapabilityError!);
-    capability = on;
+  Future<Result<void>> withdrawRefereeCapability() async {
+    recorder.record('withdrawRefereeCapability');
+    if (withdrawError != null) return Err(withdrawError!);
     return okVoid();
   }
 

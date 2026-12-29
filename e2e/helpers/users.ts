@@ -19,7 +19,8 @@ export function randomTag(bytes = 6): string {
 
 /**
  * Signs a new user up through the real Auth endpoint with the anon key (as the app does), then marks
- * the address confirmed through scripts/e2e_test_users.sh (the local Auth config requires it).
+ * the address confirmed through scripts/e2e_test_users.sh (the local Auth config requires it; the same call grants
+ * the organizer and team_owner account roles, S137).
  */
 export async function createE2eUser(stack: LocalStack = loadLocalStack(REPO_ROOT)): Promise<E2eUser> {
   const email = `e2e-${randomTag()}@example.test`;

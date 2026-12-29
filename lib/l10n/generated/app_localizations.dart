@@ -614,6 +614,118 @@ abstract class AppLocalizations {
   /// **'Create New League'**
   String get dashboardCreateLeague;
 
+  /// Section title of the dashboard summary of the teams the user manages (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'My teams'**
+  String get dashboardSectionTeams;
+
+  /// Dashboard section title of the user's leagues (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'My leagues'**
+  String get dashboardSectionLeagues;
+
+  /// Dashboard section title of the answers waiting for the user (S141).
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get dashboardSectionNotifications;
+
+  /// Notifications section: a pending league invitation of the user (S142). {inviter} is the inviter's name, {league} the league name, {season} the season, {role} the localized role name.
+  ///
+  /// In en, this message translates to:
+  /// **'{inviter} invites you to {league} ({season}) as {role}.'**
+  String notificationLeagueInvitation(
+    String inviter,
+    String league,
+    String season,
+    String role,
+  );
+
+  /// Notifications section: a league invitation was declined (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation declined.'**
+  String get leagueInvitationDeclined;
+
+  /// Notifications section: stands in for the inviter's name when the profile has none (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'Someone from the league'**
+  String get leagueInvitationUnknownInviter;
+
+  /// Notifications section: the invitation was declined before (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already declined.'**
+  String get invitationDeclined;
+
+  /// Notifications section: the account e-mail is not confirmed, so the invitation cannot be answered in the app (S142).
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your e-mail address to answer this invitation.'**
+  String get invitationEmailNotConfirmed;
+
+  /// Notifications section: text of a pending referee assignment (S141). {home} and {away} are the team names, {league} the league name, {date} the date and time of the match.
+  ///
+  /// In en, this message translates to:
+  /// **'You are asked to referee {home} vs {away} ({league}) on {date}.'**
+  String notificationRefereeAssignment(
+    String home,
+    String away,
+    String league,
+    String date,
+  );
+
+  /// Dashboard section title of the referee assignments (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'My refereeing'**
+  String get dashboardSectionRefereeing;
+
+  /// Dashboard section title of the teams whose statistics the user keeps (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get dashboardSectionStatistics;
+
+  /// Dashboard link under the teams summary to the full My teams page (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'All my teams'**
+  String get dashboardAllTeams;
+
+  /// Dashboard link under the referee summary to the full My refereeing page (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'All assignments'**
+  String get dashboardAllAssignments;
+
+  /// Dashboard state when the account has no role and no data (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'No roles yet'**
+  String get dashboardNoRolesTitle;
+
+  /// Body of the dashboard no-roles state (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has no role yet. Ask the administrator, or open an invitation link you received.'**
+  String get dashboardNoRolesBody;
+
+  /// Dashboard section of a referee without assignments (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'No refereeing assignments yet.'**
+  String get dashboardRefereeingEmpty;
+
+  /// Dashboard section of a statistician without teams (S139).
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics yet.'**
+  String get dashboardStatisticsEmpty;
+
   /// Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.
   ///
   /// In en, this message translates to:
@@ -1004,11 +1116,35 @@ abstract class AppLocalizations {
   /// **'Request cancelled.'**
   String get teamLinkRevoked;
 
-  /// Error snackbar when the team was added but the link request after a suggestion pick failed (S98). The reason is shown after it.
+  /// Confirm dialog before cancelling the invitation of an entry added for it (S140): the entry is removed too.
   ///
   /// In en, this message translates to:
-  /// **'The team was added, but the link request failed.'**
-  String get teamLinkRequestFailed;
+  /// **'Cancel the invitation and remove {team} from the league?'**
+  String teamLinkRevokeRemoveConfirm(String team);
+
+  /// Success snackbar after the invitation of an added entry was cancelled and the entry removed (S140).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation cancelled, team removed from the league.'**
+  String get teamLinkRevokedRemoved;
+
+  /// Note on the red card of a declined invitation (S140), shown to every league member.
+  ///
+  /// In en, this message translates to:
+  /// **'The team\'s owner declined to take part. The team is removed when the schedule is created or the league starts.'**
+  String get teamLinkDeclinedNote;
+
+  /// Action on a declined invitation card (S140), owner and admin only: sends a new invitation to the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew invitation'**
+  String get teamLinkRenew;
+
+  /// Success snackbar after a declined invitation was renewed (S140).
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent again.'**
+  String get teamLinkRenewed;
 
   /// Heading of the manager inbox of link requests on the teams page (S98).
   ///
@@ -2119,6 +2255,12 @@ abstract class AppLocalizations {
   /// **'{count} of {limit} teams'**
   String myTeamsCounter(int count, int limit);
 
+  /// My teams: the account has no team owner role, so no create action (S138, decision 0023).
+  ///
+  /// In en, this message translates to:
+  /// **'Creating teams needs the team owner role. Ask the administrator.'**
+  String get myTeamsNoTeamOwnerRole;
+
   /// Message when the server refuses a new team at the limit (S97).
   ///
   /// In en, this message translates to:
@@ -2653,11 +2795,29 @@ abstract class AppLocalizations {
   /// **'This person has not turned on the referee role.'**
   String get refereeNotAReferee;
 
-  /// Profile: switch that turns on the referee role (S64, set_referee_capability).
+  /// Profile: the account holds the referee role (S138).
   ///
   /// In en, this message translates to:
-  /// **'I am a referee (league admins can find me and assign me to matches)'**
-  String get profileIAmReferee;
+  /// **'You are a referee.'**
+  String get profileRefereeHeld;
+
+  /// Profile: the account does not hold the referee role; only the administrator grants it (S138).
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a referee. The administrator grants this role.'**
+  String get profileRefereeNotHeld;
+
+  /// Profile: button and dialog title that withdraw the referee role (S138).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw referee role'**
+  String get profileRefereeWithdraw;
+
+  /// Profile: confirmation before the referee role is withdrawn; open assignments are declined (S138).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw the referee role? Your open assignments will be declined. Only the administrator can give it back.'**
+  String get profileRefereeWithdrawConfirm;
 
   /// Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack).
   ///
@@ -2910,6 +3070,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This team already has an account for this person, or the entry is already linked.'**
   String get appErrorStaffAlreadyLinked;
+
+  /// Conflict: the account lacks the account role the action needs (S138, decision 0023).
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have the role for this action. Ask the administrator.'**
+  String get accountRoleRequired;
 
   /// Conflict: leave of an entry that is not linked (S108, not_linked).
   ///

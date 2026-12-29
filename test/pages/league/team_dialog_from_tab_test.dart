@@ -189,12 +189,12 @@ void main() {
       expect(find.text('Waiting for the team manager'), findsOneWidget);
       expect(find.text('Lions Club'), findsOneWidget);
       final methods = recorder.calls.map((c) => c.method).toList();
-      final requestAt = methods.indexOf('requestLink');
-      expect(requestAt, greaterThan(methods.indexOf('add')));
+      final requestAt = methods.indexOf('addTeamWithLinkRequest');
       // The team refresh comes first; the league page also reloads its standings after the save.
-      expect(methods.sublist(requestAt + 1, requestAt + 3), [
+      expect(methods.sublist(requestAt + 1, requestAt + 4), [
         'list',
         'pendingForLeague',
+        'declinedForLeague',
       ]);
     },
   );

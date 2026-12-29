@@ -32,6 +32,8 @@ Future<void> main() async {
         session: boot.dependencies.session,
         flags: boot.dependencies.flags,
         connectivity: boot.dependencies.connectivity,
+        // Account roles are read again on resume (S138).
+        onResumed: () => boot.dependencies.accountRoles.refresh(),
       ),
     ),
   );

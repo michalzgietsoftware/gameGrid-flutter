@@ -6,6 +6,9 @@ select plan(15);
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'owner@test.io'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'other@test.io');
+-- account roles (S137): granted by the owner, never by the app; the fixture creates leagues or teams as authenticated
+insert into public.user_capabilities (user_id, capability, source) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'organizer', 'granted');
 
 select is((select full_name from public.profiles where id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'owner', 'signup creates a profile named after the email prefix');
 

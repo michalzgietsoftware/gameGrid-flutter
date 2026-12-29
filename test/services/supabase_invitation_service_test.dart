@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/services/supabase/supabase_invitation_service.dart';
+import 'package:game_grid/services/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../helpers/stub_http_server.dart';
 
 /// The invite-member status codes (S60) to AppError (S61). The body's `error` key decides 400 and 409.
 void main() {
@@ -52,5 +55,57 @@ void main() {
 
   test('a body that is not a map is read as no key', () {
     expect(mapped(409, ['already_member']), isA<Unknown>());
+  });
+
+  group('the owner pending list and revoke (S142)', () {
+    late StubHttpServer server;
+    late SupabaseClient client;
+    late SupabaseInvitationService service;
+
+    setUp(() async {
+      server = StubHttpServer();
+      await server.start();
+      client = SupabaseClient(server.url, 'anon-key');
+      service = SupabaseInvitationService(
+        provider: SupabaseProvider(client: client),
+        currentUserId: () => 'owner-1',
+      );
+    });
+
+    tearDown(() async {
+      await client.dispose();
+      await server.stop();
+    });
+
+    test(
+      'listPending reads only rows that are not accepted, revoked or declined',
+      () async {
+        server.reply = const StubReply(200, <Object>[]);
+
+        await service.listPending('league-1');
+
+        final request = server.single();
+        expect(request.query['accepted_at'], 'is.null');
+        expect(request.query['revoked_at'], 'is.null');
+        expect(request.query['declined_at'], 'is.null');
+        expect(request.query['select'], contains('declined_at'));
+        expect(request.query['select'], isNot(contains('token_hash')));
+      },
+    );
+
+    test(
+      'revoke only updates a pending row (declined rows are left alone)',
+      () async {
+        server.reply = const StubReply(200, [
+          {'id': 'inv-1'},
+        ]);
+
+        await service.revoke('inv-1');
+
+        final request = server.single();
+        expect(request.method, 'PATCH');
+        expect(request.query['declined_at'], 'is.null');
+      },
+    );
   });
 }

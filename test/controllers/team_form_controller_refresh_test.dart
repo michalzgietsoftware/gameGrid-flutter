@@ -43,9 +43,12 @@ void main() {
         expect(teams.pendingByTeam.keys, ['team-1']);
         expect(teams.pendingByTeam['team-1']!.teamProfileId, 'profile-1');
         final methods = recorder.calls.map((c) => c.method).toList();
-        final requestAt = methods.indexOf('requestLink');
-        expect(requestAt, greaterThan(methods.indexOf('add')));
-        expect(methods.sublist(requestAt + 1), ['list', 'pendingForLeague']);
+        final requestAt = methods.indexOf('addTeamWithLinkRequest');
+        expect(methods.sublist(requestAt + 1), [
+          'list',
+          'pendingForLeague',
+          'declinedForLeague',
+        ]);
         teams.dispose();
       },
     );
@@ -70,28 +73,26 @@ void main() {
         expect(teams.teams.single.teamProfileId, 'profile-1');
         expect(teams.pendingByTeam, isEmpty);
         final methods = recorder.calls.map((c) => c.method).toList();
-        expect(methods.sublist(methods.indexOf('requestLink') + 1), [
+        expect(methods.sublist(methods.indexOf('addTeamWithLinkRequest') + 1), [
           'list',
           'pendingForLeague',
+          'declinedForLeague',
         ]);
         teams.dispose();
       },
     );
 
-    test('a failed link request still refreshes the list', () async {
+    test('a refused add reads no list (nothing changed)', () async {
       final (teams, _, links, recorder) = setUpShared();
-      links.requestLinkError = const Conflict(ConflictKind.teamAlreadyLinked);
+      links.addWithLinkError = const Conflict(ConflictKind.teamAlreadyLinked);
       await teams.load();
       final form = TeamFormController(teams, links: links);
+      final callsBefore = recorder.calls.length;
 
       await form.submit(name: 'Lions', logoUrl: '', suggestion: profile);
 
-      expect(form.linkOutcome, TeamLinkOutcome.failed);
-      final methods = recorder.calls.map((c) => c.method).toList();
-      expect(methods.sublist(methods.indexOf('requestLink') + 1), [
-        'list',
-        'pendingForLeague',
-      ]);
+      final methods = recorder.calls.skip(callsBefore).map((c) => c.method);
+      expect(methods, ['addTeamWithLinkRequest']);
       teams.dispose();
     });
 
@@ -117,7 +118,7 @@ void main() {
       await form.submit(name: 'Bears', logoUrl: '');
 
       final methods = recorder.calls.skip(callsBefore).map((c) => c.method);
-      expect(methods, ['add', 'list', 'pendingForLeague']);
+      expect(methods, ['add', 'list', 'pendingForLeague', 'declinedForLeague']);
       expect(links.recorder.countOf('requestLink'), 0);
       teams.dispose();
     });

@@ -24,6 +24,10 @@ import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 import '../../fakes/fake_file_download_service.dart';
 import '../../fakes/fake_invitation_accept_service.dart';
+import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_team_profile_service.dart';
+import '../../fakes/fake_team_roster_service.dart';
+import '../../fakes/fake_match_referee_service.dart';
 
 /// [FakeAuthService] that holds the password change open until [gate] completes.
 class _GatedAuth extends FakeAuthService {
@@ -200,7 +204,11 @@ void main() {
     final gated = _GatedAuth();
     final session = SessionController(gated);
     deps = AppDependencies(
+      teamProfiles: FakeTeamProfileService(),
+      teamRoster: FakeTeamRosterService(),
+      matchReferees: FakeMatchRefereeService(),
       preferences: FakePreferencesService(),
+      accountRoles: signedInAccountRoles(FakeAccountRoleService()),
       flags: const FeatureFlags.allOn(),
       buildInfo: const BuildInfo(version: 'v0.1.2', envName: 'local'),
       auth: gated,

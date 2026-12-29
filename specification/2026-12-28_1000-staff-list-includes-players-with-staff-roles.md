@@ -1,6 +1,6 @@
 # S136 Staff list includes players with a staff role
 
-**Status:** Draft | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S136
+**Status:** Done | **Release:** v0.9.1 Team editor polish and account roles | **ID:** S136
 
 **Depends on:** `2026-12-09_1335-my-teams-and-team-editor-ui.md`, `2026-12-09_1415-statistician-link-ui.md`
 
@@ -70,11 +70,11 @@ None.
 
 ## Acceptance criteria
 
-- [ ] A person with the roles `player` and `statistician` is in `players` and in `staff`; one with `player` and `captain` only is only in `players`; one with `head_coach` only is only in `staff` (controller test).
-- [ ] `TeamRole.isStaff` is false for `player` and `captain` and true for every other value (model test over `TeamRole.values`).
-- [ ] The team editor shows the player-statistician under Players and under Staff; the Staff tile shows the statistician role and no number or position; the Players tile is unchanged (widget test).
-- [ ] Tapping the person in the Staff list opens the edit form of the same entry; deleting from the Staff list removes it from both lists (widget test with the fake roster service).
-- [ ] No schema, service or ARB change (`git diff --stat` shows only the files above and the micro maps).
+- [x] A person with the roles `player` and `statistician` is in `players` and in `staff`; one with `player` and `captain` only is only in `players`; one with `head_coach` only is only in `staff` (controller test).
+- [x] `TeamRole.isStaff` is false for `player` and `captain` and true for every other value (model test over `TeamRole.values`).
+- [x] The team editor shows the player-statistician under Players and under Staff; the Staff tile shows the statistician role and no number or position; the Players tile is unchanged (widget test).
+- [x] Tapping the person in the Staff list opens the edit form of the same entry; deleting from the Staff list removes it from both lists (widget test with the fake roster service).
+- [x] No schema, service or ARB change (`git diff --stat` shows only the files above and the micro maps).
 
 ## Tests to write
 

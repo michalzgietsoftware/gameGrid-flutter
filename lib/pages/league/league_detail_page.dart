@@ -268,6 +268,10 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
   Future<void> _revokeTeamLink(Team team) =>
       revokeTeamLink(context, teams: _teams, team: team);
 
+  /// Renews the declined invitation of a team (S140, owner and admin).
+  Future<void> _renewTeamInvitation(Team team) =>
+      renewTeamInvitation(context, teams: _teams, team: team);
+
   /// Removes the link of a team after a confirm (S98).
   Future<void> _unlinkTeam(Team team) async {
     await showUnlinkTeamDialog(context, teams: _teams, team: team);
@@ -355,7 +359,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
     }
     return LeagueRules(flags).startReadiness(
       league,
-      teamCount: _teams.teams.length,
+      teamCount: _teams.activeTeamCount,
       hasSchedule: _scheduleList.all.isNotEmpty,
       now: DateTime.now(),
     );
@@ -437,6 +441,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             canManageLink: rules.canManageTeamLinksAsRole(role),
             onRevoke: _revokeTeamLink,
             onUnlink: _unlinkTeam,
+            onRenew: _renewTeamInvitation,
           ),
           ScheduleTab(
             controller: _scheduleList,

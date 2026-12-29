@@ -237,7 +237,7 @@ void main() {
 
       expect(controller.pendingByTeam.keys, ['t1']);
       expect(controller.pendingByTeam['t1']!.id, 'r1');
-      expect(links.recorder.calls.single.args, ['l1']);
+      expect(links.recorder.calls.first.args, ['l1']);
       expect(() => controller.pendingByTeam.clear(), throwsUnsupportedError);
       controller.dispose();
     });
@@ -428,6 +428,94 @@ void main() {
         controller.dispose();
       },
     );
+  });
+
+  group('invitations (S140)', () {
+    Team declined(String id, String name) => Team(
+      id: id,
+      leagueId: 'l1',
+      name: name,
+      addedForLink: true,
+      linkDeclinedAt: DateTime.utc(2027, 1, 2),
+    );
+
+    TeamLinkRequest declinedRequest(String teamId, String profileId) =>
+        TeamLinkRequest(
+          id: 'declined-$teamId',
+          teamId: teamId,
+          teamProfileId: profileId,
+          status: TeamLinkStatus.declined,
+        );
+
+    test('activeTeamCount leaves out the declined entries', () async {
+      final controller = TeamsController(
+        FakeTeamService(teams: [_team('t1', 'Bears'), declined('t2', 'Lions')]),
+        'l1',
+      );
+      await controller.load();
+
+      expect(controller.teams, hasLength(2));
+      expect(controller.activeTeamCount, 1);
+      controller.dispose();
+    });
+
+    test(
+      'renewInvitation sends the profile of the declined request and refreshes',
+      () async {
+        final fake = FakeTeamService(teams: [declined('t2', 'Lions')]);
+        final links = FakeTeamLinkService(teams: fake)
+          ..declined.add(declinedRequest('t2', 'p7'));
+        final controller = TeamsController(fake, 'l1', links: links);
+        await controller.load();
+
+        final result = await controller.renewInvitation(
+          controller.teams.single,
+        );
+
+        expect(result, isA<Ok<void>>());
+        final renew = links.recorder.calls.singleWhere(
+          (c) => c.method == 'requestLink',
+        );
+        expect(renew.args, ['t2', 'p7']);
+        expect(controller.teams.single.isDeclined, isFalse);
+        expect(controller.activeTeamCount, 1);
+        controller.dispose();
+      },
+    );
+
+    test(
+      'renewInvitation without a declined request is refused, no call',
+      () async {
+        final links = FakeTeamLinkService();
+        final controller = TeamsController(
+          FakeTeamService(teams: [_team('t1', 'Bears')]),
+          'l1',
+          links: links,
+        );
+        await controller.load();
+
+        final result = await controller.renewInvitation(
+          controller.teams.single,
+        );
+
+        expect((result as Err<void>).error, isA<Conflict>());
+        expect(links.recorder.countOf('requestLink'), 0);
+        controller.dispose();
+      },
+    );
+
+    test('renewInvitation without links is refused, no call', () async {
+      final controller = TeamsController(
+        FakeTeamService(teams: [declined('t2', 'Lions')]),
+        'l1',
+      );
+      await controller.load();
+
+      final result = await controller.renewInvitation(controller.teams.single);
+
+      expect((result as Err<void>).error, isA<Conflict>());
+      controller.dispose();
+    });
   });
 }
 

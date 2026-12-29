@@ -163,6 +163,7 @@ class _TeamEditorPageState extends State<TeamEditorPage> {
                   people: _controller.staff,
                   onEdit: _editPerson,
                   onDelete: _deletePerson,
+                  staffView: true,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 FilledButton.tonal(
@@ -203,12 +204,16 @@ class _RosterSection extends StatelessWidget {
     required this.people,
     required this.onEdit,
     required this.onDelete,
+    this.staffView = false,
   });
 
   final String title;
   final List<TeamPerson> people;
   final ValueChanged<TeamPerson> onEdit;
   final ValueChanged<TeamPerson> onDelete;
+
+  /// The Staff list (S136): tiles show the staff roles only.
+  final bool staffView;
 
   @override
   Widget build(BuildContext context) {
@@ -226,6 +231,7 @@ class _RosterSection extends StatelessWidget {
             person: person,
             onEdit: () => onEdit(person),
             onDelete: () => onDelete(person),
+            staffView: staffView,
           ),
       ],
     );

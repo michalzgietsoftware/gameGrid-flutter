@@ -25,8 +25,12 @@ const TeamProfileSuggestion _unmanaged = TeamProfileSuggestion(
   hasManager: false,
 );
 
-FakeTeamLinkService _links() =>
-    FakeTeamLinkService(suggestions: const [_managed, _unmanaged]);
+/// The link fake of a dialog test. [teams] is the team fake of the host, so a suggestion pick adds its
+/// entry there as the server does.
+FakeTeamLinkService _links({FakeTeamService? teams}) => FakeTeamLinkService(
+  suggestions: const [_managed, _unmanaged],
+  teams: teams,
+);
 
 /// Types [text] in the name field and waits past the debounce.
 Future<void> _typeName(WidgetTester tester, String text) async {
@@ -80,7 +84,7 @@ void main() {
     ) async {
       setView(tester, 1000);
       final fake = FakeTeamService();
-      final links = _links();
+      final links = _links(teams: fake);
       await pumpHost(tester, fake: fake, links: links);
       await openDialog(tester);
       await _typeName(tester, 'Lions');
@@ -104,9 +108,9 @@ void main() {
 
       await tapSave(tester);
 
-      expect(fake.recorder.countOf('add'), 1);
-      expect(links.recorder.countOf('requestLink'), 1);
-      expect(links.recorder.calls.last.args, ['team-1', 'p1']);
+      expect(fake.recorder.countOf('add'), 0);
+      expect(links.recorder.countOf('addTeamWithLinkRequest'), 1);
+      expect(links.recorder.calls.last.args, ['l1', 'Lions Club', 'p1']);
       // A team with a manager waits for the answer: the normal added text.
       expect(find.text('Team added successfully!'), findsOneWidget);
       expect(find.byType(Dialog), findsNothing);
@@ -114,8 +118,10 @@ void main() {
 
     testWidgets('a team without a manager is linked at once', (tester) async {
       setView(tester, 1000);
-      final links = _links()..nextLinkStatus = TeamLinkStatus.accepted;
-      await pumpHost(tester, fake: FakeTeamService(), links: links);
+      final fake = FakeTeamService();
+      final links = _links(teams: fake)
+        ..nextLinkStatus = TeamLinkStatus.accepted;
+      await pumpHost(tester, fake: fake, links: links);
       await openDialog(tester);
       await _typeName(tester, 'Lions');
 
@@ -123,7 +129,7 @@ void main() {
       await tester.pump();
       await tapSave(tester);
 
-      expect(links.recorder.calls.last.args, ['team-1', 'p2']);
+      expect(links.recorder.calls.last.args, ['l1', 'Lions Free', 'p2']);
       expect(
         find.text('Linked. The team has no manager yet; you can invite one.'),
         findsOneWidget,
@@ -134,7 +140,7 @@ void main() {
     testWidgets('editing the name after a pick drops the pick', (tester) async {
       setView(tester, 1000);
       final fake = FakeTeamService();
-      final links = _links();
+      final links = _links(teams: fake);
       await pumpHost(tester, fake: fake, links: links);
       await openDialog(tester);
       await _typeName(tester, 'Lions');
@@ -145,7 +151,7 @@ void main() {
       await tapSave(tester);
 
       expect(fake.recorder.countOf('add'), 1);
-      expect(links.recorder.countOf('requestLink'), 0);
+      expect(links.recorder.countOf('addTeamWithLinkRequest'), 0);
     });
 
     testWidgets('manual name without a pick keeps the S27 flow, no link', (
@@ -170,28 +176,27 @@ void main() {
       expect(find.text('Lions'), findsOneWidget);
     });
 
-    testWidgets('a failed link request keeps the team and shows an error', (
-      tester,
-    ) async {
-      setView(tester, 1000);
-      final fake = FakeTeamService();
-      final links = _links()..requestLinkError = const Network();
-      await pumpHost(tester, fake: fake, links: links);
-      await openDialog(tester);
-      await _typeName(tester, 'Lions');
-      await tester.tap(find.text('Lions Club'));
-      await tester.pump();
+    testWidgets(
+      'a refused link request saves nothing and keeps the form open',
+      (tester) async {
+        setView(tester, 1000);
+        final fake = FakeTeamService();
+        final links = _links(teams: fake)
+          ..addWithLinkError = const Conflict(ConflictKind.teamProfileNotFound);
+        await pumpHost(tester, fake: fake, links: links);
+        await openDialog(tester);
+        await _typeName(tester, 'Lions');
+        await tester.tap(find.text('Lions Club'));
+        await tester.pump();
 
-      await tapSave(tester);
+        await tapSave(tester);
 
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Lions Club'), findsOneWidget);
-      expect(
-        find.textContaining('The team was added, but the link request failed.'),
-        findsOneWidget,
-      );
-      expect(find.text('Team added successfully!'), findsNothing);
-    });
+        // A refused request saves nothing: the form stays open and no entry is added.
+        expect(find.byType(Dialog), findsOneWidget);
+        expect(fake.teams, isEmpty);
+        expect(find.text('Team added successfully!'), findsNothing);
+      },
+    );
 
     testWidgets('without links there is no search UI', (tester) async {
       setView(tester, 1000);

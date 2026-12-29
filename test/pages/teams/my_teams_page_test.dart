@@ -5,11 +5,13 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/consent_texts.dart';
 import 'package:game_grid/l10n/generated/app_localizations_en.dart';
 import 'package:game_grid/l10n/generated/app_localizations_pl.dart';
+import 'package:game_grid/models/account_role.dart';
 import 'package:game_grid/models/team_link_request.dart';
 import 'package:game_grid/models/team_profile.dart';
 import 'package:game_grid/pages/teams/my_teams_page.dart';
 import 'package:game_grid/services/remote_config_service.dart';
 
+import '../../fakes/fake_account_role_service.dart';
 import '../../fakes/fake_remote_config_service.dart';
 import '../../fakes/fake_team_link_service.dart';
 import '../../fakes/fake_team_profile_service.dart';
@@ -34,6 +36,7 @@ Future<FakeTeamProfileService> _pumpPage(
   int limit = 3,
   Locale locale = const Locale('en'),
   FakeTeamLinkService? links,
+  Set<AccountRole>? roles,
 }) async {
   final profiles = FakeTeamProfileService(teams: [...teams], teamLimit: limit);
   final config = FakeRemoteConfigService()
@@ -45,6 +48,7 @@ Future<FakeTeamProfileService> _pumpPage(
       teamProfiles: profiles,
       remoteConfig: config,
       teamLinks: links,
+      accountRoles: roles == null ? null : FakeAccountRoleService(roles: roles),
     ),
     locale: locale,
   );
@@ -80,6 +84,23 @@ void main() {
 
     expect(find.text(_en.myTeamsEmpty), findsOneWidget);
     expect(find.text(_en.myTeamsCounter(0, 3)), findsOneWidget);
+  });
+
+  testWidgets(
+    'without the team owner role there is no create button and a note says why',
+    (tester) async {
+      await _pumpPage(tester, roles: {AccountRole.organizer});
+      expect(find.widgetWithText(FilledButton, _en.teamCreate), findsNothing);
+      expect(find.text(_en.myTeamsNoTeamOwnerRole), findsOneWidget);
+    },
+  );
+
+  testWidgets('with the team owner role the create button follows the limit', (
+    tester,
+  ) async {
+    await _pumpPage(tester, roles: {AccountRole.teamOwner});
+    expect(_createButton(tester, _en).onPressed, isNotNull);
+    expect(find.text(_en.myTeamsNoTeamOwnerRole), findsNothing);
   });
 
   testWidgets('create is disabled at the limit and says so', (tester) async {

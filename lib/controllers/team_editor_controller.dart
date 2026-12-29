@@ -51,9 +51,10 @@ class TeamEditorController extends ChangeNotifier with LoadableController {
     _people.where((p) => p.roles.contains(TeamRole.player)),
   );
 
-  /// Staff: the roster people without the `player` role, in the service order.
+  /// Staff: the roster people with at least one staff role ([TeamRole.isStaff]), in the service order.
+  /// A player with a staff role is also in [players].
   List<TeamPerson> get staff => List.unmodifiable(
-    _people.where((p) => !p.roles.contains(TeamRole.player)),
+    _people.where((p) => p.roles.any((role) => role.isStaff)),
   );
 
   /// Age below which a person counts as a minor (`minor_age_threshold`). Seeded default before [load].

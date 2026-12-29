@@ -344,6 +344,78 @@
   "@dashboardCreateLeague": {
     "description": "Dashboard header button that opens the create league form. Disabled until the form exists (S20)."
   },
+  "dashboardSectionTeams": "My teams",
+  "@dashboardSectionTeams": {
+    "description": "Section title of the dashboard summary of the teams the user manages (S139)."
+  },
+  "dashboardSectionLeagues": "My leagues",
+  "@dashboardSectionLeagues": {
+    "description": "Dashboard section title of the user's leagues (S139)."
+  },
+  "dashboardSectionNotifications": "Notifications",
+  "@dashboardSectionNotifications": {
+    "description": "Dashboard section title of the answers waiting for the user (S141)."
+  },
+  "notificationLeagueInvitation": "{inviter} invites you to {league} ({season}) as {role}.",
+  "@notificationLeagueInvitation": {
+    "description": "Notifications section: a pending league invitation of the user (S142). {inviter} is the inviter's name, {league} the league name, {season} the season, {role} the localized role name.",
+    "placeholders": {
+      "inviter": {"type": "String"},
+      "league": {"type": "String"},
+      "season": {"type": "String"},
+      "role": {"type": "String"}
+    }
+  },
+  "leagueInvitationDeclined": "Invitation declined.",
+  "@leagueInvitationDeclined": {"description": "Notifications section: a league invitation was declined (S142)."},
+  "leagueInvitationUnknownInviter": "Someone from the league",
+  "@leagueInvitationUnknownInviter": {"description": "Notifications section: stands in for the inviter's name when the profile has none (S142)."},
+  "invitationDeclined": "This invitation was already declined.",
+  "@invitationDeclined": {"description": "Notifications section: the invitation was declined before (S142)."},
+  "invitationEmailNotConfirmed": "Confirm your e-mail address to answer this invitation.",
+  "@invitationEmailNotConfirmed": {"description": "Notifications section: the account e-mail is not confirmed, so the invitation cannot be answered in the app (S142)."},
+  "notificationRefereeAssignment": "You are asked to referee {home} vs {away} ({league}) on {date}.",
+  "@notificationRefereeAssignment": {
+    "description": "Notifications section: text of a pending referee assignment (S141). {home} and {away} are the team names, {league} the league name, {date} the date and time of the match.",
+    "placeholders": {
+      "home": {"type": "String"},
+      "away": {"type": "String"},
+      "league": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "dashboardSectionRefereeing": "My refereeing",
+  "@dashboardSectionRefereeing": {
+    "description": "Dashboard section title of the referee assignments (S139)."
+  },
+  "dashboardSectionStatistics": "Statistics",
+  "@dashboardSectionStatistics": {
+    "description": "Dashboard section title of the teams whose statistics the user keeps (S139)."
+  },
+  "dashboardAllTeams": "All my teams",
+  "@dashboardAllTeams": {
+    "description": "Dashboard link under the teams summary to the full My teams page (S139)."
+  },
+  "dashboardAllAssignments": "All assignments",
+  "@dashboardAllAssignments": {
+    "description": "Dashboard link under the referee summary to the full My refereeing page (S139)."
+  },
+  "dashboardNoRolesTitle": "No roles yet",
+  "@dashboardNoRolesTitle": {
+    "description": "Dashboard state when the account has no role and no data (S139)."
+  },
+  "dashboardNoRolesBody": "Your account has no role yet. Ask the administrator, or open an invitation link you received.",
+  "@dashboardNoRolesBody": {
+    "description": "Body of the dashboard no-roles state (S139)."
+  },
+  "dashboardRefereeingEmpty": "No refereeing assignments yet.",
+  "@dashboardRefereeingEmpty": {
+    "description": "Dashboard section of a referee without assignments (S139)."
+  },
+  "dashboardStatisticsEmpty": "No statistics yet.",
+  "@dashboardStatisticsEmpty": {
+    "description": "Dashboard section of a statistician without teams (S139)."
+  },
   "dashboardPlanned": "Planned Leagues ({count})",
   "@dashboardPlanned": {
     "description": "Dashboard section title for planned leagues (lifecycle flag on). Shown only when the section is not empty.",
@@ -681,9 +753,28 @@
   "@teamLinkRevoked": {
     "description": "Success snackbar after a pending link request was cancelled (S98)."
   },
-  "teamLinkRequestFailed": "The team was added, but the link request failed.",
-  "@teamLinkRequestFailed": {
-    "description": "Error snackbar when the team was added but the link request after a suggestion pick failed (S98). The reason is shown after it."
+  "teamLinkRevokeRemoveConfirm": "Cancel the invitation and remove {team} from the league?",
+  "@teamLinkRevokeRemoveConfirm": {
+    "description": "Confirm dialog before cancelling the invitation of an entry added for it (S140): the entry is removed too.",
+    "placeholders": {
+      "team": {"type": "String", "example": "Ajax"}
+    }
+  },
+  "teamLinkRevokedRemoved": "Invitation cancelled, team removed from the league.",
+  "@teamLinkRevokedRemoved": {
+    "description": "Success snackbar after the invitation of an added entry was cancelled and the entry removed (S140)."
+  },
+  "teamLinkDeclinedNote": "The team's owner declined to take part. The team is removed when the schedule is created or the league starts.",
+  "@teamLinkDeclinedNote": {
+    "description": "Note on the red card of a declined invitation (S140), shown to every league member."
+  },
+  "teamLinkRenew": "Renew invitation",
+  "@teamLinkRenew": {
+    "description": "Action on a declined invitation card (S140), owner and admin only: sends a new invitation to the same team."
+  },
+  "teamLinkRenewed": "Invitation sent again.",
+  "@teamLinkRenewed": {
+    "description": "Success snackbar after a declined invitation was renewed (S140)."
   },
   "linkRequestsTitle": "League requests",
   "@linkRequestsTitle": {
@@ -1168,6 +1259,8 @@
       }
     }
   },
+  "myTeamsNoTeamOwnerRole": "Creating teams needs the team owner role. Ask the administrator.",
+  "@myTeamsNoTeamOwnerRole": {"description": "My teams: the account has no team owner role, so no create action (S138, decision 0023)."},
   "myTeamsLimitReached": "You have reached the team limit.",
   "@myTeamsLimitReached": {
     "description": "Message when the server refuses a new team at the limit (S97)."
@@ -1491,8 +1584,14 @@
   "@refereeExpired": {"description": "Referee chip: no answer before the match start, the assignment expired (S64)."},
   "refereeNotAReferee": "This person has not turned on the referee role.",
   "@refereeNotAReferee": {"description": "Referee picker: the database refused to assign a user without the referee role (S64)."},
-  "profileIAmReferee": "I am a referee (league admins can find me and assign me to matches)",
-  "@profileIAmReferee": {"description": "Profile: switch that turns on the referee role (S64, set_referee_capability)."},
+  "profileRefereeHeld": "You are a referee.",
+  "@profileRefereeHeld": {"description": "Profile: the account holds the referee role (S138)."},
+  "profileRefereeNotHeld": "You are not a referee. The administrator grants this role.",
+  "@profileRefereeNotHeld": {"description": "Profile: the account does not hold the referee role; only the administrator grants it (S138)."},
+  "profileRefereeWithdraw": "Withdraw referee role",
+  "@profileRefereeWithdraw": {"description": "Profile: button and dialog title that withdraw the referee role (S138)."},
+  "profileRefereeWithdrawConfirm": "Withdraw the referee role? Your open assignments will be declined. Only the administrator can give it back.",
+  "@profileRefereeWithdrawConfirm": {"description": "Profile: confirmation before the referee role is withdrawn; open assignments are declined (S138)."},
   "refereeFavouriteAdd": "Add to favourites",
   "@refereeFavouriteAdd": {"description": "Referee picker: star button tooltip and label to add the referee to the league favourites (S64, extra key, see the spec Backtrack)."},
   "refereeFavouriteRemove": "Remove from favourites",
@@ -1660,6 +1759,10 @@
   "appErrorStaffAlreadyLinked": "This team already has an account for this person, or the entry is already linked.",
   "@appErrorStaffAlreadyLinked": {
     "description": "Conflict: the entry is linked, or the account already holds an entry of this team (S108, already_linked)."
+  },
+  "accountRoleRequired": "You do not have the role for this action. Ask the administrator.",
+  "@accountRoleRequired": {
+    "description": "Conflict: the account lacks the account role the action needs (S138, decision 0023)."
   },
   "appErrorStaffNotLinked": "This entry is not linked to an account.",
   "@appErrorStaffNotLinked": {

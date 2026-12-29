@@ -49,6 +49,12 @@ values
    'email', '5eed0000-0000-0000-0000-000000000202', now(), now(), now())
 on conflict do nothing;
 
+-- account roles (S137): the demo owner creates leagues and teams in the app, so it holds organizer and team_owner
+insert into user_capabilities (user_id, capability, source) values
+  ('5eed0000-0000-0000-0000-000000000201', 'organizer', 'granted'),
+  ('5eed0000-0000-0000-0000-000000000201', 'team_owner', 'granted')
+on conflict (user_id, capability) do nothing;
+
 -- reset the demo leagues (teams and matches cascade)
 delete from leagues
 where id in (select ('d0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid from generate_series(1, 12) as n);

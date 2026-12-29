@@ -240,7 +240,8 @@ void main() {
       expect(find.text('League p1'), findsNothing);
       expect(find.text('League p2'), findsOneWidget);
       expect(leagues.recorder.countOf('delete'), 1);
-      expect(leagues.recorder.countOf('listMine'), 2);
+      // Two reads before the delete (sections visibility and the list), one refresh after it.
+      expect(leagues.recorder.countOf('listMine'), 3);
     });
 
     testWidgets(

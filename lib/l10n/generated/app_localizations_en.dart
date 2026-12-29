@@ -292,6 +292,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardCreateLeague => 'Create New League';
 
   @override
+  String get dashboardSectionTeams => 'My teams';
+
+  @override
+  String get dashboardSectionLeagues => 'My leagues';
+
+  @override
+  String get dashboardSectionNotifications => 'Notifications';
+
+  @override
+  String notificationLeagueInvitation(
+    String inviter,
+    String league,
+    String season,
+    String role,
+  ) {
+    return '$inviter invites you to $league ($season) as $role.';
+  }
+
+  @override
+  String get leagueInvitationDeclined => 'Invitation declined.';
+
+  @override
+  String get leagueInvitationUnknownInviter => 'Someone from the league';
+
+  @override
+  String get invitationDeclined => 'This invitation was already declined.';
+
+  @override
+  String get invitationEmailNotConfirmed =>
+      'Confirm your e-mail address to answer this invitation.';
+
+  @override
+  String notificationRefereeAssignment(
+    String home,
+    String away,
+    String league,
+    String date,
+  ) {
+    return 'You are asked to referee $home vs $away ($league) on $date.';
+  }
+
+  @override
+  String get dashboardSectionRefereeing => 'My refereeing';
+
+  @override
+  String get dashboardSectionStatistics => 'Statistics';
+
+  @override
+  String get dashboardAllTeams => 'All my teams';
+
+  @override
+  String get dashboardAllAssignments => 'All assignments';
+
+  @override
+  String get dashboardNoRolesTitle => 'No roles yet';
+
+  @override
+  String get dashboardNoRolesBody =>
+      'Your account has no role yet. Ask the administrator, or open an invitation link you received.';
+
+  @override
+  String get dashboardRefereeingEmpty => 'No refereeing assignments yet.';
+
+  @override
+  String get dashboardStatisticsEmpty => 'No statistics yet.';
+
+  @override
   String dashboardPlanned(int count) {
     return 'Planned Leagues ($count)';
   }
@@ -521,8 +588,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamLinkRevoked => 'Request cancelled.';
 
   @override
-  String get teamLinkRequestFailed =>
-      'The team was added, but the link request failed.';
+  String teamLinkRevokeRemoveConfirm(String team) {
+    return 'Cancel the invitation and remove $team from the league?';
+  }
+
+  @override
+  String get teamLinkRevokedRemoved =>
+      'Invitation cancelled, team removed from the league.';
+
+  @override
+  String get teamLinkDeclinedNote =>
+      'The team\'s owner declined to take part. The team is removed when the schedule is created or the league starts.';
+
+  @override
+  String get teamLinkRenew => 'Renew invitation';
+
+  @override
+  String get teamLinkRenewed => 'Invitation sent again.';
 
   @override
   String get linkRequestsTitle => 'League requests';
@@ -1204,6 +1286,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get myTeamsNoTeamOwnerRole =>
+      'Creating teams needs the team owner role. Ask the administrator.';
+
+  @override
   String get myTeamsLimitReached => 'You have reached the team limit.';
 
   @override
@@ -1488,8 +1574,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This person has not turned on the referee role.';
 
   @override
-  String get profileIAmReferee =>
-      'I am a referee (league admins can find me and assign me to matches)';
+  String get profileRefereeHeld => 'You are a referee.';
+
+  @override
+  String get profileRefereeNotHeld =>
+      'You are not a referee. The administrator grants this role.';
+
+  @override
+  String get profileRefereeWithdraw => 'Withdraw referee role';
+
+  @override
+  String get profileRefereeWithdrawConfirm =>
+      'Withdraw the referee role? Your open assignments will be declined. Only the administrator can give it back.';
 
   @override
   String get refereeFavouriteAdd => 'Add to favourites';
@@ -1637,6 +1733,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appErrorStaffAlreadyLinked =>
       'This team already has an account for this person, or the entry is already linked.';
+
+  @override
+  String get accountRoleRequired =>
+      'You do not have the role for this action. Ask the administrator.';
 
   @override
   String get appErrorStaffNotLinked =>
