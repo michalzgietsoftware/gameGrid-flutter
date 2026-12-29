@@ -9,6 +9,7 @@ import '../../design/tokens.dart';
 import '../../domain/public_league_url.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/league.dart';
+import '../../design/tonal_button_style.dart';
 
 /// The owner's share block under the visibility switch of the league header (S115, S116, S118).
 ///
@@ -69,7 +70,8 @@ class _ShareToolbarState extends State<_ShareToolbar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final supported = Dependencies.of(context).fileDownload.isSupported;
-    final buttonStyle = FilledButton.styleFrom(
+    final buttonStyle = tonalButtonStyle(
+      context,
       minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
     );
     return Wrap(

@@ -22,6 +22,7 @@ import 'roster_person_tile.dart';
 import 'statistics_access_section.dart';
 import 'team_details_form.dart';
 import 'team_messages.dart';
+import '../../design/tonal_button_style.dart';
 
 /// Team editor (S97, `/teams/:teamId/manage`): the team details and the roster, players and staff.
 ///
@@ -167,6 +168,7 @@ class _TeamEditorPageState extends State<TeamEditorPage> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 FilledButton.tonal(
+                  style: tonalButtonStyle(context),
                   onPressed: _addPerson,
                   child: Text(l10n.teamPersonAdd),
                 ),

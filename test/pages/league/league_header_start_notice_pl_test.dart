@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
@@ -38,6 +39,31 @@ League _league() {
 
 void main() {
   setUpAll(loadBundledRoboto);
+
+  testWidgets('the start date edit icon follows the date text', (tester) async {
+    await pumpApp(
+      tester,
+      Scaffold(
+        body: LeagueHeader(
+          league: _league(),
+          showLifecycle: true,
+          onEditStartDate: () {},
+        ),
+      ),
+      deps: _deps,
+      locale: const Locale('pl'),
+    );
+
+    // Measure the painted line, not the layout box: textSize is the box, which spans the row under
+    // Expanded. The unwrapped line width ends where the glyphs end.
+    final textFinder = find.textContaining('Data startu');
+    final textBox = tester.getRect(textFinder);
+    final paintedWidth = tester
+        .renderObject<RenderParagraph>(textFinder)
+        .getMaxIntrinsicWidth(double.infinity);
+    final icon = tester.getRect(find.byTooltip('Zmień datę startu'));
+    expect(icon.left - (textBox.left + paintedWidth), lessThan(16));
+  });
 
   testWidgets('renders the waiting notice and the edit action in Polish', (
     tester,

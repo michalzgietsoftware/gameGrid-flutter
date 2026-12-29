@@ -63,6 +63,21 @@ void main() {
     expect(find.text(_en.adminSearchHint), findsOneWidget);
   });
 
+  testWidgets('the list sits on a card and each row has a chevron', (
+    tester,
+  ) async {
+    await pumpAdminPage(tester, service: _service());
+
+    expect(find.byType(Card), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.byIcon(Icons.chevron_right),
+      ),
+      findsNWidgets(3),
+    );
+  });
+
   testWidgets('searches after the debounce and shows the matches', (
     tester,
   ) async {

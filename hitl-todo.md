@@ -121,3 +121,7 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 - [ ] S76 (owner, hosted project): check Authentication > Sessions (JWT expiry 3600 s, refresh token rotation on, reuse interval 10 s) and Authentication > Rate limits against the table in `docs/auth-redirect-urls.md` (section "Referee app (VolleyRef)"); the redirect list is checked by the S53 line above.
 - [ ] S76 (owner, manual, shared local stack): restart the local stack only when its owner agrees (`mise run db-stop && mise run db-start`), check that `supabase start` accepts the updated `supabase/config.toml`, then sign in from two redirect origins (web `http://127.0.0.1:3000/auth/callback` and the mobile `volleyref://auth-callback` target via a deep-link test) and record the result in the S76 Backtrack.
 - [ ] S76 (owner): confirm the access-token lifetime for VolleyRef (`jwt_expiry` kept at 3600 s; a shorter value such as 900 s also needs the "Deleted account" text in `docs/referee-integration-guide.md` section 1a changed). See `docs/auth-redirect-urls.md`, token lifetime table.
+
+## Version on the test site (S162): owner item
+
+- [ ] S162 (owner): push the missing tags so `git describe` in CI shows the right version on the test site: `git push origin v0.9.1-dev.1 v0.9.1-dev.2 v0.9.1-dev.3 v0.9.1-dev.4 v0.9.1-dev.5 v0.9.1-dev.6 v0.9.1-dev.7 v0.9.2-dev.1` (only `v0.9.0-dev.1` is on `origin`, so the footer showed `v0.9.0-dev.1-<n>-g<sha>`). `v0.9.2-dev.2` is pushed with the S162 Finish. Check the footer after the next test deploy.

@@ -79,9 +79,8 @@ class TeamsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: editable
+                ScheduleGenerateSection(
+                  leading: editable
                       ? TestId(
                           'add-team-button',
                           child: FilledButton.icon(
@@ -98,25 +97,6 @@ class TeamsTab extends StatelessWidget {
                             label: Text(l10n.teamsAdd),
                           ),
                         ),
-                ),
-                if (frozenMessage != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  // Visible reason for keyboard and screen reader users; the tooltip repeats it.
-                  Text(
-                    frozenMessage,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-                if (controller.refreshError case final refreshError?) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    appErrorMessage(context, refreshError),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.error),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.sm),
-                ScheduleGenerateSection(
                   // Keyed by league: another league on the same route gets fresh messages and no
                   // result of the previous league.
                   key: ValueKey(league.id),
@@ -127,6 +107,21 @@ class TeamsTab extends StatelessWidget {
                   schedule: schedule,
                   onCreated: onScheduleCreated,
                 ),
+                const SizedBox(height: AppSpacing.xs),
+                if (frozenMessage != null) ...[
+                  // Visible reason for keyboard and screen reader users; the tooltip repeats it.
+                  Text(
+                    frozenMessage,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+                if (controller.refreshError case final refreshError?) ...[
+                  Text(
+                    appErrorMessage(context, refreshError),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.error),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.sm),
               ],
             ),
