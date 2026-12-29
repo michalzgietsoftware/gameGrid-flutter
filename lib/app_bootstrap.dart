@@ -9,6 +9,7 @@ import 'domain/feature_flags.dart';
 import 'services/app_config.dart';
 import 'services/file_download_factory.dart';
 import 'services/supabase/supabase_account_role_service.dart';
+import 'services/supabase/supabase_admin_service.dart';
 import 'services/supabase/supabase_connectivity_probe.dart';
 import 'services/supabase/supabase_favourite_referee_service.dart';
 import 'services/supabase/supabase_match_referee_service.dart';
@@ -163,6 +164,7 @@ Future<AppBootstrap> bootstrapApp({
       ),
       teamRoster: SupabaseTeamRosterService(provider: provider),
       statisticsAccess: SupabaseStatisticsAccessService(provider: provider),
+      admin: SupabaseAdminService(provider: provider),
       matchReferees: SupabaseMatchRefereeService(provider: provider),
       favouriteReferees: SupabaseFavouriteRefereeService(
         provider: provider,

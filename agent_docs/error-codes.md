@@ -221,6 +221,37 @@ Mapped by `mapStatsAccessRpcError` and `statsGrantConflictFor` in `lib/services/
 
 The Supabase Auth `error_code` values the referee app maps (sign-in, `getUser` after account deletion, refresh) are listed and partly verified in `docs/referee-integration-guide.md` section 1a. That table is the shared reference for both apps; change it only with a new contract version.
 
+### Admin panel (S143, decision 0024, migration `20261229100100_admin_panel.sql`)
+
+Mapped by `mapAdminRpcError` (the message decides first, the rest goes to `mapError`).
+
+| Code, message | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_admin` | `admin_search_users`, `admin_set_user_role` or `admin_audit_entries` called without `platform_admin` | `Forbidden` |
+| `P0001`, `role_not_assignable` | `admin_set_user_role` with `platform_admin`: the panel cannot grant or revoke it | `Conflict(roleNotAssignable)` (l10n `roleNotAssignable`) |
+| `22023`, `invalid_argument` | a null user id, role or switch (a client bug) | `Unknown` |
+| returned `no_user` | `admin_set_user_role` for an id that no longer exists | `NotFound` (mapped by the service) |
+
+### Admin account actions (S144, decision 0024, migration `20261229110000_admin_account_actions.sql`)
+
+The RPC `admin_update_full_name` is mapped by `mapAdminRpcError`; the Edge Function `admin-account` by `mapAdminAccountFunctionError` (the `error` key of the body decides first, then the status). Nothing from the body is shown to the user.
+
+| Code, message or answer | Meaning | `AppError` |
+|---|---|---|
+| `42501`, `not_admin` | `admin_update_full_name` without `platform_admin` | `Forbidden` |
+| `P0002`, `no_user` | `admin_update_full_name` for an id that does not exist or for the system and archive accounts | `NotFound` |
+| `P0001`, `full_name_required` | the name is empty after trimming | `Validation({'fullName': 'required'})` |
+| `P0001`, `full_name_too_long` | the name is over 100 characters | `Validation({'fullName': 'tooLong'})` |
+| function 401 `missing_token`, `invalid_token` | no or a dead access token | `Unauthenticated` |
+| function 403 `not_admin` | the caller is not a platform admin (checked before any service-role call) | `Forbidden` |
+| function 404 `no_user` | the target account does not exist, or is the system or archive account | `NotFound` |
+| function 400 `invalid_email` | the new e-mail does not look like one, or Auth refuses it (400 or 422 of the update) | `Validation({'email': 'invalid'})` |
+| function 409 `same_email` | the new e-mail is the current one | `Conflict(sameEmail)` (l10n `adminSameEmail`) |
+| function 409 `email_taken` | the new e-mail belongs to another account (found by `admin_email_in_use` before the update: the Auth update answers 500 for a duplicate) | `Conflict(emailTaken)` (l10n `adminEmailTaken`) |
+| function 409 `no_email` | send_password_reset for an account without an e-mail | `Conflict(noEmail)` (l10n `adminNoEmail`) |
+| function 429 `rate_limited` | more than 10 actions per admin per minute, or Auth refused the mail | `Conflict(rateLimited)` |
+| function 400 `invalid_body`, 405, 500 `internal`, `not_configured` | a client bug or a server fault | `Unknown` |
+
 ## Transport
 
 | Exception | `AppError` |

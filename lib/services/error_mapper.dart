@@ -205,6 +205,57 @@ AppError mapAccountRoleInsertError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of an admin panel RPC (S143, `admin_search_users`, `admin_set_user_role`,
+/// `admin_audit_entries`). `not_admin` (42501) is Forbidden through [mapError]; `role_not_assignable`
+/// (P0001) names its kind so the panel can say that the role is granted in the database only.
+///
+/// S144 adds `admin_update_full_name`: `full_name_required` and `full_name_too_long` (P0001) are field errors,
+/// `no_user` (P0002) is NotFound through [mapError].
+AppError mapAdminRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'role_not_assignable':
+        return const Conflict(ConflictKind.roleNotAssignable);
+      case 'full_name_required':
+        return const Validation({'fullName': 'required'}, null);
+      case 'full_name_too_long':
+        return const Validation({'fullName': 'tooLong'}, null);
+    }
+  }
+  return mapError(e, st);
+}
+
+/// Maps a failed `admin-account` call (S144, `agent_docs/error-codes.md`) to an [AppError]. The error key of the
+/// body decides first (409 and 400 carry named refusals); then the status: 401 Unauthenticated, 403 Forbidden
+/// (`not_admin`), 404 NotFound (`no_user`), 429 the rate limit. Nothing from the body is shown to the user.
+AppError mapAdminAccountFunctionError(FunctionException e, StackTrace st) {
+  final details = e.details;
+  final key = details is Map && details['error'] is String
+      ? details['error'] as String
+      : null;
+  switch (key) {
+    case 'email_taken':
+      return const Conflict(ConflictKind.emailTaken);
+    case 'same_email':
+      return const Conflict(ConflictKind.sameEmail);
+    case 'invalid_email':
+      return const Validation({'email': 'invalid'}, null);
+    case 'no_email':
+      return const Conflict(ConflictKind.noEmail);
+  }
+  switch (e.status) {
+    case 401:
+      return const Unauthenticated();
+    case 403:
+      return const Forbidden();
+    case 404:
+      return const NotFound();
+    case 429:
+      return const Conflict(ConflictKind.rateLimited);
+  }
+  return Unknown(e);
+}
+
 /// Maps an error of a league member RPC (S122). The RPCs share the codes 42501 and P0001, so the
 /// message decides first; anything else goes to [mapError] (42501 becomes Forbidden).
 /// `member_not_found` (P0002) is a row that is not there: NotFound.

@@ -3178,6 +3178,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No statistics are shared with you.'**
   String get profileStatsICanReadEmpty;
+
+  /// Menu entry and page title of the admin panel (S143).
+  ///
+  /// In en, this message translates to:
+  /// **'Admin panel'**
+  String get adminPanel;
+
+  /// Admin panel: Users tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminTabUsers;
+
+  /// Admin panel: Activity tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get adminTabActivity;
+
+  /// Admin panel: hint of the account search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by e-mail or name'**
+  String get adminSearchHint;
+
+  /// Admin panel: empty search result.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts match.'**
+  String get adminNoUsers;
+
+  /// Admin panel: button that loads the next page of a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get adminLoadMore;
+
+  /// Admin panel: account details, the e-mail is confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail confirmed'**
+  String get adminEmailConfirmed;
+
+  /// Admin panel: account details, the e-mail is not confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail not confirmed'**
+  String get adminEmailNotConfirmed;
+
+  /// Admin panel: account details, registration date.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered {date}'**
+  String adminCreatedAt(String date);
+
+  /// Admin panel: account details, last sign-in date.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sign-in {date}'**
+  String adminLastSignIn(String date);
+
+  /// Admin panel: account details, the account never signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Never signed in'**
+  String get adminLastSignInNever;
+
+  /// Admin panel: heading of the role switches.
+  ///
+  /// In en, this message translates to:
+  /// **'Account roles'**
+  String get adminRoles;
+
+  /// Admin panel: account role organizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer'**
+  String get adminRoleOrganizer;
+
+  /// Admin panel: account role team owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Team owner'**
+  String get adminRoleTeamOwner;
+
+  /// Admin panel: account role referee.
+  ///
+  /// In en, this message translates to:
+  /// **'Referee'**
+  String get adminRoleReferee;
+
+  /// Admin panel: account role platform admin (shown, never switched).
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get adminRoleAdmin;
+
+  /// Admin panel: confirmation before the referee role is revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke the referee role? The user\'s open assignments will be declined.'**
+  String get adminRevokeRefereeConfirm;
+
+  /// Admin panel: snackbar after a role was granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Role granted.'**
+  String get adminRoleGranted;
+
+  /// Admin panel: snackbar after a role was revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Role revoked.'**
+  String get adminRoleRevoked;
+
+  /// Admin panel: empty audit log.
+  ///
+  /// In en, this message translates to:
+  /// **'No admin activity yet.'**
+  String get adminNoActivity;
+
+  /// Admin panel: audit log line of a granted role.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} granted {role} to {target}'**
+  String adminActionRoleGranted(String actor, String role, String target);
+
+  /// Admin panel: audit log line of a revoked role.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} revoked {role} from {target}'**
+  String adminActionRoleRevoked(String actor, String role, String target);
+
+  /// Conflict: the admin panel cannot grant or revoke platform_admin (S143, role_not_assignable).
+  ///
+  /// In en, this message translates to:
+  /// **'This role can only be granted in the database.'**
+  String get roleNotAssignable;
+
+  /// Admin panel: heading of the account block in the account details (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get adminAccount;
+
+  /// Admin panel: label of the full name; also the field name in the validation messages (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get adminFullName;
+
+  /// Admin panel: action and dialog title to change the user's full name (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Change name'**
+  String get adminEditFullName;
+
+  /// Admin panel: action and dialog title to change the user's e-mail (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Change e-mail'**
+  String get adminChangeEmail;
+
+  /// Admin panel: label of the new e-mail field (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'New e-mail address'**
+  String get adminNewEmail;
+
+  /// Admin panel: note in the change e-mail dialog (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'The user is signed out on every device and signs in with the new address.'**
+  String get adminChangeEmailNote;
+
+  /// Admin panel: action and dialog title to send the user a password reset link (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Send password reset link'**
+  String get adminSendReset;
+
+  /// Admin panel: confirmation before the reset link is sent (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Send a password reset link to {email}?'**
+  String adminSendResetConfirm(String email);
+
+  /// Admin panel: snackbar after the reset link was sent (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link sent.'**
+  String get adminResetSent;
+
+  /// Admin panel: snackbar after the e-mail was changed (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail changed.'**
+  String get adminEmailChanged;
+
+  /// Admin panel: snackbar after the name was changed (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'Name changed.'**
+  String get adminFullNameChanged;
+
+  /// Conflict: the new e-mail belongs to another account (S144, email_taken).
+  ///
+  /// In en, this message translates to:
+  /// **'This e-mail address is already used by another account.'**
+  String get adminEmailTaken;
+
+  /// Conflict: the new e-mail is the current one (S144, same_email).
+  ///
+  /// In en, this message translates to:
+  /// **'This is the current address.'**
+  String get adminSameEmail;
+
+  /// Conflict: the account has no e-mail address to send the password reset link to (S144, no_email).
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no e-mail address.'**
+  String get adminNoEmail;
+
+  /// Admin panel: audit log line of a sent password reset link (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} sent a password reset link to {target}'**
+  String adminActionPasswordResetSent(String actor, String target);
+
+  /// Admin panel: audit log line of a changed e-mail (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} changed the e-mail of {target}'**
+  String adminActionEmailChanged(String actor, String target);
+
+  /// Admin panel: audit log line of a changed name (S144).
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} changed the name of {target}'**
+  String adminActionFullNameChanged(String actor, String target);
 }
 
 class _AppLocalizationsDelegate
