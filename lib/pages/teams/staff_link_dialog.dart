@@ -12,6 +12,7 @@ import '../../domain/staff_link_url.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/staff_link.dart';
 import '../../models/team_person.dart';
+import '../../design/tonal_button_style.dart';
 
 /// The manager's actions on a statistician entry (S109), shown in the edit form of the person: "This is
 /// me" links the manager's own account, "Invite to the statistician role" creates a single-use link.
@@ -104,7 +105,8 @@ class _StaffLinkActionsState extends State<StaffLinkActions> {
               children: [
                 FilledButton.tonal(
                   onPressed: busy ? null : _thisIsMe,
-                  style: FilledButton.styleFrom(
+                  style: tonalButtonStyle(
+                    context,
                     minimumSize: const Size(
                       0,
                       AppComponentTokens.controlMinHeight,
@@ -115,7 +117,8 @@ class _StaffLinkActionsState extends State<StaffLinkActions> {
                 if (showInvite)
                   FilledButton.tonal(
                     onPressed: busy ? null : _invite,
-                    style: FilledButton.styleFrom(
+                    style: tonalButtonStyle(
+                      context,
                       minimumSize: const Size(
                         0,
                         AppComponentTokens.controlMinHeight,
@@ -260,7 +263,8 @@ Future<void> showStaffInviteDialog(
               ),
               icon: const Icon(Icons.qr_code),
               label: Text(l10n.qrShow),
-              style: FilledButton.styleFrom(
+              style: tonalButtonStyle(
+                context,
                 minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
               ),
             ),

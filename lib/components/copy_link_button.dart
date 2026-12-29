@@ -5,6 +5,7 @@ import '../design/component_tokens.dart';
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'snackbar_service.dart';
+import '../design/tonal_button_style.dart';
 
 /// Tonal button that copies a public [url] to the clipboard (S115).
 ///
@@ -28,7 +29,8 @@ class CopyLinkButton extends StatelessWidget {
       onPressed: () => _copy(context),
       icon: const Icon(Icons.link),
       label: Text(label),
-      style: FilledButton.styleFrom(
+      style: tonalButtonStyle(
+        context,
         minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
       ),
     );

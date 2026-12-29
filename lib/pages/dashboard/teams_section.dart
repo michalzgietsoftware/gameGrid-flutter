@@ -8,7 +8,7 @@ import '../../router/routes.dart';
 import 'dashboard_section_frame.dart';
 
 /// My teams summary on the dashboard (S139): the first teams of the user and a link to the full My
-/// teams page. Create team (team owner only) sits under the list and opens My teams, where the create
+/// teams page. Create team (team owner only) is a gold button at the end of the heading row and opens My teams, where the create
 /// dialog lives.
 class TeamsSection extends StatelessWidget {
   const TeamsSection({
@@ -39,6 +39,16 @@ class TeamsSection extends StatelessWidget {
       state: controller.stateOf(DashboardSection.teams),
       error: controller.errorOf(DashboardSection.teams),
       onRetry: () => controller.retry(DashboardSection.teams),
+      action: canCreate
+          ? FilledButton(
+              onPressed: () => context.go(Routes.myTeams),
+              child: Text(
+                l10n.teamCreate,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -61,14 +71,6 @@ class TeamsSection extends StatelessWidget {
               ),
             ),
           ],
-          if (canCreate)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => context.go(Routes.myTeams),
-                child: Text(l10n.teamCreate),
-              ),
-            ),
           const SizedBox(height: AppSpacing.sm),
         ],
       ),

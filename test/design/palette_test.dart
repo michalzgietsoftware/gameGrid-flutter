@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/design/palette.dart';
 
 /// WCAG 2.1 contrast ratio between two opaque colours (1.0 to 21.0).
@@ -200,6 +201,22 @@ void main() {
       );
       expect(
         _contrast(AppPaletteFixed.white, AppPaletteFixed.success),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    test('FilledButton theme is gold with onGold text in both themes', () {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        final style = theme.filledButtonTheme.style!;
+        expect(style.backgroundColor!.resolve({}), AppPaletteFixed.gold);
+        expect(style.foregroundColor!.resolve({}), AppPaletteFixed.onGold);
+      }
+    });
+
+    test('onGold on gold is at least 4.5:1', () {
+      expect(AppPaletteFixed.gold, const Color(0xFFFFB300));
+      expect(
+        _contrast(AppPaletteFixed.onGold, AppPaletteFixed.gold),
         greaterThanOrEqualTo(4.5),
       );
     });

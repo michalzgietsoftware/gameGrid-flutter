@@ -158,6 +158,15 @@ void main() {
       expect(find.byTooltip('At least 4 teams are required'), findsNothing);
     });
 
+    testWidgets('Add team and Generate schedule share one row', (tester) async {
+      await _pump(tester, teamCount: 4);
+
+      final add = tester.getRect(find.widgetWithText(FilledButton, 'Add team'));
+      final generate = tester.getRect(_generate('Generate schedule'));
+      expect((add.center.dy - generate.center.dy).abs(), lessThan(8));
+      expect(add.right, lessThan(generate.left));
+    });
+
     testWidgets('the info button is next to the generate button', (
       tester,
     ) async {

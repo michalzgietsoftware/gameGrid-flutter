@@ -123,7 +123,7 @@ class AppScaffold extends StatelessWidget {
             if (back != null)
               Positioned(
                 top: backButtonInset,
-                left: backButtonInset,
+                left: _backLeft(constraints.maxWidth),
                 child: BackOverlayButton(path: back),
               ),
           ],
@@ -138,6 +138,15 @@ class AppScaffold extends StatelessWidget {
     final column = math.min(width, AppLayout.maxContentWidth);
     final bodyLeft = (width - column) / 2 + AppSpacing.gutter;
     return bodyLeft < backButtonRight ? backButtonClearance : 0;
+  }
+
+  /// Left edge of the back button: just left of the content column when the side margin has room
+  /// (S162), else [backButtonInset] from the viewport edge (narrow rule: the body is cleared below).
+  static double _backLeft(double width) {
+    final column = math.min(width, AppLayout.maxContentWidth);
+    final bodyLeft = (width - column) / 2 + AppSpacing.gutter;
+    final next = bodyLeft - backButtonExtent - AppSpacing.xs;
+    return math.max(backButtonInset, next);
   }
 
   PreferredSizeWidget? _appBar() {

@@ -13,6 +13,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../models/league.dart';
 import 'schedule_info_tooltip.dart';
 import 'schedule_options_dialog.dart';
+import '../../design/tonal_button_style.dart';
 
 /// How long the inline success message stays on the Teams tab (S32).
 const Duration scheduleSuccessDuration = Duration(seconds: 5);
@@ -47,6 +48,7 @@ class ScheduleGenerateSection extends StatefulWidget {
     required this.rules,
     required this.schedule,
     required this.onCreated,
+    this.leading,
   });
 
   final League league;
@@ -61,6 +63,9 @@ class ScheduleGenerateSection extends StatefulWidget {
 
   /// Called after a successful generation, once the inline message is shown.
   final VoidCallback onCreated;
+
+  /// Extra widget at the start of the button row (the Teams tab puts Add team here, S162).
+  final Widget? leading;
 
   @override
   State<ScheduleGenerateSection> createState() =>
@@ -132,6 +137,7 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
         final button = TestId(
           'generate-schedule-button',
           child: FilledButton.tonalIcon(
+            style: tonalButtonStyle(context),
             onPressed: canGenerate ? _generate : null,
             icon: const Icon(Icons.event_note),
             label: Text(busy ? l10n.scheduleGenerating : l10n.scheduleGenerate),
@@ -147,6 +153,7 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
+                if (widget.leading != null) widget.leading!,
                 const ScheduleInfoTooltip(),
                 hint == null ? button : Tooltip(message: hint, child: button),
               ],

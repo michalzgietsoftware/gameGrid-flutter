@@ -339,12 +339,12 @@ abstract final class AppThemeComponents {
     );
   }
 
-  /// Primary button: accentFill with white text, 16 sp w500, 8 dp radius.
+  /// Primary button: gold with near-black text (S162), 16 sp w500, 8 dp radius.
   static FilledButtonThemeData filledButton(AppComponentColors c) {
     return FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: c.accentFill,
-        foregroundColor: AppColors.textOnFill,
+        backgroundColor: AppColors.gold,
+        foregroundColor: AppColors.onGold,
         disabledBackgroundColor: c.border,
         disabledForegroundColor: c.textTertiary,
         elevation: 0,

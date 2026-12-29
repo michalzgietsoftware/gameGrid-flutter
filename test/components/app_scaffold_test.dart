@@ -394,6 +394,17 @@ void main() {
       },
     );
 
+    testWidgets('sits just left of the content column on a wide viewport', (
+      tester,
+    ) async {
+      await _pumpAt(tester, const Size(1900, 1000), backPath: '/x');
+
+      final button = tester.getRect(find.byType(BackOverlayButton));
+      final body = tester.getRect(find.byKey(_bodyKey));
+      expect(button.right, body.left - AppSpacing.xs);
+      expect(button.width, backButtonExtent);
+    });
+
     testWidgets('does not overflow at 320 dp with a long title', (
       tester,
     ) async {

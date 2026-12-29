@@ -65,6 +65,10 @@ abstract final class AppColors {
   /// Text on accent, success and other filled colours.
   static const Color textOnFill = AppPaletteFixed.white;
 
+  /// Gold fill of FilledButton and the dark text on it (S162), the same in both themes.
+  static const Color gold = AppPaletteFixed.gold;
+  static const Color onGold = AppPaletteFixed.onGold;
+
   // Accents -------------------------------------------------------------------
 
   /// Accent for text, links and marks.

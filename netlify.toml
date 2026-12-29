@@ -106,7 +106,7 @@
     Content-Type = "application/json"
 
 # ---- Caching: entry files are never cached so a deploy is picked up at once; unversioned
-# Flutter assets get a week with revalidation. Only content-hashed files may be `immutable`; Flutter web emits
+# Flutter assets revalidate on every load, canvaskit gets a week. Only content-hashed files may be `immutable`; Flutter web emits
 # main.dart.js, flutter_bootstrap.js and the icons under fixed names, so none of them is immutable (S53).
 [[headers]]
   for = "/index.html"
@@ -127,7 +127,9 @@
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+    # Revalidate on every load (the ETag makes an unchanged file a cheap 304): Flutter web emits the
+    # tree-shaken icon font under a fixed name, so a cached copy of an older deploy lacks new glyphs (S162).
+    Cache-Control = "public, max-age=0, must-revalidate"
 [[headers]]
   for = "/canvaskit/*"
   [headers.values]
