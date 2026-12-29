@@ -1,6 +1,6 @@
 # S143 Admin role, admin panel, user search and account roles
 
-**Status:** Draft | **Release:** v0.9.2 Admin panel | **ID:** S143
+**Status:** Done | **Release:** v0.9.2 Admin panel | **ID:** S143
 
 **Depends on:** `2026-12-28_1010-account-roles-schema-and-gates.md`, `2026-12-28_1020-account-roles-in-the-app.md`
 
@@ -127,15 +127,15 @@ class AdminAuditController extends ChangeNotifier with LoadableController {
 
 ## Acceptance criteria
 
-- [ ] Without `platform_admin`, `admin_search_users`, `admin_set_user_role` and `admin_audit_entries` raise `not_admin`, and `admin_audit_log` returns no rows (pgTAP).
-- [ ] An admin finds accounts by part of the e-mail or the name, case-insensitively, with the stored roles; the result never has more than 100 rows (pgTAP).
-- [ ] `admin_set_user_role` grants and revokes `organizer`, `team_owner` and `referee`, refuses `platform_admin` with `role_not_assignable`, answers `no_user`, declines open assignments when `referee` is revoked, and logs each grant and revoke (pgTAP).
-- [ ] `admin_set_account_role` keeps its results and grants (pgTAP, the S137 tests still pass).
-- [ ] Clients cannot insert, update or delete `admin_audit_log`, and `admin_log` has no API execute (pgTAP privileges).
-- [ ] The user menu shows "Admin panel" only with `platformAdmin`; `/admin` without it shows the not-found view (widget and router tests).
-- [ ] The Users tab searches with a debounce, pages with "Load more", and a role switch calls the service and updates the row; revoking `referee` asks first; a refusal keeps the switch and shows the message (controller and widget tests).
-- [ ] The Activity tab lists the log newest first with "Load more" (controller and widget tests).
-- [ ] Both ARB files carry the keys; `flutter gen-l10n` committed.
+- [x] Without `platform_admin`, `admin_search_users`, `admin_set_user_role` and `admin_audit_entries` raise `not_admin`, and `admin_audit_log` returns no rows (pgTAP).
+- [x] An admin finds accounts by part of the e-mail or the name, case-insensitively, with the stored roles; the result never has more than 100 rows (pgTAP).
+- [x] `admin_set_user_role` grants and revokes `organizer`, `team_owner` and `referee`, refuses `platform_admin` with `role_not_assignable`, answers `no_user`, declines open assignments when `referee` is revoked, and logs each grant and revoke (pgTAP).
+- [x] `admin_set_account_role` keeps its results and grants (pgTAP, the S137 tests still pass).
+- [x] Clients cannot insert, update or delete `admin_audit_log`, and `admin_log` has no API execute (pgTAP privileges).
+- [x] The user menu shows "Admin panel" only with `platformAdmin`; `/admin` without it shows the not-found view (widget and router tests).
+- [x] The Users tab searches with a debounce, pages with "Load more", and a role switch calls the service and updates the row; revoking `referee` asks first; a refusal keeps the switch and shows the message (controller and widget tests).
+- [x] The Activity tab lists the log newest first with "Load more" (controller and widget tests).
+- [x] Both ARB files carry the keys; `flutter gen-l10n` committed.
 
 ## Tests to write
 
@@ -154,3 +154,21 @@ class AdminAuditController extends ChangeNotifier with LoadableController {
 ## Done when
 
 The standard checklist; on the test site the owner, after granting themself `platform_admin` in the SQL editor, opens the Admin panel, finds a test account, grants it `team_owner`, and sees the change in Activity; another account sees no menu entry and gets the not-found view at `/admin`.
+
+## Backtrack
+
+Deviations found while implementing (S143, iteration 1):
+
+- **Shared function name.** The internal function of the design notes is `public.apply_account_role(p_uid uuid, p_role, p_on)` (grant or revoke by user id, no API execute). `admin_set_account_role` looks up the confirmed user by e-mail and calls it; `admin_set_user_role` checks the admin, refuses `platform_admin`, checks that the user exists and calls it.
+- **`admin_audit_log.actor_id`** is nullable (`on delete set null`), as the design notes' remark about a deleted actor requires; the table text "not null" contradicted it.
+- **`admin_set_user_role` also refuses revoking `platform_admin`** with `role_not_assignable` (the panel never changes that role in either direction). A null user id, role or switch raises `invalid_argument` (22023); an unknown id answers `no_user`.
+- **S137 test updated.** `supabase/tests/account_roles.test.sql` asserted the enum range `{referee,organizer,team_owner}`; with the new value it reads `{referee,organizer,team_owner,platform_admin}`. Nothing else of the S137 tests changed.
+- **Controller API additions.** `AdminUsersController` also has `load()` (the first read and the retry, no debounce), `loadingMore`, `loadMoreError`, `query`, and constructor parameters `debounce` (default 300 ms) and `pageSize` (default 50); `AdminAuditController` has `loadingMore`, `loadMoreError` and `pageSize`. A new search clears the selection. A page is "full" (so `hasMore`) when it holds `pageSize` rows.
+- **Error mapping.** `error_mapper.dart` gets `mapAdminRpcError` (the service uses it); `not_admin` (42501) reaches `Forbidden` through the generic mapper. `no_user` is a returned value, mapped by the service to `NotFound`.
+- **Router.** `/admin` is added to the protected paths of `auth_guard.dart` (signed in only). The not-found view comes from `AdminPage` itself once the roles are loaded, not from a router redirect.
+- **Dependencies.** `AppDependencies.admin` is an optional `AdminService?` (like the other later services); `bootstrapApp` passes the Supabase one and the test helper passes `FakeAdminService`.
+- **Page details.** `roleLabel` (in `admin_users_tab.dart`) names the roles for the whole panel; `statistician` (never stored, never returned by the search) reuses `teamRoleStatistician`. The referee revoke dialog uses `adminRoleReferee` as title and the existing `commonConfirm` and `commonCancel`. A held `platform_admin` shows as an "Administrator" line in the details, not as a switch.
+- **Extra test file.** `test/pages/admin/admin_test_support.dart` (shared fixtures and `pumpAdminPage`) is not in the spec's test list.
+- **Open questions** took their defaults: unconfirmed accounts are listed and marked; the details show account roles only.
+- **Hidden system accounts (owner request, 2026-12-29).** `admin_search_users` never returns the system and archive accounts (`00000000-...-0001` and `-0002`); migration `20261229100200_admin_search_hide_system_users.sql` replaces the function with the same signature and grants. Criterion c10, pgTAP in `admin_panel.test.sql`.
+- **Role change refuses them too (S144 iteration 2).** `admin_set_user_role` returns `no_user` for the system and archive ids; migration `20261229120000_admin_account_actions_hardening.sql` replaces the function (same signature and grants).

@@ -431,8 +431,8 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S143 | Admin role, admin panel, user search and account roles | `2026-12-29_1000-admin-role-panel-and-user-roles.md` | Draft | deps: S137, S138; NEW: owner request 2026-12-29, decision 0024; `platform_admin`, `admin_audit_log`, admin RPCs, `/admin` |
-| S144 | Admin account actions: password reset link, name and e-mail change | `2026-12-29_1010-admin-account-actions.md` | Draft | deps: S143, S134; NEW: decision 0024; Edge Function `admin-account`, `admin_update_full_name`; the admin never sets a password |
+| S143 | Admin role, admin panel, user search and account roles | `2026-12-29_1000-admin-role-panel-and-user-roles.md` | Done | deps: S137, S138; NEW: owner request 2026-12-29, decision 0024; `platform_admin`, `admin_audit_log`, admin RPCs, `/admin` |
+| S144 | Admin account actions: password reset link, name and e-mail change | `2026-12-29_1010-admin-account-actions.md` | Done | deps: S143, S134; NEW: decision 0024; Edge Function `admin-account`, `admin_update_full_name`; the admin never sets a password |
 
 **Exit criteria:**
 

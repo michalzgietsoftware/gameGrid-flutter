@@ -7,6 +7,7 @@ import '../controllers/accept_invitation_controller.dart';
 import '../controllers/locale_controller.dart';
 import '../controllers/staff_link_token_store.dart';
 import '../domain/client_origin.dart';
+import '../pages/admin/admin_page.dart';
 import '../pages/auth/auth_callback_page.dart';
 import '../pages/account/delete_account_page.dart';
 import '../pages/auth/login_page.dart';
@@ -189,6 +190,10 @@ GoRouter createRouter({
       GoRoute(
         path: Routes.myRefereeing,
         builder: (context, state) => const MyRefereeAssignmentsPage(),
+      ),
+      GoRoute(
+        path: Routes.admin,
+        builder: (context, state) => const AdminPage(),
       ),
       GoRoute(
         path: Routes.teamManage,

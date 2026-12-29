@@ -1,6 +1,6 @@
 # S144 Admin account actions: password reset link, name and e-mail change
 
-**Status:** Draft | **Release:** v0.9.2 Admin panel | **ID:** S144
+**Status:** Done | **Release:** v0.9.2 Admin panel | **ID:** S144
 
 **Depends on:** `2026-12-29_1000-admin-role-panel-and-user-roles.md`, `2026-12-17_1000-smyle-account-web-flows.md`
 
@@ -94,12 +94,12 @@ Existing validation keys are reused for a required or too long name and an inval
 
 ## Acceptance criteria
 
-- [ ] `admin_update_full_name` refuses a non-admin with `not_admin`, validates the name, updates the profile and logs the change (pgTAP).
-- [ ] `admin_log` is executable by `service_role` only (pgTAP privileges).
-- [ ] The Edge Function refuses a missing or invalid token (401) and a non-admin (403) before any service-role call, answers `no_user`, `invalid_email`, `same_email`, `email_taken`, `no_email`, `rate_limited`, sends the reset with the S15 redirect, changes the e-mail with `email_confirm` and a global sign-out, and logs both actions without e-mail addresses in its own logs (Deno tests with fake clients).
-- [ ] The account details show the Account block; each action asks first, shows its busy state, refreshes the row on success and keeps the dialog open with the message on a refusal (controller and widget tests).
-- [ ] The Activity tab shows the three new actions with their texts (widget test).
-- [ ] Both ARB files carry the keys; `flutter gen-l10n` committed.
+- [x] `admin_update_full_name` refuses a non-admin with `not_admin`, validates the name, updates the profile and logs the change (pgTAP).
+- [x] `admin_log` is executable by `service_role` only (pgTAP privileges).
+- [x] The Edge Function refuses a missing or invalid token (401) and a non-admin (403) before any service-role call, answers `no_user`, `invalid_email`, `same_email`, `email_taken`, `no_email`, `rate_limited`, sends the reset with the S15 redirect, changes the e-mail with `email_confirm` and a global sign-out, and logs both actions without e-mail addresses in its own logs (Deno tests with fake clients).
+- [x] The account details show the Account block; each action asks first, shows its busy state, refreshes the row on success and keeps the dialog open with the message on a refusal (controller and widget tests).
+- [x] The Activity tab shows the three new actions with their texts (widget test).
+- [x] Both ARB files carry the keys; `flutter gen-l10n` committed.
 
 ## Tests to write
 
@@ -117,3 +117,29 @@ Existing validation keys are reused for a required or too long name and an inval
 ## Done when
 
 The standard checklist; on the test site the owner sends a reset link to a test account and the mail arrives (within the built-in mailer limits), changes a test account's name and e-mail, the test user signs in with the new address, and Activity lists the three actions.
+
+## Backtrack
+
+Recorded by the S144 implementation (iteration 1).
+
+- **`admin_log` signature.** The spec grants `admin_log(text, uuid, jsonb)` to `service_role`, but the function takes the actor from `auth.uid()`, which is null for the service role, so the Edge Function could not name the admin. The migration `20261229110000_admin_account_actions.sql` drops the 3-argument form and creates `admin_log(p_action, p_target, p_details, p_actor uuid default null)` (actor = `p_actor`, else `auth.uid()`), executable by `service_role` only. The S143 pgTAP privilege test (`admin_panel.test.sql`) now names the 4-argument form and checks `anon` and `authenticated` only; the S144 pgTAP test checks `service_role`.
+- **Migration and test file names.** `20261229110000_admin_account_actions.sql` and `supabase/tests/admin_account_actions.test.sql`, as listed. The migration also holds the extra functions below.
+- **Global sign-out.** The spec says `auth.admin.signOut(id, "global")`; supabase-js and the Auth API sign out by the user's own access token, which the function does not hold. The function calls the new service-role RPC `admin_end_user_sessions(user)`, which deletes the user's `auth.sessions` rows (refresh tokens follow by cascade). An access token already issued stays valid until it expires, as with the Auth sign-out.
+- **Reset redirect.** The spec names `SITE_URL + "/update-password"`; the S15 redirect that the Auth allow-list holds (`docs/auth-redirect-urls.md`) and that the app's own reset mail uses is `<SITE_URL>/auth/callback`, which opens the recovery flow. The function uses that. `SITE_URL` is therefore also required config (without it: 500 `not_configured`).
+- **Order of the last steps of `change_email`.** After the address is changed the function ends the sessions and writes the log even when the sign-out fails, then answers 500; a failed log write also answers 500 `internal`. This keeps the audit trail for a change that happened.
+- **Rate limit placement.** The limit is counted after the caller is a verified admin and the body is valid, and before the target is read (10 per admin per minute, table `admin_action_attempts`, `note_admin_action_attempt`).
+- **Errors in the app.** New `ConflictKind.emailTaken` and `ConflictKind.sameEmail` (texts `adminEmailTaken`, `adminSameEmail`); `no_email` is `Conflict(businessRuleViolation)` (generic text, the spec lists no key for it); the 429 of the function is `Conflict(rateLimited)`. `mapAdminAccountFunctionError` in `error_mapper.dart` maps the function; `mapAdminRpcError` also maps `full_name_required` and `full_name_too_long` to `Validation({'fullName': ...})`.
+- **Extra files and types.** `AdminAction` enum in `admin_users_controller.dart`; `AdminUser.withFullName` and `withEmail`; `test/pages/admin/admin_user_details_test.dart` is new (the spec lists it as "extended").
+
+Recorded by the S144 implementation (iteration 2, review findings; the owner accepted the deviations above on 2026-12-29).
+
+- **Plain fetch.** `supabase/functions/admin-account/clients.ts` calls Auth and PostgREST over plain `fetch`, not supabase-js: `auth.admin.getUserById` is `GET /auth/v1/admin/users/<id>`, `auth.resetPasswordForEmail` is `POST /auth/v1/recover?redirect_to=`, `auth.admin.updateUserById` is `PUT /auth/v1/admin/users/<id>`, `auth.getUser` is `GET /auth/v1/user`, and the RPCs are `POST /rest/v1/rpc/<name>`. Same reason as `delete-account` (S134): no supabase-js import, so the Deno tests need no network.
+- **Extra files changed.** `lib/components/app_error_message.dart` (texts of the two new conflict kinds and `noEmail`), `lib/pages/admin/admin_activity_tab.dart` (the three new actions), `lib/models/admin_audit_entry.dart` (comment), `agent_docs/supabase-rls-rbac.md`, `agent_docs/error-codes.md`, `docs/rbac.md`, `test/services/error_mapper_test.dart`, `supabase/tests/admin_panel.test.sql` (4-argument `admin_log`), `supabase/tests/README.md`, `supabase/functions/README.md`, `supabase/config.toml`, and the folder `CLAUDE.md` maps plus the root `CLAUDE.md` deno line.
+- **Second migration.** `20261229120000_admin_account_actions_hardening.sql` (the first one is applied locally; a new file, as the migration rule says): `is_system_user(uuid)`, a new body of `admin_update_full_name` and of `admin_set_user_role` (S143), and `admin_email_in_use(email, except)`. pgTAP rows are in `admin_account_actions.test.sql` (section 7).
+- **An address in use (behaviour F1).** The local Auth answers a duplicate on `PUT /admin/users/<id>` with 500 `unexpected_failure` (unique constraint), not 422 `email_exists`. `change_email` therefore asks the service-role RPC `admin_email_in_use` first and answers 409 `email_taken`; the 409 and the 422 `email_exists` answers of Auth stay mapped too (other Auth versions). A race between the check and the update still ends in 500 `internal`.
+- **Invalid address from Auth (behaviour F5).** A 400, or a 422 other than `email_exists`, of the Auth update is `invalid_email` (400), for example `x@b-.com`, which the shared e-mail rule lets through. The free-text heuristic on the Auth message was dropped.
+- **System and archive accounts (behaviour F8).** `admin_update_full_name`, the function (both actions, answered `no_user` without reading the account) and the S143 `admin_set_user_role` (returns `no_user`) refuse the ids `00000000-...-0001` and `-0002`, as the search hides them.
+- **Name trimming (behaviour F7).** `admin_update_full_name` trims every leading and trailing white space (`[[:space:]]` and U+00A0), not only U+0020, and reads the profile once (no separate `auth.users` probe; the order not_admin, no_user, name is kept).
+- **`no_email` text (behaviour F10).** New `ConflictKind.noEmail` with the text `adminNoEmail` (EN and PL), instead of the generic conflict text.
+- **Dead branch removed.** `SupabaseAdminService._invoke` no longer checks the status of a successful answer: `functions.invoke` throws a `FunctionException` for every non-2xx answer.
+

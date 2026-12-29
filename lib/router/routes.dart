@@ -23,6 +23,10 @@ abstract class Routes {
   /// My refereeing (S106, signed in): the matches the user is assigned to as a referee.
   static const String myRefereeing = '/referee-assignments';
 
+  /// The admin panel (S143, decision 0024, signed in). Shown to accounts with `platform_admin`; everyone
+  /// else gets the not-found view.
+  static const String admin = '/admin';
+
   /// The statistician link landing page (S109, `/staff/claim#t=<token>`). The token is read from the
   /// fragment only, never from the query, so it never reaches a log or a redirect value.
   static const String staffClaim = '/staff/claim';
