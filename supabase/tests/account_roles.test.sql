@@ -39,8 +39,8 @@ $$;
 --
 -- 0. catalogue: enum values, source check, grants
 --
-select is(enum_range(null::public.user_capability)::text, '{referee,organizer,team_owner}',
-  'the account roles are referee, organizer and team_owner');
+select is(enum_range(null::public.user_capability)::text, '{referee,organizer,team_owner,platform_admin}',
+  'the account roles are referee, organizer, team_owner and platform_admin');
 select ok(not exists (
     select 1
     from pg_proc p

@@ -215,4 +215,17 @@ enum ConflictKind {
   /// league needs `organizer`, creating a team needs `team_owner`, and `role_granted_by_admin` refuses
   /// the referee role the user may not declare. Pages show "ask the administrator".
   accountRoleRequired,
+
+  /// The admin panel cannot grant or revoke this role, `platform_admin` (S143, decision 0024, database
+  /// message `role_not_assignable`). It is granted in the SQL editor only.
+  roleNotAssignable,
+
+  /// The new e-mail of an admin account change belongs to another account (S144, `email_taken`).
+  emailTaken,
+
+  /// The new e-mail of an admin account change is the current one (S144, `same_email`).
+  sameEmail,
+
+  /// The account of an admin password reset has no e-mail address (S144, `no_email`).
+  noEmail,
 }

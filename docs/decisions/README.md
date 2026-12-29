@@ -27,3 +27,4 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0021 | [Test environment and the dev -> test -> master promotion flow; amends 0016 (2026-12-23)](0021-test-environment-and-promotion-flow.md) | S135 |
 | 0022 | [Interim Supabase host until the custom subdomain; amends 0020 (2026-12-23)](0022-interim-supabase-host.md) | S134, S53, S135 |
 | 0023 | [Account roles granted by the platform owner; amends S63 and 0008 (2026-12-28)](0023-account-roles-granted-by-the-platform-owner.md) | S137, S138, S139 |
+| 0024 | [Platform admin role and admin panel; amends 0023 (2026-12-29)](0024-platform-admin-panel.md) | S143, S144 |

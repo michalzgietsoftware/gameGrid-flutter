@@ -301,6 +301,98 @@ void main() {
     );
   });
 
+  group('admin panel (S143)', () {
+    test('not_admin (42501) is Forbidden', () {
+      expect(
+        mapAdminRpcError(_pg('42501', 'not_admin'), _stackTrace),
+        const Forbidden(),
+      );
+    });
+
+    test('role_not_assignable (P0001) is its own conflict kind', () {
+      expect(
+        mapAdminRpcError(_pg('P0001', 'role_not_assignable'), _stackTrace),
+        const Conflict(ConflictKind.roleNotAssignable),
+      );
+    });
+
+    test('other P0001 refusals stay a business rule violation', () {
+      expect(
+        mapAdminRpcError(_pg('P0001', 'something_else'), _stackTrace),
+        const Conflict(ConflictKind.businessRuleViolation),
+      );
+    });
+
+    test('an expired JWT is Unauthenticated', () {
+      expect(
+        mapAdminRpcError(_pg('PGRST301', 'JWT expired'), _stackTrace),
+        const Unauthenticated(),
+      );
+    });
+  });
+
+  group('mapAdminRpcError, admin_update_full_name (S144)', () {
+    test('full_name_required and full_name_too_long are field errors', () {
+      expect(
+        mapAdminRpcError(_pg('P0001', 'full_name_required'), _stackTrace),
+        const Validation({'fullName': 'required'}, null),
+      );
+      expect(
+        mapAdminRpcError(_pg('P0001', 'full_name_too_long'), _stackTrace),
+        const Validation({'fullName': 'tooLong'}, null),
+      );
+    });
+
+    test('no_user (P0002) is NotFound', () {
+      expect(
+        mapAdminRpcError(_pg('P0002', 'no_user'), _stackTrace),
+        const NotFound(),
+      );
+    });
+  });
+
+  group('mapAdminAccountFunctionError (S144)', () {
+    AppError mapped(int status, Object? details) =>
+        mapAdminAccountFunctionError(
+          FunctionException(status: status, details: details),
+          _stackTrace,
+        );
+
+    test('the named refusals', () {
+      expect(
+        mapped(409, {'error': 'email_taken'}),
+        const Conflict(ConflictKind.emailTaken),
+      );
+      expect(
+        mapped(409, {'error': 'same_email'}),
+        const Conflict(ConflictKind.sameEmail),
+      );
+      expect(
+        mapped(409, {'error': 'no_email'}),
+        const Conflict(ConflictKind.noEmail),
+      );
+      expect(
+        mapped(400, {'error': 'invalid_email'}),
+        const Validation({'email': 'invalid'}, null),
+      );
+    });
+
+    test('the statuses', () {
+      expect(mapped(401, {'error': 'invalid_token'}), const Unauthenticated());
+      expect(mapped(403, {'error': 'not_admin'}), const Forbidden());
+      expect(mapped(404, {'error': 'no_user'}), const NotFound());
+      expect(
+        mapped(429, {'error': 'rate_limited'}),
+        const Conflict(ConflictKind.rateLimited),
+      );
+    });
+
+    test('anything else is Unknown', () {
+      expect(mapped(500, {'error': 'internal'}), isA<Unknown>());
+      expect(mapped(400, null), isA<Unknown>());
+    });
+  });
+
   group('invitationConflictFor (S59, S62, S142)', () {
     test('the S142 keys declined and email_not_confirmed have their kinds', () {
       expect(

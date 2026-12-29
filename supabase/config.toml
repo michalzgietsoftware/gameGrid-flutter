@@ -420,6 +420,10 @@ SITE_URL = "http://127.0.0.1:3000"
 [functions.email-worker]
 verify_jwt = false
 
+# S144: the platform admin's account actions; the function also checks is_platform_admin() itself.
+[functions.admin-account]
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327

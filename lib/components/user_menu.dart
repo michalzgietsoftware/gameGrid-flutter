@@ -14,7 +14,7 @@ import 'snackbar_service.dart';
 /// Widest the email label gets in the button before it is cut with an ellipsis.
 const double _labelMaxWidth = 180;
 
-enum _UserMenuAction { myTeams, myRefereeing, profile, logout }
+enum _UserMenuAction { myTeams, myRefereeing, admin, profile, logout }
 
 /// Signed-in menu in the top bar (S17, SCR-TOPBAR): the email as the button label, a disabled
 /// email header, then Profile and Logout.
@@ -51,6 +51,8 @@ class _UserMenuState extends State<UserMenu> {
         context.go(Routes.myTeams);
       case _UserMenuAction.myRefereeing:
         context.go(Routes.myRefereeing);
+      case _UserMenuAction.admin:
+        context.go(Routes.admin);
       case _UserMenuAction.profile:
         context.go(Routes.profile);
       case _UserMenuAction.logout:
@@ -107,6 +109,12 @@ class _UserMenuState extends State<UserMenu> {
           PopupMenuItem<_UserMenuAction>(
             value: _UserMenuAction.myRefereeing,
             child: Text(l10n.myRefereeingTitle),
+          ),
+        // The entry follows the platform_admin role (S143); the database refuses every admin call anyway.
+        if (_roles.has(AccountRole.platformAdmin))
+          PopupMenuItem<_UserMenuAction>(
+            value: _UserMenuAction.admin,
+            child: Text(l10n.adminPanel),
           ),
         PopupMenuItem<_UserMenuAction>(
           value: _UserMenuAction.profile,

@@ -147,6 +147,7 @@ bool _isProtected(String path) =>
     path == Routes.accountDelete ||
     path == Routes.myTeams ||
     path == Routes.myRefereeing ||
+    path == Routes.admin ||
     path.startsWith('/teams/') ||
     path.startsWith('/leagues/') ||
     path == Routes.invitations ||

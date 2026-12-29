@@ -5,6 +5,7 @@ import 'controllers/connectivity_controller.dart';
 import 'controllers/session_controller.dart';
 import 'domain/build_info.dart';
 import 'domain/feature_flags.dart';
+import 'services/admin_service.dart';
 import 'services/auth_service.dart';
 import 'services/file_download.dart';
 import 'services/invitation_accept_service.dart';
@@ -53,6 +54,7 @@ class AppDependencies {
     this.matchReferees,
     this.favouriteReferees,
     this.statisticsAccess,
+    this.admin,
     this.siteUrl = '',
   });
 
@@ -80,6 +82,11 @@ class AppDependencies {
   /// `StatisticsAccessService`, S112). Optional; `bootstrapApp` passes the Supabase one. The team editor and
   /// the profile read it; without it neither section is built.
   final StatisticsAccessService? statisticsAccess;
+
+  /// The platform admin's panel: account search, account roles, audit log (see `AdminService`, S143).
+  /// Optional; `bootstrapApp` passes the Supabase one. The `/admin` page reads it, and only an account with
+  /// `platform_admin` gets that far.
+  final AdminService? admin;
 
   /// Links between league entries and team profiles (see `TeamLinkService`, S98). Optional so the existing
   /// test constructions keep compiling; `bootstrapApp` passes the Supabase one. The league Teams tab reads it.

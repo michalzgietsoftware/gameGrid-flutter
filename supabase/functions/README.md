@@ -52,6 +52,16 @@ supabase functions serve email-worker --env-file <scratch>/s104-dev.env --no-ver
 
 **Browser access:** CORS like invite-member (`cors.ts`, a copy of its module): every response carries the CORS headers, the preflight `OPTIONS` answers 204, the allowed origin is never `*`.
 
+### admin-account (S144)
+
+**Purpose:** the platform admin's account actions in the admin panel (decision 0024): send a user a password reset link, change a user's e-mail address. The caller's access token is verified with Supabase Auth, then `is_platform_admin()` is called with the caller's own token (anon key client); only a platform admin goes on (`403 not_admin` otherwise), and nothing with the service-role key runs before that. The action is rate limited per admin (`note_admin_action_attempt`, 10 per admin per minute, table `admin_action_attempts`, migrations `20261229110000` and `20261229120000`). `send_password_reset` sends the Supabase Auth recovery mail to the account's own address with the app's redirect (`<SITE_URL>/auth/callback`, the S15 entry of the Auth allow-list). `change_email` trims and lower-cases the new address, sets it with `email_confirm: true` (`PUT /auth/v1/admin/users/<id>`, service role), after `admin_email_in_use` has confirmed that no other account uses it (the Auth update answers 500 for a duplicate; the function answers `409 email_taken`), then ends every session of the user (`admin_end_user_sessions`, which deletes the `auth.sessions` rows; the Auth logout API needs the user's own token). Both actions are written to `admin_audit_log` through `admin_log` with the admin as the actor (service role only). The name change is not here: it is the RPC `admin_update_full_name`.
+
+**Request:** `POST` with `Authorization: Bearer <access token>` and JSON `{"action": "send_password_reset" | "change_email", "user_id": "<uuid>", "email"?: "<new address>"}`. **Response:** `204` (done, no body); `400` `invalid_body`, `invalid_email`; `401` `missing_token`, `invalid_token`; `403` `not_admin`; `404` `no_user` (also the system and archive accounts); `405` `method_not_allowed`; `409` `no_email`, `same_email`, `email_taken`; `429` `rate_limited` (also when Auth refuses the mail); `500` `internal`, `not_configured`.
+
+**Configuration:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` (provided by Supabase), and `SITE_URL` (the recovery redirect and the CORS origin; plus the optional `CORS_ALLOWED_ORIGINS`). `config.toml` has `[functions.admin-account] verify_jwt = true`. No secret is in the repo; tokens and addresses are never logged, and the logs carry outcome codes only. Deploy it per hosted project (`hitl-todo.md`); the reset mail needs Auth mail (the built-in mailer limits apply until SMTP, S104). Tests: `deno test supabase/functions/admin-account/` (no network). Local live check: `supabase functions serve admin-account --env-file <scratch>/admin-account.env`, with `SITE_URL` only in the scratch file.
+
+**Browser access:** CORS like delete-account (`cors.ts`, a copy of its module).
+
 ### transition-league-status
 
 **Purpose:** Automatically transitions leagues from PLANNED to STARTED status when their start_date is reached.
