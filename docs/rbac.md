@@ -55,6 +55,8 @@ Legend: **Y** allowed, **N** denied, **own** only for rows the user owns or is a
 | Results | enter a result (once; S69) | N | N | Y | Y | Y, own match, during the live lock (S86) | propose only (proposed) |
 | Results | correct a FINISHED result, with a reason (S69, `correct_match_result`) | N | N | N | Y | N | N |
 | Results | read result log (`match_result_log`) | N | N | Y (proposed) | Y | N | N |
+| Tournament data (S150: stages, groups, draw log, group teams, bracket nodes) | read (follows league visibility) | pub | Y | Y | Y | N | Y |
+| Tournament data (S150) | write | N | N | N (direct write; through the S151 RPCs: owner or admin) | N (direct write; through the S151 RPCs: owner or admin) | N | N (service role and the S151 RPCs only; no client policy or privilege) |
 | Members | read own membership rows | N | Y | Y | Y | Y | Y |
 | Members | read all members of a league (`list_league_members`: name for all, e-mail for the owner only) | N | N | Y | Y | N | N |
 | Members | add an existing user by e-mail (admin or viewer, `add_league_member_by_email`, 20 attempts per owner per hour, failing lookups included) | N | N | N | Y | N | N |
@@ -74,6 +76,10 @@ Notes:
 - **The database is the boundary.** Hiding a button is not authorization; each row above must have a pgTAP test (anon, non-member, each role) when S56 lands.
 - **Public data stays public.** Public leagues, their teams and matches are readable by anon, as today.
 - **Referee and team manager columns** describe the planned scope only. Their policies come with S63 and S92.
+
+## Tournament tables (S150)
+
+`league_stages`, `league_groups`, `league_draws`, `league_group_teams` and `bracket_nodes` (migration `20261229130000`) have RLS with one select policy each: a row is readable when the league it belongs to is readable (the same rule as `matches_select`, so `anon` reads a public league's groups and bracket, a viewer reads a private one). They have no insert, update or delete policy and no client privilege, no TRUNCATE (S120); only the service role and the S151 RPCs write them. `leagues.format` changes only while the league is PLANNED and has no match and no stage; once the first stage has `drawn_at`, teams can no longer be added or removed (`tournament_teams_frozen`; the S140 cleanup at league start still passes, details in `supabase/CLAUDE.md`). `matches.stage_id`, `group_id` and `court` are not client-writable (column privileges). pgTAP: `tournament_schema.test.sql`, `rls_tournament.test.sql`.
 
 ## Finished matches (S124)
 
