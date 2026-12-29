@@ -104,7 +104,8 @@ league side, S110 and S112). The referee app calls the other rows.
 - Success: `{"match_id", "league_id", "league_name", "scheduled_at", "home": {"id", "name"}, "away": {"id", "name"}, "status"}`.
   `status` is `SCHEDULED` or `FINISHED`.
 - Caller without the referee role (S63): the call **returns** `{"error":"referee_role_required"}` before the token is
-  checked. No attempt is recorded and the token stays valid. VolleyRef tells the user to ask the GameGrid
+  checked. No attempt is recorded and the call does not use up the token, but the
+  token is not checked either: it may already be invalid, or expire or be revoked before the next claim. VolleyRef tells the user to ask the GameGrid
   administrator, who grants the role (S137, section 3.6), and then claims again. A claim never grants the role.
 - Invalid token (wrong, unknown, expired, revoked, already claimed by someone else):
   the call **returns** `{"error":"invalid_or_expired_claim"}`. It does NOT raise, so the failed attempt is recorded. If the match does not exist, the same error is returned without an
@@ -349,7 +350,7 @@ Lock (trigger `guard_live_match` on `matches`):
 | Message | Meaning | Suggested handling |
 |---|---|---|
 | `invalid_or_expired_claim` (returned) | wrong, expired, revoked or used token | show "code not valid, ask the owner for a new code" |
-| `referee_role_required` (returned) | the user has no referee role | ask the user to contact the GameGrid administrator, who grants the role; then claim again. The token is still valid. Do not offer a self-declaration |
+| `referee_role_required` (returned) | the user has no referee role | ask the user to contact the GameGrid administrator, who grants the role; then claim again. Do not say the code is still valid: the role is checked before the token, so the code may be invalid or expire meanwhile. Do not offer a self-declaration |
 | `role_granted_by_admin` (raised, P0001) | `set_referee_capability(true)` was called | the role is granted by the administrator, not declared: show "ask the administrator" and do not retry |
 | `claim_rate_limited` | too many failed claims | wait 10 minutes; no retry loop |
 | `match_already_has_referee` | another referee is assigned | ask the owner to revoke, or stop |
@@ -405,7 +406,7 @@ Version names are GameGrid release labels (`v0.X.0`, see the roadmap). The refer
 
 - **GameGrid v0.9.0, Referee integration** (contract change S111, 2026-12-23; the change ships with the v0.9.0 release of GameGrid):
   - Referee role: `set_referee_capability(p_on)`, declared by the user on their own profile. `claim_match_referee` returns
-    `{"error":"referee_role_required"}` without the role (no attempt counted, the token stays valid). A claim never grants the role.
+    `{"error":"referee_role_required"}` without the role (no attempt counted, the token is not used up but not checked either). A claim never grants the role.
   - Assignments: the owner assigns a referee in GameGrid as `pending`; the referee accepts or declines with
     `respond_match_referee`. A QR claim makes the claimer `confirmed` at once. `my_assigned_matches()` lists pending and confirmed assignments.
   - Only confirmed referees may `start_match`, `push_match_live`, `submit_match_result` and flag statistics. A pending referee gets `not_match_referee`.
