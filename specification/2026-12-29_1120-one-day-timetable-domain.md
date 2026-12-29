@@ -1,6 +1,6 @@
 # S149 One-day tournament timetable (pure Dart)
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S149
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S149
 
 **Depends on:** `2026-12-06_1125-schedule-generator-domain.md`, `2026-12-29_1100-tournaments-design-record.md`, `2026-12-29_1115-knockout-bracket-domain.md`
 

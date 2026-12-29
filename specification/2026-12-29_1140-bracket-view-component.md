@@ -1,6 +1,6 @@
 # S153 Bracket view component
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S153
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S153
 
 **Depends on:** `2026-12-06_0900a-app-branding-and-default-team-logo.md`, `2026-12-07_0920-dev-gallery-and-local-run-task.md`, `2026-12-29_1115-knockout-bracket-domain.md`
 

@@ -1,6 +1,6 @@
 # S156 League playoff: a league moves into a knockout stage
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S156
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S156
 
 **Depends on:** `2026-12-08_0900-schedule-window-dates-domain.md`, `2026-12-29_1150-tournament-groups-and-bracket-pages.md`, `2026-12-29_1152-playoff-auto-generation-in-db.md`
 

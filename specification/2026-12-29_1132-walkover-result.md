@@ -1,6 +1,6 @@
 # S160 Walkover result
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S160
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S160
 
 **Depends on:** `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md`, `2026-12-29_1127-match-rules-schema-and-contract.md`, `2026-12-29_1130-tournament-rpcs-and-advancement.md`
 

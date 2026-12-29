@@ -1,6 +1,6 @@
 # S155 Tournament pages: groups, bracket and knockout generation (admin and public)
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S155
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S155
 
 **Depends on:** `2026-12-06_1210-standings-controller-and-data-source.md`, `2026-12-06_1240-public-league-page.md`, `2026-12-29_1132-walkover-result.md`, `2026-12-29_1140-bracket-view-component.md`, `2026-12-29_1145-create-tournament-and-draw-ui.md`
 
