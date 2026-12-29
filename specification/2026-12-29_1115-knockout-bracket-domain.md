@@ -1,6 +1,6 @@
 # S148 Knockout bracket builder (pure Dart)
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S148
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S148
 
 **Depends on:** `2026-12-29_1100-tournaments-design-record.md`, `2026-12-29_1110-group-ranking-and-qualification-domain.md` (for `SeedEntry` and its source codes)
 

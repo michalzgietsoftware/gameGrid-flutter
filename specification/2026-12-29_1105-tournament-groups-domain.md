@@ -1,6 +1,6 @@
 # S146 Tournament group sizes and draw options (pure Dart)
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S146
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S146
 
 **Depends on:** `2026-12-29_1100-tournaments-design-record.md`
 

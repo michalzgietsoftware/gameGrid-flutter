@@ -1,6 +1,6 @@
 # S152 Tournament service, models and fakes
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S152
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S152
 
 **Depends on:** `2026-12-29_1105-tournament-groups-domain.md`, `2026-12-29_1110-group-ranking-and-qualification-domain.md`, `2026-12-29_1115-knockout-bracket-domain.md`, `2026-12-29_1120-one-day-timetable-domain.md`, `2026-12-29_1130-tournament-rpcs-and-advancement.md`
 
