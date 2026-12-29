@@ -1,6 +1,6 @@
 # S151 Tournament RPCs, knockout advancement, lifecycle and result locks
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S151
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S151
 
 **Depends on:** `2026-12-06_1146-lifecycle-trigger-edge-cases.md`, `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md`, `2026-12-06_1420-referee-result-submission.md`, `2026-12-14_1130-finished-match-delete-and-team-guard.md`, `2026-12-29_1125-tournament-schema-and-rls.md`
 

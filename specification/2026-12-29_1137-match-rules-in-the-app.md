@@ -1,6 +1,6 @@
 # S159 Match rules in the app: model, scoring, result entry and settings form
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S159
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S159
 
 **Depends on:** `2026-12-06_1205-standings-domain-calc-and-sort.md`, `2026-12-29_1127-match-rules-schema-and-contract.md`, `2026-12-29_1135-tournament-service-and-models.md`
 

@@ -1,6 +1,6 @@
 # S158 Match rules: schema, validation and the VolleyRef contract
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S158
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S158
 
 **Depends on:** `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md`, `2026-12-06_1420-referee-result-submission.md`, `2026-12-08_0950-referee-app-link-contract.md`, `2026-12-09_1425-referee-app-contract-v3.md`, `2026-12-29_1125-tournament-schema-and-rls.md`
 
