@@ -28,11 +28,12 @@ v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email o
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
 v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role, with a notifications section; team invitations to a league: cancel removes the entry, decline marks it red until the schedule or the start; league invitations in the app.  (7 specs)
+v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log.  (2 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account.  (8 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-125 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+127 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -421,6 +422,24 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] Existing league owners and team owners keep creating after the backfill.
 - [ ] Cancelling a team invitation removes the entry; a declined invitation shows red with "Renew invitation", is left out of the schedule and the start conditions and is removed when the schedule is generated or the league starts.
 - [ ] The dashboard shows pending league requests, referee assignments and league invitations in a Notifications section with full-width cards, answerable there.
+
+---
+
+## v0.9.2 Admin panel
+
+**Theme:** Owner request of 2026-12-29 (decision 0024): the platform owner manages accounts in the app instead of the SQL editor. A new account role `platform_admin`, granted only in the database (for now only the owner), opens an admin panel with tabs: Users (search the registered accounts, grant and revoke `organizer`, `team_owner` and `referee`, send a password reset link, change a name or an e-mail) and Activity (the admin audit log). The database checks the role in every admin RPC; the e-mail change and the reset link run in an Edge Function that checks the role before it uses the service-role key.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S143 | Admin role, admin panel, user search and account roles | `2026-12-29_1000-admin-role-panel-and-user-roles.md` | Draft | deps: S137, S138; NEW: owner request 2026-12-29, decision 0024; `platform_admin`, `admin_audit_log`, admin RPCs, `/admin` |
+| S144 | Admin account actions: password reset link, name and e-mail change | `2026-12-29_1010-admin-account-actions.md` | Draft | deps: S143, S134; NEW: decision 0024; Edge Function `admin-account`, `admin_update_full_name`; the admin never sets a password |
+
+**Exit criteria:**
+
+- [ ] Only an account with `platform_admin` (granted in the SQL editor) sees the Admin panel; every admin RPC refuses other accounts (pgTAP).
+- [ ] The owner finds an account by e-mail or name and grants or revokes `organizer`, `team_owner` and `referee`; `platform_admin` cannot be granted from the app.
+- [ ] The owner sends a password reset link, changes a name and an e-mail; the user signs in with the new address.
+- [ ] Every admin action is in the Activity tab; clients cannot write the audit log.
 
 ---
 
