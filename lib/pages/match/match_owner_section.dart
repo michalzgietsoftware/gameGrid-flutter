@@ -16,6 +16,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 import '../../models/match_referee.dart';
 import '../league/assign_referee_sheet.dart';
+import '../../design/tonal_button_style.dart';
 
 /// The owner's block under the teams (S44, S86, S88). Built only for the league owner.
 ///
@@ -96,6 +97,7 @@ class MatchOwnerSection extends StatelessWidget {
                 children: [
                   if (onReviewResult != null)
                     FilledButton.tonal(
+                      style: tonalButtonStyle(context),
                       onPressed: onReviewResult,
                       child: Text(l10n.resultReviewButton),
                     ),

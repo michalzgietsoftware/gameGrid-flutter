@@ -186,8 +186,8 @@ void main() {
         find.widgetWithText(FilledButton, 'Create Your First League'),
       );
       expect(cta.onPressed, isNotNull);
-      final header = tester.widget<TextButton>(
-        find.widgetWithText(TextButton, 'Create New League'),
+      final header = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Create New League'),
       );
       expect(header.onPressed, isNotNull);
     });
@@ -281,7 +281,7 @@ void main() {
       await _pump(tester, leagues: _fake());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(TextButton, 'Create New League'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Create New League'));
       await tester.pumpAndSettle();
 
       expect(

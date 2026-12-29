@@ -44,20 +44,34 @@ class DashboardSectionFrame extends StatelessWidget {
         Padding(
           // The page gutter is the only side padding: section content lines up with the league cards.
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: Row(
-            children: [
-              // Both parts may shrink: a long action label ellipsises instead of overflowing the row.
-              Flexible(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // The title takes the free width and ellipsises first; the action keeps its own width
+                // (capped, so a long label ellipsises) and sits at the row's end (S162).
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
                 ),
-              ),
-              if (action != null) Flexible(child: action!),
-            ],
+                if (action != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.6,
+                    ),
+                    child: action!,
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
         body,

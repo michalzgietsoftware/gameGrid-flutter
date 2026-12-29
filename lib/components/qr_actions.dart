@@ -6,6 +6,7 @@ import '../design/tokens.dart';
 import '../domain/qr_png.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'snackbar_service.dart';
+import '../design/tonal_button_style.dart';
 
 /// Download and print of a public QR code (S116, S118). Owner pages only; the caller decides which
 /// codes get them (never the referee code).
@@ -173,7 +174,8 @@ class QrDownloadButton extends StatelessWidget {
               ),
         icon: const Icon(Icons.download),
         label: Text(l10n.qrDownload),
-        style: FilledButton.styleFrom(
+        style: tonalButtonStyle(
+          context,
           minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
         ),
       ),
@@ -205,7 +207,8 @@ class QrPrintButton extends StatelessWidget {
             : () => runner.print(context, url: url, caption: caption),
         icon: const Icon(Icons.print),
         label: Text(l10n.qrPrint),
-        style: FilledButton.styleFrom(
+        style: tonalButtonStyle(
+          context,
           minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
         ),
       ),

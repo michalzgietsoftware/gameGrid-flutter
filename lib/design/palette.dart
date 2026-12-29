@@ -131,6 +131,12 @@ abstract final class AppPaletteFixed {
   /// Text and icons on filled accents and on `success`.
   static const Color white = Color(0xFFFFFFFF);
 
+  /// Brand amber (the dark `navSelected`): fill of every FilledButton, one value for both themes (S162).
+  static const Color gold = Color(0xFFFFB300);
+
+  /// Near-black text on [gold]; at least 4.5:1 in both themes (S162).
+  static const Color onGold = Color(0xFF1A1200);
+
   /// Text on a light secondary fill (dark theme ColorScheme.onSecondary).
   static const Color black = Color(0xFF000000);
 }

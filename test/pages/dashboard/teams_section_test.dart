@@ -118,6 +118,23 @@ void main() {
     expect(find.text(_en.teamCreate), findsOneWidget);
   });
 
+  testWidgets('Create team is a gold button in the heading row, All my teams '
+      'stays under the list', (tester) async {
+    final teams = FakeTeamProfileService(teams: [_team('t1', 'Team 1')]);
+    final controller = await _controller(teams, {AccountRole.teamOwner});
+    await _pump(tester, controller, teams: teams, canCreate: true);
+    await tester.pumpAndSettle();
+
+    final create = find.widgetWithText(FilledButton, _en.teamCreate);
+    expect(create, findsOneWidget);
+    final heading = tester.getRect(find.text(_en.dashboardSectionTeams));
+    final button = tester.getRect(create);
+    expect((button.center.dy - heading.center.dy).abs(), lessThan(8));
+    expect(button.left, greaterThan(heading.right));
+    final all = find.widgetWithText(TextButton, _en.dashboardAllTeams);
+    expect(tester.getRect(all).top, greaterThan(button.bottom));
+  });
+
   testWidgets('without the team owner role there is no Create team', (
     tester,
   ) async {

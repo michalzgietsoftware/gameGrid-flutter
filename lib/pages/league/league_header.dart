@@ -82,7 +82,7 @@ class LeagueHeader extends StatelessWidget {
           if (showLifecycle) ...[
             Row(
               children: [
-                Expanded(
+                Flexible(
                   child: Text(
                     l10n.leagueStartDate(date(league.startDate)),
                     style: theme.textTheme.bodySmall,

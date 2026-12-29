@@ -169,6 +169,7 @@ flowchart LR
   subgraph v0_9_2["v0.9.2 Admin panel"]
     S143["S143 Admin role, panel, user search and roles"]
     S144["S144 Admin account actions"]
+    S162["S162 UI polish after the admin panel review"]
   end
   subgraph v0_10_0["v0.10.0 Teams & managers"]
     S95["S95 Team visibility, seen state, public projection"]
@@ -375,6 +376,8 @@ flowchart LR
   S138 --> S143
   S143 --> S144
   S134 --> S144
+  S143 --> S162
+  S144 --> S162
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -580,7 +583,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1), S138 (v0.9.1), S140 (v0.9.1), S152 (v0.10.0) |
 | 19 | S111 (v0.9.0), S139 (v0.9.1), S143 (v0.9.2) |
 | 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0) |
-| 21 | S142 (v0.9.1), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0) |
+| 21 | S142 (v0.9.1), S162 (v0.9.2), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0) |
 | 22 | S154 (v0.10.0) |
 | 23 | S155 (v0.10.0) |
 | 24 | S156 (v0.10.0), S161 (v0.10.0) |

@@ -28,12 +28,12 @@ v0.8.0  <- NEXT PHASE: role-based access (league_members), transactional email o
 v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned teams with limit, rosters and staff, My teams editor, team search and league links, GameGrid privacy policy, plus UI polish and league start conditions from the first production review, and the test environment with the dev -> test -> master flow.  (12 specs)
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
 v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role, with a notifications section; team invitations to a league: cancel removes the entry, decline marks it red until the schedule or the start; league invitations in the app.  (7 specs)
-v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log.  (2 specs)
+v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log; UI polish after the first review (gold primary actions, section headings, fresh assets).  (3 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account; one-day tournaments (groups and knockout, group draw, bracket view), league playoffs (also generated automatically at the end of the season) and match rules sent to VolleyRef (best of 3, timeouts, substitutions), group draw in the database with a public draw log and redraw by the league owner, and walkovers.  (25 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-144 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+145 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -433,6 +433,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 |---|---|---|---|---|
 | S143 | Admin role, admin panel, user search and account roles | `2026-12-29_1000-admin-role-panel-and-user-roles.md` | Done | deps: S137, S138; NEW: owner request 2026-12-29, decision 0024; `platform_admin`, `admin_audit_log`, admin RPCs, `/admin` |
 | S144 | Admin account actions: password reset link, name and e-mail change | `2026-12-29_1010-admin-account-actions.md` | Done | deps: S143, S134; NEW: decision 0024; Edge Function `admin-account`, `admin_update_full_name`; the admin never sets a password |
+| S162 | UI polish after the v0.9.2 review: gold primary actions, section headings, admin panel, fresh assets | `2026-12-29_1500-ui-polish-after-admin-panel-review.md` | Done | deps: S143, S144; NEW: owner review 2026-12-29; `FilledButton` gold, dashboard heading actions, `/assets/*` revalidated |
 
 **Exit criteria:**
 

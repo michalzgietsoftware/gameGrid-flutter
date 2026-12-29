@@ -48,9 +48,10 @@ class LeaguesSection extends StatelessWidget {
       action: canCreate
           ? TestId(
               'create-league-button',
-              child: TextButton(
+              child: FilledButton.icon(
                 onPressed: onCreate,
-                child: Text(
+                icon: const Icon(Icons.add),
+                label: Text(
                   l10n.dashboardCreateLeague,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

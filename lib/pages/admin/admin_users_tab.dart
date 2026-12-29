@@ -96,9 +96,12 @@ class _AdminUsersTabState extends State<AdminUsersTab>
         Expanded(child: list),
         const SizedBox(width: AppSpacing.md),
         Expanded(
-          child: AdminUserDetails(
-            controller: _controller,
-            onClose: () => _controller.select(null),
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: AdminUserDetails(
+              controller: _controller,
+              onClose: () => _controller.select(null),
+            ),
           ),
         ),
       ],
@@ -109,13 +112,16 @@ class _AdminUsersTabState extends State<AdminUsersTab>
     final users = _controller.users;
     final selectedId = _controller.selected?.userId;
     final loadMoreError = _controller.loadMoreError;
-    return ListView(
+    final rows = ListView(
       children: [
         for (final user in users)
           ListTile(
             selected: user.userId == selectedId,
+            hoverColor: AppColors.navSelectedTint(context),
+            selectedTileColor: AppColors.navSelectedTint(context),
             title: Text(user.email, overflow: TextOverflow.ellipsis),
             subtitle: _subtitle(l10n, user),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => _open(user),
           ),
         if (loadMoreError != null)
@@ -139,6 +145,12 @@ class _AdminUsersTabState extends State<AdminUsersTab>
             ),
           ),
       ],
+    );
+    // The list sits on a card surface like the league cards (S162); ListTile paints on the Card.
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: rows,
     );
   }
 

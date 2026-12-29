@@ -140,10 +140,10 @@ void main() {
         expect(_rounded(card.shape).side.width, 1);
       });
 
-      test('buttons: accentFill filled, 1.5 dp outline, 48 dp min height', () {
+      test('buttons: gold filled, 1.5 dp outline, 48 dp min height', () {
         final filled = theme.filledButtonTheme.style!;
-        expect(_resolve(filled.backgroundColor), e.accentFill);
-        expect(_resolve(filled.foregroundColor), AppPaletteFixed.white);
+        expect(_resolve(filled.backgroundColor), AppPaletteFixed.gold);
+        expect(_resolve(filled.foregroundColor), AppPaletteFixed.onGold);
         expect(filled.minimumSize?.resolve({})?.height, 48);
         expect(_radius(filled.shape?.resolve({})), 8);
 
