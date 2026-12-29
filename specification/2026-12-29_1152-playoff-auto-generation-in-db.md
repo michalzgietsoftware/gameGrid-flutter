@@ -1,6 +1,6 @@
 # S157 Playoff auto-generation in the database (SQL ranking with Dart parity)
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S157
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S157
 
 **Depends on:** `2026-12-06_1350a-email-outbox-queue.md`, `2026-12-28_1050-dashboard-notifications-section.md`, `2026-12-29_1110-group-ranking-and-qualification-domain.md`, `2026-12-29_1115-knockout-bracket-domain.md`, `2026-12-29_1130-tournament-rpcs-and-advancement.md`
 

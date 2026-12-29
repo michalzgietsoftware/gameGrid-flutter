@@ -1,12 +1,12 @@
 # S145 Tournaments (groups and knockout, one day) and league playoffs: design record
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S145
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S145
 
 **Depends on:** `2026-12-06_1125-schedule-generator-domain.md`, `2026-12-06_1205-standings-domain-calc-and-sort.md`, `2026-12-16_1000-league-start-conditions.md`
 
 ## TLDR
 
-Owner request 2026-12-29: besides leagues, the app runs one-day tournaments that start either with groups or directly with a knockout bracket, and a league can move into a knockout playoff after its regular season. The bracket is drawn on screen from the number of teams; uneven cases (15 teams in 4 groups, a number of qualifiers that is not a power of two) have a fixed rule; groups can be drawn at random. This spec is the design record: the data model, the rules for every edge case, the bracket and timetable algorithms, and the split into the slices S146 to S161. It contains no code. Every choice below is a default the owner may change before the slices are approved (section 0).
+Owner request 2026-12-29: besides leagues, the app runs one-day tournaments that start either with groups or directly with a knockout bracket, and a league can move into a knockout playoff after its regular season. The bracket is drawn on screen from the number of teams; uneven cases (15 teams in 4 groups, a number of qualifiers that is not a power of two) have a fixed rule; groups can be drawn at random. This spec is the design record: the data model, the rules for every edge case, the bracket and timetable algorithms, and the split into the slices S146 to S161. It contains no code. The owner approved every choice below, and the slices S146 to S161, on 2026-12-29 (section 0).
 
 ## Goal
 
@@ -26,7 +26,7 @@ NEW scope. Backlog items "Tournament formats: knockout, single round robin, doub
 
 ## Design notes
 
-### 0. Decisions (defaults, owner to confirm)
+### 0. Decisions (confirmed by the owner 2026-12-29)
 
 | # | Question | Default |
 |---|---|---|
@@ -219,8 +219,8 @@ None (each UI slice lists its keys).
 
 ## Acceptance criteria
 
-- [ ] The owner has confirmed or changed T1-T17 (Q1-Q7 decided 2026-12-29), recorded in section 0.
-- [ ] S146-S161 exist, are registered in `specification/roadmap.md` (v0.10.0) and `specification/dependency-graph.md`, and `scripts/check_specs.sh` passes.
+- [x] The owner has confirmed T1-T17 (approved 2026-12-29; Q1-Q7 decided 2026-12-29), recorded in section 0.
+- [x] S146-S161 exist, are registered in `specification/roadmap.md` (v0.10.0) and `specification/dependency-graph.md`, and `scripts/check_specs.sh` passes.
 
 ## Tests to write
 
@@ -230,7 +230,7 @@ None (design record).
 
 - **Q1 Match format.** Decided by the owner 2026-12-29: matches to two won sets are supported, and VolleyRef receives the match rules (sets to win, timeout 30 or 60 s, 6 or 8 substitutions, extensible) after the claim. Contract agreed with the VolleyRef session on 2026-12-29: S158 (schema, validation, contract), S159 (app).
 - **Q2 Cross-group comparison.** Decided 2026-12-29: option B (T9).
-- **Q3 Draw.** Decided 2026-12-29: one draw in the database, no manual grouping (T11, T12).
+- **Q3 Draw.** Decided 2026-12-29: the draw runs in the database, no manual grouping (T11, T12); a redraw only by the league owner, see Q7.
 - **Q4 Walkover.** Decided 2026-12-29: a walkover flag scored as a full win (T16, S160).
 - **Q5 Playoff after FINISHED.** Decided by the owner 2026-12-29: allowed until archive, plus automatic generation at the end of the regular season (T15, section 8).
 - **Q6 Halves.** Decided 2026-12-29: yes (T17).
@@ -238,6 +238,6 @@ None (design record).
 
 ## Done when
 
-- [ ] Owner decisions recorded in section 0 (status Approved)
-- [ ] Slices registered and `scripts/check_specs.sh` green
+- [x] Owner decisions recorded in section 0 (status Approved)
+- [x] Slices registered and `scripts/check_specs.sh` green
 - [ ] One PR

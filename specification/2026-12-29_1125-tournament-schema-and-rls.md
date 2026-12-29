@@ -1,6 +1,6 @@
 # S150 Tournament schema and RLS
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S150
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S150
 
 **Depends on:** `2026-12-06_1335-rls-policies-rewrite.md`, `2026-12-16_1000-league-start-conditions.md`, `2026-12-29_1100-tournaments-design-record.md`
 

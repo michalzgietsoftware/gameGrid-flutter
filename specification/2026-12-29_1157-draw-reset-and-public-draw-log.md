@@ -1,6 +1,6 @@
 # S161 Redraw by the league owner and the public draw log
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S161
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S161
 
 **Depends on:** `2026-12-29_1130-tournament-rpcs-and-advancement.md`, `2026-12-29_1150-tournament-groups-and-bracket-pages.md`
 

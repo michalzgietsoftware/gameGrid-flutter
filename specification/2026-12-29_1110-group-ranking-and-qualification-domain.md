@@ -1,6 +1,6 @@
 # S147 Group ranking, tie-breaks and qualification (pure Dart)
 
-**Status:** Draft | **Release:** v0.10.0 Teams & managers | **ID:** S147
+**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S147
 
 **Depends on:** `2026-12-06_1205-standings-domain-calc-and-sort.md`, `2026-12-29_1100-tournaments-design-record.md`, `2026-12-29_1105-tournament-groups-domain.md`
 
