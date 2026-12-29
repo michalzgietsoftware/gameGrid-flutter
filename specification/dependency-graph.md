@@ -179,6 +179,23 @@ flowchart LR
     S129["S129 Referee app integration (VolleyRef with the web app)"]
     S130["S130 Claim without an account: anonymous referee"]
     S134["S134 SMYLE account web flows for VolleyRef"]
+    S145["S145 Tournaments and playoffs: design record"]
+    S146["S146 Group sizes and draw options"]
+    S147["S147 Group ranking and qualification"]
+    S148["S148 Knockout bracket builder"]
+    S149["S149 One-day timetable"]
+    S150["S150 Tournament schema and RLS"]
+    S151["S151 Tournament RPCs and advancement"]
+    S152["S152 Tournament service and models"]
+    S153["S153 Bracket view component"]
+    S154["S154 Create tournament and group draw UI"]
+    S155["S155 Tournament groups and bracket pages"]
+    S156["S156 League playoff stage"]
+    S157["S157 Playoff auto-generation in the database"]
+    S158["S158 Match rules: schema and VolleyRef contract"]
+    S159["S159 Match rules in the app"]
+    S160["S160 Walkover result"]
+    S161["S161 Redraw by league owner and draw log"]
   end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
@@ -477,6 +494,63 @@ flowchart LR
   S73 --> S117
   S26 --> S117
   S27 --> S117
+  S30 --> S145
+  S38 --> S145
+  S132 --> S145
+  S145 --> S146
+  S38 --> S147
+  S145 --> S147
+  S146 --> S147
+  S145 --> S148
+  S147 --> S148
+  S30 --> S149
+  S145 --> S149
+  S148 --> S149
+  S56 --> S150
+  S132 --> S150
+  S145 --> S150
+  S71 --> S151
+  S69 --> S151
+  S65 --> S151
+  S124 --> S151
+  S150 --> S151
+  S146 --> S152
+  S147 --> S152
+  S148 --> S152
+  S149 --> S152
+  S151 --> S152
+  S73 --> S153
+  S79 --> S153
+  S148 --> S153
+  S20 --> S154
+  S152 --> S154
+  S39 --> S155
+  S45 --> S155
+  S153 --> S155
+  S154 --> S155
+  S83 --> S156
+  S155 --> S156
+  S69 --> S158
+  S65 --> S158
+  S86 --> S158
+  S111 --> S158
+  S150 --> S158
+  S38 --> S159
+  S158 --> S159
+  S152 --> S159
+  S159 --> S154
+  S104 --> S157
+  S141 --> S157
+  S147 --> S157
+  S148 --> S157
+  S151 --> S157
+  S157 --> S156
+  S69 --> S160
+  S158 --> S160
+  S151 --> S160
+  S160 --> S155
+  S151 --> S161
+  S155 --> S161
 ```
 
 ## Waves (parallelisable groups)
@@ -491,22 +565,25 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2), S101 (v0.8.1) |
 | 4 | S12 (v0.2.0), S19 (v0.3.0), S22 (v0.3.0), S25 (v0.4.0), S80 (v0.1.1) |
 | 5 | S13 (v0.2.0), S14 (v0.2.0), S16 (v0.2.0), S20 (v0.3.0), S21 (v0.3.0), S23 (v0.3.0), S31 (v0.4.0), S82 (v0.3.0), S132 (v0.8.1) |
-| 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0), S131 (v0.8.1) |
-| 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0) |
-| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0), S117 (v0.7.1) |
-| 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0) |
-| 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1) |
+| 6 | S15 (v0.2.0), S17 (v0.2.0), S24 (v0.8.0), S26 (v0.4.0), S33 (v0.4.0), S131 (v0.8.1), S145 (v0.10.0) |
+| 7 | S27 (v0.4.0), S28 (v0.4.0), S32 (v0.4.0), S35 (v0.5.0), S39 (v0.5.0), S42 (v0.6.0), S146 (v0.10.0) |
+| 8 | S29 (Backlog), S36 (v0.5.0), S40 (v0.5.0), S43 (v0.6.0), S49 (v0.7.0), S84 (v0.4.0), S117 (v0.7.1), S147 (v0.10.0) |
+| 9 | S37 (v0.5.0), S41 (v0.5.0), S44 (v0.6.0), S45 (v0.6.0), S48 (v0.7.0), S51 (v0.7.0), S148 (v0.10.0) |
+| 10 | S50 (v0.7.0), S68 (v0.7.0), S86 (v0.7.0), S87 (v0.6.0), S88 (v0.6.0), S113 (v0.7.1), S149 (v0.10.0), S153 (v0.10.0) |
 | 11 | S53 (v0.7.0), S85 (v0.7.0), S114 (v0.7.1), S115 (v0.7.1), S119 (v0.7.2) |
 | 12 | S54 (v0.8.0), S89 (v0.7.0), S91 (v0.8.1), S104 (v0.8.0), S116 (v0.7.1) |
 | 13 | S55 (v0.8.0), S92 (v0.8.1), S118 (v0.7.2), S121 (v0.7.2) |
 | 14 | S56 (v0.8.0), S93 (v0.8.1) |
-| 15 | S122 (v0.8.0), S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1) |
+| 15 | S122 (v0.8.0), S57 (v0.8.0), S58 (v0.8.0), S59 (v0.8.0), S63 (v0.9.0), S69 (v0.8.0), S94 (v0.8.1), S96 (v0.8.1), S150 (v0.10.0) |
 | 16 | S123 (v0.8.0), S124 (v0.8.0), S120 (v0.8.0), S60 (v0.8.0), S65 (v0.9.0), S95 (v0.10.0), S97 (v0.8.1), S99 (v0.10.0), S105 (v0.9.0), S108 (v0.9.0) |
-| 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0), S137 (v0.9.1) |
-| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1), S138 (v0.9.1), S140 (v0.9.1) |
+| 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0), S137 (v0.9.1), S151 (v0.10.0) |
+| 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1), S138 (v0.9.1), S140 (v0.9.1), S152 (v0.10.0) |
 | 19 | S111 (v0.9.0), S139 (v0.9.1), S143 (v0.9.2) |
-| 20 | S141 (v0.9.1), S144 (v0.9.2) |
-| 21 | S142 (v0.9.1) |
+| 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0) |
+| 21 | S142 (v0.9.1), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0) |
+| 22 | S154 (v0.10.0) |
+| 23 | S155 (v0.10.0) |
+| 24 | S156 (v0.10.0), S161 (v0.10.0) |
 
 ## Critical path (migration)
 
@@ -523,4 +600,5 @@ S03 -> S05 -> S10 -> S18 -> S19 -> S21 -> S33 -> S35 -> S36 -> S48 -> S50 -> S53
 - S24 (version handling) moved to v0.8.0; v0.8.0 and v0.9.0 start only after S53 (cutover).
 - v0.8.1 (S90-S94, S96-S98, S101, teams core) and v0.10.0 (S95, S99, S100, S102, S103): S91, S92, S93, S96, S97 and S101 do not touch league tables and can start right after the cutover, in parallel with v0.8.0; S94 and everything after it wait for S56 (`has_league_role`), S98 also for S58.
 - v0.9.0 additions of 2026-12-09: S104 (email outbox, v0.8.0) feeds S60, S65, S94 and S106. The statistician specs S108-S112 build on v0.8.1 (S93, S94, S97, S98), which comes before v0.9.0.
+- v0.10.0 tournaments (S145-S159): S146-S149 and S153 are pure Dart or presentation and start once S145 is approved; S150 waits for S56; S151 also for S65, S69 and S124; S158 (match rules, VolleyRef contract) needs S150 and is coordinated with the refereeApp repo.
 - S66 (v0.9.0) records the identity decision (referee app uses Supabase Auth only); the referee-app side is a Backlog thread, not a spec here. Decision 0020 (2026-12-17) supersedes it: this project is the SMYLE identity provider; S134 builds the web account flows the referee app links to.
