@@ -110,7 +110,7 @@ Slice B (fixtures and scripts, implement run 1):
 - `scripts/db_test_users.sh confirm` also grants `organizer` and `team_owner` (source `granted`); a new `grant <email> referee` subcommand (referee only, same s49 guard) serves the claim test in `integration_test_db/rls_matrix_test.dart` through `grantReferee`.
 - `scripts/e2e_test_users.sh confirm` also grants `organizer` and `team_owner` to e2e-* addresses (same regex guard); `e2e/helpers/users.ts` only gets a comment.
 - `supabase/demo_data.sql`: the demo owner gets `organizer` and `team_owner`. The spec said demo referees get `referee`, but the demo data has no referee account, so none is added.
-- `supabase/seed.sql` (dev-owner) is not changed: the spec does not list it, so dev-owner cannot create a league or team in the app until the owner grants the roles.
+- (Slice B, superseded by the next bullet in slice C.) `supabase/seed.sql` (dev-owner) was not changed in slice B.
 
 Slice C (seed and docs, implement run 1):
 
