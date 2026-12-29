@@ -44,8 +44,8 @@ abstract interface class TournamentService {
   Future<Result<TournamentSnapshot>> load(String leagueId); // stages, groups, nodes (no matches)
   Future<Result<void>> configureStage(String leagueId, StageKind kind, StageSettings settings);
   Future<Result<void>> removeStage(String leagueId, StageKind kind);
-  Future<Result<List<LeagueGroup>>> drawGroups(String leagueId, int groupCount, Set<String> seeded); // one time
-  Future<Result<List<String>>> drawSeeding(String leagueId, Set<String> protectedTeams); // one time
+  Future<Result<List<LeagueGroup>>> drawGroups(String leagueId, int groupCount, Set<String> seeded); // redraw in S161
+  Future<Result<List<String>>> drawSeeding(String leagueId, Set<String> protectedTeams); // redraw in S161
   Future<Result<int>> generateGroupSchedule(String leagueId, List<PlannedMatch> matches);
   Future<Result<void>> setManualRanks(String leagueId, Map<String, int> ranks);
   Future<Result<void>> generateBracket(String leagueId, Bracket bracket, List<PlannedNode> plan);

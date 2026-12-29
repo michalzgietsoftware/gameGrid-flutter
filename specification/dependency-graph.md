@@ -191,7 +191,7 @@ flowchart LR
     S158["S158 Match rules: schema and VolleyRef contract"]
     S159["S159 Match rules in the app"]
     S160["S160 Walkover result"]
-    S161["S161 Draw reset and public draw log"]
+    S161["S161 Redraw by league owner and draw log"]
   end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
@@ -592,5 +592,5 @@ S03 -> S05 -> S10 -> S18 -> S19 -> S21 -> S33 -> S35 -> S36 -> S48 -> S50 -> S53
 - S24 (version handling) moved to v0.8.0; v0.8.0 and v0.9.0 start only after S53 (cutover).
 - v0.8.1 (S90-S94, S96-S98, S101, teams core) and v0.10.0 (S95, S99, S100, S102, S103): S91, S92, S93, S96, S97 and S101 do not touch league tables and can start right after the cutover, in parallel with v0.8.0; S94 and everything after it wait for S56 (`has_league_role`), S98 also for S58.
 - v0.9.0 additions of 2026-12-09: S104 (email outbox, v0.8.0) feeds S60, S65, S94 and S106. The statistician specs S108-S112 build on v0.8.1 (S93, S94, S97, S98), which comes before v0.9.0.
-- v0.10.0 tournaments (S145-S159): S146-S149 and S153 are pure Dart or presentation and start once S145 is approved; S150 waits for S56; S151 also for S65, S69 and S124; S158 (match rules, VolleyRef contract) needs S150 and is coordinated with the refereeApp repo; S161 also needs S143 (v0.9.2 admin panel) merged.
+- v0.10.0 tournaments (S145-S159): S146-S149 and S153 are pure Dart or presentation and start once S145 is approved; S150 waits for S56; S151 also for S65, S69 and S124; S158 (match rules, VolleyRef contract) needs S150 and is coordinated with the refereeApp repo.
 - S66 (v0.9.0) records the identity decision (referee app uses Supabase Auth only); the referee-app side is a Backlog thread, not a spec here. Decision 0020 (2026-12-17) supersedes it: this project is the SMYLE identity provider; S134 builds the web account flows the referee app links to.

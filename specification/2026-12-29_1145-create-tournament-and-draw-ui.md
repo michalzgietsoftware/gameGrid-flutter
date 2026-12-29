@@ -6,7 +6,7 @@
 
 ## TLDR
 
-The create dialog gets a format choice (League, Tournament with groups, Tournament knockout) and, for tournaments, the day settings (date, first match time, courts, slot length, break, third place match) with a live estimate of the end time. A PLANNED tournament gets a setup section: for groups, the group count (only valid counts), qualifiers per group and best next-placed with the resulting bracket size and byes, seeded teams, the one-time "Draw groups" in the database (no redraw, no manual moves), then "Generate schedule"; for knockout only, protected seeds and the one-time "Draw seeding", then "Generate bracket". Logic sits in controllers; the pages stay thin.
+The create dialog gets a format choice (League, Tournament with groups, Tournament knockout) and, for tournaments, the day settings (date, first match time, courts, slot length, break, third place match) with a live estimate of the end time. A PLANNED tournament gets a setup section: for groups, the group count (only valid counts), qualifiers per group and best next-placed with the resulting bracket size and byes, seeded teams, "Draw groups" in the database after a dialog that the draw goes to the public log (no manual moves; redraw by the owner is S161), then "Generate schedule"; for knockout only, protected seeds and "Draw seeding", then "Generate bracket". Logic sits in controllers; the pages stay thin.
 
 ## Goal
 
@@ -30,9 +30,9 @@ SCR-DASHBOARD create dialog (S20) for the shared fields. NEW otherwise.
 - Setup section (league page, PLANNED tournament, owner or admin):
   - Groups: group count dropdown from `validGroupCounts(teams)`; qualifiers dropdown from `qualificationOptions` with the line "8 teams to the quarterfinals, no byes" or "6 teams, bracket of 8, 2 byes"; no-bye options marked "recommended".
   - Seeded teams: choose up to `g` teams (chips), checked by `validateDrawOptions`.
-  - "Draw groups": a confirmation dialog says the draw is one-time and freezes the teams; then `drawGroups` (database, S151). The result is shown as group cards with "Drawn on {date} by {name}"; no moves, no redraw. Before the draw the owner sees the team count and the resulting sizes.
+  - "Draw groups": an alert dialog says the draw is recorded in the public draw log (name, time, options, result, never removable) and freezes the teams; the confirm button is enabled only after the owner ticks the acknowledgement; then `drawGroups` (database, S151). The result is shown as group cards with "Drawn on {date} by {name}"; no manual moves. Redraw by the league owner, with the public log, is S161. Before the draw the owner sees the team count and the resulting sizes.
   - "Generate schedule": `planGroupStage` then `generateGroupSchedule`; shows the estimated end.
-  - Knockout only: protected seeds (chips), "Draw seeding" (one time, same confirmation), then the preview bracket (S153) and "Generate bracket".
+  - Knockout only: protected seeds (chips), "Draw seeding" (same log alert dialog), then the preview bracket (S153) and "Generate bracket".
 - After the draw the Teams tab hides add and delete for that tournament and shows `conflictTournamentTeamsFrozen` as a hint.
 
 ## Files to create / change
@@ -61,10 +61,10 @@ class TournamentSetupController extends BaseController {
   void setGroupCount(int g);
   void setQualification(QualificationOption option);
   void toggleSeeded(String teamId);
-  Future<Result<void>> drawGroups(); // one time, database
+  Future<Result<void>> drawGroups(); // database; redraw in S161
   Future<Result<int>> generateSchedule();
   void toggleProtected(String teamId);
-  Future<Result<void>> drawSeeding(); // one time, database
+  Future<Result<void>> drawSeeding(); // database; redraw in S161
   Future<Result<void>> generateBracket(); // knockout format
 }
 ```
@@ -90,8 +90,9 @@ class TournamentSetupController extends BaseController {
 | `qualifiersRecommended` | recommended | zalecane |
 | `seededTeams` | Seeded teams (one per group) | Drużyny rozstawione (po jednej w grupie) |
 | `drawGroups` | Draw groups | Losuj grupy |
-| `drawConfirmTitle` | One-time draw | Jednorazowe losowanie |
-| `drawConfirmBody` | The draw cannot be repeated or changed, and teams cannot be added or removed afterwards. Draw now? | Losowania nie można powtórzyć ani zmienić, a potem nie można dodawać ani usuwać drużyn. Losować teraz? |
+| `drawConfirmTitle` | The draw is recorded in the public log | Losowanie trafi do publicznego logu |
+| `drawConfirmBody` | The result, your name and the time are saved in the public draw log and cannot be removed. After the draw teams cannot be added or removed. A redraw is possible only before the first match and is also recorded. | Wynik, Twoje imię i nazwisko oraz czas zostaną zapisane w publicznym logu losowań i nie da się ich usunąć. Po losowaniu nie można dodawać ani usuwać drużyn. Ponowne losowanie jest możliwe tylko przed pierwszym meczem i też zostanie zapisane. |
+| `drawLogAcknowledge` | I understand that the draw is recorded in the public log | Rozumiem, że losowanie zostanie zapisane w publicznym logu |
 | `drawnBy` | Drawn on {date} by {name} | Wylosowano {date}, losował(a): {name} |
 | `protectedSeeds` | Protected seeds | Drużyny rozstawione |
 | `drawSeeding` | Draw seeding | Losuj rozstawienie |
@@ -102,7 +103,7 @@ class TournamentSetupController extends BaseController {
 
 - [ ] Creating each format stores the right `format` and first stage settings (controller test with the fake).
 - [ ] With 15 teams the group dropdown offers 2 to 5; choosing 4 shows "4, 4, 4, 3"; the qualifier list marks `8, bracket of 8, 0 byes` as recommended.
-- [ ] "Draw groups" asks for confirmation, calls the fake once and shows the drawn groups with the draw line; the button is gone afterwards (no redraw).
+- [ ] "Draw groups" opens the log alert dialog, whose confirm button is disabled until `drawLogAcknowledge` is ticked; confirming calls the fake once and shows the drawn groups with the draw line; the button is gone afterwards (redraw is S161).
 - [ ] Choosing more seeded teams than groups shows `seededTooMany`.
 - [ ] After the draw the Teams tab offers no add or delete; a conflict `tournamentTeamsFrozen` from the fake shows its message.
 - [ ] Each S152 conflict from the fake shows its message.
@@ -118,7 +119,7 @@ class TournamentSetupController extends BaseController {
 ## Open questions
 
 - Show the draw as an animation (cards dealt one by one, from the stored result) for a live event on a projector. Default: no animation in v0.10.0.
-- Draw by mistake: decided in S145 Q7 (platform admin reset with a public draw log, S161).
+- Draw by mistake: decided in S145 Q7 (league owner redraw with a public draw log, S161).
 
 ## Done when
 

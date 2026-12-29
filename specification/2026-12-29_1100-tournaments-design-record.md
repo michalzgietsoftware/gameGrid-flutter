@@ -40,8 +40,8 @@ NEW scope. Backlog items "Tournament formats: knockout, single round robin, doub
 | T8 | Group order | Points, wins, set ratio, small-point ratio, head-to-head, then the owner orders the remaining tie by hand. No name order for qualification. |
 | T9 | Comparing teams of different groups | Owner decision 2026-12-29 (Q2, option B, FIVB/UEFA method): in groups bigger than the smallest one, results against the teams placed below the smallest group size are dropped; then totals are compared: points, wins, set ratio, small-point ratio, then the owner decides. |
 | T10 | Third place match | On by default when the bracket has at least 4 places; owner can turn it off. |
-| T11 | Group draw | Owner decision 2026-12-29 (Q3): one draw, in the database, no redraw and no manual grouping. The owner chooses the group count and optionally the seeded teams (one per group), then starts the draw once. The draw is logged (time, who) and public. After the draw the team list of the tournament is frozen. Only a platform admin can reset a draw (Q7, S161); every draw and every reset stays in a public draw log with the full drawn state. |
-| T12 | Knockout seeding (no groups) | Same as T11: one draw of the seeding in the database; the owner may choose protected seeds (they get the top seed numbers in drawn order) before the draw; no manual order. |
+| T11 | Group draw | Owner decision 2026-12-29 (Q3, Q7): the draw runs in the database, no manual grouping. The owner chooses the group count and optionally the seeded teams (one per group), then starts the draw after an alert dialog that the draw is recorded in the public log, with an acknowledgement checkbox. The draw is logged (time, who) and public. After the draw the team list of the tournament is frozen. Only the league owner can cancel a draw and draw again, while no match has started (Q7, S161); every draw and every cancellation stays in a public draw log with the full drawn state. |
+| T12 | Knockout seeding (no groups) | Same as T11: the seeding is drawn in the database; the owner may choose protected seeds (they get the top seed numbers in drawn order) before the draw; no manual order. |
 | T13 | When later knockout matches exist | Lazily: a match row is created when both teams of a bracket node are known. |
 | T14 | Result correction | Group results lock when the bracket is generated; a knockout result locks when the match it feeds has started or finished. |
 | T16 | Walkover | Owner decision 2026-12-29 (Q4): a walkover flag on the match, scored as a win with all sets (3:0, or 2:0 in best of 3), every set 25:0 for the small points, marked "w.o." in tables, schedules and the bracket (S160). |
@@ -96,7 +96,7 @@ Stage layout per format:
 | 17 | 4 | 5, 4, 4, 4 | 10+6+6+6 = 28 | |
 | 64 | 8 | 8 × 8 | 224 | maximum |
 
-Draw (owner decision 2026-12-29, Q3): one draw, run by the database (`draw_groups`, S151) with a cryptographic random source (`gen_random_bytes`). The owner chooses the group count and up to `g` seeded teams; seeded teams go first, one per group, in random group order; the remaining teams are shuffled and dealt into the free places, bigger groups first. There is no redraw by the owner and no manual move; only a platform admin can reset a draw, and every draw stays in the public log (S161). The result is stored with `drawn_at` and `drawn_by` and shown publicly with the line "Drawn on … by …". After the draw the team list of the tournament is frozen (no team added or removed), because the sizes would no longer match. The size rule is the same in Dart (S146, for the form) and SQL, kept equal by shared vectors.
+Draw (owner decision 2026-12-29, Q3 and Q7): run by the database (`draw_groups`, S151) with a cryptographic random source (`gen_random_bytes`). The owner chooses the group count and up to `g` seeded teams; seeded teams go first, one per group, in random group order; the remaining teams are shuffled and dealt into the free places, bigger groups first. There is no manual move. Only the league owner can draw again (with a public reason, while no match has started), and every draw stays in the public log (S161). The result is stored with `drawn_at` and `drawn_by` and shown publicly with the line "Drawn on … by …". After the draw the team list of the tournament is frozen (no team added or removed), because the sizes would no longer match. The size rule is the same in Dart (S146, for the form) and SQL, kept equal by shared vectors.
 
 Groups with an odd number of teams use the S30 round robin with a bye round per team; groups of 3 and 5 are fine.
 
@@ -187,7 +187,7 @@ Owner decision 2026-12-29: the league ends with its last match, and that is exac
 | S158 | Match rules: schema, validation and the VolleyRef contract | backend + contract |
 | S151 | Tournament RPCs, advancement, lifecycle and locks | backend |
 | S160 | Walkover result | backend + UI |
-| S161 | Draw reset by the platform admin and the public draw log | backend + UI (needs S143) |
+| S161 | Redraw by the league owner and the public draw log | backend + UI |
 | S152 | Tournament service, models and fakes | services |
 | S159 | Match rules in the app: model, scoring, result entry, settings form | domain + UI |
 | S153 | Bracket view component | components |
@@ -234,7 +234,7 @@ None (design record).
 - **Q4 Walkover.** Decided 2026-12-29: a walkover flag scored as a full win (T16, S160).
 - **Q5 Playoff after FINISHED.** Decided by the owner 2026-12-29: allowed until archive, plus automatic generation at the end of the regular season (T15, section 8).
 - **Q6 Halves.** Decided 2026-12-29: yes (T17).
-- **Q7 Draw by mistake.** Decided 2026-12-29: a platform admin may reset a draw from the admin panel (S143) with a public reason, while no match has started. Every draw keeps its full result in an append-only public log (`league_draws`), so anyone can check that no draw was reset to favour a team (S161). The log is also meant for the future public league landing page (Backlog).
+- **Q7 Draw by mistake.** Decided 2026-12-29: the league owner (not league admins, not the platform admin) may cancel a draw and draw again with a public reason, while no match has started, after an alert dialog with an acknowledgement checkbox saying that the event goes to the public log. Every draw keeps its full result in an append-only public log (`league_draws`), and the number of redraws is shown, so anyone can check that the owner did not redraw to favour a team (S161). The log is also meant for the future public league landing page (Backlog).
 
 ## Done when
 

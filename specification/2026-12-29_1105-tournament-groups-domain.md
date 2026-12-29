@@ -6,7 +6,7 @@
 
 ## TLDR
 
-Pure Dart rules for splitting `n` teams into `g` groups (sizes differ by at most one, the first `n mod g` groups get the extra team, 3 to 8 teams per group), the list of valid group counts for a team count, and the checks of the draw options (seeded teams) before the owner starts the one-time draw. The draw itself runs in the database (S151, owner decision 2026-12-29, S145 Q3); the SQL uses the same size rule, kept equal by shared vectors.
+Pure Dart rules for splitting `n` teams into `g` groups (sizes differ by at most one, the first `n mod g` groups get the extra team, 3 to 8 teams per group), the list of valid group counts for a team count, and the checks of the draw options (seeded teams) before the owner starts the draw. The draw itself runs in the database (S151, owner decision 2026-12-29, S145 Q3); the SQL uses the same size rule, kept equal by shared vectors.
 
 ## Goal
 
