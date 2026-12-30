@@ -1990,18 +1990,6 @@
   "@adminEditFullName": {
     "description": "Admin panel: action and dialog title to change the user's full name (S144)."
   },
-  "adminChangeEmail": "Change e-mail",
-  "@adminChangeEmail": {
-    "description": "Admin panel: action and dialog title to change the user's e-mail (S144)."
-  },
-  "adminNewEmail": "New e-mail address",
-  "@adminNewEmail": {
-    "description": "Admin panel: label of the new e-mail field (S144)."
-  },
-  "adminChangeEmailNote": "The user is signed out on every device and signs in with the new address.",
-  "@adminChangeEmailNote": {
-    "description": "Admin panel: note in the change e-mail dialog (S144)."
-  },
   "adminSendReset": "Send password reset link",
   "@adminSendReset": {
     "description": "Admin panel: action and dialog title to send the user a password reset link (S144)."
@@ -2020,21 +2008,9 @@
   "@adminResetSent": {
     "description": "Admin panel: snackbar after the reset link was sent (S144)."
   },
-  "adminEmailChanged": "E-mail changed.",
-  "@adminEmailChanged": {
-    "description": "Admin panel: snackbar after the e-mail was changed (S144)."
-  },
   "adminFullNameChanged": "Name changed.",
   "@adminFullNameChanged": {
     "description": "Admin panel: snackbar after the name was changed (S144)."
-  },
-  "adminEmailTaken": "This e-mail address is already used by another account.",
-  "@adminEmailTaken": {
-    "description": "Conflict: the new e-mail belongs to another account (S144, email_taken)."
-  },
-  "adminSameEmail": "This is the current address.",
-  "@adminSameEmail": {
-    "description": "Conflict: the new e-mail is the current one (S144, same_email)."
   },
   "adminNoEmail": "This account has no e-mail address.",
   "@adminNoEmail": {

@@ -1,10 +1,10 @@
 // Supabase access for admin-account (S144), over plain fetch (no supabase-js import, so the tests need no network).
 // Calls: Auth user (verify the caller's token, anon key), the RPC is_platform_admin (the caller's token, anon key),
-// the RPCs note_admin_action_attempt, admin_email_in_use, admin_log and admin_end_user_sessions (service role), the admin user read and
-// update (service role), and the recovery mail (anon key). Errors carry a status, never a response body or a
+// the RPCs note_admin_action_attempt and admin_log (service role), the admin user read (service role), and the
+// recovery mail (anon key). Errors carry a status, never a response body or a
 // credential.
 
-import type { AdminAccountDeps, AuthOutcome, CallerUser, ResetOutcome, TargetUser } from "./account.ts";
+import type { AdminAccountDeps, CallerUser, ResetOutcome, TargetUser } from "./account.ts";
 
 export interface AdminAccountConfig {
   supabaseUrl: string;
@@ -113,53 +113,6 @@ export function sendPasswordResetWith(config: AdminAccountConfig, fetchImpl: typ
   };
 }
 
-/** Same call as supabase-js auth.admin.updateUserById(id, { email, email_confirm: true }). Answers: 409, or 422 with
- *  the code email_exists, for an address of another account (the local Auth answers 500 for a duplicate, so the
- *  handler asks emailInUse first); 429 rate limited; any other 400 or 422 is an address Auth refuses. */
-export function updateEmailWith(config: AdminAccountConfig, fetchImpl: typeof fetch = fetch) {
-  return async (userId: string, email: string): Promise<AuthOutcome> => {
-    const response = await fetchImpl(`${config.supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
-      method: "PUT",
-      headers: serviceHeaders(config),
-      body: JSON.stringify({ email, email_confirm: true }),
-    });
-    if (response.ok) return "ok";
-    if (response.status === 409) return "email_taken";
-    if (response.status === 429) return "rate_limited";
-    if (response.status === 422 || response.status === 400) {
-      const answer = (await response.json().catch(() => ({}))) as { error_code?: unknown };
-      return answer.error_code === "email_exists" ? "email_taken" : "invalid_email";
-    }
-    throw new Error(`auth_admin_update_failed_${response.status}`);
-  };
-}
-
-/** The address is used by another account (service role RPC admin_email_in_use). */
-export function emailInUseWith(config: AdminAccountConfig, fetchImpl: typeof fetch = fetch) {
-  return async (email: string, exceptUserId: string): Promise<boolean> => {
-    const response = await fetchImpl(`${config.supabaseUrl}/rest/v1/rpc/admin_email_in_use`, {
-      method: "POST",
-      headers: serviceHeaders(config),
-      body: JSON.stringify({ p_email: email, p_except: exceptUserId }),
-    });
-    if (!response.ok) throw new Error(`rpc_admin_email_in_use_failed_${response.status}`);
-    const used = (await response.json()) as unknown;
-    if (typeof used !== "boolean") throw new Error("rpc_unexpected_shape");
-    return used;
-  };
-}
-
-export function endSessionsWith(config: AdminAccountConfig, fetchImpl: typeof fetch = fetch) {
-  return async (userId: string): Promise<void> => {
-    const response = await fetchImpl(`${config.supabaseUrl}/rest/v1/rpc/admin_end_user_sessions`, {
-      method: "POST",
-      headers: serviceHeaders(config),
-      body: JSON.stringify({ p_user: userId }),
-    });
-    if (!response.ok) throw new Error(`rpc_admin_end_user_sessions_failed_${response.status}`);
-  };
-}
-
 export function writeLogWith(config: AdminAccountConfig, fetchImpl: typeof fetch = fetch) {
   return async (
     action: string,
@@ -188,9 +141,6 @@ export function adminAccountDeps(
     consumeAttempt: consumeAttemptWith(config, fetchImpl),
     getUser: getUserWith(config, fetchImpl),
     sendPasswordReset: sendPasswordResetWith(config, fetchImpl),
-    emailInUse: emailInUseWith(config, fetchImpl),
-    updateEmail: updateEmailWith(config, fetchImpl),
-    endSessions: endSessionsWith(config, fetchImpl),
     writeLog: writeLogWith(config, fetchImpl),
     log,
   };

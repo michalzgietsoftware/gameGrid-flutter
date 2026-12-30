@@ -10,7 +10,7 @@ import '../services/admin_service.dart';
 import 'base_controller.dart';
 
 /// The account actions of the admin panel (S144), each with its own busy state.
-enum AdminAction { sendReset, changeEmail, updateName }
+enum AdminAction { sendReset, updateName }
 
 /// The Users tab of the admin panel (S143, decision 0024): search the accounts, page the result, pick one
 /// and grant or revoke its account roles.
@@ -21,9 +21,9 @@ enum AdminAction { sendReset, changeEmail, updateName }
 /// refusal changes nothing and is returned for the page to show. The database is the boundary: every call
 /// is refused unless the caller holds `platform_admin`.
 ///
-/// S144: [sendPasswordReset], [changeEmail] and [updateFullName] act on [selected]. Each has a busy state
+/// S144: [sendPasswordReset] and [updateFullName] act on [selected]. Each has a busy state
 /// ([isActionBusy]); a second call of the same action while one is in flight is refused without a call. On success
-/// the row and [selected] show the new name or e-mail; a refusal changes nothing and is returned for the dialog
+/// the row and [selected] show the new name; a refusal changes nothing and is returned for the dialog
 /// to show.
 class AdminUsersController extends ChangeNotifier with LoadableController {
   AdminUsersController(
@@ -45,6 +45,9 @@ class AdminUsersController extends ChangeNotifier with LoadableController {
 
   /// Bumped on every new search, so an answer of an older search is dropped.
   int _generation = 0;
+
+  /// The trimmed query that [_generation] searched: [loadMore] pages that search, not the live [_query].
+  String _searched = '';
   List<AdminUser> _users = const [];
   bool _hasMore = false;
   bool _loadingMore = false;
@@ -100,13 +103,15 @@ class AdminUsersController extends ChangeNotifier with LoadableController {
   Future<void> load() {
     _timer?.cancel();
     final generation = ++_generation;
+    final searched = _query.trim();
     _loadingMore = false;
     _loadMoreError = null;
     return run(() async {
-      final result = await _service.searchUsers(_query.trim(), limit: pageSize);
+      final result = await _service.searchUsers(searched, limit: pageSize);
       if (generation != _generation) return const Ok<void>(null);
       switch (result) {
         case Ok<List<AdminUser>>(:final value):
+          _searched = searched;
           _users = value;
           _hasMore = value.length >= pageSize;
           _selected = null;
@@ -125,7 +130,7 @@ class AdminUsersController extends ChangeNotifier with LoadableController {
     _loadMoreError = null;
     notifyListeners();
     final result = await _service.searchUsers(
-      _query.trim(),
+      _searched,
       limit: pageSize,
       offset: _users.length,
     );
@@ -174,17 +179,6 @@ class AdminUsersController extends ChangeNotifier with LoadableController {
     (user) => _service.sendPasswordReset(user.userId),
   );
 
-  /// Changes the e-mail of the selected account (trimmed and lower-cased, as the server stores it). On success the
-  /// row shows the new address as confirmed.
-  Future<Result<void>> changeEmail(String email) {
-    final normalised = email.trim().toLowerCase();
-    return _act(
-      AdminAction.changeEmail,
-      (user) => _service.changeEmail(user.userId, normalised),
-      onOk: (user) => user.withEmail(normalised),
-    );
-  }
-
   /// Changes the full name of the selected account (trimmed). On success the row shows the new name.
   Future<Result<void>> updateFullName(String name) {
     final trimmed = name.trim();
@@ -228,18 +222,14 @@ class AdminUsersController extends ChangeNotifier with LoadableController {
 
   /// Sets [role] on the account [userId] in the list and in [selected] (the stored roles now equal [on]).
   void _applyRole(String userId, AccountRole role, bool on) {
-    AdminUser updated(AdminUser user) => user.withRoles({
-      for (final r in user.roles)
-        if (r != role) r,
-      if (on) role,
-    });
-    _users = [
-      for (final user in _users) user.userId == userId ? updated(user) : user,
-    ];
-    final selected = _selected;
-    if (selected != null && selected.userId == userId) {
-      _selected = updated(selected);
-    }
+    _replace(
+      userId,
+      (user) => user.withRoles({
+        for (final r in user.roles)
+          if (r != role) r,
+        if (on) role,
+      }),
+    );
   }
 
   @override

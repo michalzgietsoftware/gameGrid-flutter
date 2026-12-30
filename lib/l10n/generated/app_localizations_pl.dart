@@ -1893,16 +1893,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get adminEditFullName => 'Zmień imię i nazwisko';
 
   @override
-  String get adminChangeEmail => 'Zmień e-mail';
-
-  @override
-  String get adminNewEmail => 'Nowy adres e-mail';
-
-  @override
-  String get adminChangeEmailNote =>
-      'Użytkownik zostanie wylogowany na wszystkich urządzeniach i zaloguje się nowym adresem.';
-
-  @override
   String get adminSendReset => 'Wyślij link do zmiany hasła';
 
   @override
@@ -1914,16 +1904,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get adminResetSent => 'Link wysłany.';
 
   @override
-  String get adminEmailChanged => 'E-mail zmieniony.';
-
-  @override
   String get adminFullNameChanged => 'Imię i nazwisko zmienione.';
-
-  @override
-  String get adminEmailTaken => 'Ten adres e-mail ma już inne konto.';
-
-  @override
-  String get adminSameEmail => 'To jest obecny adres.';
 
   @override
   String get adminNoEmail => 'To konto nie ma adresu e-mail.';

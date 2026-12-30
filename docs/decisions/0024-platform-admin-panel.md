@@ -1,6 +1,6 @@
 # 0024 Platform admin role and admin panel
 
-**Date:** 2026-12-29 | **Decided by:** owner | **Specs:** S143, S144 | **Amends:** [0023](0023-account-roles-granted-by-the-platform-owner.md) (roles are granted only in the SQL editor; there is no admin screen)
+**Date:** 2026-12-29 | **Decided by:** owner | **Specs:** S143, S144 | **Amended by:** [0025](0025-no-admin-email-change.md) (no e-mail change; the audit log holds no personal values) | **Amends:** [0023](0023-account-roles-granted-by-the-platform-owner.md) (roles are granted only in the SQL editor; there is no admin screen)
 
 ## Context
 
@@ -10,8 +10,8 @@ Since v0.9.1 (decision 0023) the platform owner grants the account roles `organi
 
 - **A new account role `platform_admin`** (in `user_capabilities`, like the other account roles). It is granted only in the database by the owner (`admin_set_account_role` in the SQL editor), never from the app. For now the owner is the only admin.
 - **An admin panel in the app** at `/admin`, with tabs. Only an account with `platform_admin` sees it and its menu entry. The first tabs are Users (search the registered accounts, see one account, grant and revoke the account roles `organizer`, `team_owner` and `referee`) and Activity (the admin audit log).
-- **Account actions for the admin** (S144): send the user a password reset link, change the user's full name, change the user's e-mail address. The admin never sets or sees a password.
-- **The database and the server enforce it.** Every admin RPC checks `platform_admin` in SQL; the e-mail change runs in an Edge Function that checks the caller's role before it uses the service-role key, which stays on the server. Hiding the panel is only the mirror.
+- **Account actions for the admin** (S144): send the user a password reset link, change the user's full name (the e-mail change was removed by 0025). The admin never sets or sees a password.
+- **The database and the server enforce it.** Every admin RPC checks `platform_admin` in SQL; the password reset runs in an Edge Function that checks the caller's role before it uses the service-role key, which stays on the server. Hiding the panel is only the mirror.
 - **Every admin action is logged** in `admin_audit_log` (who, which action, which account, what changed, when). Only admins read it; no client writes it directly.
 
 ## Reasoning

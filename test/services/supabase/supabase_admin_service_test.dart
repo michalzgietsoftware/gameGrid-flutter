@@ -300,24 +300,8 @@ void main() {
       expect(result, isA<Ok<void>>());
     });
 
-    test('changeEmail sends the new address', () async {
-      server.reply = const StubReply(200, {});
-
-      final result = await service.changeEmail('u1', 'new@example.com');
-
-      expect(server.single().body, {
-        'action': 'change_email',
-        'user_id': 'u1',
-        'email': 'new@example.com',
-      });
-      expect(result, isA<Ok<void>>());
-    });
-
     for (final (status, key, matcher) in <(int, String, Matcher)>[
-      (409, 'email_taken', isConflict(ConflictKind.emailTaken)),
-      (409, 'same_email', isConflict(ConflictKind.sameEmail)),
       (409, 'no_email', isConflict(ConflictKind.noEmail)),
-      (400, 'invalid_email', isA<Validation>()),
       (403, 'not_admin', isA<Forbidden>()),
       (404, 'no_user', isA<NotFound>()),
       (429, 'rate_limited', isConflict(ConflictKind.rateLimited)),
@@ -328,10 +312,8 @@ void main() {
         server.reply = StubReply(status, {'error': key});
 
         final reset = await service.sendPasswordReset('u1');
-        final change = await service.changeEmail('u1', 'new@example.com');
 
         expect((reset as Err<void>).error, matcher);
-        expect((change as Err<void>).error, matcher);
       });
     }
   });

@@ -28,3 +28,4 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0022 | [Interim Supabase host until the custom subdomain; amends 0020 (2026-12-23)](0022-interim-supabase-host.md) | S134, S53, S135 |
 | 0023 | [Account roles granted by the platform owner; amends S63 and 0008 (2026-12-28)](0023-account-roles-granted-by-the-platform-owner.md) | S137, S138, S139 |
 | 0024 | [Platform admin role and admin panel; amends 0023 (2026-12-29)](0024-platform-admin-panel.md) | S143, S144 |
+| 0025 | [No admin e-mail change, the audit log holds no personal values; amends 0024 (2026-12-30)](0025-no-admin-email-change.md) | S169 |
