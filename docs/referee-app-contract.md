@@ -1,7 +1,7 @@
 # GameGrid to VolleyRef contract
 
-**For:** the VolleyRef referee app (`refereeApp` repository). **Owner spec:** S86 (`specification/2026-12-08_0950-referee-app-link-contract.md`). **v0.9.0 update:** S111 (`specification/2026-12-09_1425-referee-app-contract-v3.md`). **v0.9.1 update:** S137 (account roles, decision 0023).
-**Source of truth:** the migrations `supabase/migrations/20261208140000_referee_link_schema.sql` to `20261208150200_referee_link_fixes2.sql`, and for GameGrid v0.9.0 the migrations `20261222100000_referee_role_and_assignment_states.sql` to `20261222190000_match_statistics.sql`, and for v0.9.1 `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql` (changelog in section 10).
+**For:** the VolleyRef referee app (`refereeApp` repository). **Owner spec:** S86 (`specification/2026-12-08_0950-referee-app-link-contract.md`). **v0.9.0 update:** S111 (`specification/2026-12-09_1425-referee-app-contract-v3.md`). **v0.9.1 update:** S137 (account roles, decision 0023). **v0.10.0 update:** S158 (match rules, `specification/2026-12-29_1127-match-rules-schema-and-contract.md`).
+**Source of truth:** the migrations `supabase/migrations/20261208140000_referee_link_schema.sql` to `20261208150200_referee_link_fixes2.sql`, and for GameGrid v0.9.0 the migrations `20261222100000_referee_role_and_assignment_states.sql` to `20261222190000_match_statistics.sql`, and for v0.9.1 `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql`, and for v0.10.0 `20261229140000_match_rules.sql` (changelog in section 10).
 If this page and the SQL disagree, the SQL wins; open an issue in GameGrid. The error texts of sections 3 and 7 are checked against the migrations by `test/contract/referee_rpc_errors_test.dart` (vectors: `test/contract/referee_rpc_errors_vectors.json`).
 
 Both apps use ONE Supabase project and its Auth users. The referee app calls the RPCs below directly with the
@@ -82,7 +82,8 @@ use SQLSTATE `P0001` unless shown as `42501`. "Returned" means a JSON value, not
 | `push_match_live(p_match_id uuid, p_rev integer, p_live jsonb)` | CONFIRMED referee | the stored live row | `not_authenticated` (42501); `not_match_referee` (42501); `match_finished`; `match_not_started`; `result_pending`; `result_rejected`; `invalid_live_payload` |
 | `submit_match_result(p_match_id uuid, p_home_score smallint, p_away_score smallint, p_set_scores jsonb)` | CONFIRMED referee | `{"status":"pending_approval"}` (jsonb, 3.4) | `not_authenticated` (42501); `not_match_referee` (42501); `match_finished`; `match_not_started`; `invalid_result`; `result_pending`; `result_rejected`; the set-rule messages (3.4) |
 | `set_match_stats_status(p_match_id uuid, p_status text)` | CONFIRMED referee, or statistician of the home or away team | nothing (`void`) | `not_authenticated` (42501); `not_match_participant` (42501); `invalid_stats_status`; `stats_status_window_closed` |
-| `my_assigned_matches()` | any signed-in user | one row per pending or confirmed assignment of an unfinished match (3.6) | `not_authenticated` (42501) |
+| `my_assigned_matches()` | any signed-in user | one row per pending or confirmed assignment of an unfinished match, with `rules` (3.6, 3.9) | `not_authenticated` (42501) |
+| `get_match_rules(p_match_id uuid)` | CONFIRMED referee, league owner or admin | the effective rules, jsonb (3.9) | `not_authenticated` (42501); `not_match_referee` (42501) |
 | `my_referee_assignments()` | any signed-in user | the same assignments with other column names (3.6) | `not_authenticated` (42501) |
 | `my_match_access(p_match_id uuid)` | any signed-in user | jsonb (3.7) | `not_authenticated` (42501) |
 | `get_match_statistics(p_match_id uuid, p_team_id uuid)` | statistician, manager or grantee of that entry (3.8) | `{format_version, rev, payload, updated_at}` or `null` | `not_authenticated` (42501); `not_authorised_for_statistics` (42501) |
@@ -101,8 +102,8 @@ league side, S110 and S112). The referee app calls the other rows.
 
 ### 3.1 `claim_match_referee`
 
-- Success: `{"match_id", "league_id", "league_name", "scheduled_at", "home": {"id", "name"}, "away": {"id", "name"}, "status"}`.
-  `status` is `SCHEDULED` or `FINISHED`.
+- Success: `{"match_id", "league_id", "league_name", "scheduled_at", "home": {"id", "name"}, "away": {"id", "name"}, "status", "rules"}`.
+  `status` is `SCHEDULED` or `FINISHED`. `rules` is the effective match rules object (3.9), also on the repeat claim.
 - Caller without the referee role (S63): the call **returns** `{"error":"referee_role_required"}` before the token is
   checked. No attempt is recorded and the call does not use up the token, but the
   token is not checked either: it may already be invalid, or expire or be revoked before the next claim. VolleyRef tells the user to ask the GameGrid
@@ -130,6 +131,7 @@ league side, S110 and S112). The referee app calls the other rows.
   `serving = null`, and `home_is_team_a = p_home_is_team_a`. Sets `matches.started_at` and `started_by`.
 - Pick `p_home_is_team_a` so that VolleyRef team A equals GameGrid home when true (the referee app labels A = home
   at claim time, see section 5).
+- Freezes the effective match rules (section 3.9) on the match: later changes to the league rules do not affect it.
 
 ### 3.3 `push_match_live`
 
@@ -137,16 +139,16 @@ Caller must be a CONFIRMED referee. `p_live` (all keys are required except `serv
 
 | Key | Type and range |
 |---|---|
-| `current_set` | integer 1..5 |
+| `current_set` | integer 1..(2n-1), n = `sets_to_win` of the match rules (5 by default for n = 3) |
 | `home_points`, `away_points` | integer 0..99 (points of the current set) |
-| `home_sets`, `away_sets` | integer 0..3 |
+| `home_sets`, `away_sets` | integer 0..n (n = `sets_to_win`, 3 by default) |
 | `serving` | `"home"`, `"away"` or `null` (optional) |
 | `completed_sets` | array of `{"home": 0..99, "away": 0..99}` objects with exactly these two keys |
 
 Length rule of `completed_sets` (checked by the server):
 
 - `current_set - 1` entries while play goes on, or
-- `current_set` entries when one side has 3 sets (the final state before `submit_match_result`).
+- `current_set` entries when one side has n sets (3 by default; the final state before `submit_match_result`).
 
 Note the different shape from `set_scores` (section 3.4): here it is a plain array.
 
@@ -158,7 +160,7 @@ Note the different shape from `set_scores` (section 3.4): here it is a plain arr
   higher stored `rev` means the push was not applied. The payload is validated before the `rev` comparison, so an
   out-of-range payload raises `invalid_live_payload` even when its `rev` is stale.
 - Success returns the stored `match_live` row (section 4).
-- A final push (the state with 3 sets for one side) before `submit_match_result` is best effort: the submit does not
+- A final push (the state with n sets for one side, n = `sets_to_win`, 3 by default) before `submit_match_result` is best effort: the submit does not
   read `match_live`, so a failed or skipped final push never blocks it.
 - After `submit_match_result` no more pushes are accepted: `result_pending` while the proposal waits for the league
   owner, `result_rejected` after a rejection (3.4). `match_finished` after an approval.
@@ -168,8 +170,8 @@ Note the different shape from `set_scores` (section 3.4): here it is a plain arr
 - Caller must be a CONFIRMED referee. The call stores a result **proposal**, not a result: success returns
   `{"status":"pending_approval"}` (jsonb). The match stays unfinished (`SCHEDULED`, `started_at` set) and the standings do not change.
 - `p_home_score` and `p_away_score` are the set counts (the same numbers as in `set_scores`).
-- `p_set_scores` is the existing GameGrid format: `{"sets": [{"home": n, "away": n}, ...]}`, 3 to 5 sets, winner with 3 sets,
-  per-set rules (25 points, 15 in a deciding fifth set, 2-point margin). The rules are checked by `check_set_scores`
+- `p_set_scores` is the existing GameGrid format: `{"sets": [{"home": h, "away": a}, ...]}`, n to 2n-1 sets, winner with n sets (n = `sets_to_win`, 3 by default: 3 to 5 sets),
+  per-set rules (25 points, `deciding_set_points` (15 by default) in the deciding set, 2-point margin; section 3.9). The rules are checked by `check_set_scores`
   before anything is stored. The same function runs in the trigger on `matches`, so the messages are identical, for example
   `winner must have 3 sets and loser must have 0-2 sets` or `set_scores must match final home_score (...) and away_score (...)`.
 - Order of checks (as in the SQL): the caller must be a confirmed referee (`not_match_referee`); `match_finished`; `match_not_started`;
@@ -233,7 +235,7 @@ At most one `pending` or `confirmed` row per match. The owner assigns and unassi
 - `my_assigned_matches()` (any signed-in user; VolleyRef uses this one): the caller's pending and confirmed assignments of
   matches that are not FINISHED, ordered by `scheduled_at`, private leagues included. Columns: `match_id uuid`,
   `league_id uuid`, `league_name text`, `home_team text`, `away_team text`, `scheduled_at timestamptz`, `status text`
-  (match status), `referee_status text` (`pending` or `confirmed`). Error: `not_authenticated` (42501).
+  (match status), `referee_status text` (`pending` or `confirmed`), `rules jsonb` (the effective match rules, section 3.9). Error: `not_authenticated` (42501).
 - `my_referee_assignments()` (S106): the same filter with the columns `match_id`, `league_name`, `season_name`,
   `home_team_name`, `away_team_name`, `scheduled_at`, `status` (the assignment status). Listed for completeness; the
   referee app uses `my_assigned_matches`.
@@ -277,6 +279,39 @@ Statistics content is stored by GameGrid as an envelope; the content format belo
 - `my_statistician_matches()`: one row per entry of a team the caller is a statistician of, for unfinished matches. Columns:
   `match_id uuid`, `league_name text`, `home_team text`, `away_team text`, `scheduled_at timestamptz`, `status text`,
   `my_team_id uuid`. Error: `not_authenticated` (42501).
+
+### 3.9 Match rules (S158, `format_version` 1)
+
+GameGrid stores the rules of a match as one JSON object and sends it as plain JSON (no encoding, no signature; nothing goes
+into the QR). The effective rules are the snapshot frozen by `start_match`, else the override of the tournament stage, else the
+league rules, with the defaults filled in. They arrive in the claim header (3.1, also the repeat claim), in each
+`my_assigned_matches` row (`rules`) and from `get_match_rules(p_match_id)`. The referee cannot change them in VolleyRef.
+
+| Key | Allowed in v1 | Default | Checked by GameGrid |
+|---|---|---|---|
+| `format_version` | 1 | 1 | yes |
+| `sets_to_win` | 2, 3 | 3 | yes (results, live ranges: `current_set` 1..2n-1, sets 0..n) |
+| `set_points` | 25 | 25 | yes |
+| `deciding_set_points` | 15 | 15 | yes |
+| `min_lead` | 2 | 2 | yes |
+| `timeouts_per_set` | 2 | 2 | no (VolleyRef only) |
+| `timeout_seconds` | 30, 60 | 30 | no |
+| `substitutions_per_set` | 6, 8 | 8 | no (soft limit in VolleyRef) |
+| `technical_timeouts` | false | false | no |
+
+Client rule (tolerant reader): an unknown key is ignored; an absent key takes the default; `rules` null, absent or not an
+object means the defaults. A known key with a wrong JSON type or `null` (`"sets_to_win": "2"`), a fraction (`2.5`), a value
+outside the table, or a higher MAJOR `format_version` makes the app refuse to start the match ("update the app"); it never
+reads such a value as the default. An integral JSON number is read as that integer (`2.0` is `2`). GameGrid writes known keys
+as integers or booleans only. A new key needs no change in the other app until it starts reading it; a key that changes
+scoring and must be safe to ignore for old apps needs a new MAJOR `format_version`. Substitutions and timeouts are never sent
+to or checked by GameGrid. Shared vectors: `test/contract/match_rules_v1_vectors.json`.
+
+Server effects: `start_match` freezes the rules on the match; the league (or stage) rules can no longer change once a match in
+that scope has started or finished (`match_rules_locked`, 42501, GameGrid side); `submit_match_result` and the owner's result
+entry are checked against the frozen rules, a final score without sets included (the winner has `sets_to_win` sets, the loser fewer; messages of `check_set_scores` now name the numbers: `total sets must be between 2 and 3`,
+`winner must have 2 sets and loser must have 0-1 sets`); `push_match_live` limits `current_set` to 1..2n-1 and the set
+counts to 0..n for `sets_to_win` n (n = 3 as before by default). Best of 3 points: 2:0 gives 3, 2:1 gives 2 and 1.
 
 ## 4. The live row (`match_live`)
 
@@ -381,6 +416,9 @@ Hints for the cases that look alike:
 
 - Inside `v=2`, changes are additive only: new optional fields and new RPCs. Existing argument names, meanings,
   ranges and error messages do not change.
+- The GameGrid v0.10.0 match rules (S158, section 3.9) stay inside `v=2`: for the default rules (best of 5) the
+  `push_match_live` ranges and the `check_set_scores` message texts are unchanged; for a match with `sets_to_win` 2 the
+  numbers follow the frozen rules. `test/contract/referee_rpc_errors_vectors.json` now holds message templates with `%`.
 - The GameGrid v0.9.0 changes (section 10) change the behaviour of four existing RPCs for callers that are not confirmed
   referees, and `submit_match_result` returns a value instead of `void`. They are NOT a new payload version: the QR v2 format is unchanged.
 - A breaking change is a new payload version (`v=3`). GameGrid then shows both forms for at least one VolleyRef release,
@@ -396,6 +434,17 @@ Hints for the cases that look alike:
 - Result correction after finish beyond the owner rule above (S69).
 
 ## 10. Changelog
+
+- **GameGrid v0.10.0, match rules** (S158, 2026-12-29; additive inside v2, QR unchanged; agreed with the VolleyRef session):
+  - `rules` (match rules object, `format_version` 1, section 3.9) in the `claim_match_referee` header (also the repeat claim) and in
+    each `my_assigned_matches` row; new RPC `get_match_rules(p_match_id)` for the confirmed referee, the owner and admins
+    (`not_match_referee` otherwise).
+  - Matches can be played to two won sets (`sets_to_win` 2); `push_match_live` and `submit_match_result` follow the frozen rules.
+    The `check_set_scores` messages `total sets must be between 3 and 5` and `winner must have 3 sets and loser must have 0-2 sets`
+    carry the numbers of the rules (identical text in best of 5).
+  - Client rule: unknown key ignored, absent key takes the default, an unsupported value of a known key or a higher MAJOR
+    `format_version` means refuse to start ("update the app").
+  - New migration `20261229140000_match_rules.sql`; vectors `test/contract/match_rules_v1_vectors.json`.
 
 - **GameGrid v0.9.1, account roles** (S137, decision 0023; the change ships with the v0.9.1 release of GameGrid):
   - `set_referee_capability(true)` raises `role_granted_by_admin` (P0001) and writes nothing; `false` works as before.

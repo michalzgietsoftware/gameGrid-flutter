@@ -89,7 +89,7 @@ insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled
   ('e8888888-8888-8888-8888-888888888888', '22222222-2222-2222-2222-222222222222', 'a5555555-5555-5555-5555-555555555555', 'a6666666-6666-6666-6666-666666666666', now() + interval '2 days', 'FINISHED', 3, 2);
 -- LS: a FINISHED match that a schedule generation must keep
 insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled_at, status, home_score, away_score) values
-  ('e9999999-9999-9999-9999-999999999999', '55555555-5555-5555-5555-555555555555', 'a9999999-9999-9999-9999-999999999999', 'a0000000-0000-0000-0000-000000000001', now() + interval '2 days', 'FINISHED', 2, 1);
+  ('e9999999-9999-9999-9999-999999999999', '55555555-5555-5555-5555-555555555555', 'a9999999-9999-9999-9999-999999999999', 'a0000000-0000-0000-0000-000000000001', now() + interval '2 days', 'FINISHED', 3, 2);
 
 -- fixtures: four matches in L, and the matrix starts from them
 select is((select count(*)::int from public.matches where league_id = '11111111-1111-1111-1111-111111111111'), 4,
