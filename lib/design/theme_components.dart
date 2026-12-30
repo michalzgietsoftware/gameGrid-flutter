@@ -290,13 +290,13 @@ abstract final class AppThemeComponents {
 
   // Chips and buttons ---------------------------------------------------------
 
-  /// Chip: pill, selected = accentFill with white text, no check icon. The
+  /// Chip: pill, selected = gold with onGold text (S167), no check icon. The
   /// 40 dp visual height is enforced by the chip widget (ChipThemeData has no
   /// height property).
   static ChipThemeData chip(AppComponentColors c) {
     return ChipThemeData(
       backgroundColor: c.surface,
-      selectedColor: c.accentFill,
+      selectedColor: AppColors.gold,
       showCheckmark: false,
       padding: const EdgeInsets.symmetric(
         horizontal: AppComponentTokens.chipHorizontalPadding,
@@ -310,12 +310,18 @@ abstract final class AppThemeComponents {
       labelStyle: AppTypography.style(
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        color: c.textPrimary,
+        // FilterChip and RawChip read only labelStyle, so the selected colour
+        // is resolved here (ChoiceChip would also use secondaryLabelStyle).
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.onGold
+              : c.textPrimary,
+        ),
       ),
       secondaryLabelStyle: AppTypography.style(
         fontSize: 14,
         fontWeight: FontWeight.w500,
-        color: AppColors.textOnFill,
+        color: AppColors.onGold,
       ),
       brightness: c.brightness,
     );

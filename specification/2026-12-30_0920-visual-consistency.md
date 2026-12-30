@@ -1,6 +1,6 @@
 # S167 Visual consistency: admin selection, chips, avatars, primary buttons
 
-**Status:** Approved | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S167
+**Status:** Done | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S167
 
 **Depends on:** `2026-12-29_1500-ui-polish-after-admin-panel-review.md`
 
@@ -55,12 +55,12 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The selected admin row text meets 4.5:1 on its background (palette test row); the list card ends after its last row.
-- [ ] Public and Private chips differ in colour and icon; both texts meet 4.5:1.
-- [ ] The match page shows the same avatar as the lists for a team without a logo.
-- [ ] Create team has the add icon everywhere and is not full width on My teams.
-- [ ] Selected weekday and final-score chips are gold.
-- [ ] No call site passes `tonalButtonStyle`; tonal buttons are still blue (`test/design/tonal_button_style_test.dart` or its replacement).
+- [x] The selected admin row text meets 4.5:1 on its background (palette test row); the list card ends after its last row.
+- [x] Public and Private chips differ in colour and icon; both texts meet 4.5:1.
+- [x] The match page shows the same avatar as the lists for a team without a logo.
+- [x] Create team has the add icon everywhere and is not full width on My teams.
+- [x] Selected weekday and final-score chips are gold.
+- [x] No call site passes `tonalButtonStyle`; tonal buttons are still blue (`test/design/tonal_button_style_test.dart` or its replacement).
 
 ## Tests to write
 
@@ -77,3 +77,12 @@ None.
 ## Done when
 
 The standard checklist.
+
+## Backtrack
+
+- Tonal default: Flutter has no theme slot for `FilledButton.tonal` (it reads `FilledButtonTheme`, which is gold), so the fallback of the design note applies. `lib/components/app_tonal_button.dart` (`AppTonalButton`, `tonalIcon` when `icon` is given) replaces `lib/design/tonal_button_style.dart` and its 9 call sites (the spec counted 11 at S162); `test/design/tonal_button_style_test.dart` became `test/components/app_tonal_button_test.dart`. Extra file, listed here.
+- New palette colour `AppPaletteFixed.goldTint` (`0xFFFFE3A3`, accessor `AppColors.goldTint`) for the Public chip: one value in both themes, `onGold` on it is at least 4.5:1 (palette test). This knowingly goes against the Non-goal "New colours beyond the S162 gold": an alpha tint of gold over the dark surface fails 4.5:1 with `onGold`, and full gold would read as a selected chip or a filled button.
+- Selected-row bar: a `DecoratedBox` (foreground, `BorderDirectional.start` 3 dp gold) around the `ListTile`; `ListTile.selectedColor` is `textPrimary`.
+- Extra tests: `test/components/app_tonal_button_test.dart`; `test/pages/match/match_page_test.dart` and `test/components/visibility_badge_test.dart` also changed (the old "first letter" test now expects `TeamAvatar`).
+- Chip label colour: `FilterChip` and `RawChip` read only `chipTheme.labelStyle`, so the selected-gold label (`onGold`) is a `WidgetStateColor` on `labelStyle` (`secondaryLabelStyle` stays for `ChoiceChip`); a rendered-chip test covers both chip types.
+- My teams: Create team sits in a `Wrap` (spaceBetween) with the heading: the button keeps its own width, so the label is not truncated at 360 dp (EN, PL), and moves under the heading when both do not fit; the label keeps one line with ellipsis only as a last resort. Test: label not truncated at 360 dp.

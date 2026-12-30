@@ -158,11 +158,56 @@ void main() {
         expect(_radius(theme.elevatedButtonTheme.style!.shape?.resolve({})), 8);
       });
 
-      test('chip: pill with accentFill selected colour and no checkmark', () {
+      test('chip: pill with gold selected colour and no checkmark', () {
         final chip = theme.chipTheme;
-        expect(chip.selectedColor, e.accentFill);
+        expect(chip.selectedColor, AppPaletteFixed.gold);
+        expect(chip.secondaryLabelStyle!.color, AppPaletteFixed.onGold);
         expect(chip.showCheckmark, isFalse);
         expect(chip.shape, isA<StadiumBorder>());
+      });
+
+      testWidgets('selected FilterChip and ChoiceChip render onGold labels', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Material(
+              child: Column(
+                children: [
+                  FilterChip(
+                    label: const Text('filter'),
+                    selected: true,
+                    onSelected: (_) {},
+                  ),
+                  ChoiceChip(
+                    label: const Text('choice'),
+                    selected: true,
+                    onSelected: (_) {},
+                  ),
+                  FilterChip(
+                    label: const Text('plain'),
+                    selected: false,
+                    onSelected: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        Color? labelColor(String text) => tester
+            .widget<RichText>(
+              find.descendant(
+                of: find.widgetWithText(RawChip, text),
+                matching: find.byType(RichText),
+              ),
+            )
+            .text
+            .style
+            ?.color;
+        expect(labelColor('filter'), AppPaletteFixed.onGold);
+        expect(labelColor('choice'), AppPaletteFixed.onGold);
+        expect(labelColor('plain'), e.textPrimary);
       });
 
       test('dialog: surface and 16 dp radius', () {

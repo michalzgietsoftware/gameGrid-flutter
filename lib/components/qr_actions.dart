@@ -6,7 +6,7 @@ import '../design/tokens.dart';
 import '../domain/qr_png.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'snackbar_service.dart';
-import '../design/tonal_button_style.dart';
+import 'app_tonal_button.dart';
 
 /// Download and print of a public QR code (S116, S118). Owner pages only; the caller decides which
 /// codes get them (never the referee code).
@@ -163,7 +163,7 @@ class QrDownloadButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: runner.busy,
-      builder: (context, busy, _) => FilledButton.tonalIcon(
+      builder: (context, busy, _) => AppTonalButton(
         onPressed: busy
             ? null
             : () => runner.download(
@@ -174,10 +174,7 @@ class QrDownloadButton extends StatelessWidget {
               ),
         icon: const Icon(Icons.download),
         label: Text(l10n.qrDownload),
-        style: tonalButtonStyle(
-          context,
-          minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
-        ),
+        minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
       ),
     );
   }
@@ -201,16 +198,13 @@ class QrPrintButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: runner.busy,
-      builder: (context, busy, _) => FilledButton.tonalIcon(
+      builder: (context, busy, _) => AppTonalButton(
         onPressed: busy
             ? null
             : () => runner.print(context, url: url, caption: caption),
         icon: const Icon(Icons.print),
         label: Text(l10n.qrPrint),
-        style: tonalButtonStyle(
-          context,
-          minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
-        ),
+        minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
       ),
     );
   }

@@ -213,6 +213,47 @@ void main() {
       }
     });
 
+    test(
+      'visibility chips: onGold on goldTint, textSecondary on surfaceVariant',
+      () {
+        expect(
+          _contrast(AppPaletteFixed.onGold, AppPaletteFixed.goldTint),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrast(
+            AppPaletteLight.textSecondary,
+            AppPaletteLight.surfaceVariant,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrast(
+            AppPaletteDark.textSecondary,
+            AppPaletteDark.surfaceVariant,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+      },
+    );
+
+    test(
+      'selected admin row: textPrimary on surfaceVariant is at least 4.5:1',
+      () {
+        expect(
+          _contrast(
+            AppPaletteLight.textPrimary,
+            AppPaletteLight.surfaceVariant,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrast(AppPaletteDark.textPrimary, AppPaletteDark.surfaceVariant),
+          greaterThanOrEqualTo(4.5),
+        );
+      },
+    );
+
     test('onGold on gold is at least 4.5:1', () {
       expect(AppPaletteFixed.gold, const Color(0xFFFFB300));
       expect(

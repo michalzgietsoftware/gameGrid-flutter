@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/components/visibility_badge.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 
@@ -45,6 +46,47 @@ void main() {
       expect(find.bySemanticsLabel(label), findsOneWidget);
     });
   }
+
+  testWidgets('public is a gold tint, private is neutral (S167)', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      const Scaffold(
+        body: Column(
+          children: [
+            VisibilityBadge(isPublic: true),
+            VisibilityBadge(isPublic: false),
+          ],
+        ),
+      ),
+      deps: _deps,
+    );
+    final ctx = tester.element(find.byType(Scaffold));
+    Color fill(IconData icon) =>
+        (tester
+                    .widget<DecoratedBox>(
+                      find
+                          .ancestor(
+                            of: find.byIcon(icon),
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color!;
+    expect(fill(Icons.public), AppColors.goldTint);
+    expect(fill(Icons.lock_outline), AppColors.surfaceVariant(ctx));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.public)).color,
+      AppColors.onGold,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.lock_outline)).color,
+      AppColors.textSecondary(ctx),
+    );
+  });
 
   testWidgets('long Polish label does not overflow at 320 dp, text scale 2', (
     tester,
