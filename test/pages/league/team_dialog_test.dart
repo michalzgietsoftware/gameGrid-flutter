@@ -3,12 +3,109 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/pages/auth/auth_error_banner.dart';
 
+import '../../fakes/fake_team_link_service.dart';
 import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/team_dialog_helpers.dart';
 
+/// Whether the text field [label] holds the keyboard focus.
+bool _hasFocus(WidgetTester tester, String label) => tester
+    .widget<EditableText>(
+      find.descendant(of: field(label), matching: find.byType(EditableText)),
+    )
+    .focusNode
+    .hasFocus;
+
+/// Search debounce of the controller (S98): pump past it after each keystroke.
+const Duration _debounce = Duration(milliseconds: 310);
+
 void main() {
   setUpAll(loadBundledRoboto);
+
+  group('focus and Enter (S164)', () {
+    testWidgets('add: the name field has focus when the dialog opens', (
+      tester,
+    ) async {
+      setView(tester, 1000);
+      await pumpHost(tester, fake: FakeTeamService());
+      await openDialog(tester);
+
+      expect(_hasFocus(tester, 'Team Name'), isTrue);
+    });
+
+    testWidgets('edit: the name field has focus when the dialog opens', (
+      tester,
+    ) async {
+      setView(tester, 1000);
+      final lions = team('t1', 'Lions');
+      await pumpHost(
+        tester,
+        fake: FakeTeamService(teams: [lions]),
+        editing: lions,
+      );
+      await openDialog(tester);
+
+      expect(_hasFocus(tester, 'Team Name'), isTrue);
+    });
+
+    testWidgets('Enter with the suggestion list open saves the typed name', (
+      tester,
+    ) async {
+      setView(tester, 1000);
+      final fake = FakeTeamService();
+      await pumpHost(
+        tester,
+        fake: fake,
+        links: FakeTeamLinkService(suggestions: const [], teams: fake),
+      );
+      await openDialog(tester);
+
+      await enter(tester, name: 'Lions');
+      await tester.pump(_debounce);
+      expect(find.text('Add "Lions" as a new team'), findsOneWidget);
+
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+
+      expect(fake.recorder.countOf('add'), 1);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('Team added successfully!'), findsOneWidget);
+      expect(find.text('Lions'), findsOneWidget);
+    });
+
+    testWidgets('Enter with the list closed moves to the logo field', (
+      tester,
+    ) async {
+      setView(tester, 1000);
+      final fake = FakeTeamService();
+      await pumpHost(tester, fake: fake);
+      await openDialog(tester);
+
+      await enter(tester, name: 'Lions');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+
+      expect(_hasFocus(tester, 'Logo (URL)'), isTrue);
+      expect(fake.recorder.countOf('add'), 0);
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+
+    testWidgets('Enter in the logo field saves', (tester) async {
+      setView(tester, 1000);
+      final fake = FakeTeamService();
+      await pumpHost(tester, fake: fake);
+      await openDialog(tester);
+
+      await enter(tester, name: 'Lions');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(fake.recorder.countOf('add'), 1);
+      expect(find.byType(Dialog), findsNothing);
+    });
+  });
 
   group('layout by width', () {
     testWidgets('wide screen: a dialog', (tester) async {

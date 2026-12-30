@@ -51,6 +51,14 @@ jobs:
             --dart-define=ENV_NAME="$ENV_NAME" \
             --dart-define=APP_VERSION="$(scripts/version.sh)"
 
+      # S163: versioned asset path. The short commit sha replaces the placeholder in the bootstrap, so the
+      # app loads its assets from b/<sha>/assets/... (netlify.toml rewrites that path). Every target uses it.
+      - name: Write build id
+        run: |
+          id="$(git rev-parse --short=7 HEAD)"
+          sed -i "s/__BUILD_ID__/${id}/" build/web/flutter_bootstrap.js
+          grep -q "\"${id}\"" build/web/flutter_bootstrap.js
+
       - uses: actions/upload-artifact@v4
         with:
           name: web-build

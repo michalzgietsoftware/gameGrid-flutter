@@ -45,9 +45,33 @@ class CreateLeagueController extends ChangeNotifier {
 
   bool get isPublic => _isPublic;
 
-  /// Sets the chosen day. Only its calendar day is kept.
+  /// Sets the chosen day. Only its calendar day is kept. Clears the start date error (S164).
   void setStartDate(DateTime day) {
     _startDate = _dayOf(day);
+    _errors = CreateLeagueErrors(
+      name: _errors.name,
+      seasonName: _errors.seasonName,
+    );
+    _notify();
+  }
+
+  /// The name changed: its error clears, the other fields keep theirs until the next submit (S164).
+  void nameChanged() {
+    if (_errors.name == null) return;
+    _errors = CreateLeagueErrors(
+      seasonName: _errors.seasonName,
+      startDate: _errors.startDate,
+    );
+    _notify();
+  }
+
+  /// The season changed: its error clears, the other fields keep theirs until the next submit (S164).
+  void seasonChanged() {
+    if (_errors.seasonName == null) return;
+    _errors = CreateLeagueErrors(
+      name: _errors.name,
+      startDate: _errors.startDate,
+    );
     _notify();
   }
 

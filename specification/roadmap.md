@@ -29,11 +29,12 @@ v0.8.1  <- NEXT PHASE: team core needed by v0.9.0: remote config, manager-owned 
 v0.9.0  <- NEXT PHASE: referee role, assignments confirmed by the referee, favourite referees, results from VolleyRef approved in GameGrid, statistician role from team staff, statistics intake with an access list; contract with the referee app (Supabase Auth only).  (14 specs)
 v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff role also show in the Staff list; account roles (organizer, team owner, referee) granted only by the platform owner, creation gated in the database, and a dashboard built from sections unlocked by role, with a notifications section; team invitations to a league: cancel removes the entry, decline marks it red until the schedule or the start; league invitations in the app.  (7 specs)
 v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log; UI polish after the first review (gold primary actions, section headings, fresh assets).  (3 specs)
+v0.9.3  <- Polish after the owner test of v0.9.2: assets under a per-deploy path (no stale icon font), result and form entry fixes, the league owner's own team linked at once, a calmer league page (one Share button, compact header, team rows), visual consistency and the match page and profile layout; admin panel review fixes (no admin e-mail change, audit log without personal data) and the v0.9.1 review fixes (backend docs, guard tests, per-source notification errors).  (9 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account; one-day tournaments (groups and knockout, group draw, bracket view), league playoffs (also generated automatically at the end of the season) and match rules sent to VolleyRef (best of 3, timeouts, substitutions), group draw in the database with a public draw log and redraw by the league owner, and walkovers.  (25 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-145 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+154 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -441,6 +442,32 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] The owner finds an account by e-mail or name and grants or revokes `organizer`, `team_owner` and `referee`; `platform_admin` cannot be granted from the app.
 - [ ] The owner sends a password reset link, changes a name and an e-mail; the user signs in with the new address.
 - [ ] Every admin action is in the Activity tab; clients cannot write the audit log.
+
+---
+
+## v0.9.3 Polish after the v0.9.2 test
+
+**Theme:** Owner test of v0.9.2 on the test site (2026-12-29), with priority on function and on not overwhelming the user. Approved by the owner on 2026-12-30 ("realizuj tam zadanie implementacji v0.9.3"); open questions take their stated defaults. Stale assets after a deploy, three input bugs, the owner's own team waiting for the owner's own acceptance, and a heavy league page. Added on 2026-12-30 by the owner: the admin panel review fixes (S169: no admin e-mail change for anyone, the audit log keeps only the field name) and the v0.9.1 review fixes (S170 backend docs, S171 guard tests, per-source notification errors and cleanups).
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S163 | Versioned web assets per deploy | `2026-12-30_0900-versioned-web-assets.md` | Done | deps: S162; NEW: `assetBase` `b/<sha>/`, Netlify rewrite, CI only |
+| S164 | Result and form entry fixes | `2026-12-30_0905-result-and-form-entry-fixes.md` | Done | deps: S162; invalid set not counted, team dialog focus and Enter, create-league errors clear |
+| S165 | Own team linked at once | `2026-12-30_0910-own-team-linked-at-once.md` | Done | deps: S162; NEW migration `request_team_link`, pgTAP |
+| S166 | League page declutter | `2026-12-30_0915-league-page-declutter.md` | Done | deps: S162; one Share button, compact header, one readiness box, team rows with a menu |
+| S167 | Visual consistency: admin selection, chips, avatars, primary buttons | `2026-12-30_0920-visual-consistency.md` | Approved | deps: S162; tonal default in the theme (S162 review leftover) |
+| S168 | Match page and profile layout | `2026-12-30_0925-match-page-and-profile-layout.md` | Approved | deps: S166, S167 |
+| S169 | Admin panel review fixes: no e-mail change, audit log without personal data | `2026-12-30_0930-admin-panel-review-fixes.md` | Approved | deps: S144, S167; NEW migration (log without values, scrub, `is_system_user`), Edge Function `admin-account` reset only, decision 0025 |
+| S170 | v0.9.1 review: backend docs gaps | `2026-12-30_0935-account-roles-review-backend-docs.md` | Approved | deps: S140; docs only |
+| S171 | v0.9.1 review: guard tests, per-source notification errors, cleanups | `2026-12-30_0940-account-roles-review-app-fixes.md` | Approved | deps: S142, S168 |
+
+**Exit criteria:**
+
+- [ ] After a deploy that changes the icon font, a browser that visited before shows the new icons without a hard reload.
+- [ ] The result preview never counts an invalid set; Add team saves from the keyboard.
+- [ ] The league owner adds their own team and it is linked at once, after one confirmation.
+- [ ] A public league page shows one Share button and reaches the tabs within about 220 dp; the team list has one row per team.
+- [ ] The S51 overflow sweep and the e2e suite pass.
 
 ---
 

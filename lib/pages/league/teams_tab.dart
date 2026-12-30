@@ -44,6 +44,7 @@ class TeamsTab extends StatelessWidget {
     this.onRevoke,
     this.onUnlink,
     this.onRenew,
+    this.readinessNoticeShown = false,
   });
 
   final TeamsController controller;
@@ -62,6 +63,9 @@ class TeamsTab extends StatelessWidget {
 
   /// Renews a declined invitation (S140), owner and admin only.
   final ValueChanged<Team>? onRenew;
+
+  /// The header shows the start readiness notice (S166); the min-teams box is left out then.
+  final bool readinessNoticeShown;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +110,7 @@ class TeamsTab extends StatelessWidget {
                   rules: rules,
                   schedule: schedule,
                   onCreated: onScheduleCreated,
+                  readinessNoticeShown: readinessNoticeShown,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 if (frozenMessage != null) ...[

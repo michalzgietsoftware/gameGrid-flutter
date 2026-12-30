@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'copy_link_button.dart';
 import 'match_qr_code.dart';
 import 'qr_actions.dart';
+
+/// Widest the QR dialog grows on a desktop screen (S166).
+const double qrDialogMaxWidth = 480;
 
 /// Opens the QR dialog of a public league (S118): a modal with [title], the [url] as a
 /// [MatchQrCode] (caption [displayCaption] under it), Download QR and Print QR ([QrActions]) under the
 /// code, and a Close button.
+///
+/// [copyLinkLabel] (S166) adds a Copy link button above the code; null leaves it out (the referee
+/// code never gets one). The dialog is at most [qrDialogMaxWidth] wide.
 ///
 /// [caption] and [fileBaseName] (the league name) feed the PNG and the print layout, as on the match
 /// page. The content scrolls when the screen is short. It is a plain [Dialog], not an [AlertDialog]:
@@ -19,6 +26,7 @@ Future<void> showQrDialog(
   required String title,
   required String fileBaseName,
   String? displayCaption,
+  String? copyLinkLabel,
 }) {
   return showDialog<void>(
     context: context,
@@ -31,6 +39,10 @@ Future<void> showQrDialog(
         label: title,
         explicitChildNodes: true,
         child: Dialog(
+          constraints: const BoxConstraints(
+            minWidth: 280,
+            maxWidth: qrDialogMaxWidth,
+          ),
           insetPadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.lg,
@@ -59,6 +71,10 @@ Future<void> showQrDialog(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (copyLinkLabel != null) ...[
+                          CopyLinkButton(url: url, label: copyLinkLabel),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                         MatchQrCode(
                           data: url,
                           semanticsLabel: title,

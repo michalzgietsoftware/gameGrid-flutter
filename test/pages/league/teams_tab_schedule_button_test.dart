@@ -68,6 +68,7 @@ Future<_Host> _pump(
   FeatureFlags flags = _lifecycleOn,
   FakeScheduleService? service,
   Locale locale = const Locale('en'),
+  bool readinessNoticeShown = false,
 }) async {
   final fakeTeams = FakeTeamService(teams: _teams(teamCount));
   final teams = TeamsController(fakeTeams, 'l1');
@@ -91,6 +92,7 @@ Future<_Host> _pump(
         onAdd: () {},
         onEdit: (_) {},
         onDelete: (_) {},
+        readinessNoticeShown: readinessNoticeShown,
       ),
     ),
     deps: testAppDependencies(),
@@ -100,7 +102,7 @@ Future<_Host> _pump(
   return host;
 }
 
-Finder _generate(String label) => find.widgetWithText(FilledButton, label);
+Finder _generate(String label) => find.widgetWithText(OutlinedButton, label);
 
 /// The Generate button of the options dialog (the Teams tab button sits behind it).
 Finder _dialogGenerate() => find.descendant(
@@ -157,6 +159,40 @@ void main() {
       expect(find.textContaining('At least 4 teams'), findsNothing);
       expect(find.byTooltip('At least 4 teams are required'), findsNothing);
     });
+
+    testWidgets(
+      'the header readiness notice replaces the min-teams box (S166)',
+      (tester) async {
+        await _pump(tester, teamCount: 1, readinessNoticeShown: true);
+
+        expect(find.textContaining('At least 4 teams'), findsNothing);
+        // The disabled button still says why, as a tooltip.
+        expect(_enabled(tester, _generate('Generate schedule')), isFalse);
+        expect(
+          find.byTooltip(
+            'At least 4 teams are required (currently: 1/4 teams).',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Generate schedule is an outlined button, Add team stays filled',
+      (tester) async {
+        await _pump(tester, teamCount: 4);
+
+        expect(
+          find.widgetWithText(OutlinedButton, 'Generate schedule'),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(FilledButton, 'Generate schedule'),
+          findsNothing,
+        );
+        expect(find.widgetWithText(FilledButton, 'Add team'), findsOneWidget);
+      },
+    );
 
     testWidgets('Add team and Generate schedule share one row', (tester) async {
       await _pump(tester, teamCount: 4);
@@ -224,8 +260,8 @@ void main() {
       await _confirmSchedule(tester);
 
       expect(find.text('Generating...'), findsNWidgets(2));
-      for (final button in tester.widgetList<FilledButton>(
-        find.widgetWithText(FilledButton, 'Generating...'),
+      for (final button in tester.widgetList<ButtonStyleButton>(
+        find.widgetWithText(ButtonStyleButton, 'Generating...'),
       )) {
         expect(button.onPressed, isNull);
       }

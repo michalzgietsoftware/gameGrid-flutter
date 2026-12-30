@@ -42,6 +42,11 @@ abstract class TeamLinkService {
     int limit = 10,
   });
 
+  /// Whether the signed-in user manages [teamProfileId] (any row in `team_managers`, S165). The team dialog
+  /// asks before it adds an own team, because the server links such a request at once. A failed read is
+  /// an error; the server decides the link either way.
+  Future<Result<bool>> managesTeam(String teamProfileId);
+
   /// Links the league entry [teamId] to [teamProfileId] (league owner or admin). A team with managers
   /// gets a pending request; a team without managers is linked at once. On a declined entry (S140) it
   /// renews the invitation: a new pending request for the same profile (`teamProfileMismatch` for another

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/components/copy_link_button.dart';
 import 'package:game_grid/components/match_qr_code.dart';
 import 'package:game_grid/components/qr_actions.dart';
 import 'package:game_grid/components/qr_dialog.dart';
@@ -24,6 +25,7 @@ Future<void> _pump(
   WidgetTester tester,
   FakeFileDownloadService files, {
   Locale locale = const Locale('en'),
+  String? copyLinkLabel,
 }) {
   final deps = fakeDependencies(
     preferences: FakePreferencesService(),
@@ -44,6 +46,7 @@ Future<void> _pump(
               title: _title,
               fileBaseName: _caption,
               displayCaption: _displayCaption,
+              copyLinkLabel: copyLinkLabel,
             ),
             child: const Text('Open'),
           ),
@@ -89,6 +92,58 @@ void main() {
       expect(find.text('Download QR'), findsOneWidget);
       expect(find.text('Print QR'), findsOneWidget);
       expect(find.text('Close'), findsOneWidget);
+    });
+
+    testWidgets('without copyLinkLabel there is no Copy link button', (
+      tester,
+    ) async {
+      await _pump(tester, FakeFileDownloadService());
+      await _open(tester);
+
+      expect(find.byType(CopyLinkButton), findsNothing);
+    });
+
+    testWidgets('copyLinkLabel adds Copy link above the code (S166)', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        FakeFileDownloadService(),
+        copyLinkLabel: 'Copy link',
+      );
+      await _open(tester);
+
+      expect(find.byType(CopyLinkButton), findsOneWidget);
+      expect(find.text('Copy link'), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.byType(CopyLinkButton)).dy,
+        lessThan(tester.getTopLeft(find.byType(MatchQrCode)).dy),
+      );
+    });
+
+    testWidgets('the dialog is at most 480 dp wide on a desktop screen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(tester, FakeFileDownloadService());
+      await _open(tester);
+
+      expect(
+        tester
+            .getSize(
+              find
+                  .descendant(
+                    of: find.byType(Dialog),
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .width,
+        lessThanOrEqualTo(qrDialogMaxWidth),
+      );
+      expect(qrDialogMaxWidth, 480);
     });
 
     testWidgets('the code sits above the actions', (tester) async {

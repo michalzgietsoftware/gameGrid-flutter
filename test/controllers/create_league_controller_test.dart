@@ -191,6 +191,55 @@ void main() {
     });
   });
 
+  group('field errors clear on change (S164)', () {
+    test('typing into the name clears only the name error', () async {
+      final c = _controller(FakeLeagueService());
+      await c.submit(name: '   ', season: '');
+      expect(c.fieldErrors.name, LeagueFieldCode.required);
+      expect(c.fieldErrors.seasonName, LeagueFieldCode.required);
+
+      c.nameChanged();
+
+      expect(c.fieldErrors.name, isNull);
+      expect(c.fieldErrors.seasonName, LeagueFieldCode.required);
+    });
+
+    test('changing the season clears only the season error', () async {
+      final c = _controller(FakeLeagueService());
+      await c.submit(name: '   ', season: '');
+
+      c.seasonChanged();
+
+      expect(c.fieldErrors.seasonName, isNull);
+      expect(c.fieldErrors.name, LeagueFieldCode.required);
+    });
+
+    test('changing the start date clears only the start date error', () async {
+      final c = _controller(FakeLeagueService());
+      c.setStartDate(DateTime(2026, 12, 6));
+      await c.submit(name: '   ', season: '');
+      expect(c.fieldErrors.startDate, LeagueFieldCode.startDatePast);
+
+      c.setStartDate(DateTime(2026, 12, 8));
+
+      expect(c.fieldErrors.startDate, isNull);
+      expect(c.fieldErrors.name, LeagueFieldCode.required);
+      expect(c.fieldErrors.seasonName, LeagueFieldCode.required);
+    });
+
+    test('a change with no error is a no-op', () {
+      final c = _controller(FakeLeagueService());
+      var notified = 0;
+      c.addListener(() => notified++);
+
+      c.nameChanged();
+      c.seasonChanged();
+
+      expect(c.fieldErrors.isValid, isTrue);
+      expect(notified, 0);
+    });
+  });
+
   group('a refused create for a missing account role (S138)', () {
     test('reads the account roles again', () async {
       final fake = FakeLeagueService()

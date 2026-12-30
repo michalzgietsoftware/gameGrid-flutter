@@ -14,8 +14,8 @@ import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 
-/// S116 and S118 on the owner's league page: one share row (Copy link, Display QR, and on web Download
-/// QR and Print QR); the QR code itself opens in the Display QR dialog. The private hint only for a
+/// S116, S118 and S166 on the owner's league page: one Share button; its dialog holds Copy link, the QR
+/// code, and on web Download QR and Print QR. The private hint only for a
 /// private league; nothing for an archived league, an empty SITE_URL or another user's league.
 const _siteUrl = 'https://gamegrid.example/';
 const _leagueId = 'l1';
@@ -86,11 +86,11 @@ Finder _inDialog(Finder finder) =>
     find.descendant(of: find.byType(Dialog), matching: finder);
 
 Future<void> _openDialog(WidgetTester tester) async {
-  if (tester.getTopLeft(find.text('Display QR')).dy > 600) {
+  if (tester.getTopLeft(find.text('Share')).dy > 400) {
     await tester.drag(find.byType(NestedScrollView), const Offset(0, -400));
     await tester.pumpAndSettle();
   }
-  await tester.tap(find.text('Display QR'));
+  await tester.tap(find.text('Share'));
   await tester.pumpAndSettle();
 }
 
@@ -106,27 +106,31 @@ void main() {
   setUpAll(loadBundledRoboto);
 
   group('league page share row (S116, S118)', () {
-    testWidgets('owner + public on web: one row of four actions, no code', (
-      tester,
-    ) async {
-      await _pumpLeaguePage(
-        tester,
-        league: _league(),
-        files: FakeFileDownloadService(),
-      );
+    testWidgets(
+      'owner + public on web: one Share button, nothing else in the header',
+      (tester) async {
+        await _pumpLeaguePage(
+          tester,
+          league: _league(),
+          files: FakeFileDownloadService(),
+        );
 
-      expect(find.byType(MatchQrCode), findsNothing);
-      expect(find.bySemanticsLabel(_qrLabel), findsNothing);
-      expect(find.byType(CopyLinkButton), findsOneWidget);
-      expect(find.text(_caption), findsNothing);
-      expect(find.text(_hint), findsNothing);
-
-      final top = tester.getTopLeft(find.text('Copy link')).dy;
-      for (final label in const ['Display QR', 'Download QR', 'Print QR']) {
-        expect(find.text(label), findsOneWidget);
-        expect(tester.getTopLeft(find.text(label)).dy, top);
-      }
-    });
+        expect(find.byType(MatchQrCode), findsNothing);
+        expect(find.bySemanticsLabel(_qrLabel), findsNothing);
+        expect(find.text('Share'), findsOneWidget);
+        for (final label in const [
+          'Copy link',
+          'Display QR',
+          'Download QR',
+          'Print QR',
+        ]) {
+          expect(find.text(label), findsNothing);
+        }
+        expect(find.byType(CopyLinkButton), findsNothing);
+        expect(find.text(_caption), findsNothing);
+        expect(find.text(_hint), findsNothing);
+      },
+    );
 
     testWidgets('owner + public: at least 16 dp between the row and the tabs', (
       tester,
@@ -135,7 +139,7 @@ void main() {
 
       final row = find.descendant(
         of: find.byType(LeagueHeader),
-        matching: find.byType(Wrap),
+        matching: find.widgetWithText(OutlinedButton, 'Share'),
       );
       expect(row, findsOneWidget);
       final rowBottom = tester.getBottomLeft(row).dy;
@@ -143,24 +147,25 @@ void main() {
       expect(tabsTop - rowBottom, greaterThanOrEqualTo(16));
     });
 
-    testWidgets('owner + public on mobile: Copy link and Display QR only', (
-      tester,
-    ) async {
-      await _pumpLeaguePage(
-        tester,
-        league: _league(),
-        files: FakeFileDownloadService(isSupported: false),
-      );
+    testWidgets(
+      'owner + public on mobile: the dialog has Copy link and the QR only',
+      (tester) async {
+        await _pumpLeaguePage(
+          tester,
+          league: _league(),
+          files: FakeFileDownloadService(isSupported: false),
+        );
 
-      expect(find.byType(CopyLinkButton), findsOneWidget);
-      expect(find.text('Display QR'), findsOneWidget);
-      expect(find.text('Download QR'), findsNothing);
-      expect(find.text('Print QR'), findsNothing);
-    });
+        await _openDialog(tester);
 
-    testWidgets('Display QR opens the dialog with the public URL', (
-      tester,
-    ) async {
+        expect(_inDialog(find.byType(CopyLinkButton)), findsOneWidget);
+        expect(find.byType(MatchQrCode), findsOneWidget);
+        expect(find.text('Download QR'), findsNothing);
+        expect(find.text('Print QR'), findsNothing);
+      },
+    );
+
+    testWidgets('Share opens the dialog with the public URL', (tester) async {
       await _pumpLeaguePage(
         tester,
         league: _league(),
@@ -173,6 +178,7 @@ void main() {
       expect(code.data, _publicUrl);
       expect(find.bySemanticsLabel(_qrLabel), findsWidgets);
       expect(find.text(_caption), findsOneWidget);
+      expect(_inDialog(find.byType(CopyLinkButton)), findsOneWidget);
       expect(_inDialog(find.text('Download QR')), findsOneWidget);
       expect(_inDialog(find.text('Print QR')), findsOneWidget);
 
@@ -182,36 +188,25 @@ void main() {
       expect(find.byType(MatchQrCode), findsNothing);
     });
 
-    testWidgets('row Download and Print call the service like the dialog', (
+    testWidgets('the dialog Download and Print call the service', (
       tester,
     ) async {
       final files = FakeFileDownloadService();
       await _pumpLeaguePage(tester, league: _league(), files: files);
+      await _openDialog(tester);
 
-      await tester.tap(find.text('Download QR'));
+      await tester.tap(_inDialog(find.text('Download QR')));
       await _settle(tester);
       expect(files.saves, hasLength(1));
       expect(files.saves.single.fileName, 'smyle-summer-cup-qr.png');
       expect(files.saves.single.mimeType, 'image/png');
       expect(files.saves.single.bytes.sublist(0, 8), _pngSignature);
 
-      await tester.tap(find.text('Print QR'));
+      await tester.tap(_inDialog(find.text('Print QR')));
       await _settle(tester);
       expect(files.prints, hasLength(1));
       expect(files.prints.single.url, _publicUrl);
       expect(files.prints.single.title, 'Summer Cup');
-
-      await _openDialog(tester);
-      await tester.tap(_inDialog(find.text('Download QR')));
-      await _settle(tester);
-      expect(files.saves, hasLength(2));
-      expect(files.saves.last.fileName, files.saves.first.fileName);
-
-      await tester.tap(_inDialog(find.text('Print QR')));
-      await _settle(tester);
-      expect(files.prints, hasLength(2));
-      expect(files.prints.last.url, files.prints.first.url);
-      expect(files.prints.last.title, files.prints.first.title);
     });
 
     testWidgets('owner + public at 320 dp, text scale 2: no overflow', (
@@ -225,14 +220,14 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Display QR'), findsOneWidget);
-      expect(find.text('Download QR'), findsOneWidget);
-      expect(find.text('Print QR'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
 
       await _openDialog(tester);
 
       expect(tester.takeException(), isNull);
       expect(find.byType(MatchQrCode), findsOneWidget);
+      expect(find.text('Download QR'), findsOneWidget);
+      expect(find.text('Print QR'), findsOneWidget);
     });
 
     testWidgets('owner + private: the hint only, no row and no code', (
@@ -246,7 +241,7 @@ void main() {
 
       expect(find.text(_hint), findsOneWidget);
       expect(find.byType(MatchQrCode), findsNothing);
-      expect(find.text('Display QR'), findsNothing);
+      expect(find.text('Share'), findsNothing);
       expect(find.text('Download QR'), findsNothing);
     });
 
@@ -258,7 +253,7 @@ void main() {
       );
 
       expect(find.byType(MatchQrCode), findsNothing);
-      expect(find.text('Display QR'), findsNothing);
+      expect(find.text('Share'), findsNothing);
       expect(find.text(_hint), findsNothing);
     });
 
@@ -271,7 +266,7 @@ void main() {
       );
 
       expect(find.byType(MatchQrCode), findsNothing);
-      expect(find.text('Display QR'), findsNothing);
+      expect(find.text('Share'), findsNothing);
       expect(find.text('Download QR'), findsNothing);
     });
   });

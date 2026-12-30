@@ -1170,6 +1170,12 @@ abstract class AppLocalizations {
   /// **'Linked. The team has no manager yet; you can invite one.'**
   String get teamLinkedNoManager;
 
+  /// Success snackbar when the team the user manages was added to the league and linked at once (S165).
+  ///
+  /// In en, this message translates to:
+  /// **'Team linked'**
+  String get teamLinked;
+
   /// Button that accepts a league link request (S98).
   ///
   /// In en, this message translates to:
@@ -1858,6 +1864,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy link'**
   String get shareCopyLink;
+
+  /// League page, owner, public league (S166): the one Share button; opens the dialog with Copy link, the QR code, Download QR and Print QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareLeague;
+
+  /// Teams tab (S166): tooltip and accessible name of the overflow menu of a team row.
+  ///
+  /// In en, this message translates to:
+  /// **'Team actions'**
+  String get teamActions;
 
   /// Snackbar after the public link was copied to the clipboard (S115).
   ///

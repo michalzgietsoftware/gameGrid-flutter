@@ -85,6 +85,9 @@ MatchValidation validateMatch(List<SetDraft> sets) {
     final error = validateSet(home, away, isFifthSet: index == 4);
     if (error != null) record(index, error);
 
+    // Only an error-free set counts toward the tally and the finish (S164): an invalid set, or
+    // one after an empty set (gap), is not a won set.
+    if (setErrors.containsKey(index)) continue;
     if (home > away) {
       homeWins++;
     } else if (away > home) {
