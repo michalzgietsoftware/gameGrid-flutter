@@ -507,6 +507,32 @@ void main() {
       },
     );
   });
+  group('managesTeam (S165)', () {
+    test(
+      'true when the caller has a team_managers row for the profile',
+      () async {
+        server.reply = StubReply(200, [
+          {'user_id': 'me'},
+        ]);
+
+        final result = await service.managesTeam('p1');
+
+        final request = server.single();
+        expect(request.path, '/rest/v1/team_managers');
+        expect(request.query['team_profile_id'], 'eq.p1');
+        expect(request.query['user_id'], startsWith('eq.'));
+        expect((result as Ok<bool>).value, isTrue);
+      },
+    );
+
+    test('false when RLS returns no row', () async {
+      server.reply = const StubReply(200, <Object>[]);
+
+      final result = await service.managesTeam('p1');
+
+      expect((result as Ok<bool>).value, isFalse);
+    });
+  });
 }
 
 /// A PostgREST error body for a raised message (the code is the SQLSTATE the RPC raises with).

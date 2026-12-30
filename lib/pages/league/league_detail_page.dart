@@ -255,6 +255,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       context,
       teams: _teams,
       links: Dependencies.of(context).teamLinks,
+      league: _controller.league,
     );
     if (saved && mounted) _revision.bump();
   }

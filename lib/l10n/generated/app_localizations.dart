@@ -1170,6 +1170,12 @@ abstract class AppLocalizations {
   /// **'Linked. The team has no manager yet; you can invite one.'**
   String get teamLinkedNoManager;
 
+  /// Success snackbar when the team the user manages was added to the league and linked at once (S165).
+  ///
+  /// In en, this message translates to:
+  /// **'Team linked'**
+  String get teamLinked;
+
   /// Button that accepts a league link request (S98).
   ///
   /// In en, this message translates to:

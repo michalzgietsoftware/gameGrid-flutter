@@ -628,6 +628,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Powiązano. Drużyna nie ma jeszcze menedżera; możesz go zaprosić.';
 
   @override
+  String get teamLinked => 'Drużyna połączona';
+
+  @override
   String get linkRequestAccept => 'Akceptuj';
 
   @override

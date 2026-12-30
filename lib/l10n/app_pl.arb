@@ -230,6 +230,7 @@
   "linkRequestText": "{league} ({season}) chce dodać drużynę {team}. Potwierdź tylko, jeśli Twoja drużyna naprawdę gra w tej lidze.",
   "linkRequestTextUnknownLeague": "Liga chce dodać drużynę {team}. Potwierdź tylko, jeśli Twoja drużyna naprawdę gra w tej lidze.",
   "teamLinkedNoManager": "Powiązano. Drużyna nie ma jeszcze menedżera; możesz go zaprosić.",
+  "teamLinked": "Drużyna połączona",
   "linkRequestAccept": "Akceptuj",
   "linkRequestDecline": "Odrzuć",
   "linkRequestAcceptNote": "Jeśli liga jest publiczna, strona drużyny stanie się publiczna.",

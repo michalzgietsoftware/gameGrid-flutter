@@ -800,6 +800,10 @@
   "@teamLinkedNoManager": {
     "description": "Success snackbar when a picked team has no manager and the link was made at once (S98)."
   },
+  "teamLinked": "Team linked",
+  "@teamLinked": {
+    "description": "Success snackbar when the team the user manages was added to the league and linked at once (S165)."
+  },
   "linkRequestAccept": "Accept",
   "@linkRequestAccept": {
     "description": "Button that accepts a league link request (S98)."

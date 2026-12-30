@@ -624,6 +624,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Linked. The team has no manager yet; you can invite one.';
 
   @override
+  String get teamLinked => 'Team linked';
+
+  @override
   String get linkRequestAccept => 'Accept';
 
   @override
