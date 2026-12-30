@@ -2759,6 +2759,12 @@ abstract class AppLocalizations {
   /// **'Delete account'**
   String get profileDeleteAccount;
 
+  /// Heading of the block at the end of the account section that holds the Delete account button (S168).
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get profileDangerZone;
+
   /// Assign referee: the owner or an admin picks the referee of the match (S64).
   ///
   /// In en, this message translates to:

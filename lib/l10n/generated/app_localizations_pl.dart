@@ -1558,6 +1558,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get profileDeleteAccount => 'Usuń konto';
 
   @override
+  String get profileDangerZone => 'Strefa zagrożenia';
+
+  @override
   String get refereeAssign => 'Przypisz sędziego';
 
   @override

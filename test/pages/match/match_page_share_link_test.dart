@@ -43,6 +43,7 @@ void main() {
       expect(find.byType(CopyLinkButton), findsOneWidget);
       expect(find.text(_hint), findsNothing);
 
+      await tester.ensureVisible(find.text(_copyLabel));
       await tester.tap(find.text(_copyLabel));
       await tester.pump();
 

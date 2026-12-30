@@ -456,7 +456,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S165 | Own team linked at once | `2026-12-30_0910-own-team-linked-at-once.md` | Done | deps: S162; NEW migration `request_team_link`, pgTAP |
 | S166 | League page declutter | `2026-12-30_0915-league-page-declutter.md` | Done | deps: S162; one Share button, compact header, one readiness box, team rows with a menu |
 | S167 | Visual consistency: admin selection, chips, avatars, primary buttons | `2026-12-30_0920-visual-consistency.md` | Done | deps: S162; tonal default in the theme (S162 review leftover) |
-| S168 | Match page and profile layout | `2026-12-30_0925-match-page-and-profile-layout.md` | Approved | deps: S166, S167 |
+| S168 | Match page and profile layout | `2026-12-30_0925-match-page-and-profile-layout.md` | Done | deps: S166, S167 |
 | S169 | Admin panel review fixes: no e-mail change, audit log without personal data | `2026-12-30_0930-admin-panel-review-fixes.md` | Done | deps: S144, S167; NEW migration (log without values, scrub, `is_system_user`), Edge Function `admin-account` reset only, decision 0025 |
 | S170 | v0.9.1 review: backend docs gaps | `2026-12-30_0935-account-roles-review-backend-docs.md` | Done | deps: S140; docs only |
 | S171 | v0.9.1 review: guard tests, per-source notification errors, cleanups | `2026-12-30_0940-account-roles-review-app-fixes.md` | Approved | deps: S142, S168 |

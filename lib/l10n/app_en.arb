@@ -1574,6 +1574,8 @@
   "@deleteAccountDoneClient": {"description": "Second message on the landing page after a deletion started from a client app (S134). {client} is the brand name, not translated.", "placeholders": {"client": {"type": "String", "example": "VolleyRef"}}},
   "profileDeleteAccount": "Delete account",
   "@profileDeleteAccount": {"description": "Entry on the profile page that opens the account deletion page (S134)."},
+  "profileDangerZone": "Danger zone",
+  "@profileDangerZone": {"description": "Heading of the block at the end of the account section that holds the Delete account button (S168)."},
   "refereeAssign": "Assign referee",
   "@refereeAssign": {"description": "Assign referee: the owner or an admin picks the referee of the match (S64)."},
   "refereeUnassign": "Remove referee",

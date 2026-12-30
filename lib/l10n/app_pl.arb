@@ -504,6 +504,7 @@
   "deleteAccountDone": "Konto zostało usunięte.",
   "deleteAccountDoneClient": "Możesz zamknąć tę stronę. {client} wyloguje Cię przy następnym otwarciu.",
   "profileDeleteAccount": "Usuń konto",
+  "profileDangerZone": "Strefa zagrożenia",
   "refereeAssign": "Przypisz sędziego",
   "@refereeAssign": {"description": "Assign referee: the owner or an admin picks the referee of the match (S64)."},
   "refereeUnassign": "Usuń sędziego",

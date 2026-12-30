@@ -24,7 +24,12 @@ class QrActions extends StatefulWidget {
     required this.url,
     required this.caption,
     required this.fileBaseName,
+    this.leading = const [],
   });
+
+  /// Widgets placed before Download and Print in the same row (the match page puts Copy link
+  /// there). They stay when the platform has no file downloads.
+  final List<Widget> leading;
 
   /// The payload of the QR code (the public URL); printed as text under the code.
   final String url;
@@ -50,24 +55,27 @@ class _QrActionsState extends State<QrActions> {
 
   @override
   Widget build(BuildContext context) {
-    if (!Dependencies.of(context).fileDownload.isSupported) {
-      return const SizedBox.shrink();
-    }
+    final supported = Dependencies.of(context).fileDownload.isSupported;
+    if (!supported && widget.leading.isEmpty) return const SizedBox.shrink();
     return Wrap(
+      alignment: WrapAlignment.center,
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        QrDownloadButton(
-          runner: _runner,
-          url: widget.url,
-          caption: widget.caption,
-          fileBaseName: widget.fileBaseName,
-        ),
-        QrPrintButton(
-          runner: _runner,
-          url: widget.url,
-          caption: widget.caption,
-        ),
+        ...widget.leading,
+        if (supported) ...[
+          QrDownloadButton(
+            runner: _runner,
+            url: widget.url,
+            caption: widget.caption,
+            fileBaseName: widget.fileBaseName,
+          ),
+          QrPrintButton(
+            runner: _runner,
+            url: widget.url,
+            caption: widget.caption,
+          ),
+        ],
       ],
     );
   }

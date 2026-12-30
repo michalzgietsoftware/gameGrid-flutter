@@ -88,10 +88,24 @@ class MatchOwnerSection extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              // The spectator card sits alone on its line, centred (S168).
+              if (spectatorUrl != null) ...[
+                _SpectatorCard(
+                  url: spectatorUrl,
+                  title: l10n.matchTitle(
+                    match.homeTeam.name,
+                    match.awayTeam.name,
+                  ),
+                  isPublic: leagueIsPublic,
+                  isArchived: leagueIsArchived,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               Wrap(
-                alignment: WrapAlignment.start,
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.start,
                 spacing: AppSpacing.lg,
                 runSpacing: AppSpacing.lg,
                 children: [
@@ -111,18 +125,6 @@ class MatchOwnerSection extends StatelessWidget {
                             )
                           : null,
                     ),
-                  if (spectatorUrl != null)
-                    _SpectatorCode(
-                      url: spectatorUrl,
-                      title: l10n.matchTitle(
-                        match.homeTeam.name,
-                        match.awayTeam.name,
-                      ),
-                      // Download and print only for a public, non-archived league (S116).
-                      showActions: leagueIsPublic && !leagueIsArchived,
-                    ),
-                  if (spectatorUrl != null && !leagueIsArchived)
-                    _ShareLink(url: spectatorUrl, isPublic: leagueIsPublic),
                   if (refereeData != null)
                     _RefereeCode(
                       data: refereeData,
@@ -155,20 +157,24 @@ class MatchOwnerSection extends StatelessWidget {
   }
 }
 
-/// The spectator QR code (S88) with the download and print actions under it (S116). The referee
-/// code never gets them: its link is a one-time credential.
-class _SpectatorCode extends StatelessWidget {
-  const _SpectatorCode({
+/// The spectator card (S88, S115, S116, S168): one centred card with the QR code and its caption,
+/// then one row under it: Copy link (public league), Download QR and Print QR (public, non-archived
+/// league, web only). A private league shows the hint instead of the row; an archived league gets
+/// the bare code. The referee code never gets these actions: its link is a one-time credential.
+class _SpectatorCard extends StatelessWidget {
+  const _SpectatorCard({
     required this.url,
     required this.title,
-    required this.showActions,
+    required this.isPublic,
+    required this.isArchived,
   });
 
   final String url;
 
   /// The match title: the caption of the code and the base of the PNG file name.
   final String title;
-  final bool showActions;
+  final bool isPublic;
+  final bool isArchived;
 
   @override
   Widget build(BuildContext context) {
@@ -178,42 +184,45 @@ class _SpectatorCode extends StatelessWidget {
       semanticsLabel: l10n.matchQrSpectatorLabel,
       caption: l10n.matchQrSpectatorCaption,
     );
-    if (!showActions) return code;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        code,
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          width: MatchQrCode.size,
-          child: QrActions(url: url, caption: title, fileBaseName: title),
-        ),
-      ],
-    );
-  }
-}
-
-/// Copies the match's public link (S115) when the league is public, else the private hint.
-class _ShareLink extends StatelessWidget {
-  const _ShareLink({required this.url, required this.isPublic});
-
-  final String url;
-  final bool isPublic;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    if (!isPublic) {
-      return SizedBox(
-        width: MatchQrCode.size,
-        child: Text(
-          l10n.matchShareHintPrivate,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+    final Widget? actions;
+    if (isArchived) {
+      actions = null;
+    } else if (!isPublic) {
+      actions = Text(
+        l10n.matchShareHintPrivate,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium,
+      );
+    } else {
+      // Download and print only for a public, non-archived league (S116).
+      actions = QrActions(
+        url: url,
+        caption: title,
+        fileBaseName: title,
+        leading: [CopyLinkButton(url: url, label: l10n.shareCopyLink)],
       );
     }
-    return CopyLinkButton(url: url, label: l10n.shareCopyLink);
+    return Card(
+      // Keep the QR, caption and buttons as separate semantics nodes.
+      semanticContainer: false,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              code,
+              if (actions != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                actions,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -231,7 +240,7 @@ class _RefereeCode extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         MatchQrCode(
           data: data,
@@ -283,7 +292,7 @@ class _AbortButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Align(
-      alignment: AlignmentDirectional.centerStart,
+      alignment: Alignment.center,
       child: OutlinedButton(
         onPressed: controller.isAborting
             ? null

@@ -32,6 +32,7 @@ Future<void> _pump(
   FakeFileDownloadService files, {
   Locale locale = const Locale('en'),
   double? width,
+  List<Widget> leading = const [],
 }) {
   final deps = fakeDependencies(
     preferences: FakePreferencesService(),
@@ -49,6 +50,7 @@ Future<void> _pump(
             url: _url,
             caption: _caption,
             fileBaseName: _caption,
+            leading: leading,
           ),
         ),
       ),
@@ -81,6 +83,35 @@ void main() {
       expect(find.text('Download QR'), findsNothing);
       expect(find.text('Print QR'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
+    });
+
+    testWidgets(
+      'keeps its leading widgets when the platform cannot save or print',
+      (tester) async {
+        await _pump(
+          tester,
+          _files(supported: false),
+          leading: const [Text('Lead')],
+        );
+
+        expect(find.text('Lead'), findsOneWidget);
+        expect(find.text('Download QR'), findsNothing);
+        expect(find.text('Print QR'), findsNothing);
+      },
+    );
+
+    testWidgets('leading widgets come before Download and Print', (
+      tester,
+    ) async {
+      await _pump(tester, _files(), leading: const [Text('Lead')]);
+
+      expect(find.text('Lead'), findsOneWidget);
+      expect(find.text('Download QR'), findsOneWidget);
+      expect(find.text('Print QR'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Lead')).dx,
+        lessThan(tester.getTopLeft(find.text('Download QR')).dx),
+      );
     });
 
     testWidgets('download saves a PNG named smyle-<kebab>-qr.png', (

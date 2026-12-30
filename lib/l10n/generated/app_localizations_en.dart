@@ -1555,6 +1555,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDeleteAccount => 'Delete account';
 
   @override
+  String get profileDangerZone => 'Danger zone';
+
+  @override
   String get refereeAssign => 'Assign referee';
 
   @override

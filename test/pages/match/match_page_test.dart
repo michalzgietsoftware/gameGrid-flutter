@@ -154,6 +154,65 @@ void main() {
       expect(find.text('SCHEDULED'), findsNothing);
     });
 
+    testWidgets('at 1100 dp the score is bigger than the names and the chips '
+        'sit in one row (S168)', (tester) async {
+      tester.view.physicalSize = const Size(1100, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final matches = FakeMatchService()
+        ..detailResult = Ok(
+          _detail(
+            _match(
+              status: MatchStatus.finished,
+              homeScore: 2,
+              awayScore: 1,
+              setScores: _finishedSets,
+            ),
+          ),
+        );
+      await _pump(tester, matches: matches);
+      await tester.pumpAndSettle();
+
+      final score = tester.widget<Text>(find.text('2:1'));
+      final name = tester.widget<Text>(find.text('Red Hawks'));
+      expect(score.style!.fontSize!, greaterThan(name.style?.fontSize ?? 14));
+      final tops = {
+        for (final text in ['25:20', '18:25', '25:18'])
+          tester.getTopLeft(find.text(text)).dy,
+      };
+      expect(tops, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final width in [840.0, 1100.0]) {
+      testWidgets('a finished 3:2 match keeps all five set chips in one row at '
+          '${width.toInt()} dp (S168)', (tester) async {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final matches = FakeMatchService()
+          ..detailResult = Ok(
+            _detail(
+              _match(
+                status: MatchStatus.finished,
+                homeScore: 3,
+                awayScore: 2,
+                setScores: _fiveSets,
+              ),
+            ),
+          );
+        await _pump(tester, matches: matches);
+        await tester.pumpAndSettle();
+
+        final tops = {
+          for (final text in ['25:23', '21:25', '25:27', '26:24', '15:12'])
+            tester.getTopLeft(find.text(text)).dy,
+        };
+        expect(tops, hasLength(1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('scheduled match shows the local date, time and SCHEDULED', (
       tester,
     ) async {
