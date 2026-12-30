@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../components/team_avatar.dart';
 import '../../components/test_id.dart';
-import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team.dart';
@@ -30,16 +29,19 @@ TeamLinkState teamLinkStateOf(
   return TeamLinkState.none;
 }
 
-/// One team on the Teams tab (S26, `TeamCard`): logo (or the default brand image), name, and the
-/// Edit and Delete buttons.
+/// What an entry of the team overflow menu does.
+enum _TeamAction { edit, delete, revoke, unlink, renew }
+
+/// One team on the Teams tab (S26, `TeamCard`): a compact row with the logo (or the default brand
+/// image), the name, the link badge and an overflow menu (S166) with Edit and Delete.
 ///
-/// When [editable] is false both buttons are disabled and show [frozenMessage] as a tooltip (a
-/// long press on touch). The callbacks are null-safe: a null callback also disables its button.
+/// When [editable] is false Edit and Delete are disabled and show [frozenMessage] as the menu item's
+/// subtitle. A null callback also disables its entry. The menu is the only action surface: every former
+/// button is an entry.
 ///
 /// S98: [link] shows a badge (linked or waiting for the manager). [canManageLink] (owner and admin)
 /// adds Cancel request for a pending entry and Unlink for a linked one. The link actions are not
-/// disabled by [editable]: a link change is metadata only. A viewer sees the badges only. With
-/// [TeamLinkState.none] the card is the same as before S98.
+/// disabled by [editable]: a link change is metadata only. A viewer sees the badges only.
 ///
 /// S140: a declined entry is a red card (`errorContainer`) with the decline note for everyone, and
 /// Renew invitation for owner and admin ([onRenew]).
@@ -61,7 +63,7 @@ class TeamCard extends StatelessWidget {
   final Team team;
   final bool editable;
 
-  /// Tooltip for the disabled buttons. Required in practice when [editable] is false.
+  /// Reason shown under the disabled Edit and Delete entries. Required in practice when [editable] is false.
   final String? frozenMessage;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -85,20 +87,27 @@ class TeamCard extends StatelessWidget {
     final showRevoke = canManageLink && link == TeamLinkState.pending;
     final showUnlink = canManageLink && link == TeamLinkState.linked;
     final showRenew = canManageLink && declined;
+    final reason = editable ? null : frozenMessage;
+    final canEdit = editable && onEdit != null;
+    final canDelete = editable && onDelete != null;
     return Card(
       margin: EdgeInsets.zero,
       color: declined ? theme.colorScheme.errorContainer : null,
       child: Padding(
-        padding: const EdgeInsets.all(AppComponentTokens.cardPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
           children: [
-            Row(
-              children: [
-                TeamAvatar(logoUrl: team.logoUrl, size: _avatarSize),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: TestId(
+            TeamAvatar(logoUrl: team.logoUrl, size: _avatarSize),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TestId(
                     'team-name',
                     child: Text(
                       team.name,
@@ -107,65 +116,91 @@ class TeamCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
-              ],
-            ),
-            if (declined) ...[
-              const SizedBox(height: AppSpacing.xs),
-              TestId(
-                'team-link-declined',
-                child: Text(
-                  l10n.teamLinkDeclinedNote,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
+                  if (declined)
+                    TestId(
+                      'team-link-declined',
+                      child: Text(
+                        l10n.teamLinkDeclinedNote,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    )
+                  else if (link != TeamLinkState.none)
+                    _linkBadge(l10n, link),
+                ],
               ),
-            ] else if (link != TeamLinkState.none) ...[
-              const SizedBox(height: AppSpacing.xs),
-              _linkBadge(l10n, link),
-            ],
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: AppSpacing.xs,
-              children: [
-                _guarded(
-                  TextButton.icon(
-                    onPressed: editable ? onEdit : null,
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(l10n.commonEdit),
-                  ),
+            ),
+            PopupMenuButton<_TeamAction>(
+              tooltip: l10n.teamActions,
+              onSelected: (action) => switch (action) {
+                _TeamAction.edit => onEdit?.call(),
+                _TeamAction.delete => onDelete?.call(),
+                _TeamAction.revoke => onRevoke?.call(),
+                _TeamAction.unlink => onUnlink?.call(),
+                _TeamAction.renew => onRenew?.call(),
+              },
+              itemBuilder: (context) => [
+                _item(
+                  _TeamAction.edit,
+                  Icons.edit_outlined,
+                  l10n.commonEdit,
+                  enabled: canEdit,
+                  reason: reason,
                 ),
-                _guarded(
-                  TextButton.icon(
-                    onPressed: editable ? onDelete : null,
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(l10n.commonDelete),
-                  ),
+                _item(
+                  _TeamAction.delete,
+                  Icons.delete_outline,
+                  l10n.commonDelete,
+                  enabled: canDelete,
+                  reason: reason,
                 ),
                 if (showRevoke)
-                  TextButton.icon(
-                    onPressed: onRevoke,
-                    icon: const Icon(Icons.close),
-                    label: Text(l10n.teamLinkRevoke),
+                  _item(
+                    _TeamAction.revoke,
+                    Icons.close,
+                    l10n.teamLinkRevoke,
+                    enabled: onRevoke != null,
                   ),
                 if (showUnlink)
-                  TextButton.icon(
-                    onPressed: onUnlink,
-                    icon: const Icon(Icons.link_off),
-                    label: Text(l10n.teamUnlink),
+                  _item(
+                    _TeamAction.unlink,
+                    Icons.link_off,
+                    l10n.teamUnlink,
+                    enabled: onUnlink != null,
                   ),
                 if (showRenew)
-                  TextButton.icon(
-                    onPressed: onRenew,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.teamLinkRenew),
+                  _item(
+                    _TeamAction.renew,
+                    Icons.refresh,
+                    l10n.teamLinkRenew,
+                    enabled: onRenew != null,
                   ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// One menu entry; a disabled one keeps its [reason] as the subtitle.
+  PopupMenuItem<_TeamAction> _item(
+    _TeamAction action,
+    IconData icon,
+    String label, {
+    required bool enabled,
+    String? reason,
+  }) {
+    return PopupMenuItem<_TeamAction>(
+      value: action,
+      enabled: enabled,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon),
+        title: Text(label),
+        subtitle: !enabled && reason != null ? Text(reason) : null,
+        enabled: enabled,
       ),
     );
   }
@@ -189,12 +224,5 @@ class TeamCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// Wraps a button in the frozen tooltip when the team cannot be changed.
-  Widget _guarded(Widget button) {
-    final message = frozenMessage;
-    if (editable || message == null) return button;
-    return Tooltip(message: message, child: button);
   }
 }

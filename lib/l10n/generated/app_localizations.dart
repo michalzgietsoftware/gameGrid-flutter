@@ -1865,6 +1865,18 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get shareCopyLink;
 
+  /// League page, owner, public league (S166): the one Share button; opens the dialog with Copy link, the QR code, Download QR and Print QR.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareLeague;
+
+  /// Teams tab (S166): tooltip and accessible name of the overflow menu of a team row.
+  ///
+  /// In en, this message translates to:
+  /// **'Team actions'**
+  String get teamActions;
+
   /// Snackbar after the public link was copied to the clipboard (S115).
   ///
   /// In en, this message translates to:

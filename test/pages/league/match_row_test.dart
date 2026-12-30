@@ -229,6 +229,88 @@ void main() {
     });
   });
 
+  group('labelled result action (S166)', () {
+    Future<void> pumpWide(
+      WidgetTester tester,
+      Match match, {
+      double width = 1100,
+      required void Function() onTap,
+    }) async {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [MatchRow(match: match, onTap: onTap)],
+          ),
+        ),
+        deps: testAppDependencies(),
+      );
+    }
+
+    testWidgets('a wide row shows Add result as a text button that taps', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpWide(tester, _match(), onTap: () => taps++);
+
+      expect(find.widgetWithText(TextButton, 'Add result'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Add result'));
+      expect(taps, 1);
+    });
+
+    testWidgets('a finished wide row shows Edit result', (tester) async {
+      await pumpWide(
+        tester,
+        _match(
+          status: MatchStatus.finished,
+          homeScore: 2,
+          awayScore: 1,
+          setScores: _threeSets,
+        ),
+        onTap: () {},
+      );
+
+      expect(find.widgetWithText(TextButton, 'Edit result'), findsOneWidget);
+      expect(find.text('Add result'), findsNothing);
+    });
+
+    testWidgets('a narrow row keeps the icon without the label text', (
+      tester,
+    ) async {
+      await pumpWide(tester, _match(), width: 400, onTap: () {});
+
+      expect(find.byType(TextButton), findsNothing);
+      expect(find.text('Add result'), findsNothing);
+      expect(find.byIcon(Icons.add), findsOneWidget);
+    });
+
+    testWidgets('the referee icon and the arrow stay next to the label', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1100, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [
+              MatchRow(match: _match(), onTap: () {}, onReferee: () {}),
+            ],
+          ),
+        ),
+        deps: testAppDependencies(),
+      );
+
+      expect(find.byTooltip('Assign referee'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      expect(find.text('Add result'), findsOneWidget);
+    });
+  });
+
   group('match page arrow (S43)', () {
     testWidgets('shown when detailPages is on, labelled with the match', (
       tester,

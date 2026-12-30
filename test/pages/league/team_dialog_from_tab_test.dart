@@ -19,6 +19,7 @@ import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/team_dialog_helpers.dart';
 import '../../helpers/test_dependencies.dart';
+import '../../helpers/team_menu.dart';
 
 League _league() => League(
   id: 'l1',
@@ -110,8 +111,7 @@ void main() {
     );
     await _pump(tester, fake);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Edit').first);
-    await tester.pumpAndSettle();
+    await tapTeamAction(tester, 'Edit');
     expect(find.text('Edit team'), findsOneWidget);
     expect(find.text('https://a.io/bears.png'), findsOneWidget);
 
@@ -137,8 +137,7 @@ void main() {
       final fake = FakeTeamService(teams: [team('t1', 'Bears')]);
       await _pump(tester, fake);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Delete').first);
-      await tester.pumpAndSettle();
+      await tapTeamAction(tester, 'Delete');
       expect(find.text('Delete team'), findsOneWidget);
       expect(
         find.textContaining('Are you sure you want to delete team "Bears"?'),

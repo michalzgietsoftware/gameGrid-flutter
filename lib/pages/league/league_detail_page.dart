@@ -443,6 +443,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             onRevoke: _revokeTeamLink,
             onUnlink: _unlinkTeam,
             onRenew: _renewTeamInvitation,
+            readinessNoticeShown:
+                lifecycle &&
+                (_startReadiness(league, deps.flags)?.isWaiting ?? false),
           ),
           ScheduleTab(
             controller: _scheduleList,

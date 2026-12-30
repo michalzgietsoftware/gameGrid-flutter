@@ -1,6 +1,6 @@
 # S166 League page declutter
 
-**Status:** Approved | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S166
+**Status:** Done | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S166
 
 **Depends on:** `2026-12-29_1500-ui-polish-after-admin-panel-review.md`
 
@@ -60,13 +60,13 @@ None.
 
 ## Acceptance criteria
 
-- [ ] A public league shows one Share button; its dialog offers Copy link, the QR, Download QR (when supported) and Print QR (when supported).
-- [ ] The QR dialog is at most about 480 dp wide on desktop.
-- [ ] On a 1100 dp viewport the tab bar starts within about 220 dp of the content top for a planned league with the readiness notice.
-- [ ] A planned league before its start shows one readiness box, not two.
-- [ ] Match rows show `Add result` / `Edit result` as text on wide viewports.
-- [ ] Team rows expose every former action through the overflow menu; the e2e identifiers (`team-name`, `add-team-button`, `generate-schedule-button`, `match-row`) still work.
-- [ ] The S51 overflow sweep (320 dp, text scale 2, EN and PL) passes.
+- [x] A public league shows one Share button; its dialog offers Copy link, the QR, Download QR (when supported) and Print QR (when supported).
+- [x] The QR dialog is at most about 480 dp wide on desktop.
+- [x] On a 1100 dp viewport the tab bar starts within about 220 dp of the content top for a planned league with the readiness notice.
+- [x] A planned league before its start shows one readiness box, not two.
+- [x] Match rows show `Add result` / `Edit result` as text on wide viewports.
+- [x] Team rows expose every former action through the overflow menu; the e2e identifiers (`team-name`, `add-team-button`, `generate-schedule-button`, `match-row`) still work.
+- [x] The S51 overflow sweep (320 dp, text scale 2, EN and PL) passes.
 
 ## Tests to write
 
@@ -84,3 +84,12 @@ None.
 ## Done when
 
 The standard checklist; the e2e suite passes.
+
+## Backtrack
+
+- Extra files beyond the Files table: `lib/pages/league/teams_tab.dart` and `lib/pages/league/league_detail_page.dart` (a `readinessNoticeShown` flag, computed on the page from `StartReadiness.isWaiting` and the lifecycle flag, reaches `ScheduleGenerateSection` through `TeamsTab`, so the min-teams box can hide while the header notice shows), `lib/pages/league/start_readiness_notice.dart` (smaller padding, the two facts in one wrapping line, needed for the 220 dp target), and `test/helpers/team_menu.dart` (shared test helper for the team overflow menu).
+- `showQrDialog` gets an optional `copyLinkLabel`; null leaves the Copy link button out, so the referee QR dialog (`staff_link_dialog.dart`) is unchanged. The width limit is the exported constant `qrDialogMaxWidth = 480`.
+- Header layout depends on width: from `AppLayout.wideBreakpoint` (840 dp) season, visibility badge and all dates share one wrapping line, the start-date edit icon is compact (40 dp) and the visibility switch and the share control sit in one row. Narrower, they stack in short lines (season and badge; start date; created and finished). A single wrapping line failed the S51 text-contrast check at 360 dp (the checker misreads text that crosses the edge of the backdrop panel), and the 48 dp tap target of the edit icon is kept on narrow screens. The "Created" date stays (existing tests and the legacy header show it); the spec's example line (`2027 · Public · Starts Dec 29, 2026`) omits it.
+- The wide match row action is a `TextButton.icon` wrapped in `ExcludeSemantics`: the whole row is already the screen reader button with the same label, so the text button is not a second semantic node.
+- The min-teams box is hidden only while the readiness notice shows (start date reached, league waiting). Before the start date the notice does not exist, so the box stays: the acceptance line "one readiness box before its start" is read as "never both at once".
+- Tests: the existing tests of the removed buttons (Copy link, Display QR row; Edit and Delete text buttons; Generate schedule as a FilledButton) were rewritten for the Share dialog, the team overflow menu and the outlined button.

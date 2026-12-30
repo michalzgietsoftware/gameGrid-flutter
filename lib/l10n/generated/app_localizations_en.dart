@@ -1066,6 +1066,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCopyLink => 'Copy link';
 
   @override
+  String get shareLeague => 'Share';
+
+  @override
+  String get teamActions => 'Team actions';
+
+  @override
   String get linkCopied => 'Link copied';
 
   @override

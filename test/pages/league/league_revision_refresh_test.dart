@@ -27,6 +27,7 @@ import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/team_dialog_helpers.dart';
 import '../../helpers/test_dependencies.dart';
+import '../../helpers/team_menu.dart';
 
 League _league() => League(
   id: 'l1',
@@ -184,7 +185,7 @@ Future<void> _pickDay(WidgetTester tester, String label, int day) async {
 
 /// Presses the Generate button of the Teams tab, then the Generate button of the options dialog.
 Future<void> _generateFromDialog(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Generate schedule'));
   await tester.pumpAndSettle();
   await tester.tap(
     find.descendant(
@@ -262,8 +263,7 @@ void main() {
       final standings = fakes.standingsFetches;
       final league = fakes.leagueFetches;
 
-      await tester.tap(find.widgetWithText(TextButton, 'Delete').first);
-      await tester.pumpAndSettle();
+      await tapTeamAction(tester, 'Delete');
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),

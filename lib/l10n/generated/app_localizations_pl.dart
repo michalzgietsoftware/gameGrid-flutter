@@ -1072,6 +1072,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get shareCopyLink => 'Kopiuj link';
 
   @override
+  String get shareLeague => 'Udostępnij';
+
+  @override
+  String get teamActions => 'Akcje drużyny';
+
+  @override
   String get linkCopied => 'Skopiowano link';
 
   @override
