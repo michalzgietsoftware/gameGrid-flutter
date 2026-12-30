@@ -404,4 +404,42 @@ void main() {
       },
     );
   });
+
+  group('preview counts only valid sets (S164)', () {
+    test('25:24 then 25:18 previews 1 : 0', () {
+      final c = _controller(FakeMatchService());
+      _type(c, 0, '25', '24');
+      _type(c, 1, '25', '18');
+      expect(c.setErrors, {0: SetErrorCode.leadTooSmall});
+      expect(c.homeWins, 1);
+      expect(c.awayWins, 0);
+      expect(c.matchWon, isFalse);
+      expect(c.canSave, isFalse);
+    });
+
+    test('25:20 then 25:18 previews 2 : 0', () {
+      final c = _controller(FakeMatchService());
+      _type(c, 0, '25', '20');
+      _type(c, 1, '25', '18');
+      expect(c.setErrors, isEmpty);
+      expect(c.homeWins, 2);
+      expect(c.awayWins, 0);
+    });
+
+    test(
+      'an invalid set does not finish the match: three valid sets are needed',
+      () {
+        final c = _controller(FakeMatchService());
+        _type(c, 0, '25', '24');
+        _type(c, 1, '25', '20');
+        _type(c, 2, '25', '20');
+        expect(c.homeWins, 2);
+        expect(c.canSave, isFalse);
+        _type(c, 3, '25', '18');
+        expect(c.homeWins, 3);
+        expect(c.setErrors, {0: SetErrorCode.leadTooSmall});
+        expect(c.canSave, isFalse);
+      },
+    );
+  });
 }

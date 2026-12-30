@@ -1,6 +1,6 @@
 # S164 Result and form entry fixes
 
-**Status:** Approved | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S164
+**Status:** Done | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S164
 
 **Depends on:** `2026-12-29_1500-ui-polish-after-admin-panel-review.md`
 
@@ -52,11 +52,11 @@ None.
 
 ## Acceptance criteria
 
-- [ ] With sets 25:24, 25:18 the preview shows `1 : 0` (only set 2 counts); with 25:20, 25:18 it shows `2 : 0`.
-- [ ] Save stays disabled while any set has an error (unchanged).
-- [ ] Opening Add team focuses the name field.
-- [ ] Typing a new name and pressing Enter twice saves the team.
-- [ ] In Create New League, typing into an empty name field after a failed submit removes its error; the season error stays until the season changes.
+- [x] With sets 25:24, 25:18 the preview shows `1 : 0` (only set 2 counts); with 25:20, 25:18 it shows `2 : 0`.
+- [x] Save stays disabled while any set has an error (unchanged).
+- [x] Opening Add team focuses the name field.
+- [x] Typing a new name and pressing Enter twice saves the team.
+- [x] In Create New League, typing into an empty name field after a failed submit removes its error; the season error stays until the season changes.
 
 ## Tests to write
 
@@ -72,3 +72,10 @@ None.
 ## Done when
 
 The standard checklist.
+
+## Backtrack
+
+- `lib/pages/league/team_suggestions.dart` is not changed. The Enter action reuses the dialog's existing new-team row action (`_chooseNewTeam`) from `lib/pages/league/team_dialog.dart`, so the list widget needed no new parameter. Reason: the row's tap behaviour is unchanged, and Enter is a field key, which the dialog owns.
+- Enter in the name field with the list shown runs the new-team row action and then saves (the spec's "keeps the typed name and saves"). A tap on a row is unchanged: it does not save. With the list closed (or fewer than 3 letters, or in edit mode) Enter moves focus to the logo field as before. The acceptance line "Enter twice saves the team" is read as this single Enter with the list open, the reading the Tests section states ("Enter with the list open saves the typed name").
+- `CreateLeagueController.setStartDate` also clears the start date error, because the start date is a field whose change clears its error. Added beside the spec's `nameChanged()` and `seasonChanged()`, which are the controller API the spec allows.
+- `test/domain/scoring/match_validation_test.dart` and the existing gap assertion: a set with a gap error no longer counts as won (the design note's "count only sets with no error"). The gap test's tally moves from 3 to 1 and the "a set error hides the form error" tally from 3 to 2; these are the old assertions of the bug, changed to the new rule.

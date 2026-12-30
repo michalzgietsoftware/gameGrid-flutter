@@ -169,6 +169,26 @@ class _TeamFormState extends State<_TeamForm> {
     });
   }
 
+  /// Whether the suggestion list is on screen: open, with enough typed letters for a search, not
+  /// saving. Enter in the name field follows the list only then (S164).
+  bool get _suggestionsShown =>
+      _search != null &&
+      _listOpen &&
+      !_controller.isSubmitting &&
+      _name.text.trim().length >= TeamSearchController.minLength;
+
+  /// Enter in the name field (S164). With the list shown, Enter does what a tap on its first row
+  /// does: keeps the typed name as a new team, and saves. With the list closed it moves to the logo
+  /// field, as before.
+  void _onNameEditingComplete() {
+    if (_suggestionsShown) {
+      _chooseNewTeam();
+      _submit();
+    } else {
+      FocusScope.of(context).nextFocus();
+    }
+  }
+
   /// The first row: keeps the typed name as a new team.
   void _chooseNewTeam() {
     _search?.clear();
@@ -236,7 +256,10 @@ class _TeamFormState extends State<_TeamForm> {
           child: TextFormField(
             controller: _name,
             enabled: !saving,
+            // Focused when the dialog opens, for add and edit (S164).
+            autofocus: true,
             textInputAction: TextInputAction.next,
+            onEditingComplete: _onNameEditingComplete,
             onChanged: _onNameChanged,
             decoration: InputDecoration(
               labelText: l10n.teamName,

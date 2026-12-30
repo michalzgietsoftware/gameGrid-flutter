@@ -105,21 +105,18 @@ void main() {
       final result = validateMatch([s(25, 24), s(25, 20), s(25, 20)]);
       expect(result.setErrors, {0: SetErrorCode.leadTooSmall});
       expect(result.formError, isNull);
-      expect(result.homeWins, 3);
+      expect(result.homeWins, 2);
       expect(result.awayWins, 0);
     });
   });
 
   group('set-level errors', () {
-    test(
-      'a gap marks every filled set after the empty one; the sets still count',
-      () {
-        final result = validateMatch([s(25, 20), empty, s(25, 20), s(25, 20)]);
-        expect(result.setErrors, {2: SetErrorCode.gap, 3: SetErrorCode.gap});
-        expect(result.formError, isNull);
-        expect(result.homeWins, 3);
-      },
-    );
+    test('a gap marks every filled set after the empty one; those sets do not count', () {
+      final result = validateMatch([s(25, 20), empty, s(25, 20), s(25, 20)]);
+      expect(result.setErrors, {2: SetErrorCode.gap, 3: SetErrorCode.gap});
+      expect(result.formError, isNull);
+      expect(result.homeWins, 1);
+    });
 
     test('a half-filled set is bothRequired and does not count', () {
       final result = validateMatch([
@@ -195,5 +192,45 @@ void main() {
         throwsUnsupportedError,
       );
     });
+  });
+
+  group('invalid sets are not won (S164)', () {
+    test('25:24 then 25:18 shows 1 : 0, only the valid set counts', () {
+      final result = validateMatch([s(25, 24), s(25, 18)]);
+      expect(result.setErrors, {0: SetErrorCode.leadTooSmall});
+      expect(result.homeWins, 1);
+      expect(result.awayWins, 0);
+    });
+
+    test('25:20 then 25:18 shows 2 : 0', () {
+      final result = validateMatch([s(25, 20), s(25, 18)]);
+      expect(result.setErrors, isEmpty);
+      expect(result.homeWins, 2);
+      expect(result.awayWins, 0);
+    });
+
+    test('an invalid set does not finish the match early', () {
+      // 25:24 is invalid, so the home team has 2 valid wins after set 3, not 3.
+      // Set 4 is therefore not afterFinished: it is the third valid win.
+      final result = validateMatch([
+        s(25, 24),
+        s(25, 20),
+        s(25, 20),
+        s(25, 18),
+      ]);
+      expect(result.setErrors, {0: SetErrorCode.leadTooSmall});
+      expect(result.homeWins, 3);
+      expect(result.awayWins, 0);
+    });
+
+    test(
+      'three valid wins with one invalid set in between is not finished',
+      () {
+        final result = validateMatch([s(25, 20), s(25, 24), s(25, 20)]);
+        expect(result.setErrors, {1: SetErrorCode.leadTooSmall});
+        expect(result.homeWins, 2);
+        expect(result.awayWins, 0);
+      },
+    );
   });
 }
