@@ -171,6 +171,14 @@ flowchart LR
     S144["S144 Admin account actions"]
     S162["S162 UI polish after the admin panel review"]
   end
+  subgraph v0_9_3["v0.9.3 Polish after the v0.9.2 test"]
+    S163["S163 Versioned web assets per deploy"]
+    S164["S164 Result and form entry fixes"]
+    S165["S165 Own team linked at once"]
+    S166["S166 League page declutter"]
+    S167["S167 Visual consistency"]
+    S168["S168 Match page and profile layout"]
+  end
   subgraph v0_10_0["v0.10.0 Teams & managers"]
     S95["S95 Team visibility, seen state, public projection"]
     S99["S99 Claim link for a league entry: schema and RPCs"]
@@ -378,6 +386,13 @@ flowchart LR
   S134 --> S144
   S143 --> S162
   S144 --> S162
+  S162 --> S163
+  S162 --> S164
+  S162 --> S165
+  S162 --> S166
+  S162 --> S167
+  S166 --> S168
+  S167 --> S168
   S53 --> S54
   S54 --> S55
   S55 --> S56
@@ -584,8 +599,8 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 19 | S111 (v0.9.0), S139 (v0.9.1), S143 (v0.9.2) |
 | 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0) |
 | 21 | S142 (v0.9.1), S162 (v0.9.2), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0) |
-| 22 | S154 (v0.10.0) |
-| 23 | S155 (v0.10.0) |
+| 22 | S154 (v0.10.0), S163 (v0.9.3), S164 (v0.9.3), S165 (v0.9.3), S166 (v0.9.3), S167 (v0.9.3) |
+| 23 | S155 (v0.10.0), S168 (v0.9.3) |
 | 24 | S156 (v0.10.0), S161 (v0.10.0) |
 
 ## Critical path (migration)
