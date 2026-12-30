@@ -44,6 +44,18 @@ void main() {
       expect(outcome(groupSizes(15, 0)), 'noGroups');
     });
 
+    test('64 teams in 16 groups are sixteen groups of 4 (the limit)', () {
+      expect(outcome(groupSizes(64, 16)), List.filled(16, 4));
+    });
+
+    test('64 teams in 17 groups are refused: too many groups', () {
+      expect(outcome(groupSizes(64, 17)), 'tooManyGroups');
+    });
+
+    test('the group count is checked before the team count', () {
+      expect(outcome(groupSizes(3, 17)), 'tooManyGroups');
+    });
+
     test('the sizes are unmodifiable', () {
       final result = groupSizes(15, 4);
       expect(result, isA<GroupSizesOk>());
@@ -104,6 +116,29 @@ void main() {
       expect(validGroupCounts(3), isEmpty);
       expect(validGroupCounts(65), isEmpty);
     });
+
+    test('64 teams: 8 to 16 groups, never 17 or more (S146 Q9 limit)', () {
+      expect(validGroupCounts(64), [for (var g = 8; g <= 16; g++) g]);
+    });
+
+    test('48 teams: 6 to 16 groups', () {
+      expect(validGroupCounts(48), [for (var g = 6; g <= 16; g++) g]);
+    });
+
+    test('no count above maxGroups for any team count', () {
+      expect(maxGroups, 16);
+      for (
+        var teams = minTournamentTeams;
+        teams <= maxTournamentTeams;
+        teams++
+      ) {
+        expect(
+          validGroupCounts(teams).every((g) => g <= maxGroups),
+          isTrue,
+          reason: '$teams teams',
+        );
+      }
+    });
   });
 
   group('validateDrawOptions (S146 acceptance criterion 3)', () {
@@ -133,6 +168,15 @@ void main() {
         validateDrawOptions(teams, 6, <String>{}),
         DrawOptionsError.invalidGroupCount,
       );
+    });
+
+    test('a group count above 16 is invalidGroupCount (S146 fix)', () {
+      final many = List.generate(64, (i) => 'team-$i');
+      expect(
+        validateDrawOptions(many, 17, <String>{}),
+        DrawOptionsError.invalidGroupCount,
+      );
+      expect(validateDrawOptions(many, 16, <String>{}), isNull);
     });
   });
 

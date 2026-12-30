@@ -33,7 +33,7 @@ NEW scope. Backlog items "Tournament formats: knockout, single round robin, doub
 | T1 | Separate `tournaments` table or a kind of league | A kind of league: `leagues.format` plus stage tables (section 1). |
 | T2 | Formats at creation | `league` (today), `groups_knockout`, `knockout`. A `league` may add a playoff later (section 8). |
 | T3 | Tournament day | One date with a first match time; courts 1 to 8 (default 2); slot length 30 to 180 minutes (suggested 50 for best of 3, 90 for best of 5); break between stages 0 to 120 minutes (default 15). Match rules per league with an override per stage (S158, S159), for example groups to two won sets and the final to three. |
-| T4 | Team count | Tournament: 4 to 64 teams (the 4 is the S132 start constant). Group: 3 to 8 teams. |
+| T4 | Team count | Tournament: 4 to 64 teams (the 4 is the S132 start constant). Group: 3 to 8 teams. At most 16 groups, named 'A' to 'P' (owner decision 2026-12-29, Q9). |
 | T5 | Group sizes | Sizes differ by at most one; the first `n mod g` groups get the extra team (section 3). |
 | T6 | Qualifiers | Same number `q` from every group, plus optional `k` best teams of rank `q+1` across groups (`0 <= k < g`). |
 | T7 | Bracket size | Next power of two above the qualifiers; the missing places are byes for the top seeds. |
@@ -84,7 +84,7 @@ Stage layout per format:
 
 ### 3. Group sizes and the draw (S146)
 
-`n` teams, `g` groups: `base = n ~/ g`, `extra = n % g`; groups `0 .. extra-1` get `base + 1`, the rest `base`. Valid when `3 <= base` and `base + 1 <= 8` (or `extra == 0` and `base <= 8`). So `g` ranges over `ceil(n / 8) .. n ~/ 3`. The form offers only valid `g`.
+`n` teams, `g` groups: `base = n ~/ g`, `extra = n % g`; groups `0 .. extra-1` get `base + 1`, the rest `base`. Valid when `3 <= base` and `base + 1 <= 8` (or `extra == 0` and `base <= 8`). So `g` ranges over `ceil(n / 8) .. min(n ~/ 3, 16)`: at most 16 groups, named 'A' to 'P' (owner decision 2026-12-29, Q9; for example 64 teams allow 8 to 16 groups, not 21). The form offers only valid `g`.
 
 | Teams | Groups | Sizes | Group matches | Note |
 |---|---|---|---|---|
@@ -238,6 +238,7 @@ None (design record).
 - **Q6 Halves.** Decided 2026-12-29: yes (T17).
 - **Q7 Draw by mistake.** Decided 2026-12-29: the league owner (not league admins, not the platform admin) may cancel a draw and draw again with a public reason, while no match has started, after an alert dialog with an acknowledgement checkbox saying that the event goes to the public log. Every draw keeps its full result in an append-only public log (`league_draws`), and the number of redraws is shown, so anyone can check that the owner did not redraw to favour a team (S161). The log is also meant for the future public league landing page (Backlog).
 - **Q8 Ties that decide nothing and the two hand orders.** Decided by the owner 2026-12-29 after the S147 review: a group tie blocks only when its order changes the qualifiers or the seeding (S147 criterion 5 stays); `manual_rank` for ties inside a group and a separate `cross_rank` for ties across groups (T8, section 4).
+- **Q9 Number of groups.** Decided by the owner 2026-12-29 after the S146 review: at most 16 groups ('A' to 'P'); `validGroupCounts` never offers more and `groupSizes` refuses more (S146 fix).
 
 ## Done when
 

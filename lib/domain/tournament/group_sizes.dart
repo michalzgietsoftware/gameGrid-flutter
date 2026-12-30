@@ -12,6 +12,9 @@ const int minTournamentTeams = LeagueRules.minTeams;
 /// Most teams in a tournament (S145 T4).
 const int maxTournamentTeams = 64;
 
+/// Most groups of a tournament: named 'A' to 'P' (owner decision 2026-12-29, S145 Q9).
+const int maxGroups = 16;
+
 /// Why [groupSizes] refuses a team count and group count.
 enum GroupSizeError {
   tooFewTeams,
@@ -19,6 +22,7 @@ enum GroupSizeError {
   groupTooSmall,
   groupTooLarge,
   noGroups,
+  tooManyGroups,
 }
 
 /// The outcome of [groupSizes]: the group sizes, or the reason for refusing.
@@ -48,11 +52,15 @@ const String _groupLetters = 'ABCDEFGHIJKLMNOP';
 /// Splits [teamCount] teams into [groupCount] groups (S145 section 3).
 ///
 /// The sizes differ by at most one and the first `teamCount mod groupCount` groups get the extra
-/// team. Checks run in this order: no groups, too few teams, too many teams, a group below
-/// [minGroupSize], a group above [maxGroupSize].
+/// team. Checks run in this order: no groups ([GroupSizeError.noGroups]), more than [maxGroups]
+/// groups ([GroupSizeError.tooManyGroups], the group count is checked before the team count),
+/// too few teams, too many teams, a group below [minGroupSize], a group above [maxGroupSize].
 GroupSizesResult groupSizes(int teamCount, int groupCount) {
   if (groupCount < 1) {
     return const GroupSizesRefused(GroupSizeError.noGroups);
+  }
+  if (groupCount > maxGroups) {
+    return const GroupSizesRefused(GroupSizeError.tooManyGroups);
   }
   if (teamCount < minTournamentTeams) {
     return const GroupSizesRefused(GroupSizeError.tooFewTeams);
@@ -76,10 +84,11 @@ GroupSizesResult groupSizes(int teamCount, int groupCount) {
   );
 }
 
-/// Every group count the form may offer for [teamCount] teams, ascending.
+/// Every group count the form may offer for [teamCount] teams, ascending (never above [maxGroups]).
 List<int> validGroupCounts(int teamCount) {
   final counts = <int>[];
-  for (var groups = 1; groups <= teamCount; groups++) {
+  final most = teamCount < maxGroups ? teamCount : maxGroups;
+  for (var groups = 1; groups <= most; groups++) {
     if (groupSizes(teamCount, groups) is GroupSizesOk) {
       counts.add(groups);
     }
@@ -90,8 +99,8 @@ List<int> validGroupCounts(int teamCount) {
 /// Checks the draw options before the owner starts the draw (S145 T11).
 ///
 /// Returns null when valid. Checks run in this order: the group count must split the teams
-/// ([invalidGroupCount]), there are no more seeded teams than groups ([tooManySeeded]), and every
-/// seeded team is in [teamIds] ([unknownTeam]).
+/// ([invalidGroupCount], which includes a count above [maxGroups]), there are no more seeded teams
+/// than groups ([tooManySeeded]), and every seeded team is in [teamIds] ([unknownTeam]).
 DrawOptionsError? validateDrawOptions(
   List<String> teamIds,
   int groupCount,

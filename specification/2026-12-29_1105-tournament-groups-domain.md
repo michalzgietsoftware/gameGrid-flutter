@@ -80,3 +80,8 @@ None.
 - [x] `flutter analyze` clean, `flutter test` green with the tests above
 - [x] Acceptance criteria checked; roadmap row and header status updated
 - [ ] One PR
+
+## Backtrack
+
+- S146 fix (owner decision 2026-12-29, S145 Q9): at most 16 groups, named 'A' to 'P'. Added `maxGroups = 16` and the refusal `GroupSizeError.tooManyGroups` (the group count is checked first, after `noGroups`, before the team checks). `validGroupCounts(n)` never returns more than 16 (for example 64 teams: 8 to 16, 48 teams: 6 to 16). `validateDrawOptions` refuses a count above 16 as `invalidGroupCount`.
+- Shared vectors: the case 64 teams in 21 groups (valid before) is now `tooManyGroups`; added 64 in 16 (accepted), 64 in 17 and 48 in 17 (refused), 48 in 16 (accepted).

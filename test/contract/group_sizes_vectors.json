@@ -18,7 +18,10 @@
     { "teams": 4, "groups": 1, "sizes": [4] },
     { "teams": 8, "groups": 1, "sizes": [8] },
     { "teams": 4, "groups": 2, "error": "groupTooSmall" },
-    { "teams": 64, "groups": 21, "sizes": [4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { "teams": 64, "groups": 16, "sizes": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] },
+    { "teams": 64, "groups": 17, "error": "tooManyGroups" },
+    { "teams": 48, "groups": 16, "sizes": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { "teams": 48, "groups": 17, "error": "tooManyGroups" },
     { "teams": 15, "groups": 0, "error": "noGroups" },
     { "teams": 0, "groups": 1, "error": "tooFewTeams" },
     { "teams": 65, "groups": 1, "error": "tooManyTeams" }
