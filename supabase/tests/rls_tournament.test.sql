@@ -175,7 +175,7 @@ select is(pg_temp.attempt('authenticated', '15100000-0000-0000-0000-000000000001
   'error:42501', 'the owner cannot insert a match with a court');
 select is(pg_temp.attempt('authenticated', '15100000-0000-0000-0000-000000000001',
   $w$insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at) values ('15100000-0000-0000-0000-0000000000a1', '15100000-0000-0000-0000-0000000000b1', '15100000-0000-0000-0000-0000000000b3', now())$w$),
-  'rows:1', 'the owner still inserts a plain match');
+  'error:42501', 'the owner cannot insert a stage-less match into a tournament (S151 guard_tournament_match_insert)');
 select is(pg_temp.attempt('authenticated', '15100000-0000-0000-0000-000000000001',
   $w$update public.matches set group_id = '15100000-0000-0000-0000-0000000000d1'$w$),
   'error:42501', 'the owner cannot update group_id');

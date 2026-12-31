@@ -435,6 +435,8 @@ Hints for the cases that look alike:
 
 ## 10. Changelog
 
+- **GameGrid v0.10.0, tournament knockout matches** (S151, 2026-12-30; no change of the contract): in a tournament or a league playoff a match row is created later, when both teams of its bracket node are known (the winner of the feeding match). Every match row still has two known teams, so claim, start, push and submit work as before; a referee assignment is made by the owner as for any match. When the owner corrects a result before the next match started, the team in that SCHEDULED match is replaced in place (same match id, QR and assignment stay valid); the referee sees the new team name.
+
 - **GameGrid v0.10.0, match rules** (S158, 2026-12-29; additive inside v2, QR unchanged; agreed with the VolleyRef session):
   - `rules` (match rules object, `format_version` 1, section 3.9) in the `claim_match_referee` header (also the repeat claim) and in
     each `my_assigned_matches` row; new RPC `get_match_rules(p_match_id)` for the confirmed referee, the owner and admins

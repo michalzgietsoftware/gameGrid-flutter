@@ -337,9 +337,9 @@ insert into public.league_groups (id, stage_id, name, position) values ('1500000
 insert into public.league_group_teams (team_id, group_id) values
   ('15000000-0000-0000-0000-0000000e0001', '15000000-0000-0000-0000-0000000e6001'),
   ('15000000-0000-0000-0000-0000000e0006', '15000000-0000-0000-0000-0000000e6001');
-insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled_at) values
-  ('15000000-0000-0000-0000-0000000e00e1', '15000000-0000-0000-0000-000000000020', '15000000-0000-0000-0000-0000000e0001', '15000000-0000-0000-0000-0000000e0002', now() + interval '2 days'),
-  ('15000000-0000-0000-0000-0000000e00e2', '15000000-0000-0000-0000-000000000021', '15000000-0000-0000-0000-0000000e1001', '15000000-0000-0000-0000-0000000e1002', now() + interval '2 days');
+insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled_at, stage_id) values
+  ('15000000-0000-0000-0000-0000000e00e1', '15000000-0000-0000-0000-000000000020', '15000000-0000-0000-0000-0000000e0001', '15000000-0000-0000-0000-0000000e0002', now() + interval '2 days', '15000000-0000-0000-0000-0000000e5001'),
+  ('15000000-0000-0000-0000-0000000e00e2', '15000000-0000-0000-0000-000000000021', '15000000-0000-0000-0000-0000000e1001', '15000000-0000-0000-0000-0000000e1002', now() + interval '2 days', null);
 
 select throws_ok($$update public.leagues set format = 'league' where id = '15000000-0000-0000-0000-000000000020'$$,
   '42501', 'league_format_locked', 'format is locked while the league has a stage and a match');
@@ -391,8 +391,8 @@ insert into public.league_stages (id, league_id, kind, position, drawn_at) value
   ('15000000-0000-0000-0000-0000000f5001', '15000000-0000-0000-0000-000000000022', 'knockout', 1, now());
 insert into public.bracket_nodes (id, stage_id, round, position, home_source, away_source, home_team_id, away_team_id) values
   ('15000000-0000-0000-0000-0000000f7001', '15000000-0000-0000-0000-0000000f5001', 1, 1, 'seed:1', 'seed:2', '15000000-0000-0000-0000-0000000f1003', '15000000-0000-0000-0000-0000000f1005');
-insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at) values
-  ('15000000-0000-0000-0000-000000000022', '15000000-0000-0000-0000-0000000f1001', '15000000-0000-0000-0000-0000000f1002', now() + interval '2 days');
+insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at, stage_id) values
+  ('15000000-0000-0000-0000-000000000022', '15000000-0000-0000-0000-0000000f1001', '15000000-0000-0000-0000-0000000f1002', now() + interval '2 days', '15000000-0000-0000-0000-0000000f5001');
 update public.leagues set start_date = current_date where id = '15000000-0000-0000-0000-000000000022';
 select lives_ok($$select public.transition_planned_leagues_to_started()$$, 'the start cron runs with a drawn knockout tournament');
 select is((select status::text from public.leagues where id = '15000000-0000-0000-0000-000000000022'), 'STARTED', 'the drawn knockout tournament was started');

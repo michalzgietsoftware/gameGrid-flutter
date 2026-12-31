@@ -63,6 +63,32 @@ No Dart code deletes a match, moves its teams or inserts a match with a result: 
 | `match_insert_not_scheduled` (P0001): insert of a match that is not SCHEDULED or carries a score or set list | `Conflict(businessRuleViolation)` |
 | `match_league_immutable` (42501): `league_id` of a match changed | `Forbidden` |
 
+### Tournament RPCs and locks (S151, migrations `20261229150000` and `20261229150100`, no Dart caller until S152)
+
+The codes are the message of the exception; the service (S152) maps them by message. SQLSTATE 42501 is a refused state or permission, 23514 a refused input shape, P0002 a missing stage. Until S152 the mapper knows only some of them: `not_authenticated` is `Unauthenticated`, `stage_not_found` is `NotFound`, every other 42501 is the generic `Forbidden` and every other 23514 is `Unknown`. The trigger codes (`group_stage_locked`, `knockout_result_locked`, `knockout_result_invalid`, `stage_match_protected`) already reach today's result entry, correction and approval calls the same way.
+
+| Message | SQLSTATE | Raised by | Meaning |
+|---|---|---|---|
+| `not_authenticated`, `not_league_admin` | 42501 | every S151 RPC | no caller, or not owner or admin of the league |
+| `league_state_forbids_stage` | 42501 | `configure_stage`, `remove_stage`, `draw_groups`, `draw_seeding`, `generate_group_schedule`, `set_manual_ranks`, `generate_bracket`, `delete_bracket` | wrong league state or format (archived; not PLANNED, or for `configure_stage` of a tournament knockout stage not PLANNED or STARTED; the bracket exists; wrong format) |
+| `stage_in_use` | 42501 | `remove_stage` | a match of the stage started or finished, the stage has a draw log, or it is the knockout stage of a tournament that is drawn or started |
+| `stage_not_ready` | 42501 | `draw_groups`, `draw_seeding`, `generate_group_schedule`, `set_manual_ranks`, `generate_bracket`, `delete_bracket` | no knockout stage configured before a draw, groups or seeding not drawn, no playoff stage for the tie order, group matches not all FINISHED, the league is FINISHED, the bracket exists already or does not exist yet; trigger `guard_tournament_start`: a status change of a tournament (groups_knockout, knockout) from PLANNED before its first stage is drawn and its first matches exist (the S132 cron and the match trigger do not raise, they wait) |
+| `already_drawn` | 42501 | `draw_groups`, `draw_seeding` | the stage has `drawn_at` |
+| `draw_invitations_open` | 42501 | `draw_groups`, `draw_seeding` | the league has a pending or declined invitation entry (S150 decision D4) |
+| `group_stage_locked` | 42501 | `set_manual_ranks`, `generate_league_schedule`, triggers `guard_tournament_results`, `guard_tournament_match_insert` | the bracket exists: no group result, regular season result, schedule (playoff) or client insert of a match without a stage (playoff), manual rank or playoff tie order can change |
+| `knockout_result_locked` | 42501 | trigger `guard_tournament_results` | the match fed by this knockout result started or has a result |
+| `knockout_started` | 42501 | `delete_bracket` | a knockout match started or has a result |
+| `use_tournament_rpc` | 42501 | `generate_league_schedule`, trigger `guard_tournament_match_insert` | the league is a tournament (also: an API client inserted a match without a stage into a tournament) |
+| `stage_match_protected` | 42501 | trigger `guard_stage_match_changes` | an API client deleted a stage match or changed its teams |
+| `stage_not_found` | P0002 | `remove_stage` | the league has no stage of that kind |
+| `stage_shape_invalid` | 23514 | `configure_stage`, `draw_groups` | unknown key, wrong type or range, settings that do not fit the kind or format; q or k that do not fit the (planned or drawn) group sizes |
+| `groups_invalid` | 23514 | `draw_groups` | fewer than 4 or more than 64 teams, a group count the size rule refuses or above 16, seeded teams repeated, foreign or more than the groups |
+| `seeding_invalid` | 23514 | `draw_seeding` | team count out of 4 to 64, protected teams repeated or foreign |
+| `group_schedule_invalid` | 23514 | `generate_group_schedule` | a team outside the group, another league, a pair twice, a bad court or date |
+| `ranks_invalid` | 23514 | `set_manual_ranks` | unknown scope, rank below 1, a team twice or not in the groups (scope group, cross) or not in the league (scope playoff), scope playoff in a tournament |
+| `bracket_invalid` | 23514 | `generate_bracket` | not a full tree of 2^r, wrong links or sources (a round 2 side holds the winner source, or the source and team of the bye team of its round 1 bye feeder: the S148 shape), wrong teams, round 1 not in the drawn order at the standard seeding positions, playoff round 1 not at the standard positions `table:n`, a third place node for fewer than 4 teams in round 1 or missing for 4 or more (the exception detail names the reason) |
+| `knockout_result_invalid` | 23514 | trigger `advance_knockout_winner` | a knockout match was finished without a winner (tie or missing score) |
+
 ### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
 
 Mapped in the service, not in `error_mapper.dart`, because only sign-up has this meaning.
