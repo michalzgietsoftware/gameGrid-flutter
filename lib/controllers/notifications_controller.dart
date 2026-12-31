@@ -14,12 +14,13 @@ import '../services/team_link_service.dart';
 import 'account_roles_controller.dart';
 import 'base_controller.dart';
 
-/// One answer that waits for the signed-in user (S141). Sealed: a new source (S142 league invitations)
-/// is one more subtype, and the dashboard section switches over the subtypes.
+/// One answer that waits for the signed-in user (S141): a league request, a referee assignment or (S142) a
+/// league invitation. Sealed: a new source is one more subtype, and the dashboard section switches over
+/// the subtypes.
 sealed class PendingItem {
   const PendingItem();
 
-  /// The key of the item: the request id or the match id.
+  /// The key of the item: the request id, the match id or the invitation id.
   String get id;
 
   /// The sort key, newest first.
@@ -71,7 +72,9 @@ final class LeagueInvitationItem extends PendingItem {
 
 /// The pending answers of the dashboard Notifications section (S141, S142): the league requests of the
 /// teams the user manages, the pending league invitations of the user, and the pending referee assignments
-/// (only with the referee role; without it the assignment read is not called).
+/// (only with the referee role; without it the assignment read is not called). Each of the three sources
+/// is read on its own (S171): when one fails, [error] holds its error and [items] still holds what the
+/// other sources returned.
 ///
 /// [load] is the first read and the retry (it shows [ViewState.loading]); [refresh] reads again in the
 /// background. [accept] and [decline] answer one item through its service: on success the item leaves
@@ -93,13 +96,13 @@ class NotificationsController extends ChangeNotifier with LoadableController {
 
   List<PendingItem> _itemList = const [];
 
-  /// True when the last read failed; cleared by the next successful read.
+  /// True when the last read failed in any source; cleared by the next read that fully succeeds.
   bool _failed = false;
 
   /// Item ids with an answer in flight.
   final Set<String> _busy = {};
 
-  /// The pending items of the last successful read, newest first.
+  /// The pending items of the last read, newest first: those of every source that answered.
   List<PendingItem> get items => List.unmodifiable(_itemList);
 
   /// True while an answer to the item [id] is in flight.
@@ -118,10 +121,11 @@ class NotificationsController extends ChangeNotifier with LoadableController {
   /// Reads again without the loading state (pull to refresh).
   Future<void> refresh() => run(_fetch, showLoading: false);
 
-  /// Accepts [item]: a league request links the entry, a referee assignment is confirmed.
+  /// Accepts [item]: a league request links the entry, a league invitation joins the league, a referee
+  /// assignment is confirmed.
   Future<Result<void>> accept(PendingItem item) => _answer(item, accept: true);
 
-  /// Declines [item]: a league request is declined, a referee assignment is declined.
+  /// Declines [item]: a league request, a league invitation or a referee assignment is declined.
   Future<Result<void>> decline(PendingItem item) =>
       _answer(item, accept: false);
 
@@ -175,42 +179,44 @@ class NotificationsController extends ChangeNotifier with LoadableController {
     return result;
   }
 
+  /// Reads every source on its own: the items of a source that answered stay, the first error of a failed
+  /// source is returned (so [state] is [ViewState.error] and [error] is set) next to those items.
   Future<Result<void>> _read() async {
-    final requests = await _links.incomingRequests();
+    AppError? firstError;
+    void keep(AppError error) => firstError ??= error;
+
     var links = const <TeamLinkRequest>[];
-    switch (requests) {
+    switch (await _links.incomingRequests()) {
       case Ok<List<TeamLinkRequest>>(:final value):
         links = value;
       case Err<List<TeamLinkRequest>>(:final error):
-        return Err<void>(error);
+        keep(error);
     }
     var assignments = const <MyRefereeAssignment>[];
     // Only the referee role reads the assignments; the database would refuse another user anyway.
     if (_roles.has(AccountRole.referee)) {
-      final result = await _referees.myAssignments();
-      switch (result) {
+      switch (await _referees.myAssignments()) {
         case Ok<List<MyRefereeAssignment>>(:final value):
           assignments = value;
         case Err<List<MyRefereeAssignment>>(:final error):
-          return Err<void>(error);
+          keep(error);
       }
     }
     var invitations = const <MyLeagueInvitation>[];
-    final received = await _invitations.myInvitations();
-    switch (received) {
+    switch (await _invitations.myInvitations()) {
       case Ok<List<MyLeagueInvitation>>(:final value):
         invitations = value;
       case Err<List<MyLeagueInvitation>>(:final error):
-        return Err<void>(error);
+        keep(error);
     }
-    final items = <PendingItem>[
+    _itemList = <PendingItem>[
       for (final request in links) TeamLinkItem(request),
       for (final invitation in invitations) LeagueInvitationItem(invitation),
       for (final assignment in assignments)
         if (assignment.status == RefereeStatus.pending)
           RefereeAssignmentItem(assignment),
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    _itemList = items;
-    return const Ok<void>(null);
+    final error = firstError;
+    return error == null ? const Ok<void>(null) : Err<void>(error);
   }
 }

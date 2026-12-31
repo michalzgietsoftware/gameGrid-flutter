@@ -7,6 +7,7 @@ import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/result.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/models/team_link_request.dart';
+import 'package:game_grid/services/team_link_service.dart';
 
 import '../fakes/fake_team_link_service.dart';
 import '../fakes/fake_team_service.dart';
@@ -35,6 +36,22 @@ class _ListFailsAfterAdd extends FakeTeamService {
     final result = await super.add(leagueId, name: name, logoUrl: logoUrl);
     listError = const Network();
     return result;
+  }
+}
+
+/// Holds [requestLink] until [gate] completes.
+class _GatedRequestLink extends FakeTeamLinkService {
+  _GatedRequestLink(this.gate, {super.teams});
+
+  final Completer<void> gate;
+
+  @override
+  Future<Result<TeamLinkResult>> requestLink({
+    required String teamId,
+    required String teamProfileId,
+  }) async {
+    await gate.future;
+    return super.requestLink(teamId: teamId, teamProfileId: teamProfileId);
   }
 }
 
@@ -482,6 +499,25 @@ void main() {
         controller.dispose();
       },
     );
+
+    test('a second renewInvitation for a team in flight is refused, no second call', () async {
+      final fake = FakeTeamService(teams: [declined('t2', 'Lions')]);
+      final gate = Completer<void>();
+      final links = _GatedRequestLink(gate, teams: fake)
+        ..declined.add(declinedRequest('t2', 'p7'));
+      final controller = TeamsController(fake, 'l1', links: links);
+      await controller.load();
+      final team = controller.teams.single;
+
+      final first = controller.renewInvitation(team);
+      final second = controller.renewInvitation(team);
+      gate.complete();
+
+      expect(await first, isA<Ok<void>>());
+      expect(((await second) as Err<void>).error, isA<Conflict>());
+      expect(links.recorder.countOf('requestLink'), 1);
+      controller.dispose();
+    });
 
     test(
       'renewInvitation without a declined request is refused, no call',

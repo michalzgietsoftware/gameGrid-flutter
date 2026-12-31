@@ -92,7 +92,7 @@ class SupabaseInvitationAcceptService implements InvitationAcceptService {
         }
         return Err(Conflict(kind));
       }
-      return Ok(InvitationAnswer.fromJson(json));
+      return const Ok(InvitationAnswer());
     } catch (e, st) {
       return Err(provider.report(mapInvitationRpcError(e, st)));
     }

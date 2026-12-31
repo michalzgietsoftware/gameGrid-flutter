@@ -459,7 +459,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S168 | Match page and profile layout | `2026-12-30_0925-match-page-and-profile-layout.md` | Done | deps: S166, S167 |
 | S169 | Admin panel review fixes: no e-mail change, audit log without personal data | `2026-12-30_0930-admin-panel-review-fixes.md` | Done | deps: S144, S167; NEW migration (log without values, scrub, `is_system_user`), Edge Function `admin-account` reset only, decision 0025 |
 | S170 | v0.9.1 review: backend docs gaps | `2026-12-30_0935-account-roles-review-backend-docs.md` | Done | deps: S140; docs only |
-| S171 | v0.9.1 review: guard tests, per-source notification errors, cleanups | `2026-12-30_0940-account-roles-review-app-fixes.md` | Approved | deps: S142, S168 |
+| S171 | v0.9.1 review: guard tests, per-source notification errors, cleanups | `2026-12-30_0940-account-roles-review-app-fixes.md` | Done | deps: S142, S168 |
 
 **Exit criteria:**
 

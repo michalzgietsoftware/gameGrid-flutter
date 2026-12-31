@@ -21,13 +21,11 @@ final _en = AppLocalizationsEn();
 MyLeagueInvitation _invitation({String? inviter = 'Anna Owner'}) =>
     MyLeagueInvitation(
       id: 'i1',
-      leagueId: 'league-1',
       leagueName: 'Autumn Cup',
       season: '2026',
       role: LeagueRole.viewer,
       invitedByName: inviter,
       createdAt: DateTime.utc(2027, 1, 10),
-      expiresAt: DateTime.utc(2027, 1, 17),
     );
 
 /// The Notifications section with one league invitation and fake services. [answered] collects the

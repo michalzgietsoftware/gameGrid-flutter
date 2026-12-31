@@ -33,13 +33,11 @@ TeamLinkRequest _request(String id, DateTime? createdAt) => TeamLinkRequest(
 MyLeagueInvitation _invitation(String id, DateTime createdAt) =>
     MyLeagueInvitation(
       id: id,
-      leagueId: 'league-$id',
       leagueName: 'Autumn Cup',
       season: '2026',
       role: LeagueRole.viewer,
       invitedByName: 'Anna Owner',
       createdAt: createdAt,
-      expiresAt: createdAt.add(const Duration(days: 7)),
     );
 
 MyRefereeAssignment _assignment(
@@ -159,6 +157,38 @@ void main() {
       expect(c.state, ViewState.ready);
       expect(c.error, isNull);
     });
+
+    test(
+      'one failing source keeps the items of the others next to the error',
+      () async {
+        final fakes = _Fakes(
+          roles: {AccountRole.referee},
+          requests: [_request('r1', DateTime.utc(2027, 1, 10))],
+          assignments: [
+            _assignment('m1', scheduledAt: DateTime.utc(2027, 1, 5)),
+          ],
+          invitations: [_invitation('i1', DateTime.utc(2027, 1, 12))],
+        )..referees.myAssignmentsError = const Network();
+        final c = await fakes.build();
+
+        expect(c.state, ViewState.error);
+        expect(c.error, isA<Network>());
+        expect(c.items.map((i) => i.id), ['i1', 'r1']);
+        expect(c.showSection, isTrue);
+
+        fakes.links.incomingError = const Forbidden();
+        fakes.referees.myAssignmentsError = null;
+        await c.refresh();
+        expect(c.error, isA<Forbidden>());
+        expect(c.items.map((i) => i.id), ['i1', 'm1']);
+
+        fakes.links.incomingError = null;
+        await c.load();
+        expect(c.state, ViewState.ready);
+        expect(c.error, isNull);
+        expect(c.items.map((i) => i.id), ['i1', 'r1', 'm1']);
+      },
+    );
 
     test('a failed referee read is an error', () async {
       final fakes = _Fakes(roles: {AccountRole.referee})
