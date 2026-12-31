@@ -1,4 +1,4 @@
--- S151: tournament RPCs (migration 20261229150000): permission matrix, draws, stages, group schedule, manual ranks, bracket checks,
+-- S151: tournament RPCs (migration 20261231100200): permission matrix, draws, stages, group schedule, manual ranks, bracket checks,
 -- locks and undo. Everything runs as postgres (the RPCs read auth.uid() from request.jwt.claims; the matrix switches to the real
 -- roles and rolls every cell back) and rolls back. Ids: users 51000000-..., leagues 5110kkkk-..., teams 5120kkkk-...
 begin;

@@ -1,4 +1,4 @@
--- migration: 20261229140000_match_rules.sql
+-- migration: 20261231100100_match_rules.sql
 -- spec: specification/2026-12-29_1127-match-rules-schema-and-contract.md (S158), design record S145
 --
 -- Match rules (sets to win, set points, timeouts, substitutions, more keys later) as an extensible jsonb object per league
@@ -16,7 +16,7 @@
 --   - applied migrations are not edited; the functions above are replaced here with the same grants
 --   - the helper functions are internal (execute revoked from public, anon, authenticated) and called by security
 --     definer code only; search_path is pinned everywhere
---   - clients cannot write matches.match_rules: the column is not in the column grants of 20261229130000 (S150)
+--   - clients cannot write matches.match_rules: the column is not in the column grants of 20261231100000 (S150)
 
 --
 -- 1. storage

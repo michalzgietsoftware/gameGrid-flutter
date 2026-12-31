@@ -1,4 +1,4 @@
--- migration: 20261229130000_tournament_schema.sql
+-- migration: 20261231100000_tournament_schema.sql
 -- spec: specification/2026-12-29_1125-tournament-schema-and-rls.md (S150), design record S145
 --
 -- Storage of the tournament formats (groups + knockout, knockout, league + playoff) and the security

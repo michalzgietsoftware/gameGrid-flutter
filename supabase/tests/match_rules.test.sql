@@ -1,4 +1,4 @@
--- S158: match rules (migration 20261229140000_match_rules.sql): storage and defaults, valid_match_rules vectors,
+-- S158: match rules (migration 20261231100100_match_rules.sql): storage and defaults, valid_match_rules vectors,
 -- complete/effective rules (snapshot, stage override, league), the lock (match_rules_locked), validation per rules
 -- (owner entry, referee proposal approved by the owner, live ranges), the freeze in start_match, the rules in the
 -- claim header, my_assigned_matches and get_match_rules, the standings points, grants and RLS around the column.

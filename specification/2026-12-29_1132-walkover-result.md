@@ -91,7 +91,7 @@ The existing schedule controller gets `recordWalkover`, `clearWalkover` and `set
 
 ## Backtrack
 
-- Migration name: `20261229160000_walkover.sql` (the spec names `<ts>_walkover.sql`).
+- Migration name: `20261231100400_walkover.sql` (the spec names `<ts>_walkover.sql`).
 - Extra RPC `clear_walkover(p_match_id, p_reason)` and internal helper `tournament_clear_node_slot`: the S69 `correct_match_result` cannot return a match to SCHEDULED (it needs scores and a FINISHED match), so the "undo" of goal 3 is its own owner-only RPC with the same reason rules, the same bypass and the same log kind `corrected`; its update is the guarded one, so the S151 locks apply. For a knockout match it also empties the winner slot of the next node (and the third place node) and removes their not yet played matches (the lock guarantees no result and no start there). `correct_match_result` is replaced in the same migration (same signature) only to reset `walkover` to false. Operator decision D1 (2026-12-31, "Keep and add UI"): the owner gets a "Clear walkover" action (`MatchService.clearWalkover`, `ScheduleListController.clearWalkover`, `clear_walkover_dialog.dart`, an undo button on a FINISHED walkover row, owner only, with the required reason; l10n keys `walkoverClear*`, `walkoverCleared`). The match page has no action (the row is the entry).
 - Extra check `matches_walkover_finished_check` (`not walkover or status = 'FINISHED'`): the flag cannot outlive the result.
 - Column grants: `walkover` is NOT added to the client insert/update grants of `matches`, so only the RPCs and the service role write it.

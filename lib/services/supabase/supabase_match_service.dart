@@ -36,7 +36,7 @@ class SupabaseMatchService implements MatchService {
   /// The owner-only correction RPC (S69, migration 20261214150000).
   static const String _correctRpc = 'correct_match_result';
 
-  /// The walkover RPC (S160, migration 20261229160000).
+  /// The walkover RPC (S160, migration 20261231100400).
   static const String _walkoverRpc = 'record_walkover';
   static const String _clearWalkoverRpc = 'clear_walkover';
 

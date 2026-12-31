@@ -1,4 +1,4 @@
--- S160: walkover (migration 20261229160000_walkover.sql): record_walkover (roles, states, scores per rules, standings, log source,
+-- S160: walkover (migration 20261231100400_walkover.sql): record_walkover (roles, states, scores per rules, standings, log source,
 -- knockout advancement), the S69 correction path (clear_walkover, correct_match_result resets the flag) under the S151 locks,
 -- the client column grant and the consistency check. Runs as postgres with claims (auth.uid()), rolls back.
 begin;

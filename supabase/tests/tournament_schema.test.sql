@@ -1,4 +1,4 @@
--- S150: tournament schema (migration 20261229130000): leagues.format and its lock, stage shape, group and
+-- S150: tournament schema (migration 20261231100000): leagues.format and its lock, stage shape, group and
 -- match consistency, draw log, team freeze, node source codes, cascade. Everything runs as postgres and rolls back.
 -- Ids (prefix 15000000-0000-0000-0000-): user O ...000000000001; leagues ...00000000000X: a (groups_knockout),
 -- b (knockout), c (league), e (STARTED league), f (league with a match), 10 (cascade), 20 (groups_knockout, drawn),

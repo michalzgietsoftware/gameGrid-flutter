@@ -1,8 +1,8 @@
--- migration: 20261229150000_tournament_rpcs.sql
+-- migration: 20261231100200_tournament_rpcs.sql
 -- spec: specification/2026-12-29_1130-tournament-rpcs-and-advancement.md (S151), design record S145, schema S150
 --
 -- The write side of tournaments: the RPCs of owners and admins. The advancement trigger, the lifecycle rule and the
--- result locks are in the next migration (20261229150100). Additive only; no applied migration is edited.
+-- result locks are in the next migration (20261231100300). Additive only; no applied migration is edited.
 --   0. league_stages.playoff_tie_order: the owner's order of tied teams for a league playoff (written only by set_manual_ranks)
 --   1. internal helpers (no API execute): admin check, invitation check, group sizes, qualifier fit, random draw, seeding
 --      positions, bracket checks, node match creation, the draw steps shared by both draws

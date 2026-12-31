@@ -1,4 +1,4 @@
--- migration: 20261229160000_walkover.sql
+-- migration: 20261231100400_walkover.sql
 -- spec: specification/2026-12-29_1132-walkover-result.md (S160), design record S145 (Q4, T16)
 --
 --   1. matches.walkover (boolean, default false) with a consistency check; clients cannot write it (the S150 column grants

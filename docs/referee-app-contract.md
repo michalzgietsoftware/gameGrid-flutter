@@ -1,7 +1,7 @@
 # GameGrid to VolleyRef contract
 
 **For:** the VolleyRef referee app (`refereeApp` repository). **Owner spec:** S86 (`specification/2026-12-08_0950-referee-app-link-contract.md`). **v0.9.0 update:** S111 (`specification/2026-12-09_1425-referee-app-contract-v3.md`). **v0.9.1 update:** S137 (account roles, decision 0023). **v0.10.0 update:** S158 (match rules, `specification/2026-12-29_1127-match-rules-schema-and-contract.md`).
-**Source of truth:** the migrations `supabase/migrations/20261208140000_referee_link_schema.sql` to `20261208150200_referee_link_fixes2.sql`, and for GameGrid v0.9.0 the migrations `20261222100000_referee_role_and_assignment_states.sql` to `20261222190000_match_statistics.sql`, and for v0.9.1 `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql`, and for v0.10.0 `20261229140000_match_rules.sql` (changelog in section 10).
+**Source of truth:** the migrations `supabase/migrations/20261208140000_referee_link_schema.sql` to `20261208150200_referee_link_fixes2.sql`, and for GameGrid v0.9.0 the migrations `20261222100000_referee_role_and_assignment_states.sql` to `20261222190000_match_statistics.sql`, and for v0.9.1 `20261228100000_account_role_values.sql` and `20261228100100_account_roles.sql`, and for v0.10.0 `20261231100100_match_rules.sql` (changelog in section 10).
 If this page and the SQL disagree, the SQL wins; open an issue in GameGrid. The error texts of sections 3 and 7 are checked against the migrations by `test/contract/referee_rpc_errors_test.dart` (vectors: `test/contract/referee_rpc_errors_vectors.json`).
 
 Both apps use ONE Supabase project and its Auth users. The referee app calls the RPCs below directly with the
@@ -446,7 +446,7 @@ Hints for the cases that look alike:
     carry the numbers of the rules (identical text in best of 5).
   - Client rule: unknown key ignored, absent key takes the default, an unsupported value of a known key or a higher MAJOR
     `format_version` means refuse to start ("update the app").
-  - New migration `20261229140000_match_rules.sql`; vectors `test/contract/match_rules_v1_vectors.json`.
+  - New migration `20261231100100_match_rules.sql`; vectors `test/contract/match_rules_v1_vectors.json`.
 
 - **GameGrid v0.9.1, account roles** (S137, decision 0023; the change ships with the v0.9.1 release of GameGrid):
   - `set_referee_capability(true)` raises `role_granted_by_admin` (P0001) and writes nothing; `false` works as before.

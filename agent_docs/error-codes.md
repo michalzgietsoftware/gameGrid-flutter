@@ -64,7 +64,7 @@ No Dart code deletes a match, moves its teams or inserts a match with a result: 
 | `match_insert_not_scheduled` (P0001): insert of a match that is not SCHEDULED or carries a score or set list | `Conflict(businessRuleViolation)` |
 | `match_league_immutable` (42501): `league_id` of a match changed | `Forbidden` |
 
-### Tournament RPCs and locks (S151, migrations `20261229150000` and `20261229150100`, no Dart caller until S152)
+### Tournament RPCs and locks (S151, migrations `20261231100200` and `20261231100300`, no Dart caller until S152)
 
 The codes are the message of the exception; the service (S152) maps them by message. SQLSTATE 42501 is a refused state or permission, 23514 a refused input shape, P0002 a missing stage. Until S152 the mapper knows only some of them: `not_authenticated` is `Unauthenticated`, `stage_not_found` is `NotFound`, every other 42501 is the generic `Forbidden` and every other 23514 is `Unknown`. The trigger codes (`group_stage_locked`, `knockout_result_locked`, `knockout_result_invalid`, `stage_match_protected`) already reach today's result entry, correction and approval calls the same way.
 

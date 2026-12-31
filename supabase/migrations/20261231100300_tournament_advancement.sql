@@ -1,4 +1,4 @@
--- migration: 20261229150100_tournament_advancement.sql
+-- migration: 20261231100300_tournament_advancement.sql
 -- spec: specification/2026-12-29_1130-tournament-rpcs-and-advancement.md (S151), design record S145 sections 2, 5, 6
 --
 --   1. advance_knockout_winner: a knockout match that becomes FINISHED (any writer: owner entry, S69 correction,

@@ -1,4 +1,4 @@
--- S151: advancement (migration 20261229150100): 5 team knockout with byes and third place, an 8 team bracket with corrections and
+-- S151: advancement (migration 20261231100300): 5 team knockout with byes and third place, an 8 team bracket with corrections and
 -- locks, an approved referee proposal, a league playoff (STARTED until the playoff final), a playoff added to a FINISHED league,
 -- match rules per stage, and the client guard on stage matches. Runs as postgres with claims (auth.uid()), rolls back.
 begin;
