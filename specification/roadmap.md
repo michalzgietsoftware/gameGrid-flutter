@@ -31,11 +31,11 @@ v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff 
 v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log; UI polish after the first review (gold primary actions, section headings, fresh assets).  (3 specs)
 v0.9.3  <- Polish after the owner test of v0.9.2: assets under a per-deploy path (no stale icon font), result and form entry fixes, the league owner's own team linked at once, a calmer league page (one Share button, compact header, team rows), visual consistency and the match page and profile layout; admin panel review fixes (no admin e-mail change, audit log without personal data) and the v0.9.1 review fixes (backend docs, guard tests, per-source notification errors).  (9 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account; one-day tournaments (groups and knockout, group draw, bracket view), league playoffs (also generated automatically at the end of the season) and match rules sent to VolleyRef (best of 3, timeouts, substitutions), group draw in the database with a public draw log and redraw by the league owner, and walkovers.  (25 specs)
-v0.11.0 <- NEXT PHASE: team management: notes about players written by managers and staff, player accounts (18+) with visibility set by the team, team sync and event teams for VolleyRef, statistics reports as PDF, a paid-feature flag that is off at deploy.  (1 spec so far)
+v0.11.0 <- NEXT PHASE: team management: notes about players written by managers and staff, player accounts (18+) with visibility set by the team, team sync and event teams for VolleyRef, statistics reports as PDF, a paid-feature flag that is off at deploy.  (16 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-155 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+170 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -522,13 +522,28 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ## v0.11.0 Team management
 
-**Theme:** NEXT PHASE (owner request 2026-12-31, decision [0026](../docs/decisions/0026-team-management-and-player-accounts.md)): from the feedback of a VolleyRef user. Managers and linked staff write dated notes about players (remarks, to train, strengths, weaknesses); adult players get an account linked to their roster entry and see what the team chose to show (team default and override per player); the team syncs to VolleyRef; referees download the teams of their event, removed from the device after it ends; the statistics PDF of VolleyRef is stored on the team's account after the statistician confirms. 18+, no chat, health data forbidden (S172 section 8.2, mandatory for every spec of the release). Paid by design, flag off at deploy. Design record S172; the slices get their rows when their files are written.
+**Theme:** NEXT PHASE (owner request 2026-12-31, decision [0026](../docs/decisions/0026-team-management-and-player-accounts.md)): from the feedback of a VolleyRef user. Managers and linked staff write dated notes about players (remarks, to train, strengths, weaknesses); adult players get an account linked to their roster entry and see what the team chose to show (team default and override per player); the team syncs to VolleyRef; referees download the teams of their event, removed from the device after it ends; the statistics PDF of VolleyRef is stored on the team's account after the statistician confirms. 18+, no chat, health data forbidden (S172 section 8.2, mandatory for every spec of the release). Paid by design, flag off at deploy. Design record S172.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
-| S172 | Team management (player notes, player accounts, VolleyRef sync): design record | `2026-12-31_0900-team-management-design-record.md` | Draft | deps: S90, S91, S93, S97, S101, S103, S108, S110, S139, S150; NEW: owner request 2026-12-31, decision 0026 (amends S90 D9); proposed slices S173 to S187; prerequisite: code regrouped by context (own spec); VolleyRef analysis in section 7.4 |
+| S172 | Team management (player notes, player accounts, VolleyRef sync): design record | `2026-12-31_0900-team-management-design-record.md` | Draft | deps: S90, S91, S93, S97, S101, S103, S108, S110, S139, S150; NEW: owner request 2026-12-31, decision 0026 (amends S90 D9); slices S173 to S187; prerequisite: code regrouped by context (own spec); VolleyRef analysis in section 7.4 |
+| S173 | Team member links: accounts for players and coaching staff | `2026-12-31_0905-team-member-links.md` | Draft | deps: S172, S108, S93; NEW: backend; opens the S108 link to players and coaches, access levels, roster projection for members |
+| S174 | Team plan: paid feature flag, entitlement and seats | `2026-12-31_0910-team-plan-flag-and-seats.md` | Draft | deps: S172, S91, S108; NEW: backend; flag off at deploy, entitlement with seats, seat check on linking |
+| S175 | Player notes: schema, visibility, availability and RPCs | `2026-12-31_0915-player-notes-schema.md` | Draft | deps: S172, S173, S174; NEW: backend; notes, visibility, availability (M3), export, purge 3 months after a plan ended |
+| S176 | Player notes in the team panel: notebook, visibility and availability | `2026-12-31_0920-player-notes-ui.md` | Draft | deps: S172, S175, S97; NEW; notebook, team defaults, hint against health data (M1), plan banner |
+| S177 | Team member invitations: invite a player or coach, accept as an adult | `2026-12-31_0925-team-member-invitations-ui.md` | Draft | deps: S172, S173, S109, S176; NEW; extends S109 to players and coaches, adult statement, seats; ships after S182 |
+| S178 | Player and staff view: dashboard section, own card and notebook | `2026-12-31_0930-player-and-staff-team-view.md` | Draft | deps: S172, S176, S177, S139, S141; NEW; dashboard section, own card, staff notebook, notification; ships after S182 |
+| S179 | VolleyRef contract: team sync and event teams for referees | `2026-12-31_0935-volleyref-team-sync-and-event-teams.md` | Draft | deps: S172, S173, S174, S150, S111; NEW: backend; my_synced_teams, my_event_teams, contract document; free part |
+| S180 | Statistics reports: bucket, metadata and access rules | `2026-12-31_0940-statistics-reports-storage.md` | Draft | deps: S172, S103, S110, S173, S174, S175; NEW: backend; second Storage bucket, two-step upload, players-read setting |
+| S181 | Statistics reports on the team page | `2026-12-31_0945-statistics-reports-ui.md` | Draft | deps: S172, S180, S178; NEW; list, signed link, delete, setting |
+| S182 | Policies, terms and consent texts for team management | `2026-12-31_0950-team-management-policies.md` | Draft | deps: S172, S101; NEW: content; health data ban and removal (M2), 18+, lawyer items; before S177 and S178 ship |
+| S183 | Match squad: schema and RPCs for the league admin and the team | `2026-12-31_0955-match-squad-schema.md` | Draft | deps: S172, S173, S179; NEW: backend; up to 14 (FIVB), league admin or team manager, squads in the VolleyRef answers; free part |
+| S184 | Match squad UI: match screen and team panel | `2026-12-31_1000-match-squad-ui.md` | Draft | deps: S172, S183, S97; NEW; one dialog on the match page and in the team panel |
+| S185 | Minor rule by checkbox only | `2026-12-31_1005-minor-by-checkbox-only.md` | Draft | deps: S172, S93; NEW: backend and small UI; amends S90 D5; backfill so nobody stops being a minor |
+| S186 | Friendly matches: schema, invitation and access | `2026-12-31_1010-friendly-matches-schema.md` | Draft | deps: S172, S183, S174, S158, S150, S94; NEW: backend; hidden competition of format friendly (owner confirms the model), invitation by link request |
+| S187 | Friendly matches UI: create, invite, accept and squad | `2026-12-31_1015-friendly-matches-ui.md` | Draft | deps: S172, S186, S184; NEW; team panel section, create dialog, private match page |
 
-**Exit criteria (draft, final with the slices):**
+**Exit criteria:**
 
 - [ ] A manager or a linked staff member writes a note about a player; the hint against health data is shown at the field (S172 M1).
 - [ ] A linked adult player sees only the own published notes of the categories the team shows to that player; pgTAP proves it for anon, a stranger, player, staff and manager.
@@ -537,6 +552,9 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] VolleyRef shows the user's teams after sign-in, and a referee's event teams disappear from the device after the event (VolleyRef repository).
 - [ ] The statistician confirms and the statistics PDF appears on the team's page for the readers of the statistics.
 - [ ] The policies and terms forbid health data and describe the removal procedure (S172 M2).
+- [ ] A league admin on the match page and a team manager in the team panel set a squad of up to 14 players until the match starts; VolleyRef receives it (S183, S184).
+- [ ] The minor mark is the checkbox only; nobody stopped being a minor by the change (S185).
+- [ ] A team manager arranges a friendly, the invited team accepts, both set a squad and record statistics; the friendly appears in no league list (S186, S187).
 
 ---
 

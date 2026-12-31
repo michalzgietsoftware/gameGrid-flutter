@@ -286,9 +286,9 @@ Training plans and attendance (T12), player self-assessment and season goals, a 
 
 ### 11. Slices
 
-The ids are proposals; each gets its number when its file is written. Every slice lists the measures of section 8.2 it implements.
+Each slice has its own spec file (S173 to S187) and lists the measures of section 8.2 it implements.
 
-| Proposed id | Slice | Layer | Depends on |
+| ID | Slice | Layer | Depends on |
 |---|---|---|---|
 | S173 | Team member links: link kinds for players and coaching staff, adult declaration, access level helpers, roster projection for members | backend | S108 |
 | S174 | Paid feature flag: `team_management_requires_plan`, `team_has_feature`, entitlement table with seats and end date (empty at deploy), `plan_required`, the "plan ended" state | backend | S91 |
@@ -338,7 +338,7 @@ None here. The slices add them in both ARB files.
 - [ ] Section 0 records every owner decision of 2026-12-31 and decision 0026 exists and is indexed.
 - [x] Section 7.4 holds the VolleyRef analysis.
 - [x] Every open question below is answered or has its default confirmed by the owner.
-- [ ] The slices of section 11 exist as spec files and are registered in the roadmap and the dependency graph.
+- [x] The slices of section 11 exist as spec files and are registered in the roadmap and the dependency graph.
 - [ ] `scripts/check_specs.sh` passes.
 
 ## Tests to write
