@@ -6,6 +6,7 @@ import 'package:game_grid/pages/league/team_card.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_dependencies.dart';
+import '../../helpers/team_menu.dart';
 
 Team _team({String? profileId}) =>
     Team(id: 't1', leagueId: 'l1', name: 'Lions', teamProfileId: profileId);
@@ -38,6 +39,19 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+/// The titles of the open team menu, in order (S166).
+List<String> _menuLabels(WidgetTester tester) => [
+  for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+    (tile.title! as Text).data!,
+];
+
+/// Whether the open menu entry [label] is enabled.
+bool _entryEnabled(WidgetTester tester, String label) => tester
+    .widget<ListTile>(
+      find.ancestor(of: find.text(label), matching: find.byType(ListTile)),
+    )
+    .enabled;
+
 void main() {
   setUpAll(loadBundledRoboto);
 
@@ -58,10 +72,8 @@ void main() {
 
       expect(find.text('Linked team'), findsNothing);
       expect(find.text('Waiting for the team manager'), findsNothing);
-      expect(find.text('Cancel request'), findsNothing);
-      expect(find.text('Unlink team'), findsNothing);
-      expect(find.text('Edit'), findsOneWidget);
-      expect(find.text('Delete'), findsOneWidget);
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete']);
     });
   });
 
@@ -78,7 +90,8 @@ void main() {
       );
 
       expect(find.text('Linked team'), findsOneWidget);
-      expect(find.text('Unlink team'), findsNothing);
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete']);
     });
 
     testWidgets('owner or admin sees Unlink and it calls back', (tester) async {
@@ -94,8 +107,10 @@ void main() {
         ),
       );
 
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete', 'Unlink team']);
       await tester.tap(find.text('Unlink team'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(unlinked, 1);
     });
@@ -114,8 +129,14 @@ void main() {
         ),
       );
 
+      await openTeamMenu(tester);
+      // Edit and Delete are disabled with the reason as subtitle; Unlink stays enabled.
+      expect(find.text('Frozen'), findsNWidgets(2));
+      expect(_entryEnabled(tester, 'Edit'), isFalse);
+      expect(_entryEnabled(tester, 'Delete'), isFalse);
+      expect(_entryEnabled(tester, 'Unlink team'), isTrue);
       await tester.tap(find.text('Unlink team'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(unlinked, 1);
     });
@@ -134,7 +155,8 @@ void main() {
       );
 
       expect(find.text('Waiting for the team manager'), findsOneWidget);
-      expect(find.text('Cancel request'), findsNothing);
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete']);
     });
 
     testWidgets('owner or admin sees Cancel request and it calls back', (
@@ -152,11 +174,45 @@ void main() {
         ),
       );
 
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete', 'Cancel request']);
       await tester.tap(find.text('Cancel request'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(revoked, 1);
-      expect(find.text('Unlink team'), findsNothing);
+    });
+  });
+
+  group('menu (S166)', () {
+    testWidgets('a team row is compact and has one menu button', (
+      tester,
+    ) async {
+      await _pump(tester, TeamCard(team: _team(), editable: true));
+
+      expect(find.byTooltip('Team actions'), findsOneWidget);
+      expect(find.byType(TextButton), findsNothing);
+      expect(tester.getSize(find.byType(TeamCard)).height, lessThan(72));
+    });
+
+    testWidgets('a frozen league disables Edit and Delete with the reason', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        TeamCard(
+          team: _team(),
+          editable: false,
+          frozenMessage: 'Frozen',
+          onEdit: () {},
+          onDelete: () {},
+        ),
+      );
+
+      await openTeamMenu(tester);
+
+      expect(find.text('Frozen'), findsNWidgets(2));
+      expect(_entryEnabled(tester, 'Edit'), isFalse);
+      expect(_entryEnabled(tester, 'Delete'), isFalse);
     });
   });
 
@@ -180,7 +236,9 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+        await openTeamMenu(tester);
         expect(find.text('Unlink team'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
 
@@ -198,7 +256,9 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+      await openTeamMenu(tester);
       expect(find.text('Cancel request'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -247,7 +307,8 @@ void main() {
       );
 
       expect(find.text(note), findsOneWidget);
-      expect(find.text('Renew invitation'), findsNothing);
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete']);
     });
 
     testWidgets('owner or admin sees Renew invitation and it calls back', (
@@ -265,8 +326,10 @@ void main() {
         ),
       );
 
+      await openTeamMenu(tester);
+      expect(_menuLabels(tester), ['Edit', 'Delete', 'Renew invitation']);
       await tester.tap(find.text('Renew invitation'));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(renewed, 1);
     });

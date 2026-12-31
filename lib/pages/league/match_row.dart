@@ -15,8 +15,9 @@ import '../../router/routes.dart';
 
 /// One match on the Schedule tab (S33): local date and time, home team, score or "vs" (with the set
 /// list for a finished match), away team and the status pill. [onTap] opens the result dialog (S36);
-/// null leaves the row without a tap target. A tappable row shows an edit or add icon and is a
-/// button for screen readers ("Add result" or "Edit result").
+/// null leaves the row without a tap target. A tappable row shows the labelled text button "Add
+/// result" or "Edit result" on wide viewports (S166; an icon only on narrow ones) and is a button for
+/// screen readers.
 ///
 /// With `match.detailPages` on, an arrow button opens the public match page (S43). [readOnly] (S45,
 /// the public league page) never has a result tap and always shows the arrow.
@@ -69,6 +70,7 @@ class MatchRow extends StatelessWidget {
     final hasResult =
         finished && match.homeScore != null && match.awayScore != null;
     final sets = match.setScores?.sets ?? const [];
+    final wide = MediaQuery.sizeOf(context).width >= AppLayout.wideBreakpoint;
     final detailPages = readOnly || Dependencies.of(context).flags.detailPages;
     final content = Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -114,11 +116,26 @@ class MatchRow extends StatelessWidget {
                   ),
                 ),
               if (onTap != null)
+                // The row itself is the screen reader button with the same label (S166), so the
+                // visible action is hidden from semantics.
                 ExcludeSemantics(
-                  child: Icon(
-                    hasResult ? Icons.edit_outlined : Icons.add,
-                    size: AppLayout.feedbackIconSize / 2,
-                  ),
+                  child: wide
+                      ? TextButton.icon(
+                          onPressed: onTap,
+                          icon: Icon(
+                            hasResult ? Icons.edit_outlined : Icons.add,
+                            size: AppLayout.feedbackIconSize / 2,
+                          ),
+                          label: Text(
+                            hasResult
+                                ? l10n.resultActionEdit
+                                : l10n.resultActionAdd,
+                          ),
+                        )
+                      : Icon(
+                          hasResult ? Icons.edit_outlined : Icons.add,
+                          size: AppLayout.feedbackIconSize / 2,
+                        ),
                 ),
               if (detailPages)
                 TestId(

@@ -17,6 +17,7 @@ import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_dependencies.dart';
+import '../../helpers/team_menu.dart';
 
 /// Lions is linked to a team profile; Tigers has a request waiting for its manager (S98).
 FakeTeamService _teamService() => FakeTeamService(
@@ -128,6 +129,7 @@ void main() {
       canManage: false,
     );
 
+    await openTeamMenu(tester, index: 1);
     expect(find.text('Cancel request'), findsNothing);
     expect(find.text('Unlink team'), findsNothing);
   });
@@ -139,8 +141,7 @@ void main() {
     final teams = _teamService();
     await _pump(tester, teams: teams, links: links);
 
-    await tester.tap(find.text('Cancel request'));
-    await tester.pumpAndSettle();
+    await tapTeamAction(tester, 'Cancel request', index: 1);
 
     expect(links.recorder.countOf('revoke'), 1);
     expect(_argsOf(links, 'revoke'), ['r1']);
@@ -153,8 +154,7 @@ void main() {
       ..revokeError = const Conflict(ConflictKind.linkRequestNotPending);
     await _pump(tester, teams: _teamService(), links: links);
 
-    await tester.tap(find.text('Cancel request'));
-    await tester.pumpAndSettle();
+    await tapTeamAction(tester, 'Cancel request', index: 1);
 
     expect(
       find.text('This link request has already been answered.'),
@@ -169,8 +169,7 @@ void main() {
     final links = _linkService();
     await _pump(tester, teams: _teamService(), links: links);
 
-    await tester.tap(find.text('Unlink team'));
-    await tester.pumpAndSettle();
+    await tapTeamAction(tester, 'Unlink team');
     // The confirm dialog repeats the label on its button.
     await tester.tap(find.widgetWithText(FilledButton, 'Unlink team'));
     await tester.pumpAndSettle();
@@ -184,8 +183,7 @@ void main() {
     final links = _linkService();
     await _pump(tester, teams: _teamService(), links: links);
 
-    await tester.tap(find.text('Unlink team'));
-    await tester.pumpAndSettle();
+    await tapTeamAction(tester, 'Unlink team');
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
 
@@ -219,8 +217,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    await openTeamMenu(tester);
     expect(find.text('Unlink team'), findsOneWidget);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+    await openTeamMenu(tester, index: 1);
     expect(find.text('Cancel request'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -244,8 +247,7 @@ void main() {
       );
       await _pump(tester, teams: teams, links: links);
 
-      await tester.tap(find.text('Cancel request'));
-      await tester.pumpAndSettle();
+      await tapTeamAction(tester, 'Cancel request');
       expect(
         find.text('Cancel the invitation and remove Tigers from the league?'),
         findsOneWidget,
@@ -301,8 +303,7 @@ void main() {
       find.textContaining("The team's owner declined to take part."),
       findsOneWidget,
     );
-    await tester.tap(find.text('Renew invitation'));
-    await tester.pumpAndSettle();
+    await tapTeamAction(tester, 'Renew invitation');
 
     expect(_argsOf(links, 'requestLink'), ['t4', 'p4']);
     expect(find.text('Invitation sent again.'), findsOneWidget);

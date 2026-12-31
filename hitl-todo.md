@@ -126,6 +126,12 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 
 - [ ] S162 (owner): push the missing tags so `git describe` in CI shows the right version on the test site: `git push origin v0.9.1-dev.1 v0.9.1-dev.2 v0.9.1-dev.3 v0.9.1-dev.4 v0.9.1-dev.5 v0.9.1-dev.6 v0.9.1-dev.7 v0.9.2-dev.1` (only `v0.9.0-dev.1` is on `origin`, so the footer showed `v0.9.0-dev.1-<n>-g<sha>`). `v0.9.2-dev.2` is pushed with the S162 Finish. Check the footer after the next test deploy.
 
+## Release v0.9.3 (S163-S169): owner items
+
+- [ ] S163 (owner, test site): after the test deploy, open the admin panel in the browser used on 2026-12-29 without a hard reload; the network list shows the icon font from `b/<sha>/assets/fonts/...` with `Cache-Control: public, max-age=31536000, immutable`, and the reset-link (`lock_reset`) icon is drawn. Also check that a plain `/assets/...` request still answers `max-age=0, must-revalidate`.
+- [ ] S165 (owner, test project and site): `supabase-deploy.yml` pushes `20261230100000_own_team_link_at_once.sql` on the push to `test` (production on `master`); no agent runs `supabase db push`. Then add "Siatkarz Ząbki" (a team you manage) to a new private league on the test site: the app asks once, the entry shows the linked badge at once and nothing appears in Notifications.
+- [ ] v0.9.3 tags (owner): push the `v0.9.3-dev.N` tags one at a time with the branch (`git push origin v0.9.3-dev.1` ...), not in bulk.
+
 ## Match rules (S158): owner item
 
 - [ ] S158 (owner, VolleyRef): copy `test/contract/match_rules_v1_vectors.json` and the changed `test/contract/referee_rpc_errors_vectors.json` into the referee repo, update its `2026-12-22_1225-league-match-claim.md`, and ship refuse-to-start for rules the build cannot play (contract section 3.9).

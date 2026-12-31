@@ -52,6 +52,14 @@
   to = "/referee/index.html"
   status = 200
 
+# ---- Versioned asset path (S163): the app loads its assets from /b/<build id>/assets/... (assetBase in
+# flutter_bootstrap.js, the id is written by build-web.yml). The same files are served from the plain path.
+# It must stay BEFORE the SPA fallback below.
+[[redirects]]
+  from = "/b/:build/*"
+  to = "/:splat"
+  status = 200
+
 # ---- SPA fallback: every other path is handled by go_router.
 [[redirects]]
   from = "/*"
@@ -130,6 +138,11 @@
     # Revalidate on every load (the ETag makes an unchanged file a cheap 304): Flutter web emits the
     # tree-shaken icon font under a fixed name, so a cached copy of an older deploy lacks new glyphs (S162).
     Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/b/*"
+  [headers.values]
+    # The path carries the build id and changes with every deploy (S163), so the content never changes under a URL.
+    Cache-Control = "public, max-age=31536000, immutable"
 [[headers]]
   for = "/canvaskit/*"
   [headers.values]

@@ -13,7 +13,6 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../models/league.dart';
 import 'schedule_info_tooltip.dart';
 import 'schedule_options_dialog.dart';
-import '../../design/tonal_button_style.dart';
 
 /// How long the inline success message stays on the Teams tab (S32).
 const Duration scheduleSuccessDuration = Duration(seconds: 5);
@@ -26,10 +25,10 @@ const ValueKey<String> scheduleSuccessKey = ValueKey(
 /// Minimum number of teams for a schedule (legacy rule, S31 preconditions).
 const int _minTeams = 4;
 
-/// The Generate schedule button, its info button and the notices under them (S32, TAB-TEAMS).
+/// The Generate schedule button (outlined, S166), its info button and the notices under them (S32, TAB-TEAMS).
 ///
 /// Enabled iff `LeagueRules.canGenerateSchedule` and not generating. With fewer than 4 teams a blue
-/// box says how many are missing. When the league state blocks team changes, the reason is the
+/// box says how many are missing (unless the header's readiness notice already says it, S166). When the league state blocks team changes, the reason is the
 /// visible text the Teams tab already shows under Add (S26); the disabled button repeats it as a
 /// tooltip, so no second copy is drawn. The button opens the schedule options dialog (S84); the
 /// dialog sends the request and shows its failures. Success (a count from the dialog): a snackbar
@@ -49,6 +48,7 @@ class ScheduleGenerateSection extends StatefulWidget {
     required this.schedule,
     required this.onCreated,
     this.leading,
+    this.readinessNoticeShown = false,
   });
 
   final League league;
@@ -66,6 +66,10 @@ class ScheduleGenerateSection extends StatefulWidget {
 
   /// Extra widget at the start of the button row (the Teams tab puts Add team here, S162).
   final Widget? leading;
+
+  /// The league header already shows the start readiness notice (S166): the blue min-teams box is
+  /// left out so the page does not say the same thing twice.
+  final bool readinessNoticeShown;
 
   @override
   State<ScheduleGenerateSection> createState() =>
@@ -136,8 +140,7 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
 
         final button = TestId(
           'generate-schedule-button',
-          child: FilledButton.tonalIcon(
-            style: tonalButtonStyle(context),
+          child: OutlinedButton.icon(
             onPressed: canGenerate ? _generate : null,
             icon: const Icon(Icons.event_note),
             label: Text(busy ? l10n.scheduleGenerating : l10n.scheduleGenerate),
@@ -158,7 +161,7 @@ class _ScheduleGenerateSectionState extends State<ScheduleGenerateSection> {
                 hint == null ? button : Tooltip(message: hint, child: button),
               ],
             ),
-            if (minTeamsText != null) ...[
+            if (minTeamsText != null && !widget.readinessNoticeShown) ...[
               const SizedBox(height: AppSpacing.sm),
               _InfoBox(text: minTeamsText),
             ],

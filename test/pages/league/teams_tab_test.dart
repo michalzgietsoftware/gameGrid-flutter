@@ -21,6 +21,7 @@ import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_dependencies.dart';
+import '../../helpers/team_menu.dart';
 
 const _lifecycleOn = FeatureFlags.allOn();
 const _lifecycleOff = FeatureFlags(
@@ -112,9 +113,15 @@ Future<void> _pump(
   }
 }
 
-/// The button with [label] (FilledButton for Add, TextButton for Edit and Delete).
-Finder _button(String label) =>
-    find.widgetWithText(label == 'Add team' ? FilledButton : TextButton, label);
+/// The Add team button; Edit and Delete are entries of the team menu (S166, see `openTeamMenu`).
+Finder _button(String label) => find.widgetWithText(FilledButton, label);
+
+/// Whether the open menu entry [label] is enabled.
+bool _entryEnabled(WidgetTester tester, String label) => tester
+    .widget<ListTile>(
+      find.ancestor(of: find.text(label), matching: find.byType(ListTile)),
+    )
+    .enabled;
 
 bool _enabled(WidgetTester tester, String label) {
   final button = tester.widget<ButtonStyleButton>(
@@ -294,13 +301,15 @@ void main() {
         );
 
         expect(_enabled(tester, 'Add team'), isTrue);
-        expect(_enabled(tester, 'Edit'), isTrue);
-        expect(_enabled(tester, 'Delete'), isTrue);
+        await openTeamMenu(tester);
+        expect(_entryEnabled(tester, 'Edit'), isTrue);
+        expect(_entryEnabled(tester, 'Delete'), isTrue);
+        await tester.tapAt(Offset.zero);
+        await tester.pumpAndSettle();
 
         await tester.tap(_button('Add team'));
-        await tester.tap(_button('Edit'));
-        await tester.tap(_button('Delete'));
-        await tester.pump();
+        await tapTeamAction(tester, 'Edit');
+        await tapTeamAction(tester, 'Delete');
 
         expect(actions.adds, 1);
         expect(actions.edited, ['Bears']);
@@ -324,29 +333,28 @@ void main() {
         );
 
         expect(_enabled(tester, 'Add team'), isFalse);
-        expect(_enabled(tester, 'Edit'), isFalse);
-        expect(_enabled(tester, 'Delete'), isFalse);
+        // Add team and Generate schedule keep the tooltip; the team entries carry the reason as
+        // their subtitle.
         expect(
           find.byTooltip('Teams are frozen. League has started.'),
-          findsNWidgets(4),
+          findsNWidgets(2),
         );
 
-        await tester.tap(_button('Edit'));
-        await tester.pump();
-        expect(actions.edited, isEmpty);
-
-        // The reason is visible on the tab; the long press adds the tooltip with the same text.
+        // The reason is visible on the tab; the open menu repeats it under Edit and Delete.
         expect(
           find.text('Teams are frozen. League has started.'),
           findsOneWidget,
         );
-        await tester.longPress(_button('Delete'));
-        await tester.pump(const Duration(milliseconds: 600));
+        await openTeamMenu(tester);
+        expect(_entryEnabled(tester, 'Edit'), isFalse);
+        expect(_entryEnabled(tester, 'Delete'), isFalse);
         expect(
           find.text('Teams are frozen. League has started.'),
-          findsNWidgets(2),
+          findsNWidgets(3),
         );
+        await tester.tap(find.text('Edit'), warnIfMissed: false);
         await tester.pumpAndSettle();
+        expect(actions.edited, isEmpty);
       },
     );
 
@@ -397,7 +405,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Dodaj drużynę'), findsOneWidget);
-    expect(find.text('Edytuj'), findsWidgets);
-    expect(find.text('Usuń'), findsWidgets);
+    expect(find.byTooltip('Akcje drużyny'), findsNWidgets(3));
+    await openTeamMenu(tester, tooltip: 'Akcje drużyny');
+    expect(find.text('Edytuj'), findsOneWidget);
+    expect(find.text('Usuń'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

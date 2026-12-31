@@ -6,10 +6,12 @@
 -- (entry delete, profile delete with a PLANNED and a STARTED league), error codes.
 -- Users: O owner of L1 and L2 (creator of P1, P3); A admin; V viewer; S stranger; M manager of P1 (with O);
 --        X1 and X2 creators of other profiles; Z creator of the orphan profile P2 (account deleted in the setup).
+-- S165 (migration 20261230100000_own_team_link_at_once.sql): section 10, a manager caller is linked at once; the
+-- declined-entry renewal clears added_for_link (F4).
 -- Fixed ids: leagues 5100...; entries 5200...; profiles 5300...; users a200....
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(123);
+select plan(135);
 
 --
 -- 0. catalogue: extension, index, columns, RLS and grants, function attributes and execute privileges
@@ -511,6 +513,71 @@ select is((select count(*)::int from public.team_link_requests where team_id = '
   'profile cascade: the request for the entry (to the deleted profile) is deleted, the entry stays');
 select is((select count(*)::int from public.teams where id = '52000000-0000-0000-0000-00000000000b'), 1,
   'profile cascade: the entry of the deleted request stays');
+
+--
+-- 10. S165: a caller who manages the profile is accepted at once; F4: the renewal clears added_for_link
+--
+insert into public.teams (id, league_id, name) values
+  ('52000000-0000-0000-0000-000000000003', '51000000-0000-0000-0000-000000000001', 'Own team entry');
+create temp table tl_own (n int);
+insert into tl_own select count(*) from public.email_outbox;
+
+-- the owner of L1 is a manager of P1: his own request is accepted and the entry linked in the same call
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a2000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is((select status from public.request_team_link('52000000-0000-0000-0000-000000000003', '53000000-0000-0000-0000-000000000001')),
+  'accepted', 'S165: a caller who manages the profile gets an accepted request');
+reset role;
+select is((select team_profile_id from public.teams where id = '52000000-0000-0000-0000-000000000003'),
+  '53000000-0000-0000-0000-000000000001'::uuid, 'S165: the entry is linked at once');
+select is((select count(*)::int from public.team_link_requests r where r.team_id = '52000000-0000-0000-0000-000000000003'
+  and r.status = 'accepted' and r.decided_by = 'a2000000-0000-0000-0000-000000000001' and r.decided_at is not null
+  and r.requested_by = 'a2000000-0000-0000-0000-000000000001'), 1,
+  'S165: the accepted request records the caller as requested_by and decided_by, decided_at is set');
+select is((select count(*)::int from public.email_outbox), (select n from tl_own),
+  'S165: no email_outbox row is added for the manager caller (the co-manager gets no mail either)');
+
+-- guard: a manager of other profiles who requests a profile they do not manage (Zodiak, managed by X1) is pending
+insert into public.teams (id, league_id, name) values
+  ('52000000-0000-0000-0000-000000000050', '51000000-0000-0000-0000-000000000001', 'Guard entry');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a2000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select is((select status from public.request_team_link('52000000-0000-0000-0000-000000000050', '53000000-0000-0000-0000-000000000004')),
+  'pending', 'S165 guard: a manager of other profiles requesting a profile they do not manage gets pending');
+reset role;
+select is((select team_profile_id from public.teams where id = '52000000-0000-0000-0000-000000000050'), null::uuid,
+  'S165 guard: the entry is not linked');
+select is((select count(*)::int from public.email_outbox o where o.template = 'team_link_requested'
+  and o.to_user_id = 'a2000000-0000-0000-0000-000000000006' and o.payload->>'teamName' = 'Zodiak'
+  and o.idempotency_key like 'team_link_requested:' || (select r.id::text from public.team_link_requests r where r.team_id = '52000000-0000-0000-0000-000000000050') || ':%'),
+  1, 'S165 guard: one outbox row goes to the manager of the requested profile');
+
+-- F4: decline an entry added for the invitation, remove the profile managers, renew: ordinary entry
+insert into auth.users (id, email, email_confirmed_at) values
+  ('a2000000-0000-0000-0000-000000000009', 'tl-f4@test.io', now());
+insert into public.team_profiles (id, name, is_public, declaration_version, created_by) values
+  ('53000000-0000-0000-0000-000000000009', 'F4 Club', false, 'team-declaration-2027-01', 'a2000000-0000-0000-0000-000000000009');
+insert into public.teams (id, league_id, name, added_for_link) values
+  ('52000000-0000-0000-0000-000000000040', '51000000-0000-0000-0000-000000000001', 'F4 entry', true);
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a2000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+select is((select status from public.request_team_link('52000000-0000-0000-0000-000000000040', '53000000-0000-0000-0000-000000000009')),
+  'pending', 'F4: the admin (not a manager) gets a pending request');
+select set_config('request.jwt.claims', '{"sub":"a2000000-0000-0000-0000-000000000009","role":"authenticated"}', true);
+select is((select status from public.respond_team_link(public.tl_test_req('52000000-0000-0000-0000-000000000040'), false)),
+  'declined', 'F4: the manager declines the request');
+reset role;
+select is((select added_for_link and link_declined_at is not null from public.teams where id = '52000000-0000-0000-0000-000000000040'), true,
+  'F4: the declined entry is marked declined and still added for the invitation');
+-- the only manager's account is deleted: the manager row goes with it (the last-owner guard allows the cascade)
+delete from auth.users where id = 'a2000000-0000-0000-0000-000000000009';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a2000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+select is((select status from public.request_team_link('52000000-0000-0000-0000-000000000040', '53000000-0000-0000-0000-000000000009')),
+  'accepted', 'F4: the renewal for a profile without managers is accepted at once');
+reset role;
+select is((select added_for_link from public.teams where id = '52000000-0000-0000-0000-000000000040'), false,
+  'F4: the renewal that links at once clears teams.added_for_link');
 
 select * from finish();
 rollback;

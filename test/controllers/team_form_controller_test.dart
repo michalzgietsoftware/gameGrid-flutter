@@ -425,4 +425,58 @@ void main() {
       expect(form.linkOutcome, isNull);
     });
   });
+
+  group('managesSuggestion (S165)', () {
+    const managed = TeamProfileSuggestion(
+      id: 'p1',
+      name: 'Tigers',
+      hasManager: true,
+    );
+    const unmanaged = TeamProfileSuggestion(
+      id: 'p2',
+      name: 'Lions',
+      hasManager: true,
+    );
+    const noManager = TeamProfileSuggestion(
+      id: 'p1',
+      name: 'Tigers',
+      hasManager: false,
+    );
+
+    Future<(TeamFormController, FakeTeamLinkService)> build() async {
+      final links = FakeTeamLinkService()..managedProfileIds.add('p1');
+      final form = TeamFormController(
+        await _teamsOn(FakeTeamService()),
+        links: links,
+      );
+      return (form, links);
+    }
+
+    test('true for a managed profile, false for an unmanaged one', () async {
+      final (form, _) = await build();
+
+      expect(await form.managesSuggestion(managed), isTrue);
+      expect(await form.managesSuggestion(unmanaged), isFalse);
+    });
+
+    test('false without a link service', () async {
+      final form = TeamFormController(await _teamsOn(FakeTeamService()));
+
+      expect(await form.managesSuggestion(managed), isFalse);
+    });
+
+    test('false without a manager, and no read is made', () async {
+      final (form, links) = await build();
+
+      expect(await form.managesSuggestion(noManager), isFalse);
+      expect(links.recorder.countOf('managesTeam'), 0);
+    });
+
+    test('false when the read fails', () async {
+      final (form, links) = await build();
+      links.managesError = const Network();
+
+      expect(await form.managesSuggestion(managed), isFalse);
+    });
+  });
 }

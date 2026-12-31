@@ -628,6 +628,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Powiązano. Drużyna nie ma jeszcze menedżera; możesz go zaprosić.';
 
   @override
+  String get teamLinked => 'Drużyna połączona';
+
+  @override
   String get linkRequestAccept => 'Akceptuj';
 
   @override
@@ -1106,6 +1109,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shareCopyLink => 'Kopiuj link';
+
+  @override
+  String get shareLeague => 'Udostępnij';
+
+  @override
+  String get teamActions => 'Akcje drużyny';
 
   @override
   String get linkCopied => 'Skopiowano link';
