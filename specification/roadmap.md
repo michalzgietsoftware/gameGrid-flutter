@@ -462,7 +462,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S146 | Tournament group sizes and draw options | `2026-12-29_1105-tournament-groups-domain.md` | Done | deps: S145; NEW: pure Dart; the draw itself is in the database (S151) |
 | S147 | Group ranking, tie-breaks and qualification | `2026-12-29_1110-group-ranking-and-qualification-domain.md` | Done | deps: S38, S145, S146; NEW: pure Dart; head-to-head and small points for tournaments and playoffs only |
 | S148 | Knockout bracket builder | `2026-12-29_1115-knockout-bracket-domain.md` | Done | deps: S145, S147; NEW: pure Dart; byes, seeding, same-group avoidance |
-| S149 | One-day tournament timetable | `2026-12-29_1120-one-day-timetable-domain.md` | Approved | deps: S30, S145, S148; NEW: pure Dart; courts and slots |
+| S149 | One-day tournament timetable | `2026-12-29_1120-one-day-timetable-domain.md` | Done | deps: S30, S145, S148; NEW: pure Dart; courts and slots |
 | S150 | Tournament schema and RLS | `2026-12-29_1125-tournament-schema-and-rls.md` | Approved | deps: S56, S132, S145; NEW: backend; additive |
 | S158 | Match rules: schema, validation and the VolleyRef contract | `2026-12-29_1127-match-rules-schema-and-contract.md` | Approved | deps: S69, S65, S86, S111, S150; NEW: owner decision 2026-12-29 (S145 Q1); contract agreed with the refereeApp session 2026-12-29; additive inside QR v2 |
 | S160 | Walkover result | `2026-12-29_1132-walkover-result.md` | Approved | deps: S69, S158, S151; NEW: owner decision 2026-12-29 (S145 Q4); full win, sets 25:0 |
