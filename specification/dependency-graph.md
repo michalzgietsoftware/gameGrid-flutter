@@ -209,6 +209,9 @@ flowchart LR
     S160["S160 Walkover result"]
     S161["S161 Redraw by league owner and draw log"]
   end
+  subgraph v0_11_0["v0.11.0 Team management"]
+    S172["S172 Team management: design record"]
+  end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
   end
@@ -523,6 +526,16 @@ flowchart LR
   S30 --> S145
   S38 --> S145
   S132 --> S145
+  S90 --> S172
+  S91 --> S172
+  S93 --> S172
+  S97 --> S172
+  S101 --> S172
+  S103 --> S172
+  S108 --> S172
+  S110 --> S172
+  S139 --> S172
+  S150 --> S172
   S145 --> S146
   S38 --> S147
   S145 --> S147
@@ -605,7 +618,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0), S137 (v0.9.1), S151 (v0.10.0) |
 | 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1), S138 (v0.9.1), S140 (v0.9.1), S152 (v0.10.0) |
 | 19 | S111 (v0.9.0), S139 (v0.9.1), S143 (v0.9.2), S170 (v0.9.3) |
-| 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0) |
+| 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0), S172 (v0.11.0) |
 | 21 | S142 (v0.9.1), S162 (v0.9.2), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0) |
 | 22 | S154 (v0.10.0), S163 (v0.9.3), S164 (v0.9.3), S165 (v0.9.3), S166 (v0.9.3), S167 (v0.9.3) |
 | 23 | S155 (v0.10.0), S168 (v0.9.3), S169 (v0.9.3) |

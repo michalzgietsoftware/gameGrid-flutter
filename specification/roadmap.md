@@ -31,10 +31,11 @@ v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff 
 v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log; UI polish after the first review (gold primary actions, section headings, fresh assets).  (3 specs)
 v0.9.3  <- Polish after the owner test of v0.9.2: assets under a per-deploy path (no stale icon font), result and form entry fixes, the league owner's own team linked at once, a calmer league page (one Share button, compact header, team rows), visual consistency and the match page and profile layout; admin panel review fixes (no admin e-mail change, audit log without personal data) and the v0.9.1 review fixes (backend docs, guard tests, per-source notification errors).  (9 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account; one-day tournaments (groups and knockout, group draw, bracket view), league playoffs (also generated automatically at the end of the season) and match rules sent to VolleyRef (best of 3, timeouts, substitutions), group draw in the database with a public draw log and redraw by the league owner, and walkovers.  (25 specs)
+v0.11.0 <- NEXT PHASE: team management: notes about players written by managers and staff, player accounts (18+) with visibility set by the team, team sync and event teams for VolleyRef, statistics reports as PDF, a paid-feature flag that is off at deploy.  (1 spec so far)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-154 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+155 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -519,6 +520,26 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ---
 
+## v0.11.0 Team management
+
+**Theme:** NEXT PHASE (owner request 2026-12-31, decision [0026](../docs/decisions/0026-team-management-and-player-accounts.md)): from the feedback of a VolleyRef user. Managers and linked staff write dated notes about players (remarks, to train, strengths, weaknesses); adult players get an account linked to their roster entry and see what the team chose to show (team default and override per player); the team syncs to VolleyRef; referees download the teams of their event, removed from the device after it ends; the statistics PDF of VolleyRef is stored on the team's account after the statistician confirms. 18+, no chat, health data forbidden (S172 section 8.2, mandatory for every spec of the release). Paid by design, flag off at deploy. Design record S172; the slices get their rows when their files are written.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S172 | Team management (player notes, player accounts, VolleyRef sync): design record | `2026-12-31_0900-team-management-design-record.md` | Draft | deps: S90, S91, S93, S97, S101, S103, S108, S110, S139, S150; NEW: owner request 2026-12-31, decision 0026 (amends S90 D9); proposed slices S173 to S187; prerequisite: code regrouped by context (own spec); VolleyRef analysis in section 7.4 |
+
+**Exit criteria (draft, final with the slices):**
+
+- [ ] A manager or a linked staff member writes a note about a player; the hint against health data is shown at the field (S172 M1).
+- [ ] A linked adult player sees only the own published notes of the categories the team shows to that player; pgTAP proves it for anon, a stranger, player, staff and manager.
+- [ ] A minor entry cannot be linked to an account.
+- [ ] With `team_management_requires_plan` false every team uses the feature; with it true a team without an entitlement gets `plan_required` on writes and still reads its data.
+- [ ] VolleyRef shows the user's teams after sign-in, and a referee's event teams disappear from the device after the event (VolleyRef repository).
+- [ ] The statistician confirms and the statistics PDF appears on the team's page for the readers of the statistics.
+- [ ] The policies and terms forbid health data and describe the removal procedure (S172 M2).
+
+---
+
 ## Backlog (unassigned)
 
 Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour inventory, and the owner decisions of 2026-12-06. No spec yet unless noted.
@@ -542,7 +563,7 @@ Source: `docs/legacy/planning/roadmapTo1.0.md`, findings in the behaviour invent
 | Additional languages beyond EN/PL | old roadmap v0.9.0 i18n | EN + PL ship from v0.1.0. |
 | Monetisation: subscription tiers, league limits, Stripe | `docs/legacy/planning/v0.4.0-rbac-monetization-plan.md` | Superseded parts: polymorphic RBAC. Tiers/limits idea still open. |
 | Public team pages (slug, social links, gallery) | same plan | BASIC+ tier idea. Basic public team page in v0.10.0 (S102); slug, social links and gallery stay here. |
-| Player profiles, player accounts, player self-consent link | S90 D9 | **Not planned** (owner decision 2026-12-09). |
+| Player profiles, player accounts, player self-consent link | S90 D9, S172 | Player accounts for adults are planned in v0.11.0 (decision 0026, 2026-12-31, amends D9). The player self-consent link for public display stays **not planned**. |
 | Per-user team limit overrides | S90 section 4 | Together with the monetisation tiers idea. |
 | Name sync from a team profile to linked league entries | S90 section 1 | v1 copies the name at link time. |
 | Public league landing page: league info, next and last matches, table, bracket and the draw log | owner request 2026-12-29 | Builds on S45 (public league page) and S161 (`draw_log`). Needs a spec. |
