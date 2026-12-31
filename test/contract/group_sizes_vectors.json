@@ -1,0 +1,29 @@
+{
+  "description": "Tournament group sizes (S146, design record S145 section 3). Each case gives a team count and a group count and either the expected sizes in group order or the expected refusal (GroupSizeError name). The same file is read by the SQL side (S151, draw_groups) through a parity test; adding or changing a case is a contract change.",
+  "cases": [
+    { "teams": 15, "groups": 4, "sizes": [4, 4, 4, 3] },
+    { "teams": 15, "groups": 6, "error": "groupTooSmall" },
+    { "teams": 17, "groups": 4, "sizes": [5, 4, 4, 4] },
+    { "teams": 64, "groups": 8, "sizes": [8, 8, 8, 8, 8, 8, 8, 8] },
+    { "teams": 65, "groups": 8, "error": "tooManyTeams" },
+    { "teams": 3, "groups": 1, "error": "tooFewTeams" },
+    { "teams": 20, "groups": 2, "error": "groupTooLarge" },
+    { "teams": 15, "groups": 3, "sizes": [5, 5, 5] },
+    { "teams": 15, "groups": 5, "sizes": [3, 3, 3, 3, 3] },
+    { "teams": 15, "groups": 2, "sizes": [8, 7] },
+    { "teams": 9, "groups": 4, "error": "groupTooSmall" },
+    { "teams": 9, "groups": 2, "sizes": [5, 4] },
+    { "teams": 9, "groups": 3, "sizes": [3, 3, 3] },
+    { "teams": 9, "groups": 1, "error": "groupTooLarge" },
+    { "teams": 4, "groups": 1, "sizes": [4] },
+    { "teams": 8, "groups": 1, "sizes": [8] },
+    { "teams": 4, "groups": 2, "error": "groupTooSmall" },
+    { "teams": 64, "groups": 16, "sizes": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] },
+    { "teams": 64, "groups": 17, "error": "tooManyGroups" },
+    { "teams": 48, "groups": 16, "sizes": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
+    { "teams": 48, "groups": 17, "error": "tooManyGroups" },
+    { "teams": 15, "groups": 0, "error": "noGroups" },
+    { "teams": 0, "groups": 1, "error": "tooFewTeams" },
+    { "teams": 65, "groups": 1, "error": "tooManyTeams" }
+  ]
+}
