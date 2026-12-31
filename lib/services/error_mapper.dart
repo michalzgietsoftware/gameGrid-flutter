@@ -170,6 +170,34 @@ AppError mapResultProposalRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of `record_walkover` and `clear_walkover` (S160). They raise with a plain message: `match_started`,
+/// `match_finished`, `next_match_has_referee`, `not_a_walkover` and the S151 locks are conflicts, `invalid_winner`,
+/// `reason_required` and `reason_too_long` validation errors; anything else (42501 `not_league_admin`,
+/// `not_league_owner`) goes to [mapError].
+AppError mapWalkoverRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'match_started':
+        return const Conflict(ConflictKind.matchAlreadyStarted);
+      case 'match_finished':
+        return const Conflict(ConflictKind.matchFinished);
+      case 'next_match_has_referee':
+        return const Conflict(ConflictKind.walkoverNextMatchAssigned);
+      case 'not_a_walkover':
+      case 'group_stage_locked':
+      case 'knockout_result_locked':
+        return const Conflict(ConflictKind.businessRuleViolation);
+      case 'invalid_winner':
+        return const Validation({'winner': 'invalid'}, null);
+      case 'reason_required':
+        return const Validation({'reason': 'required'}, null);
+      case 'reason_too_long':
+        return const Validation({'reason': 'tooLong'}, null);
+    }
+  }
+  return mapError(e, st);
+}
+
 /// Maps an error of the referee assignment RPCs (S64, the S63 functions). They raise with a plain message,
 /// so the message is read first; anything else goes to [mapError] (42501 becomes Forbidden).
 AppError mapMatchRefereeRpcError(Object e, StackTrace st) {

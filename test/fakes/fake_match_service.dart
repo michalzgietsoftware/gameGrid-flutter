@@ -110,6 +110,69 @@ class FakeMatchService implements MatchService {
     return Ok(updated);
   }
 
+  /// Answer of the next `recordWalkover` call. Null means: the stored match becomes a FINISHED walkover for the winner
+  /// (3:0, no set scores), or NotFound when no match has that id.
+  Result<Match>? walkoverResult;
+
+  @override
+  Future<Result<Match>> recordWalkover(
+    String matchId,
+    String winnerTeamId,
+  ) async {
+    recorder.record('recordWalkover', [matchId, winnerTeamId]);
+    if (walkoverResult != null) return walkoverResult!;
+    final index = matches.indexWhere((m) => m.id == matchId);
+    if (index < 0) return const Err(NotFound());
+    final current = matches[index];
+    final homeWins = current.homeTeam.id == winnerTeamId;
+    final updated = Match(
+      id: current.id,
+      scheduledAt: current.scheduledAt,
+      status: MatchStatus.finished,
+      homeTeam: current.homeTeam,
+      awayTeam: current.awayTeam,
+      homeScore: homeWins ? 3 : 0,
+      awayScore: homeWins ? 0 : 3,
+      walkover: true,
+    );
+    matches[index] = updated;
+    return Ok(updated);
+  }
+
+  /// Answer of the next `clearWalkover` call. Null means: the stored match is SCHEDULED again without a result, or
+  /// NotFound when no match has that id.
+  Result<Match>? clearWalkoverResult;
+
+  @override
+  Future<Result<Match>> clearWalkover(
+    String matchId, {
+    required String reason,
+  }) async {
+    recorder.record('clearWalkover', [matchId, reason]);
+    if (clearWalkoverResult != null) return clearWalkoverResult!;
+    final index = matches.indexWhere((m) => m.id == matchId);
+    if (index < 0) return const Err(NotFound());
+    final current = matches[index];
+    final updated = Match(
+      id: current.id,
+      scheduledAt: current.scheduledAt,
+      status: MatchStatus.scheduled,
+      homeTeam: current.homeTeam,
+      awayTeam: current.awayTeam,
+    );
+    matches[index] = updated;
+    return Ok(updated);
+  }
+
+  /// Answer of every `setsToWin` call. Default: best of 5 (3).
+  Result<int> setsToWinResult = const Ok<int>(3);
+
+  @override
+  Future<Result<int>> setsToWin(String matchId) async {
+    recorder.record('setsToWin', [matchId]);
+    return setsToWinResult;
+  }
+
   /// Answer of every `proposalFor` call. Default: nothing pending.
   Result<ResultProposal?> proposalResult = const Ok<ResultProposal?>(null);
 

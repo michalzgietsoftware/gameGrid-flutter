@@ -9,6 +9,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../models/match.dart';
 import '../../models/match_live.dart';
 import '../../models/set_scores.dart';
+import '../league/match_row.dart' show WalkoverBadge;
 
 /// The centre column of the match page (S43, S86). Three looks, by [matchDisplayStatus]:
 /// live (badge, sets won, the set in play and its points, the referee and statistics labels),
@@ -84,6 +85,10 @@ class _ResultCentre extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.matchStatusFinished, style: theme.textTheme.labelMedium),
+          if (match.walkover) ...[
+            const SizedBox(height: AppSpacing.xs),
+            const WalkoverBadge(),
+          ],
         ],
       );
     }

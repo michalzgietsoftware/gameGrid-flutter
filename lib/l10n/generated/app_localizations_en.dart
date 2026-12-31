@@ -875,6 +875,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultSaved => 'Match result saved successfully!';
 
   @override
+  String get walkoverAction => 'Walkover';
+
+  @override
+  String get walkoverTitle => 'Record a walkover';
+
+  @override
+  String get walkoverWinner => 'Team that wins';
+
+  @override
+  String walkoverBody(String score, String team) {
+    return 'The match ends $score for $team, every set 25:0.';
+  }
+
+  @override
+  String get walkoverBadge => 'w.o.';
+
+  @override
+  String walkoverBodyNoScore(String team) {
+    return 'The match ends as a walkover for $team, every set 25:0.';
+  }
+
+  @override
+  String get walkoverClearAction => 'Clear walkover';
+
+  @override
+  String get walkoverClearTitle => 'Clear the walkover';
+
+  @override
+  String get walkoverClearBody =>
+      'The match goes back to scheduled and its result is removed. In a knockout the winner leaves the next round and the match there is removed.';
+
+  @override
+  String get walkoverCleared => 'Walkover cleared.';
+
+  @override
+  String get conflictWalkoverNextMatchAssigned =>
+      'The next match already has a referee. Remove the referee first.';
+
+  @override
   String resultClearSet(int n) {
     return 'Clear set $n';
   }

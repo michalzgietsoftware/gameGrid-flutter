@@ -13,9 +13,11 @@ import '../../models/match.dart';
 import '../match/result_approval_dialog.dart';
 import 'add_result_dialog.dart';
 import 'assign_referee_sheet.dart';
+import 'clear_walkover_dialog.dart';
 import 'correct_result_dialog.dart';
 import 'match_row.dart';
 import 'tab_scroll_view.dart';
+import 'walkover_dialog.dart';
 
 /// Schedule tab of the league page (S33): date-range filters, the match rows and the legend.
 ///
@@ -88,14 +90,42 @@ class ScheduleTab extends StatelessWidget {
             leagueId: controller.leagueId,
             match: match,
           );
+    if (!context.mounted) return;
+    await _afterSave(context, saved);
+  }
+
+  /// After a dialog that may have changed a result: the hook, or a silent reload (the list stays on screen and the
+  /// date filter is kept).
+  Future<void> _afterSave(BuildContext context, bool saved) async {
     if (!saved || !context.mounted) return;
     final onSaved = onResultSaved;
     if (onSaved != null) {
       onSaved();
       return;
     }
-    // Silent: the list stays on screen and the date filter is kept.
     await controller.refresh();
+  }
+
+  /// Opens the walkover dialog and, when it saved, reloads the list like after a result (S160).
+  Future<void> _walkover(BuildContext context, Match match) async {
+    final saved = await showWalkoverDialog(
+      context,
+      schedule: controller,
+      match: match,
+    );
+    if (!context.mounted) return;
+    await _afterSave(context, saved);
+  }
+
+  /// Opens the clear walkover dialog (owner only) and, when it saved, reloads the list (S160).
+  Future<void> _clearWalkover(BuildContext context, Match match) async {
+    final saved = await showClearWalkoverDialog(
+      context,
+      schedule: controller,
+      match: match,
+    );
+    if (!context.mounted) return;
+    await _afterSave(context, saved);
   }
 
   @override
@@ -125,6 +155,12 @@ class ScheduleTab extends StatelessWidget {
           canOpen: (match) => match.status == MatchStatus.finished
               ? !readOnly && canCorrectResults
               : !readOnly && canEnterResults,
+          onWalkover: !readOnly && canEnterResults
+              ? (match) => _walkover(context, match)
+              : null,
+          onClearWalkover: !readOnly && canCorrectResults
+              ? (match) => _clearWalkover(context, match)
+              : null,
           readOnly: readOnly,
           referees: readOnly ? null : referees,
           canAssignReferee: canAssignReferee && !readOnly,
@@ -156,6 +192,8 @@ class _Content extends StatelessWidget {
     required this.controller,
     required this.fullRange,
     required this.onMatchTap,
+    required this.onWalkover,
+    required this.onClearWalkover,
     required this.canOpen,
     required this.readOnly,
     required this.referees,
@@ -166,6 +204,12 @@ class _Content extends StatelessWidget {
   final ScheduleListController controller;
   final DateTimeRange fullRange;
   final ValueChanged<Match>? onMatchTap;
+
+  /// Opens the walkover dialog of a row (S160), or null when the caller may not record one.
+  final ValueChanged<Match>? onWalkover;
+
+  /// Opens the clear walkover dialog of a row (S160), or null when the caller is not the owner.
+  final ValueChanged<Match>? onClearWalkover;
   final MatchRefereeController? referees;
   final bool canAssignReferee;
   final Set<String> awaiting;
@@ -237,6 +281,8 @@ class _Content extends StatelessWidget {
           _MatchSliver(
             matches: visible,
             onMatchTap: onMatchTap,
+            onWalkover: onWalkover,
+            onClearWalkover: onClearWalkover,
             canOpen: canOpen,
             readOnly: readOnly,
             referees: referees,
@@ -288,6 +334,8 @@ class _MatchSliver extends StatelessWidget {
   const _MatchSliver({
     required this.matches,
     required this.onMatchTap,
+    required this.onWalkover,
+    required this.onClearWalkover,
     required this.canOpen,
     required this.readOnly,
     required this.referees,
@@ -297,6 +345,8 @@ class _MatchSliver extends StatelessWidget {
 
   final List<Match> matches;
   final ValueChanged<Match>? onMatchTap;
+  final ValueChanged<Match>? onWalkover;
+  final ValueChanged<Match>? onClearWalkover;
   final bool Function(Match match) canOpen;
   final bool readOnly;
   final MatchRefereeController? referees;
@@ -321,6 +371,19 @@ class _MatchSliver extends StatelessWidget {
                 : () => onMatchTap!(match),
             readOnly: readOnly,
             awaitingApproval: awaiting.contains(match.id),
+            onWalkover:
+                onWalkover == null ||
+                    match.status != MatchStatus.scheduled ||
+                    match.startedAt != null ||
+                    awaiting.contains(match.id)
+                ? null
+                : () => onWalkover!(match),
+            onClearWalkover:
+                onClearWalkover == null ||
+                    !match.walkover ||
+                    match.status != MatchStatus.finished
+                ? null
+                : () => onClearWalkover!(match),
             referee: referees?.refereeFor(match.id),
             onReferee: canAssignReferee && match.status == MatchStatus.scheduled
                 ? () => showAssignRefereeSheet(

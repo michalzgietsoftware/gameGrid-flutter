@@ -85,6 +85,20 @@ class _HeldMatchService implements MatchService {
   }) => throw UnimplementedError('result correction is not used by this test');
 
   @override
+  Future<Result<Match>> recordWalkover(String matchId, String winnerTeamId) =>
+      throw UnimplementedError('walkover is not used by this test');
+
+  @override
+  Future<Result<Match>> clearWalkover(
+    String matchId, {
+    required String reason,
+  }) => throw UnimplementedError('walkover is not used by this test');
+
+  @override
+  Future<Result<int>> setsToWin(String matchId) =>
+      throw UnimplementedError('match rules are not used by this test');
+
+  @override
   Future<Result<ResultProposal?>> proposalFor(String matchId) async =>
       const Ok<ResultProposal?>(null);
 

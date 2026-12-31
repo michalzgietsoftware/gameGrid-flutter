@@ -465,7 +465,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S149 | One-day tournament timetable | `2026-12-29_1120-one-day-timetable-domain.md` | Approved | deps: S30, S145, S148; NEW: pure Dart; courts and slots |
 | S150 | Tournament schema and RLS | `2026-12-29_1125-tournament-schema-and-rls.md` | Done | deps: S56, S132, S145; NEW: backend; additive |
 | S158 | Match rules: schema, validation and the VolleyRef contract | `2026-12-29_1127-match-rules-schema-and-contract.md` | Done | deps: S69, S65, S86, S111, S150; NEW: owner decision 2026-12-29 (S145 Q1); contract agreed with the refereeApp session 2026-12-29; additive inside QR v2 |
-| S160 | Walkover result | `2026-12-29_1132-walkover-result.md` | Approved | deps: S69, S158, S151; NEW: owner decision 2026-12-29 (S145 Q4); full win, sets 25:0 |
+| S160 | Walkover result | `2026-12-29_1132-walkover-result.md` | Done | deps: S69, S158, S151; NEW: owner decision 2026-12-29 (S145 Q4); full win, sets 25:0 |
 | S151 | Tournament RPCs, knockout advancement, lifecycle and result locks | `2026-12-29_1130-tournament-rpcs-and-advancement.md` | Done | deps: S71, S69, S65, S124, S150; NEW: backend; changes the FINISHED rule and `generate_league_schedule` |
 | S152 | Tournament service, models and fakes | `2026-12-29_1135-tournament-service-and-models.md` | Approved | deps: S146, S147, S148, S149, S151; NEW |
 | S159 | Match rules in the app: model, scoring, result entry and settings form | `2026-12-29_1137-match-rules-in-the-app.md` | Approved | deps: S38, S158, S152; NEW; may split at implementation |

@@ -49,7 +49,7 @@ void main() {
         expect(
           request.query['select'],
           'id,scheduled_at,status,home_score,away_score,set_scores,'
-          'started_at,stats_status,'
+          'started_at,stats_status,walkover,'
           'home_team:home_team_id(id,name,logo_url),'
           'away_team:away_team_id(id,name,logo_url),'
           'league:league_id(id,name,season_name,user_id,is_public,archived_at)',

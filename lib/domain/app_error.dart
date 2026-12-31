@@ -109,8 +109,11 @@ enum ConflictKind {
   /// The match is live, so its referee cannot be removed (S64, database `match_is_live`).
   matchIsLive,
 
-  /// The match has already started (S86): an invite or a start was refused.
+  /// The match has already started (S86, S160): an invite, a start or a walkover was refused.
   matchAlreadyStarted,
+
+  /// Clearing a walkover was refused because the next knockout match has a pending or confirmed referee (S160).
+  walkoverNextMatchAssigned,
 
   /// The match is not live (S86): a live-only action (push, submit, abort) was refused.
   matchNotStarted,

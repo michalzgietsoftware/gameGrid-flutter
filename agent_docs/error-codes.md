@@ -34,6 +34,7 @@ Not mapped in `error_mapper.dart`: the service decides these before or around th
 |---|---|
 | Input fails the S34 checks (final score, set rules, tally vs final score) | `Validation` with field keys `homeScore`, `awayScore`, `setN` or `setScores`; no request is sent |
 | Second entry of a FINISHED match: `guard_finished_result` raises P0001 with message `result_already_submitted` (S69), matched by message before the generic P0001 mapping | `Conflict(resultAlreadySubmitted)` (the database refuses it even with `allowOverwrite` true) |
+| RPC `record_walkover` / `clear_walkover` (S160) raise P0001 `match_started`, `match_finished`, `not_a_walkover`, `next_match_has_referee` (a pending or confirmed referee on the next knockout match or the third place match), 22023 `invalid_winner`, `reason_required`, `reason_too_long`, 42501 `not_league_admin` / `not_league_owner` and the S151 locks `group_stage_locked` / `knockout_result_locked`; matched by message (`mapWalkoverRpcError`, also tested directly in `test/services/error_mapper_test.dart`) | `Conflict(matchAlreadyStarted)`, `Conflict(matchFinished)`, `Conflict(businessRuleViolation)` (`not_a_walkover` and the two locks), `Conflict(walkoverNextMatchAssigned)`, `Validation({winner: invalid})`, `Validation({reason: required / tooLong})`, `Forbidden` (the two 42501 role messages go through `mapError`) |
 | Update matched no row (other league, unknown id, or hidden by RLS) | `NotFound` |
 | `validate_set_scores` raises P0001 on the update | `Conflict(businessRuleViolation)` (mapper row above) |
 

@@ -885,6 +885,45 @@ class AppLocalizationsPl extends AppLocalizations {
   String get resultSaved => 'Wynik meczu zapisany!';
 
   @override
+  String get walkoverAction => 'Walkower';
+
+  @override
+  String get walkoverTitle => 'Wpisz walkower';
+
+  @override
+  String get walkoverWinner => 'Drużyna, która wygrywa';
+
+  @override
+  String walkoverBody(String score, String team) {
+    return 'Mecz kończy się wynikiem $score dla drużyny $team, każdy set 25:0.';
+  }
+
+  @override
+  String get walkoverBadge => 'w.o.';
+
+  @override
+  String walkoverBodyNoScore(String team) {
+    return 'Mecz kończy się walkowerem dla drużyny $team, każdy set 25:0.';
+  }
+
+  @override
+  String get walkoverClearAction => 'Cofnij walkower';
+
+  @override
+  String get walkoverClearTitle => 'Cofnij walkower';
+
+  @override
+  String get walkoverClearBody =>
+      'Mecz wraca do rozegrania, a jego wynik zostaje usunięty. W fazie pucharowej zwycięzca opuszcza kolejną rundę, a mecz w niej zostaje usunięty.';
+
+  @override
+  String get walkoverCleared => 'Walkower cofnięty.';
+
+  @override
+  String get conflictWalkoverNextMatchAssigned =>
+      'Następny mecz ma już przypisanego sędziego. Najpierw usuń sędziego.';
+
+  @override
   String resultClearSet(int n) {
     return 'Wyczyść set $n';
   }

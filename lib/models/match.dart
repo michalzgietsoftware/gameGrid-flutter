@@ -84,6 +84,7 @@ class Match {
     this.setScores,
     this.startedAt,
     this.statsStatus = MatchStatsStatus.none,
+    this.walkover = false,
   });
 
   factory Match.fromJson(Map<String, dynamic> json) => Match(
@@ -99,6 +100,7 @@ class Match {
         ? null
         : DateTime.parse(json['started_at'] as String),
     statsStatus: MatchStatsStatus.fromJson(json['stats_status'] as String),
+    walkover: json['walkover'] as bool? ?? false,
     homeTeam: MatchTeam.fromJson(json['home_team'] as Map<String, dynamic>),
     awayTeam: MatchTeam.fromJson(json['away_team'] as Map<String, dynamic>),
   );
@@ -127,6 +129,9 @@ class Match {
   /// Statistics flag (`stats_status`); [MatchStatsStatus.none] unless the referee set it.
   final MatchStatsStatus statsStatus;
 
+  /// True when the match ended by a walkover (S160, `walkover`): FINISHED with a full win and every set 25:0.
+  final bool walkover;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'scheduled_at': scheduledAt.toUtc().toIso8601String(),
@@ -136,6 +141,7 @@ class Match {
     'set_scores': setScores?.toJson(),
     'started_at': startedAt?.toUtc().toIso8601String(),
     'stats_status': statsStatus.toJson(),
+    'walkover': walkover,
     'home_team': homeTeam.toJson(),
     'away_team': awayTeam.toJson(),
   };

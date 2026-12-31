@@ -18,6 +18,70 @@ PostgrestException _pg(String? code, [String message = 'boom']) =>
 final _stackTrace = StackTrace.current;
 
 void main() {
+  group('mapWalkoverRpcError (S160)', () {
+    final table = <String, Matcher>{
+      'match_started': isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.matchAlreadyStarted,
+      ),
+      'match_finished': isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.matchFinished,
+      ),
+      'next_match_has_referee': isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.walkoverNextMatchAssigned,
+      ),
+      'not_a_walkover': isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+      'group_stage_locked': isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+      'knockout_result_locked': isA<Conflict>().having(
+        (e) => e.kind,
+        'kind',
+        ConflictKind.businessRuleViolation,
+      ),
+      'invalid_winner': isA<Validation>().having(
+        (e) => e.fieldErrors,
+        'fields',
+        {'winner': 'invalid'},
+      ),
+      'reason_required': isA<Validation>().having(
+        (e) => e.fieldErrors,
+        'fields',
+        {'reason': 'required'},
+      ),
+      'reason_too_long': isA<Validation>().having(
+        (e) => e.fieldErrors,
+        'fields',
+        {'reason': 'tooLong'},
+      ),
+      'not_league_admin': isA<Forbidden>(),
+    };
+    table.forEach((message, matcher) {
+      test('$message maps to its AppError', () {
+        final code = message == 'not_league_admin' ? '42501' : 'P0001';
+        expect(mapWalkoverRpcError(_pg(code, message), _stackTrace), matcher);
+      });
+    });
+
+    test('an unknown error falls back to mapError', () {
+      expect(
+        mapWalkoverRpcError(_pg('PGRST116'), _stackTrace),
+        isA<NotFound>(),
+      );
+    });
+  });
+
   // Table-driven: each thrown value and the AppError it must map to.
   final cases = <String, (Object, Matcher)>{
     'postgres 23505 unique violation': (
