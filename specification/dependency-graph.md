@@ -209,6 +209,9 @@ flowchart LR
     S160["S160 Walkover result"]
     S161["S161 Redraw by league owner and draw log"]
   end
+  subgraph v0_10_1["v0.10.1 Code structure"]
+    S188["S188 App code regrouped by context: design record"]
+  end
   subgraph v0_11_0["v0.11.0 Team management"]
     S172["S172 Team management: design record"]
     S173["S173 Team member links"]
@@ -667,7 +670,7 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 
 | Wave | Specs |
 |---|---|
-| 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0), S90 (v0.8.1) |
+| 0 | S01 (v0.1.0), S03 (v0.1.0), S04 (v0.1.0), S70 (v0.5.0), S71 (v0.5.0), S72 (v0.1.0), S90 (v0.8.1), S188 (v0.10.1) |
 | 1 | S02 (v0.1.0), S05 (v0.1.0), S06 (v0.1.0), S08 (v0.1.0), S30 (v0.4.0), S34 (v0.5.0), S73 (v0.1.0) |
 | 2 | S07 (v0.1.0), S09 (v0.1.0), S10 (v0.2.0), S38 (v0.5.0), S46 (v0.6.0), S47 (v0.6.0), S67 (v0.6.0), S77 (v0.1.1), S78 (v0.1.1), S83 (v0.4.0) |
 | 3 | S11 (v0.2.0), S18 (v0.3.0), S52 (v0.7.0), S79 (v0.1.1), S81 (v0.1.2), S101 (v0.8.1) |

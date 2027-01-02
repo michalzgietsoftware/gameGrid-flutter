@@ -30,3 +30,4 @@ One short file per owner decision. Specs cite these records; a spec states the d
 | 0024 | [Platform admin role and admin panel; amends 0023 (2026-12-29)](0024-platform-admin-panel.md) | S143, S144 |
 | 0025 | [No admin e-mail change, the audit log holds no personal values; amends 0024 (2026-12-30)](0025-no-admin-email-change.md) | S169 |
 | 0026 | [Team management and player accounts; amends S90 D9 (2026-12-31)](0026-team-management-and-player-accounts.md) | S172 |
+| 0027 | [App code regrouped by context; contexts and a glossary, no tactical DDD (2027-01-02)](0027-code-regrouped-by-context.md) | S188 |

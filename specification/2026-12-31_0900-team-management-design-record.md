@@ -62,7 +62,7 @@ NEW scope. No legacy inventory id. It changes S90 decision D9 and the Backlog ro
 | T27 | Minor rule | The optional birth year stays, but the app no longer derives "minor" from it, because the age differs by country and law. The checkbox is the only mark. Amends S90 D5. |
 | T28 | Match squad size | Up to 14 players (FIVB rule), changeable until the match starts. |
 | T29 | Friendly matches | The web app gets friendly matches: a team owner organises a match and can invite another team. They also give a match outside a league a squad. |
-| T30 | Code structure | Before v0.11.0 the app code is regrouped by context (competitions, teams, officiating, statistics, accounts, plans) with a glossary, as a step of its own, so v0.11.0 is built on the new structure. Separate decision and spec. |
+| T30 | Code structure | Before v0.11.0 the app code is regrouped by context (competitions, teams, officiating, statistics, accounts, plans) with a glossary, as a step of its own, so v0.11.0 is built on the new structure. Decision 0027, spec S188. |
 
 ### 1. What exists today (dev, v0.9.3)
 
@@ -322,7 +322,7 @@ Each slice has its own spec file (S173 to S187) and lists the measures of sectio
 | S186 | Friendly matches: schema, invitation, squad and statistics access | backend | S183, S94 |
 | S187 | Friendly matches UI: create, invite, accept, squad | UI | S186, S184 |
 
-Prerequisite (T30): the regrouping of the app code by context is done between v0.10.0 and the first slice of this release. It has its own decision record and spec and is not part of this design.
+Prerequisite (T30): the regrouping of the app code by context is done between v0.10.0 and the first slice of this release. It is decision 0027 and spec S188 (release v0.10.1) and is not part of this design.
 
 Order: S173, S174, S175 and S176 answer the user's feedback without player accounts and can ship first. S182 is drafted early and must be merged before S177 and S178 reach production. S179 and S180 can run in parallel with the UI slices.
 
