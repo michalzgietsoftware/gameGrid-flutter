@@ -47,4 +47,36 @@ void main() {
     );
     expect((image.image as AssetImage).assetName, brandLogoAsset);
   });
+
+  testWidgets(
+    'the avatar adds no semantics: the block reads as the team name only',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: Center(
+            child: Semantics(
+              identifier: 'match-home-team',
+              child: const MatchTeamBlock(
+                team: MatchTeam(id: 't1', name: 'Red Hawks'),
+              ),
+            ),
+          ),
+        ),
+        deps: fakeDependencies(
+          preferences: FakePreferencesService(),
+          flags: const FeatureFlags.allOn(),
+          buildInfo: const BuildInfo(version: 'v0.6.0', envName: 'local'),
+        ),
+      );
+
+      final data = tester
+          .getSemantics(find.bySemanticsIdentifier('match-home-team'))
+          .getSemanticsData();
+      expect(data.label, 'Red Hawks');
+      expect(data.flagsCollection.isImage, isFalse);
+      handle.dispose();
+    },
+  );
 }

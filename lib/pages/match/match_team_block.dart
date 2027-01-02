@@ -9,6 +9,10 @@ const double _logoSize = 72;
 
 /// One team of the public match page: the avatar above the name. [TeamAvatar] shows the logo, or
 /// the brand image for a team without a logo or whose logo fails to load (S167), as the lists do.
+///
+/// The avatar is decorative here and excluded from semantics: its image node would merge with the
+/// name into one `img` node, and the web would expose the name only as an `aria-label` (the e2e
+/// tests and screen readers read the name as text).
 class MatchTeamBlock extends StatelessWidget {
   const MatchTeamBlock({super.key, required this.team});
 
@@ -18,7 +22,9 @@ class MatchTeamBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        TeamAvatar(logoUrl: team.logoUrl, size: _logoSize),
+        ExcludeSemantics(
+          child: TeamAvatar(logoUrl: team.logoUrl, size: _logoSize),
+        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           team.name,
