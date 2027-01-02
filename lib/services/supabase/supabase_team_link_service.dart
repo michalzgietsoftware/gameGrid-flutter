@@ -26,6 +26,7 @@ class SupabaseTeamLinkService implements TeamLinkService {
   final String? Function() currentUserId;
 
   static const String _table = 'team_link_requests';
+  static const String _managers = 'team_managers';
   static const String _searchRpc = 'search_team_profiles';
   static const String _requestRpc = 'request_team_link';
   static const String _respondRpc = 'respond_team_link';
@@ -80,6 +81,26 @@ class SupabaseTeamLinkService implements TeamLinkService {
         params: {'p_team_id': teamId, 'p_team_profile_id': teamProfileId},
       );
       return Ok(_firstResult(data));
+    } catch (e, st) {
+      if (_isMalformedId(e)) return const Err(NotFound());
+      return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<bool>> managesTeam(String teamProfileId) async {
+    final me = currentUserId();
+    if (me == null) return const Err(Unauthenticated());
+    try {
+      // RLS (team_managers_select) shows the rows of the profiles the caller manages, so a row for the
+      // caller's own id exists exactly when he manages the profile.
+      final rows = await provider.client
+          .from(_managers)
+          .select('user_id')
+          .eq('team_profile_id', teamProfileId)
+          .eq('user_id', me)
+          .limit(1);
+      return Ok(rows.isNotEmpty);
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(provider.report(mapError(e, st)));

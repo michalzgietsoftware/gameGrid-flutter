@@ -84,6 +84,18 @@ class TeamFormController extends ChangeNotifier {
 
   bool get isSubmitting => _submitting;
 
+  /// Whether the signed-in user manages the team behind [suggestion] (S165): the dialog then asks before it
+  /// adds the team, because the server links it at once. False without a link service and when the read
+  /// fails (the server decides the link either way).
+  Future<bool> managesSuggestion(TeamProfileSuggestion suggestion) async {
+    final service = links;
+    if (service == null || !suggestion.hasManager) return false;
+    return switch (await service.managesTeam(suggestion.id)) {
+      Ok<bool>(:final value) => value,
+      Err<bool>() => false,
+    };
+  }
+
   /// Validates and saves. Invalid input sets [fieldErrors] and makes no call. A call while a
   /// submit is in flight returns [TeamSubmitOutcome.notSent] and changes nothing.
   ///

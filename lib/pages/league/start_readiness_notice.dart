@@ -19,7 +19,7 @@ class StartReadinessNotice extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -40,16 +40,22 @@ class StartReadinessNotice extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.startNoticeTeams(readiness.teamCount, readiness.minTeams),
-            style: theme.textTheme.bodySmall,
-          ),
-          Text(
-            readiness.hasSchedule
-                ? l10n.startNoticeScheduleReady
-                : l10n.startNoticeScheduleMissing,
-            style: theme.textTheme.bodySmall,
+          const SizedBox(height: AppSpacing.xs),
+          // The two facts share a line when they fit (S166).
+          Wrap(
+            spacing: AppSpacing.md,
+            children: [
+              Text(
+                l10n.startNoticeTeams(readiness.teamCount, readiness.minTeams),
+                style: theme.textTheme.bodySmall,
+              ),
+              Text(
+                readiness.hasSchedule
+                    ? l10n.startNoticeScheduleReady
+                    : l10n.startNoticeScheduleMissing,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ),
         ],
       ),

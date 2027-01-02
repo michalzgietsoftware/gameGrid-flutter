@@ -20,6 +20,7 @@ import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/test_dependencies.dart';
+import '../../helpers/team_menu.dart';
 
 final _en = AppLocalizationsEn();
 final _pl = AppLocalizationsPl();
@@ -94,10 +95,13 @@ Future<TeamsController> _pump(
   return controller;
 }
 
-/// Taps the card's Delete button (a TextButton) for the first team.
+/// Chooses Delete in the overflow menu of the first team (S166).
 Future<void> _openDialog(WidgetTester tester, {String label = 'Delete'}) async {
-  await tester.tap(find.widgetWithText(TextButton, label).first);
-  await tester.pumpAndSettle();
+  await tapTeamAction(
+    tester,
+    label,
+    tooltip: label == 'Delete' ? 'Team actions' : 'Akcje drużyny',
+  );
 }
 
 /// The Delete (confirm) button inside the open dialog.

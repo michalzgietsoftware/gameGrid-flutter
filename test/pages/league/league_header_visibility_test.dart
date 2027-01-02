@@ -3,11 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/models/league.dart';
+import 'package:game_grid/models/team.dart';
+import 'package:game_grid/pages/league/league_detail_page.dart';
 import 'package:game_grid/pages/league/league_header.dart';
+import 'package:game_grid/router/routes.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../fakes/fake_league_service.dart';
 import '../../fakes/fake_preferences_service.dart';
+import '../../fakes/fake_team_service.dart';
 import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 
 /// S87 on the league header: the visibility badge always, the owner switch only when a callback is
@@ -138,5 +145,175 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(SwitchListTile), findsOneWidget);
+  });
+
+  testWidgets(
+    'compact header (S166): name and badge on one line, meta lines short',
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(
+        tester,
+        Scaffold(
+          body: LeagueHeader(
+            league: _league(isPublic: true),
+            showLifecycle: true,
+          ),
+        ),
+        deps: _deps,
+      );
+
+      final name = tester.getRect(find.text('Monday Cup'));
+      final status = tester.getRect(find.text('PLANNED'));
+      expect((name.center.dy - status.center.dy).abs(), lessThan(12));
+      final season = tester.getRect(find.text('Season 2027'));
+      final badge = tester.getRect(find.text('Public'));
+      expect((season.center.dy - badge.center.dy).abs(), lessThan(8));
+      // On a wide screen season, visibility and the dates share one line.
+      final start = tester.getRect(find.text('Start Date: Mar 1, 2027'));
+      final created = tester.getRect(find.text('Created: Jan 1, 2026'));
+      expect((season.center.dy - start.center.dy).abs(), lessThan(8));
+      expect((season.center.dy - created.center.dy).abs(), lessThan(8));
+    },
+  );
+
+  testWidgets(
+    'tab bar starts within 220 dp of the content top with the readiness notice at 1100 dp',
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final created = DateTime.utc(2020, 1, 1);
+      final league = League(
+        id: 'l1',
+        userId: 'user-1',
+        name: 'Monday Cup',
+        seasonName: 'Season 2027',
+        status: LeagueStatus.planned,
+        // The start date has passed and there are no teams: the readiness notice shows.
+        startDate: DateTime.utc(2020, 3, 1, 18),
+        isPublic: true,
+        createdAt: created,
+        updatedAt: created,
+        version: 1,
+      );
+      await pumpTestRouter(
+        tester,
+        deps: testAppDependencies(
+          leagues: FakeLeagueService(leagues: [league]),
+          siteUrl: 'https://gamegrid.example/',
+        ),
+        location: Routes.leaguePath('l1'),
+        routes: [
+          GoRoute(
+            path: Routes.league,
+            builder: (context, state) => LeagueDetailPage(
+              leagueId: state.pathParameters['leagueId']!,
+              tab: LeagueTab.fromQuery(
+                state.uri.queryParameters[Routes.leagueTabQuery],
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Start date reached'), findsWidgets);
+      // One readiness box: the header notice, not the min-teams box of the Teams tab.
+      expect(
+        find.textContaining('At least 4 teams are required'),
+        findsNothing,
+      );
+      final top = tester.getTopLeft(find.byType(LeagueHeader)).dy;
+      final tabs = tester.getTopLeft(find.byType(TabBar)).dy;
+      expect(tabs - top, lessThan(220));
+    },
+  );
+
+  group('readiness box on the league page (S166)', () {
+    Future<void> pumpPlanned(
+      WidgetTester tester, {
+      required DateTime startDate,
+      required FeatureFlags flags,
+    }) async {
+      final created = DateTime.utc(2020, 1, 1);
+      final league = League(
+        id: 'l1',
+        userId: 'user-1',
+        name: 'Monday Cup',
+        seasonName: 'Season 2027',
+        status: LeagueStatus.planned,
+        startDate: startDate,
+        isPublic: false,
+        createdAt: created,
+        updatedAt: created,
+        version: 1,
+      );
+      await pumpTestRouter(
+        tester,
+        deps: fakeDependencies(
+          preferences: FakePreferencesService(),
+          flags: flags,
+          buildInfo: const BuildInfo(version: 'v0.6.0', envName: 'local'),
+          leagues: FakeLeagueService(leagues: [league]),
+          teams: FakeTeamService(
+            teams: const [Team(id: 't1', leagueId: 'l1', name: 'Team 1')],
+          ),
+        ),
+        location: Routes.leaguePath('l1'),
+        routes: [
+          GoRoute(
+            path: Routes.league,
+            builder: (context, state) => LeagueDetailPage(
+              leagueId: state.pathParameters['leagueId']!,
+              tab: LeagueTab.fromQuery(
+                state.uri.queryParameters[Routes.leagueTabQuery],
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'before the start date the min-teams box shows and the header has no notice',
+      (tester) async {
+        await pumpPlanned(
+          tester,
+          startDate: DateTime.utc(2030, 3, 1, 18),
+          flags: const FeatureFlags.allOn(),
+        );
+
+        expect(
+          find.textContaining('At least 4 teams are required'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Start date reached'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'with lifecycle off the min-teams box shows even after the start date',
+      (tester) async {
+        await pumpPlanned(
+          tester,
+          startDate: DateTime.utc(2020, 3, 1, 18),
+          flags: const FeatureFlags(
+            registerAccount: true,
+            deleteLeague: true,
+            lifecycle: false,
+            detailPages: true,
+          ),
+        );
+
+        expect(find.textContaining('Start date reached'), findsNothing);
+        expect(
+          find.textContaining('At least 4 teams are required'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

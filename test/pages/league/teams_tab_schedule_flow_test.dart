@@ -83,7 +83,7 @@ Future<GoRouter> _pump(
 
 /// Presses the Teams tab Generate button, then the Generate button of the options dialog.
 Future<void> _generateFromDialog(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, 'Generate schedule'));
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Generate schedule'));
   await tester.pumpAndSettle();
   await tester.tap(
     find.descendant(

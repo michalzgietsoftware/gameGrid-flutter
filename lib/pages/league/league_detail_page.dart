@@ -255,6 +255,7 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
       context,
       teams: _teams,
       links: Dependencies.of(context).teamLinks,
+      league: _controller.league,
     );
     if (saved && mounted) _revision.bump();
   }
@@ -442,6 +443,9 @@ class _LeagueDetailPageState extends State<LeagueDetailPage>
             onRevoke: _revokeTeamLink,
             onUnlink: _unlinkTeam,
             onRenew: _renewTeamInvitation,
+            readinessNoticeShown:
+                lifecycle &&
+                (_startReadiness(league, deps.flags)?.isWaiting ?? false),
           ),
           ScheduleTab(
             controller: _scheduleList,

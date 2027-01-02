@@ -193,6 +193,7 @@ class _CreateLeagueFormState extends State<_CreateLeagueForm> {
             controller: _name,
             enabled: !saving,
             textInputAction: TextInputAction.next,
+            onChanged: (_) => _controller.nameChanged(),
             decoration: InputDecoration(
               labelText: l10n.createLeagueName,
               errorText: _fieldError(l10n, errors.name, l10n.createLeagueName),
@@ -206,6 +207,7 @@ class _CreateLeagueFormState extends State<_CreateLeagueForm> {
             controller: _season,
             enabled: !saving,
             textInputAction: TextInputAction.done,
+            onChanged: (_) => _controller.seasonChanged(),
             onFieldSubmitted: (_) => _submit(),
             decoration: InputDecoration(
               labelText: l10n.createLeagueSeason,

@@ -624,6 +624,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Linked. The team has no manager yet; you can invite one.';
 
   @override
+  String get teamLinked => 'Team linked';
+
+  @override
   String get linkRequestAccept => 'Accept';
 
   @override
@@ -1061,6 +1064,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareCopyLink => 'Copy link';
+
+  @override
+  String get shareLeague => 'Share';
+
+  @override
+  String get teamActions => 'Team actions';
 
   @override
   String get linkCopied => 'Link copied';

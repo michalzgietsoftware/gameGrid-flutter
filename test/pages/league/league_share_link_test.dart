@@ -12,13 +12,14 @@ import '../../helpers/bundled_fonts.dart';
 import '../../helpers/pump_router.dart';
 import '../../helpers/test_dependencies.dart';
 
-/// S115 on the owner's league page: the copy link button for a public league, the private hint for a
+/// S115 and S166 on the owner's league page: one Share button (the dialog holds Copy link) for a public league, the private hint for a
 /// private one, nothing for an archived league, nothing without SITE_URL, nothing for another user.
 const _siteUrl = 'https://gamegrid.example/';
 const _leagueId = 'l1';
 const _publicUrl = 'https://gamegrid.example/public/leagues/l1';
 const _hint = 'This league is private. Make it public to share a link.';
 const _copyLabel = 'Copy link';
+const _shareLabel = 'Share';
 
 League _league({
   bool isPublic = true,
@@ -93,22 +94,28 @@ void main() {
   });
 
   group('league page share link (S115)', () {
-    testWidgets('owner + public: the copy button copies the exact public URL', (
-      tester,
-    ) async {
-      String? copied;
-      _mockClipboard((text) => copied = text);
-      await _pumpLeaguePage(tester, league: _league());
+    testWidgets(
+      'owner + public: one Share button; its dialog copies the exact public URL',
+      (tester) async {
+        String? copied;
+        _mockClipboard((text) => copied = text);
+        await _pumpLeaguePage(tester, league: _league());
 
-      expect(find.byType(CopyLinkButton), findsOneWidget);
-      expect(find.text(_hint), findsNothing);
+        expect(find.text(_shareLabel), findsOneWidget);
+        expect(find.byType(CopyLinkButton), findsNothing);
+        expect(find.text(_hint), findsNothing);
 
-      await tester.tap(find.text(_copyLabel));
-      await tester.pump();
+        await tester.tap(find.text(_shareLabel));
+        await tester.pumpAndSettle();
+        expect(find.byType(CopyLinkButton), findsOneWidget);
 
-      expect(copied, _publicUrl);
-      expect(find.text('Link copied'), findsOneWidget);
-    });
+        await tester.tap(find.text(_copyLabel));
+        await tester.pump();
+
+        expect(copied, _publicUrl);
+        expect(find.text('Link copied'), findsOneWidget);
+      },
+    );
 
     testWidgets('owner + private: the hint shows and no copy button', (
       tester,
@@ -117,6 +124,7 @@ void main() {
 
       expect(find.text(_hint), findsOneWidget);
       expect(find.byType(CopyLinkButton), findsNothing);
+      expect(find.text(_shareLabel), findsNothing);
     });
 
     testWidgets('archived league: neither the button nor the hint', (
@@ -161,6 +169,11 @@ void main() {
         locale: const Locale('pl'),
       );
 
+      expect(tester.takeException(), isNull);
+      await tester.drag(find.byType(NestedScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Udostępnij'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byType(CopyLinkButton), findsOneWidget);
     });

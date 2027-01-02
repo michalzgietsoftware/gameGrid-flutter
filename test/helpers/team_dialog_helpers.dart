@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/controllers/teams_controller.dart';
+import 'package:game_grid/models/league.dart';
 import 'package:game_grid/models/team.dart';
 import 'package:game_grid/pages/league/team_dialog.dart';
 import 'package:game_grid/services/team_link_service.dart';
@@ -21,6 +22,7 @@ class TeamDialogHost extends StatelessWidget {
     required this.teams,
     this.editing,
     this.links,
+    this.league,
   });
 
   final TeamsController teams;
@@ -30,6 +32,9 @@ class TeamDialogHost extends StatelessWidget {
 
   /// The link service of the suggestions (S98), or null for no search.
   final TeamLinkService? links;
+
+  /// The league of the confirmation text (S165), or null.
+  final League? league;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +49,7 @@ class TeamDialogHost extends StatelessWidget {
                 teams: teams,
                 team: editing,
                 links: links,
+                league: league,
               ),
               child: const Text('open'),
             ),
@@ -62,13 +68,19 @@ Future<TeamsController> pumpHost(
   Team? editing,
   Locale locale = const Locale('en'),
   FakeTeamLinkService? links,
+  League? league,
 }) async {
   final controller = TeamsController(fake, 'l1');
   await controller.load();
   addTearDown(controller.dispose);
   await pumpApp(
     tester,
-    TeamDialogHost(teams: controller, editing: editing, links: links),
+    TeamDialogHost(
+      teams: controller,
+      editing: editing,
+      links: links,
+      league: league,
+    ),
     deps: testAppDependencies(),
     locale: locale,
   );

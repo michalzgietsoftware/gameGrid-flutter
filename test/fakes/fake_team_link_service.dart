@@ -50,7 +50,14 @@ class FakeTeamLinkService implements TeamLinkService {
   /// Status of the next [requestLink] answer: pending (a manager has to answer) or accepted (linked).
   TeamLinkStatus nextLinkStatus = TeamLinkStatus.pending;
 
+  /// The profile ids [managesTeam] answers true for (the signed-in user manages them, S165).
+  final Set<String> managedProfileIds = <String>{};
+
+  /// Extra wait before [managesTeam] answers (S165: a double tap while the check is in flight).
+  Duration? managesDelay;
+
   AppError? searchError;
+  AppError? managesError;
   AppError? requestLinkError;
   AppError? incomingError;
   AppError? pendingError;
@@ -78,6 +85,15 @@ class FakeTeamLinkService implements TeamLinkService {
         .take(limit)
         .toList();
     return Ok(found);
+  }
+
+  @override
+  Future<Result<bool>> managesTeam(String teamProfileId) async {
+    recorder.record('managesTeam', [teamProfileId]);
+    final delay = managesDelay;
+    if (delay != null) await Future<void>.delayed(delay);
+    if (managesError != null) return Err(managesError!);
+    return Ok(managedProfileIds.contains(teamProfileId));
   }
 
   @override
