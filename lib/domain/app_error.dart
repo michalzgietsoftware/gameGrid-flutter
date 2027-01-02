@@ -220,12 +220,6 @@ enum ConflictKind {
   /// message `role_not_assignable`). It is granted in the SQL editor only.
   roleNotAssignable,
 
-  /// The new e-mail of an admin account change belongs to another account (S144, `email_taken`).
-  emailTaken,
-
-  /// The new e-mail of an admin account change is the current one (S144, `same_email`).
-  sameEmail,
-
   /// The account of an admin password reset has no e-mail address (S144, `no_email`).
   noEmail,
 }

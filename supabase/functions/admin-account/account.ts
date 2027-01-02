@@ -1,4 +1,5 @@
-// The admin-account request handler (S144). Pure apart from the injected dependencies, so the Deno tests run it
+// The admin-account request handler (S144, S169: the only action is send_password_reset; the e-mail change was
+// removed by decision 0025). Pure apart from the injected dependencies, so the Deno tests run it
 // without a network. Order: method, caller (bearer token verified by Supabase Auth), platform_admin check with the
 // caller's own token, body, rate limit, then the service-role work (read the target, act, log). Nothing that uses the
 // service-role key runs before the caller is a verified platform admin and the body is valid.
@@ -19,10 +20,6 @@ export interface TargetUser {
 /** The recovery mail: `ok` or `rate_limited` (Auth itself refused the mail). */
 export type ResetOutcome = "ok" | "rate_limited";
 
-/** The e-mail update: `ok`, `email_taken` (the address belongs to another account), `invalid_email` (Auth refused
- *  the address) or `rate_limited`. */
-export type AuthOutcome = ResetOutcome | "email_taken" | "invalid_email";
-
 export interface AdminAccountDeps {
   /** Returns the caller when the access token is valid, or null when it is missing, invalid or expired. */
   authenticate(accessToken: string): Promise<CallerUser | null>;
@@ -34,12 +31,6 @@ export interface AdminAccountDeps {
   getUser(userId: string): Promise<TargetUser | null>;
   /** Sends the Supabase Auth recovery mail with the S15 redirect. */
   sendPasswordReset(email: string): Promise<ResetOutcome>;
-  /** True when an account other than `exceptUserId` uses the address (Auth answers 500, not 422, for a duplicate). */
-  emailInUse(email: string, exceptUserId: string): Promise<boolean>;
-  /** Sets the e-mail with email_confirm true (service role). */
-  updateEmail(userId: string, email: string): Promise<AuthOutcome>;
-  /** Ends every session of the user (the global sign-out). Throws on a transport failure. */
-  endSessions(userId: string): Promise<void>;
   /** Writes admin_log with the admin as the actor. Throws on a transport failure. */
   writeLog(
     action: string,
@@ -59,13 +50,8 @@ export function json(body: unknown, status: number): Response {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Same rule as the app (AuthValidators.email): no leading or double dot in the local part, a domain of labels,
- *  a TLD of at least two letters, no spaces. */
-const EMAIL = /^(?!\.)(?!.*\.\.)[a-z0-9_'+\-.]*[a-z0-9_+\-]@([a-z0-9][a-z0-9\-]*\.)+[a-z]{2,}$/i;
-const MAX_EMAIL_LENGTH = 254;
-
-/** The structural system and archive accounts (20260101000400_system_users_guard.sql): never a target, like in the
- *  S143 search. */
+/** The structural system and archive accounts: never a target, like in the S143 search. The source of truth is
+ *  public.is_system_user (20260101000400_system_users_guard.sql); keep this list in step with it. */
 const SYSTEM_USERS = new Set(["00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002"]);
 
 export async function handleAdminAccount(req: Request, deps: AdminAccountDeps): Promise<Response> {
@@ -101,21 +87,11 @@ export async function handleAdminAccount(req: Request, deps: AdminAccountDeps): 
   const fields = body as Record<string, unknown>;
   const action = fields.action;
   const userId = fields.user_id;
-  if (action !== "send_password_reset" && action !== "change_email") {
+  if (action !== "send_password_reset") {
     return refuse(deps, 400, "invalid_body");
   }
   if (typeof userId !== "string" || !UUID.test(userId)) {
     return refuse(deps, 400, "invalid_body");
-  }
-  let newEmail = "";
-  if (action === "change_email") {
-    if (typeof fields.email !== "string") {
-      return refuse(deps, 400, "invalid_body");
-    }
-    newEmail = fields.email.trim().toLowerCase();
-    if (newEmail === "" || newEmail.length > MAX_EMAIL_LENGTH || !EMAIL.test(newEmail)) {
-      return refuse(deps, 400, "invalid_email");
-    }
   }
 
   if (!(await deps.consumeAttempt(caller.id))) {
@@ -127,9 +103,7 @@ export async function handleAdminAccount(req: Request, deps: AdminAccountDeps): 
     return refuse(deps, 404, "no_user");
   }
 
-  return action === "send_password_reset"
-    ? await sendReset(deps, caller.id, target)
-    : await changeEmail(deps, caller.id, target, newEmail);
+  return await sendReset(deps, caller.id, target);
 }
 
 async function sendReset(deps: AdminAccountDeps, adminId: string, target: TargetUser): Promise<Response> {
@@ -144,49 +118,6 @@ async function sendReset(deps: AdminAccountDeps, adminId: string, target: Target
     return json({ error: "internal" }, 500);
   }
   deps.log({ event: "admin_account_result", action: "send_password_reset", outcome: "sent" });
-  return new Response(null, { status: 204 });
-}
-
-async function changeEmail(
-  deps: AdminAccountDeps,
-  adminId: string,
-  target: TargetUser,
-  email: string,
-): Promise<Response> {
-  const current = (target.email ?? "").trim().toLowerCase();
-  if (email === current) {
-    return refuse(deps, 409, "same_email");
-  }
-  if (await deps.emailInUse(email, target.id)) {
-    return refuse(deps, 409, "email_taken");
-  }
-  const outcome = await deps.updateEmail(target.id, email);
-  if (outcome === "email_taken") {
-    return refuse(deps, 409, "email_taken");
-  }
-  if (outcome === "invalid_email") {
-    return refuse(deps, 400, "invalid_email");
-  }
-  if (outcome !== "ok") {
-    return refuse(deps, 429, "rate_limited");
-  }
-
-  // The change is done: end the sessions, and log it even when that fails, so the audit trail keeps the change.
-  let signedOut = true;
-  try {
-    await deps.endSessions(target.id);
-  } catch {
-    signedOut = false;
-    deps.log({ event: "admin_account_failed", action: "change_email", reason: "signout" });
-  }
-  const logged = await logAction(deps, "email_changed", adminId, target.id, {
-    from: target.email ?? "",
-    to: email,
-  });
-  if (!signedOut || !logged) {
-    return json({ error: "internal" }, 500);
-  }
-  deps.log({ event: "admin_account_result", action: "change_email", outcome: "changed" });
   return new Response(null, { status: 204 });
 }
 

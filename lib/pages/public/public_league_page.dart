@@ -24,18 +24,47 @@ import '../not_found_page.dart';
 /// rows link to the match page (S43). The owner also sees an "Open in admin" link to the league page.
 /// NotFound (private, unknown or malformed id) shows the app's 404 page. The controller is created in
 /// State from [Dependencies] and reloaded when the route's league id changes.
+///
+/// The open tab is the `?tab=standings|schedule` query (S168): a finished tab switch writes it with
+/// `context.go` (replace), and a URL with it opens that tab. Missing or unknown values mean standings.
 class PublicLeaguePage extends StatefulWidget {
-  const PublicLeaguePage({super.key, required this.leagueId});
+  const PublicLeaguePage({
+    super.key,
+    required this.leagueId,
+    this.tab = PublicLeagueTab.standings,
+  });
 
   final String leagueId;
+  final PublicLeagueTab tab;
 
   @override
   State<PublicLeaguePage> createState() => _PublicLeaguePageState();
 }
 
-class _PublicLeaguePageState extends State<PublicLeaguePage> {
+class _PublicLeaguePageState extends State<PublicLeaguePage>
+    with SingleTickerProviderStateMixin {
   bool _initialised = false;
   late PublicLeagueController _controller;
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(
+      length: PublicLeagueTab.values.length,
+      vsync: this,
+      initialIndex: widget.tab.index,
+    )..addListener(_onTabChanged);
+  }
+
+  /// A finished tap or swipe writes the tab to the URL. A changed URL is handled in
+  /// [didUpdateWidget]; the index already matches the route then, so the two never loop.
+  void _onTabChanged() {
+    if (_tabs.indexIsChanging) return;
+    final tab = PublicLeagueTab.values[_tabs.index];
+    if (tab == widget.tab) return;
+    context.go(Routes.publicLeagueTabPath(widget.leagueId, tab));
+  }
 
   @override
   void didChangeDependencies() {
@@ -48,6 +77,9 @@ class _PublicLeaguePageState extends State<PublicLeaguePage> {
   @override
   void didUpdateWidget(PublicLeaguePage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.tab != oldWidget.tab && _tabs.index != widget.tab.index) {
+      _tabs.animateTo(widget.tab.index);
+    }
     if (widget.leagueId != oldWidget.leagueId) {
       // Another league on the same route: never show the previous one under the new id.
       _controller.dispose();
@@ -69,6 +101,7 @@ class _PublicLeaguePageState extends State<PublicLeaguePage> {
 
   @override
   void dispose() {
+    _tabs.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -91,54 +124,53 @@ class _PublicLeaguePageState extends State<PublicLeaguePage> {
         return AppScaffold(
           title: league.name,
           // The header scrolls away and the tabs stay pinned (S51), as on the league page.
-          body: DefaultTabController(
-            length: 2,
-            child: NestedScrollView(
-              headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                    ),
-                    child: LeagueHeader(league: league, showLifecycle: false),
+          body: NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
                   ),
+                  child: LeagueHeader(league: league, showLifecycle: false),
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                    ),
-                    child: _ReadOnlyNotice(
-                      isOwner: _controller.isOwner,
-                      adminLabel: l10n.publicLeagueOpenAdmin,
-                      leagueId: league.id,
-                    ),
-                  ),
-                ),
-                // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.
-                SliverOverlapAbsorber(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                    context,
-                  ),
-                  sliver: SliverPersistentHeader(
-                    pinned: true,
-                    delegate: PinnedTabBarDelegate(
-                      TabBar(
-                        tabs: [
-                          Tab(text: l10n.leagueTabStandings),
-                          Tab(text: l10n.leagueTabSchedule),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              body: TabBarView(
-                children: [
-                  StandingsTab(controller: _controller.standings),
-                  ScheduleTab(controller: _controller.schedule, readOnly: true),
-                ],
               ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: _ReadOnlyNotice(
+                    isOwner: _controller.isOwner,
+                    adminLabel: l10n.publicLeagueOpenAdmin,
+                    leagueId: league.id,
+                  ),
+                ),
+              ),
+              // The absorber takes the overlap of the pinned tab bar; each tab's scroll view injects it.
+              SliverOverlapAbsorber(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                  context,
+                ),
+                sliver: SliverPersistentHeader(
+                  pinned: true,
+                  delegate: PinnedTabBarDelegate(
+                    TabBar(
+                      controller: _tabs,
+                      tabs: [
+                        Tab(text: l10n.leagueTabStandings),
+                        Tab(text: l10n.leagueTabSchedule),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            body: TabBarView(
+              controller: _tabs,
+              children: [
+                StandingsTab(controller: _controller.standings),
+                ScheduleTab(controller: _controller.schedule, readOnly: true),
+              ],
             ),
           ),
         );

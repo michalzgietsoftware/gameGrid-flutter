@@ -2759,6 +2759,12 @@ abstract class AppLocalizations {
   /// **'Delete account'**
   String get profileDeleteAccount;
 
+  /// Heading of the block at the end of the account section that holds the Delete account button (S168).
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get profileDangerZone;
+
   /// Assign referee: the owner or an admin picks the referee of the match (S64).
   ///
   /// In en, this message translates to:
@@ -3353,24 +3359,6 @@ abstract class AppLocalizations {
   /// **'Change name'**
   String get adminEditFullName;
 
-  /// Admin panel: action and dialog title to change the user's e-mail (S144).
-  ///
-  /// In en, this message translates to:
-  /// **'Change e-mail'**
-  String get adminChangeEmail;
-
-  /// Admin panel: label of the new e-mail field (S144).
-  ///
-  /// In en, this message translates to:
-  /// **'New e-mail address'**
-  String get adminNewEmail;
-
-  /// Admin panel: note in the change e-mail dialog (S144).
-  ///
-  /// In en, this message translates to:
-  /// **'The user is signed out on every device and signs in with the new address.'**
-  String get adminChangeEmailNote;
-
   /// Admin panel: action and dialog title to send the user a password reset link (S144).
   ///
   /// In en, this message translates to:
@@ -3389,29 +3377,11 @@ abstract class AppLocalizations {
   /// **'Reset link sent.'**
   String get adminResetSent;
 
-  /// Admin panel: snackbar after the e-mail was changed (S144).
-  ///
-  /// In en, this message translates to:
-  /// **'E-mail changed.'**
-  String get adminEmailChanged;
-
   /// Admin panel: snackbar after the name was changed (S144).
   ///
   /// In en, this message translates to:
   /// **'Name changed.'**
   String get adminFullNameChanged;
-
-  /// Conflict: the new e-mail belongs to another account (S144, email_taken).
-  ///
-  /// In en, this message translates to:
-  /// **'This e-mail address is already used by another account.'**
-  String get adminEmailTaken;
-
-  /// Conflict: the new e-mail is the current one (S144, same_email).
-  ///
-  /// In en, this message translates to:
-  /// **'This is the current address.'**
-  String get adminSameEmail;
 
   /// Conflict: the account has no e-mail address to send the password reset link to (S144, no_email).
   ///

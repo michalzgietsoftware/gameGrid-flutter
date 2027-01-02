@@ -23,8 +23,8 @@ import '../../models/account_role.dart';
 import '../../models/league_summary.dart';
 import 'create_league_dialog.dart';
 import 'league_card.dart';
-import 'notification_refresh.dart';
 import 'leagues_section.dart';
+import 'notification_refresh.dart';
 import 'notifications_section.dart';
 import 'refereeing_section.dart';
 import 'statistics_section.dart';
@@ -54,8 +54,7 @@ class _DashboardPageState extends State<DashboardPage> {
   late LeagueRules _rules;
   late AccountRolesController _roles;
 
-  /// Null without the team link or referee service (partial test dependencies): the section is not built.
-  NotificationsController? _notifications;
+  late NotificationsController _notifications;
   bool _notificationsRequested = false;
 
   @override
@@ -70,7 +69,7 @@ class _DashboardPageState extends State<DashboardPage> {
       deps.leagues,
       connectivity: deps.connectivity,
     )..load();
-    // bootstrapApp and the test helper always wire these services.
+    // bootstrapApp and the test helper always wire these services (a test gives complete fakes).
     _sections = DashboardSectionsController(
       deps.accountRoles,
       deps.teamProfiles!,
@@ -84,34 +83,27 @@ class _DashboardPageState extends State<DashboardPage> {
       onVersionMismatch: () => _controller.refresh(),
     );
     _visibility = LeagueVisibilityController(deps.leagues);
-    final links = deps.teamLinks;
-    final referees = deps.matchReferees;
-    if (links != null && referees != null) {
-      _notifications = NotificationsController(
-        links,
-        referees,
-        _roles,
-        deps.invitations,
-      );
-      _roles.addListener(_loadNotificationsWhenRolesKnown);
-      _loadNotificationsWhenRolesKnown();
-    }
+    _notifications = NotificationsController(
+      deps.teamLinks!,
+      deps.matchReferees!,
+      _roles,
+      deps.invitations,
+    );
+    _roles.addListener(_loadNotificationsWhenRolesKnown);
+    _loadNotificationsWhenRolesKnown();
   }
 
   /// The notifications read the referee role, so they load once the roles are known (once per visit).
   void _loadNotificationsWhenRolesKnown() {
-    final notifications = _notifications;
-    if (notifications == null || _notificationsRequested || !_roles.loaded) {
-      return;
-    }
+    if (_notificationsRequested || !_roles.loaded) return;
     _notificationsRequested = true;
-    notifications.load();
+    _notifications.load();
   }
 
   @override
   void dispose() {
     _roles.removeListener(_loadNotificationsWhenRolesKnown);
-    _notifications?.dispose();
+    _notifications.dispose();
     _controller.dispose();
     _sections.dispose();
     _actions.dispose();
@@ -261,7 +253,7 @@ class _DashboardPageState extends State<DashboardPage> {
     await Future.wait([
       _controller.refresh(),
       _sections.refresh(),
-      if (_notifications != null) _notifications!.refresh(),
+      _notifications.refresh(),
     ]);
   }
 
@@ -282,7 +274,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 _controller,
                 _actions,
                 _visibility,
-                ?_notifications,
+                _notifications,
               ]),
               builder: (context, _) => _body(context),
             ),
@@ -306,12 +298,11 @@ class _DashboardPageState extends State<DashboardPage> {
     // Notifications come first, and only while something waits (or its read failed).
     final notifications = _notifications;
     final visible = [
-      if (notifications != null && notifications.showSection)
-        DashboardSection.notifications,
+      if (notifications.showSection) DashboardSection.notifications,
       ..._sections.visible,
     ];
     if (visible.isEmpty) {
-      if (_sections.noRoles && (notifications?.settled ?? true)) {
+      if (_sections.noRoles && notifications.settled) {
         return _noRoles(context);
       }
       return const LoadingView(skeleton: true);
@@ -336,7 +327,7 @@ class _DashboardPageState extends State<DashboardPage> {
     return switch (section) {
       // Listed only while the controller exists and shows (see _body).
       DashboardSection.notifications => NotificationsSection(
-        controller: _notifications!,
+        controller: _notifications,
         onAnswered: (item, {required accept}) => refreshAfterNotificationAnswer(
           item,
           accept: accept,

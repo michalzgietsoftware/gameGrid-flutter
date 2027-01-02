@@ -1,7 +1,7 @@
 -- admin account actions (S144, decision 0024): admin_update_full_name, admin_log for the service role only, the rate
--- counter and the session end of admin-account, and the hardening migration (white space, structural accounts,
--- admin_email_in_use). Actors are switched with pg_temp.as_user (role authenticated, request.jwt.claims sub) and
--- back with pg_temp.as_postgres.
+-- counter and the session end of admin-account, and the hardening migration (white space, structural accounts) and
+-- the S169 migration: name log without values, scrub, admin_email_in_use dropped). Actors are switched with
+-- pg_temp.as_user (role authenticated, request.jwt.claims sub) and back with pg_temp.as_postgres.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(49);
@@ -125,7 +125,7 @@ select is((select updated_by from public.profiles where id = 'cccccccc-0000-0000
 select is((select count(*)::int from public.admin_audit_log where action = 'full_name_changed'), 1,
   'the change is logged once');
 select is((select details from public.admin_audit_log where action = 'full_name_changed'),
-  '{"from": "Old Name", "to": "New Name"}'::jsonb, 'the log carries the old and the new name');
+  '{"fields": ["full_name"]}'::jsonb, 'the log carries the field name only, no old or new name (S169)');
 select is((select actor_id from public.admin_audit_log where action = 'full_name_changed'),
   'cccccccc-0000-0000-0000-000000000001'::uuid, 'the actor is the admin');
 select is((select target_user_id from public.admin_audit_log where action = 'full_name_changed'),
@@ -180,7 +180,7 @@ select throws_ok($$ select public.admin_end_user_sessions('cccccccc-0000-0000-00
 select pg_temp.as_postgres();
 
 --
--- 7. hardening (20261229120000): white space, structural accounts, admin_email_in_use
+-- 7. hardening (20261229120000): white space, structural accounts
 --
 select pg_temp.as_user('cccccccc-0000-0000-0000-000000000001');
 select throws_ok($$ select public.admin_update_full_name('cccccccc-0000-0000-0000-000000000003', E'\t') $$,
@@ -213,23 +213,36 @@ select is((select count(*)::int from public.user_capabilities
   where user_id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002')), 0,
   'the structural accounts hold no role');
 
-select is(public.admin_email_in_use('ACC-NORMAL@acc.test.io', 'cccccccc-0000-0000-0000-000000000003'), true,
-  'an address of another account is in use (any case)');
-select is(public.admin_email_in_use(' acc-target@acc.test.io ', 'cccccccc-0000-0000-0000-000000000003'), false,
-  'the own address of the account is not a conflict');
-select is(public.admin_email_in_use('nobody@acc.test.io', 'cccccccc-0000-0000-0000-000000000003'), false,
-  'an unused address is free');
-select ok(has_function_privilege('service_role', 'public.admin_email_in_use(text, uuid)', 'execute')
-  and not has_function_privilege('authenticated', 'public.admin_email_in_use(text, uuid)', 'execute')
-  and not has_function_privilege('anon', 'public.admin_email_in_use(text, uuid)', 'execute'),
-  'admin_email_in_use is executable by service_role only');
+-- S169 review fix: the trim names the no-break space itself, so it does not depend on the locale provider
+select ok(pg_get_functiondef('public.admin_update_full_name(uuid, text)'::regprocedure) ~ '\\u00a0'
+  or position(chr(160) in pg_get_functiondef('public.admin_update_full_name(uuid, text)'::regprocedure)) > 0,
+  'admin_update_full_name trims the no-break space explicitly (S169)');
+
+-- S169 (20261230110000): admin_email_in_use is gone
+select is(to_regprocedure('public.admin_email_in_use(text, uuid)'), null,
+  'admin_email_in_use is dropped (the e-mail change was removed)');
+
+-- S169: the scrub of the migration (same statements) leaves field names only in old log rows
+insert into public.admin_audit_log (action, target_user_id, details) values
+  ('email_changed', 'cccccccc-0000-0000-0000-000000000003', '{"from": "old@acc.test.io", "to": "new@acc.test.io"}'),
+  ('full_name_changed', 'cccccccc-0000-0000-0000-000000000003', '{"from": "Old Name", "to": "New Name"}');
+update public.admin_audit_log set details = jsonb_build_object('fields', jsonb_build_array('email'))
+ where action = 'email_changed';
+update public.admin_audit_log set details = jsonb_build_object('fields', jsonb_build_array('full_name'))
+ where action = 'full_name_changed';
+select is((select details from public.admin_audit_log where action = 'email_changed'), '{"fields": ["email"]}'::jsonb,
+  'an old email_changed row holds the field name only');
+select ok(not exists (
+    select 1 from public.admin_audit_log
+    where action in ('email_changed', 'full_name_changed') and (details ? 'from' or details ? 'to')),
+  'no email_changed or full_name_changed row holds a name or an address');
 select ok(not exists (
     select 1
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace,
          aclexplode(p.proacl) a
     where n.nspname = 'public'
-      and p.proname in ('admin_email_in_use', 'is_system_user')
+      and p.proname in ('is_system_user')
       and a.grantee = 0),
   'the hardening helpers are not executable by PUBLIC');
 

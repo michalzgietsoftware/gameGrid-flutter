@@ -245,12 +245,9 @@ The RPC `admin_update_full_name` is mapped by `mapAdminRpcError`; the Edge Funct
 | function 401 `missing_token`, `invalid_token` | no or a dead access token | `Unauthenticated` |
 | function 403 `not_admin` | the caller is not a platform admin (checked before any service-role call) | `Forbidden` |
 | function 404 `no_user` | the target account does not exist, or is the system or archive account | `NotFound` |
-| function 400 `invalid_email` | the new e-mail does not look like one, or Auth refuses it (400 or 422 of the update) | `Validation({'email': 'invalid'})` |
-| function 409 `same_email` | the new e-mail is the current one | `Conflict(sameEmail)` (l10n `adminSameEmail`) |
-| function 409 `email_taken` | the new e-mail belongs to another account (found by `admin_email_in_use` before the update: the Auth update answers 500 for a duplicate) | `Conflict(emailTaken)` (l10n `adminEmailTaken`) |
 | function 409 `no_email` | send_password_reset for an account without an e-mail | `Conflict(noEmail)` (l10n `adminNoEmail`) |
 | function 429 `rate_limited` | more than 10 actions per admin per minute, or Auth refused the mail | `Conflict(rateLimited)` |
-| function 400 `invalid_body`, 405, 500 `internal`, `not_configured` | a client bug or a server fault | `Unknown` |
+| function 400 `invalid_body` (also every action but `send_password_reset`, `change_email` included since S169, decision 0025), 405, 500 `internal`, `not_configured` | a client bug or a server fault | `Unknown` |
 
 ## Transport
 

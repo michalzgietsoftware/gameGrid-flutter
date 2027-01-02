@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/controllers/session_controller.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/models/account_role.dart';
 import 'package:game_grid/models/app_user.dart';
 import 'package:game_grid/models/auth_models.dart';
 import 'package:game_grid/pages/auth/login_page.dart';
@@ -32,6 +34,7 @@ import '../../fakes/fake_file_download_service.dart';
 import '../../fakes/fake_invitation_accept_service.dart';
 import '../../helpers/test_dependencies.dart';
 import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_team_link_service.dart';
 import '../../fakes/fake_team_profile_service.dart';
 import '../../fakes/fake_team_roster_service.dart';
 import '../../fakes/fake_match_referee_service.dart';
@@ -53,12 +56,16 @@ class _SigningOutAuth extends FakeAuthService {
   }
 }
 
-AppDependencies _dependencies(FakeAuthService auth) => AppDependencies(
+AppDependencies _dependencies(
+  FakeAuthService auth, {
+  FakeAccountRoleService? roles,
+}) => AppDependencies(
   teamProfiles: FakeTeamProfileService(),
   teamRoster: FakeTeamRosterService(),
+  teamLinks: FakeTeamLinkService(),
   matchReferees: FakeMatchRefereeService(),
   preferences: FakePreferencesService(),
-  accountRoles: signedInAccountRoles(FakeAccountRoleService()),
+  accountRoles: signedInAccountRoles(roles ?? FakeAccountRoleService()),
   flags: const FeatureFlags.allOn(),
   buildInfo: const BuildInfo(version: 'v0.2.0', envName: 'local'),
   auth: auth,
@@ -136,7 +143,7 @@ void main() {
     expect(find.text('Account information'), findsOneWidget);
     expect(find.text('Change password'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
-    expect(find.text('User ID'), findsOneWidget);
+    expect(find.text('User ID'), findsNothing);
     expect(submitButton('Update password'), findsOneWidget);
   });
 
@@ -144,13 +151,14 @@ void main() {
     await pumpPage(tester, locale: const Locale('pl'));
 
     expect(find.text('Informacje o koncie'), findsOneWidget);
-    expect(find.text('ID użytkownika'), findsOneWidget);
+    expect(find.text('ID użytkownika'), findsNothing);
     expect(find.text('Zmień hasło'), findsWidgets);
     expect(find.text('Obecne hasło'), findsOneWidget);
     expect(submitButton('Zmień hasło'), findsOneWidget);
   });
 
-  testWidgets('shows the email and the selectable user id', (tester) async {
+  testWidgets('shows the email, no user id, and a red Delete account under '
+      'Danger zone at the end (S168)', (tester) async {
     await pumpPage(tester);
 
     expect(
@@ -160,13 +168,70 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text('user-1'), findsNothing);
+    expect(find.text('User ID'), findsNothing);
+
+    final heading = find.text('Danger zone');
+    final button = find.widgetWithText(TextButton, 'Delete account');
+    expect(heading, findsOneWidget);
+    expect(button, findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byType(SelectableText),
-        matching: find.text('user-1'),
-      ),
-      findsOneWidget,
+      tester.getTopLeft(button).dy,
+      greaterThan(tester.getBottomLeft(heading).dy),
     );
+    final style = tester.widget<TextButton>(button).style!;
+    final context = tester.element(button);
+    expect(
+      style.foregroundColor!.resolve({}),
+      Theme.of(context).colorScheme.error,
+    );
+  });
+
+  testWidgets('with a held referee role Delete account is the lowest widget '
+      'of the account section, below the email (S168)', (tester) async {
+    setSize(tester, const Size(800, 1200));
+    deps = _dependencies(
+      auth,
+      roles: FakeAccountRoleService(roles: {AccountRole.referee}),
+    );
+    deps.session.start();
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    final withdraw = find.widgetWithText(
+      OutlinedButton,
+      'Withdraw referee role',
+    );
+    final heading = find.text('Danger zone');
+    final button = find.widgetWithText(TextButton, 'Delete account');
+    expect(withdraw, findsOneWidget);
+    expect(
+      tester.getTopLeft(heading).dy,
+      greaterThan(
+        tester
+            .getBottomLeft(
+              find.descendant(
+                of: find.byType(AccountSection),
+                matching: find.text('player@example.com'),
+              ),
+            )
+            .dy,
+      ),
+    );
+    expect(
+      tester.getTopLeft(heading).dy,
+      greaterThan(tester.getBottomLeft(withdraw).dy),
+    );
+    expect(
+      tester.getBottomLeft(button).dy,
+      greaterThan(tester.getBottomLeft(withdraw).dy),
+    );
+  });
+
+  testWidgets('Danger zone is Polish in Polish (S168)', (tester) async {
+    await pumpPage(tester, locale: const Locale('pl'));
+
+    expect(find.text('Strefa zagrożenia'), findsOneWidget);
   });
 
   testWidgets('both sections render without overflow on a phone', (
@@ -263,6 +328,51 @@ void main() {
       },
     );
   }
+
+  testWidgets('wide rail is a surface card without outline or divider (S168)', (
+    tester,
+  ) async {
+    setSize(tester, const Size(1000, 800));
+    await pumpPage(tester);
+
+    expect(find.byType(VerticalDivider), findsNothing);
+    final rail = find.byType(NavigationRail);
+    final card = find.ancestor(
+      of: rail,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).color != null,
+      ),
+    );
+    expect(card, findsOneWidget);
+    final decoration =
+        tester.widget<DecoratedBox>(card).decoration as BoxDecoration;
+    expect(decoration.border, isNull);
+    expect(decoration.borderRadius, BorderRadius.circular(AppRadius.md));
+    final context = tester.element(rail);
+    expect(decoration.color, AppColors.surface(context));
+
+    // The card ends after its last destination: shorter than the page.
+    // The viewport is 800 dp high; the Row below the heading is about 650 dp.
+    expect(tester.getSize(card).height, lessThan(500));
+    final lastLabel = tester
+        .getBottomLeft(
+          find.descendant(of: rail, matching: find.text('Language')),
+        )
+        .dy;
+    expect(tester.getBottomLeft(card).dy - lastLabel, lessThan(40));
+    expect(tester.getSize(card).height, greaterThan(0));
+
+    // The content starts AppSpacing.lg to the right of the card.
+    final content = tester.getTopLeft(find.text('Account information').last).dx;
+    expect(
+      content,
+      greaterThanOrEqualTo(tester.getTopRight(card).dx + AppSpacing.lg),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('wide rail switches the visible section', (tester) async {
     setSize(tester, const Size(1000, 800));

@@ -24,7 +24,8 @@ const List<AccountRole> _assignable = [
 /// per assignable role. A switch asks first when it revokes the referee role (the open assignments are
 /// declined). A refusal leaves the switch as it was and shows the message.
 ///
-/// S144: the Account block has the name and e-mail with their change actions and "Send password reset link".
+/// S144: the Account block has the name with its change action and "Send password reset link" (S169: the e-mail
+/// cannot be changed, decision 0025).
 /// Each action opens its own dialog first, shows its busy state, and on success shows a snackbar; the row
 /// refreshes through the controller.
 class AdminUserDetails extends StatelessWidget {
@@ -73,31 +74,19 @@ class AdminUserDetails extends StatelessWidget {
     }
   }
 
-  Future<void> _sendReset(BuildContext context, AdminUser user) async {
-    final l10n = AppLocalizations.of(context);
-    final done = await showSendResetDialog(context, controller, user);
+  /// Opens [dialog]; when it reports success shows [message] in a snackbar.
+  Future<void> _thenSnackbar(
+    BuildContext context,
+    Future<bool> dialog,
+    String message,
+  ) async {
+    final done = await dialog;
     if (done && context.mounted) {
-      const SnackbarService().showSuccess(context, l10n.adminResetSent);
+      const SnackbarService().showSuccess(context, message);
     }
   }
 
-  Future<void> _changeName(BuildContext context, AdminUser user) async {
-    final l10n = AppLocalizations.of(context);
-    final done = await showChangeNameDialog(context, controller, user);
-    if (done && context.mounted) {
-      const SnackbarService().showSuccess(context, l10n.adminFullNameChanged);
-    }
-  }
-
-  Future<void> _changeEmail(BuildContext context, AdminUser user) async {
-    final l10n = AppLocalizations.of(context);
-    final done = await showChangeEmailDialog(context, controller, user);
-    if (done && context.mounted) {
-      const SnackbarService().showSuccess(context, l10n.adminEmailChanged);
-    }
-  }
-
-  /// The Account block (S144): name and e-mail with their change actions, and the reset link.
+  /// The Account block (S144): the name with its change action, and the reset link.
   Widget _account(BuildContext context, AdminUser user) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -113,18 +102,12 @@ class AdminUserDetails extends StatelessWidget {
           trailing: TextButton(
             onPressed: controller.isActionBusy(AdminAction.updateName)
                 ? null
-                : () => _changeName(context, user),
+                : () => _thenSnackbar(
+                    context,
+                    showChangeNameDialog(context, controller, user),
+                    l10n.adminFullNameChanged,
+                  ),
             child: Text(l10n.adminEditFullName),
-          ),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(user.email),
-          trailing: TextButton(
-            onPressed: controller.isActionBusy(AdminAction.changeEmail)
-                ? null
-                : () => _changeEmail(context, user),
-            child: Text(l10n.adminChangeEmail),
           ),
         ),
         Align(
@@ -132,13 +115,13 @@ class AdminUserDetails extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: controller.isActionBusy(AdminAction.sendReset)
                 ? null
-                : () => _sendReset(context, user),
+                : () => _thenSnackbar(
+                    context,
+                    showSendResetDialog(context, controller, user),
+                    l10n.adminResetSent,
+                  ),
             icon: controller.isActionBusy(AdminAction.sendReset)
-                ? const SizedBox(
-                    width: AppSpacing.md,
-                    height: AppSpacing.md,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const AdminButtonSpinner()
                 : const Icon(Icons.lock_reset),
             label: Text(l10n.adminSendReset),
           ),
@@ -164,7 +147,6 @@ class AdminUserDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final date = DateFormat.yMMMd(l10n.localeName);
     final dateTime = DateFormat.yMMMd(l10n.localeName).add_Hm();
-    final name = user.fullName;
     final lastSignIn = user.lastSignInAt;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -187,7 +169,6 @@ class AdminUserDetails extends StatelessWidget {
               ),
             ],
           ),
-          if (name != null && name.isNotEmpty) Text(name),
           const SizedBox(height: AppSpacing.sm),
           Text(
             user.emailConfirmed

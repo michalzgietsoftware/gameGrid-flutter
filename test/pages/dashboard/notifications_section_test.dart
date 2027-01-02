@@ -321,6 +321,28 @@ void main() {
       expect(find.text(_en.linkRequestAccepted), findsOneWidget);
     });
 
+    testWidgets(
+      'one failing source shows the items of the others with the error and Retry',
+      (tester) async {
+        final section = _Section(
+          requests: [_request('r1')],
+          assignments: [_assignment('m1')],
+        )..referees.myAssignmentsError = const Network();
+        await section.pump(tester);
+
+        expect(find.byType(RequestCard), findsOneWidget);
+        expect(find.text(_en.linkRequestAccept), findsOneWidget);
+        expect(find.text(_en.commonRetry), findsOneWidget);
+
+        section.referees.myAssignmentsError = null;
+        await tester.tap(find.text(_en.commonRetry));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(RequestCard), findsNWidgets(2));
+        expect(find.text(_en.commonRetry), findsNothing);
+      },
+    );
+
     testWidgets('a failed read shows the error with Retry inside the section', (
       tester,
     ) async {

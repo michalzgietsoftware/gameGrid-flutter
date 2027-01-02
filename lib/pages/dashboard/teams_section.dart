@@ -40,9 +40,10 @@ class TeamsSection extends StatelessWidget {
       error: controller.errorOf(DashboardSection.teams),
       onRetry: () => controller.retry(DashboardSection.teams),
       action: canCreate
-          ? FilledButton(
+          ? FilledButton.icon(
               onPressed: () => context.go(Routes.myTeams),
-              child: Text(
+              icon: const Icon(Icons.add),
+              label: Text(
                 l10n.teamCreate,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/design/app_theme.dart';
 import 'package:game_grid/domain/app_error.dart';
@@ -94,6 +95,44 @@ void main() {
       expect(find.text(_en.myTeamsNoTeamOwnerRole), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'the create button has the add icon and is not full width (S167)',
+    (tester) async {
+      await _pumpPage(tester);
+      final button = find.widgetWithText(FilledButton, _en.teamCreate);
+      expect(
+        find.descendant(of: button, matching: find.byIcon(Icons.add)),
+        findsOneWidget,
+      );
+      final width = tester.getSize(button).width;
+      final page = tester.getSize(find.byType(ListView).first).width;
+      expect(width, lessThan(page / 2));
+    },
+  );
+
+  testWidgets('the create label is not truncated at 360 dp, EN and PL (S167)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final entry in {
+      const Locale('en'): _en.teamCreate,
+      const Locale('pl'): _pl.teamCreate,
+    }.entries) {
+      await _pumpPage(tester, locale: entry.key);
+      final label = find.text(entry.value);
+      expect(
+        tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+        isFalse,
+      );
+      final button = find.widgetWithText(FilledButton, entry.value);
+      final page = tester.getSize(find.byType(ListView).first).width;
+      expect(tester.getSize(button).width, lessThan(page - 2 * 16));
+    }
+  });
 
   testWidgets('with the team owner role the create button follows the limit', (
     tester,

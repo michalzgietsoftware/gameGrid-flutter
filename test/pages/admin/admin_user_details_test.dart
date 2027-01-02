@@ -34,12 +34,12 @@ Finder _dialogButton(String label) => find.descendant(
   matching: find.widgetWithText(FilledButton, label),
 );
 
-/// The S144 Account block of the account details: name, e-mail, the three actions; each action asks first,
+/// The S144 Account block of the account details: the name, the two actions (S169: no e-mail change); each action asks first,
 /// shows progress, refreshes the row on success and keeps its dialog open with the message on a refusal.
 void main() {
   setUpAll(loadBundledRoboto);
 
-  testWidgets('the details show the Account block with the three actions', (
+  testWidgets('the details show the Account block with the two actions', (
     tester,
   ) async {
     await pumpAdminPage(tester, service: _service());
@@ -48,9 +48,21 @@ void main() {
     expect(_inDetails(find.text(_en.adminAccount)), findsOneWidget);
     expect(_inDetails(find.text(_en.adminFullName)), findsOneWidget);
     expect(_inDetails(find.text(_en.adminEditFullName)), findsOneWidget);
-    expect(_inDetails(find.text(_en.adminChangeEmail)), findsOneWidget);
     expect(_inDetails(find.text(_en.adminSendReset)), findsOneWidget);
   });
+
+  testWidgets(
+    'there is no change e-mail action, and the e-mail and name show once',
+    (tester) async {
+      await pumpAdminPage(tester, service: _service());
+      await _openDetails(tester);
+
+      expect(_inDetails(find.byType(TextButton)), findsOneWidget);
+      expect(find.text('Change e-mail'), findsNothing);
+      expect(_inDetails(find.text('user001@example.com')), findsOneWidget);
+      expect(_inDetails(find.text('Ann Lee')), findsOneWidget);
+    },
+  );
 
   testWidgets('the Account block is in Polish', (tester) async {
     await pumpAdminPage(
@@ -233,78 +245,6 @@ void main() {
         find.text(_en.validationMaxLength100(_en.adminFullName)),
         findsOneWidget,
       );
-    });
-  });
-
-  group('change e-mail', () {
-    testWidgets('shows the note, validates, saves and refreshes the row', (
-      tester,
-    ) async {
-      final service = _service();
-      await pumpAdminPage(tester, service: service);
-      await _openDetails(tester);
-      await tester.tap(_inDetails(find.text(_en.adminChangeEmail)));
-      await tester.pumpAndSettle();
-
-      expect(find.text(_en.adminChangeEmailNote), findsOneWidget);
-      await tester.tap(find.text(_en.commonSave));
-      await tester.pumpAndSettle();
-      expect(find.text(_en.commonRequired(_en.adminNewEmail)), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField).last, 'not-an-email');
-      await tester.tap(find.text(_en.commonSave));
-      await tester.pumpAndSettle();
-      expect(find.text(_en.validationEmailInvalid), findsOneWidget);
-      expect(service.recorder.countOf('changeEmail'), 0);
-
-      await tester.enterText(find.byType(TextField).last, ' New@Example.com ');
-      await tester.tap(find.text(_en.commonSave));
-      await tester.pumpAndSettle();
-
-      expect(service.recorder.calls.last.args, ['u1', 'new@example.com']);
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text(_en.adminEmailChanged), findsOneWidget);
-      expect(find.text('new@example.com'), findsWidgets);
-      expect(find.text('user001@example.com'), findsNothing);
-    });
-
-    testWidgets('an address in use keeps the dialog open with the message', (
-      tester,
-    ) async {
-      final service = _service()
-        ..accountError = const Conflict(ConflictKind.emailTaken);
-      await pumpAdminPage(tester, service: service);
-      await _openDetails(tester);
-      await tester.tap(_inDetails(find.text(_en.adminChangeEmail)));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(find.byType(TextField).last, 'taken@example.com');
-      await tester.tap(find.text(_en.commonSave));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text(_en.adminEmailTaken), findsOneWidget);
-      expect(find.text('user001@example.com'), findsWidgets);
-    });
-
-    testWidgets('the current address is refused with its message', (
-      tester,
-    ) async {
-      final service = _service()
-        ..accountError = const Conflict(ConflictKind.sameEmail);
-      await pumpAdminPage(tester, service: service);
-      await _openDetails(tester);
-      await tester.tap(_inDetails(find.text(_en.adminChangeEmail)));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.byType(TextField).last,
-        'user001@example.com',
-      );
-      await tester.tap(find.text(_en.commonSave));
-      await tester.pumpAndSettle();
-
-      expect(find.text(_en.adminSameEmail), findsOneWidget);
     });
   });
 }

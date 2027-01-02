@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../components/app_error_message.dart';
-import '../../components/request_card.dart';
 import '../../components/snackbar_service.dart';
 import '../../controllers/base_controller.dart';
 import '../../controllers/link_requests_controller.dart';
@@ -12,6 +11,7 @@ import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/team_link_request.dart';
 import 'link_accept_dialog.dart';
+import 'link_request_card.dart';
 import 'team_messages.dart';
 
 /// Manager inbox on `/teams` (S98): the league requests for the teams the signed-in user manages.
@@ -140,22 +140,14 @@ class _Requests extends StatelessWidget {
         for (final request in controller.requests)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: RequestCard(
-              text: Text(requestSentence(l10n, request)),
-              actions: [
-                FilledButton(
-                  onPressed: controller.isResponding(request.id)
-                      ? null
-                      : () => onAccept(request),
-                  child: Text(l10n.linkRequestAccept),
-                ),
-                OutlinedButton(
-                  onPressed: controller.isResponding(request.id)
-                      ? null
-                      : () => onDecline(request),
-                  child: Text(l10n.linkRequestDecline),
-                ),
-              ],
+            child: LinkRequestCard(
+              request: request,
+              onAccept: controller.isResponding(request.id)
+                  ? null
+                  : () => onAccept(request),
+              onDecline: controller.isResponding(request.id)
+                  ? null
+                  : () => onDecline(request),
             ),
           ),
         const SizedBox(height: AppSpacing.md),

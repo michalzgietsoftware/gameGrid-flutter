@@ -69,7 +69,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Delete account'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete account'));
     await tester.pumpAndSettle();
 
     expect(find.text('delete account page'), findsOneWidget);

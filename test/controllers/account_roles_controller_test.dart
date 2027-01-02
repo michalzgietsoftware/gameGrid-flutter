@@ -73,6 +73,25 @@ void main() {
     expect(service.recorder.countOf('myRoles'), 1);
   });
 
+  test('a token refresh that changes the user object but not the id keeps the roles and does not read again', () async {
+    session.start();
+    await signIn();
+    // The session notifies (the user object differs), the roles controller must not read again.
+    auth.currentUser = AppUser(
+      id: _user.id,
+      email: _user.email,
+      emailConfirmedAt: DateTime.utc(2027, 1, 1),
+    );
+    var notified = 0;
+    roles.addListener(() => notified++);
+    auth.emit(AuthEvent.tokenRefreshed);
+    await _flush();
+    expect(service.recorder.countOf('myRoles'), 1);
+    expect(roles.loaded, isTrue);
+    expect(roles.has(AccountRole.organizer), isTrue);
+    expect(notified, 0);
+  });
+
   test('sign-out clears the roles', () async {
     session.start();
     await signIn();

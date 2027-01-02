@@ -85,6 +85,47 @@ void main() {
     expect(service.recorder.countOf('searchUsers'), 2);
   });
 
+  test('loadMore sends the query of the search its page belongs to', () async {
+    controller.setQuery('example');
+    await _afterDebounce();
+    expect(service.recorder.calls.last.args, ['example', 3, 0]);
+
+    // The text changes, but the new search has not run yet: the next page is still a page of 'example'.
+    controller.setQuery('ann');
+    await controller.loadMore();
+
+    expect(service.recorder.calls.last.args, ['example', 3, 3]);
+    expect(controller.users.map((u) => u.userId), [
+      'u1',
+      'u2',
+      'u3',
+      'u4',
+      'u5',
+    ]);
+  });
+
+  test(
+    'a loadMore page of an older search does not mix into the new list',
+    () async {
+      await controller.load();
+      final gate = Completer<void>();
+      service.searchGate = gate;
+      final pending = controller.loadMore();
+      expect(controller.loadingMore, isTrue);
+
+      controller.setQuery('ann');
+      await controller.load();
+      expect(controller.users.map((u) => u.userId), ['u1', 'u4']);
+
+      gate.complete();
+      await pending;
+
+      expect(controller.users.map((u) => u.userId), ['u1', 'u4']);
+      expect(controller.hasMore, isFalse);
+      expect(controller.loadingMore, isFalse);
+    },
+  );
+
   test('a failed loadMore keeps the list and reports the error', () async {
     await controller.load();
     service.searchError = const Network();
@@ -228,16 +269,6 @@ void main() {
       expect(controller.isActionBusy(AdminAction.sendReset), isFalse);
     });
 
-    test('changeEmail normalises the address and refreshes the row', () async {
-      final result = await controller.changeEmail('  New.Mail@Example.com ');
-
-      expect(result, isA<Ok<void>>());
-      expect(service.recorder.calls.last.args, ['u1', 'new.mail@example.com']);
-      expect(controller.selected!.email, 'new.mail@example.com');
-      expect(controller.users.first.email, 'new.mail@example.com');
-      expect(controller.selected!.emailConfirmed, isTrue);
-    });
-
     test('updateFullName trims the name and refreshes the row', () async {
       final result = await controller.updateFullName('  Annie Lee ');
 
@@ -248,18 +279,13 @@ void main() {
     });
 
     test('a refusal returns the error and changes nothing', () async {
-      service.accountError = const Conflict(ConflictKind.emailTaken);
-
-      final result = await controller.changeEmail('taken@example.com');
-
-      expect((result as Err<void>).error, isConflict(ConflictKind.emailTaken));
-      expect(controller.selected!.email, 'user001@example.com');
-      expect(controller.isActionBusy(AdminAction.changeEmail), isFalse);
-
       service.accountError = const Validation({'fullName': 'required'}, null);
+
       final named = await controller.updateFullName('x');
+
       expect((named as Err<void>).error, isA<Validation>());
       expect(controller.selected!.fullName, 'Ann Lee');
+      expect(controller.isActionBusy(AdminAction.updateName), isFalse);
     });
 
     test(
@@ -271,7 +297,6 @@ void main() {
         final pending = controller.sendPasswordReset();
 
         expect(controller.isActionBusy(AdminAction.sendReset), isTrue);
-        expect(controller.isActionBusy(AdminAction.changeEmail), isFalse);
         expect(controller.isActionBusy(AdminAction.updateName), isFalse);
         final second = await controller.sendPasswordReset();
         expect(second, isA<Err<void>>());
@@ -286,10 +311,10 @@ void main() {
     test('without a selection nothing is called', () async {
       controller.select(null);
 
-      final result = await controller.changeEmail('a@example.com');
+      final result = await controller.updateFullName('Annie');
 
       expect((result as Err<void>).error, isA<NotFound>());
-      expect(service.recorder.countOf('changeEmail'), 0);
+      expect(service.recorder.countOf('updateFullName'), 0);
     });
   });
 }

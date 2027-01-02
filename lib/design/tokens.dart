@@ -69,6 +69,9 @@ abstract final class AppColors {
   static const Color gold = AppPaletteFixed.gold;
   static const Color onGold = AppPaletteFixed.onGold;
 
+  /// Tint of the Public chip (S167), the same in both themes; text on it is [onGold].
+  static const Color goldTint = AppPaletteFixed.goldTint;
+
   // Accents -------------------------------------------------------------------
 
   /// Accent for text, links and marks.

@@ -101,6 +101,13 @@ abstract class Routes {
   static String publicLeaguePath(String leagueId) =>
       '/public/leagues/${Uri.encodeComponent(leagueId)}';
 
+  /// The public league page location for [leagueId] with the `?tab=` query of [tab] (S168).
+  static String publicLeagueTabPath(String leagueId, PublicLeagueTab tab) =>
+      Uri(
+        path: publicLeaguePath(leagueId),
+        queryParameters: {leagueTabQuery: tab.name},
+      ).toString();
+
   /// The parent location of [location], or null when the route has none (the back button of the
   /// content overlay is shown only for a non-null result). League pages return [dashboard]; the
   /// query and the fragment are ignored.
@@ -163,5 +170,19 @@ enum LeagueTab {
       if (tab.name == value) return tab;
     }
     return LeagueTab.teams;
+  }
+}
+
+/// Tabs of the public league page (S168), selected with `?tab=standings|schedule`.
+enum PublicLeagueTab {
+  standings,
+  schedule;
+
+  /// Parses the `tab` query value. Missing or unknown values fall back to [standings].
+  static PublicLeagueTab fromQuery(String? value) {
+    for (final tab in PublicLeagueTab.values) {
+      if (tab.name == value) return tab;
+    }
+    return PublicLeagueTab.standings;
   }
 }

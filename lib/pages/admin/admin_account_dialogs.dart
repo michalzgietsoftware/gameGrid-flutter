@@ -6,7 +6,6 @@ import '../../controllers/admin_users_controller.dart';
 import '../../design/tokens.dart';
 import '../../domain/app_error.dart';
 import '../../domain/result.dart';
-import '../../domain/validators/auth_validators.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/admin_user.dart';
 
@@ -59,34 +58,19 @@ Future<bool> showChangeNameDialog(
   return done ?? false;
 }
 
-/// The dialog to change the e-mail of the selected account (S144): a valid address, and the note that the user is
-/// signed out everywhere. Returns true when the e-mail was changed.
-Future<bool> showChangeEmailDialog(
-  BuildContext context,
-  AdminUsersController controller,
-  AdminUser user,
-) async {
-  final l10n = AppLocalizations.of(context);
-  final done = await showDialog<bool>(
-    context: context,
-    builder: (_) => _TextActionDialog(
-      title: l10n.adminChangeEmail,
-      label: l10n.adminNewEmail,
-      note: l10n.adminChangeEmailNote,
-      initialValue: '',
-      keyboardType: TextInputType.emailAddress,
-      validate: (l10n, value) => switch (AuthValidators.email(value)) {
-        null => null,
-        AuthFieldError.emailRequired => l10n.commonRequired(l10n.adminNewEmail),
-        _ => l10n.validationEmailInvalid,
-      },
-      onSubmit: controller.changeEmail,
-    ),
+/// The small progress indicator inside a button of the admin panel (a dialog button or the reset button).
+class AdminButtonSpinner extends StatelessWidget {
+  const AdminButtonSpinner({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: AppSpacing.md,
+    height: AppSpacing.md,
+    child: CircularProgressIndicator(strokeWidth: 2),
   );
-  return done ?? false;
 }
 
-/// One text field with a note, Cancel and a confirm button. The confirm button shows progress and the dialog
+/// One text field, Cancel and a confirm button. The confirm button shows progress and the dialog
 /// cannot be dismissed while the call runs; a refusal keeps the dialog open with the localised message.
 class _TextActionDialog extends StatefulWidget {
   const _TextActionDialog({
@@ -96,12 +80,10 @@ class _TextActionDialog extends StatefulWidget {
     required this.keyboardType,
     required this.validate,
     required this.onSubmit,
-    this.note,
   });
 
   final String title;
   final String label;
-  final String? note;
   final String initialValue;
   final TextInputType keyboardType;
 
@@ -161,7 +143,6 @@ class _TextActionDialogState extends State<_TextActionDialog> {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final error = _error;
-    final note = widget.note;
     return PopScope(
       canPop: !_pending,
       child: AlertDialog(
@@ -170,10 +151,6 @@ class _TextActionDialogState extends State<_TextActionDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (note != null) ...[
-              Text(note),
-              const SizedBox(height: AppSpacing.md),
-            ],
             TextField(
               controller: _text,
               enabled: !_pending,
@@ -202,11 +179,7 @@ class _TextActionDialogState extends State<_TextActionDialog> {
           FilledButton(
             onPressed: _pending ? null : _submit,
             child: _pending
-                ? const SizedBox(
-                    width: AppSpacing.md,
-                    height: AppSpacing.md,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const AdminButtonSpinner()
                 : Text(l10n.commonSave),
           ),
         ],
@@ -218,14 +191,12 @@ class _TextActionDialogState extends State<_TextActionDialog> {
   String _errorText(BuildContext context, AppError error) {
     final l10n = AppLocalizations.of(context);
     if (error is Validation) {
-      final code = error.fieldErrors['fullName'] ?? error.fieldErrors['email'];
+      final code = error.fieldErrors['fullName'];
       switch (code) {
         case 'required':
           return l10n.commonRequired(widget.label);
         case 'tooLong':
           return l10n.validationMaxLength100(widget.label);
-        case 'invalid':
-          return l10n.validationEmailInvalid;
       }
     }
     return appErrorMessage(context, error);

@@ -13,6 +13,9 @@ import '../../models/account_role.dart';
 import '../../models/admin_user.dart';
 import 'admin_user_details.dart';
 
+/// Width of the gold bar at the start of the selected row.
+const double _selectionBarWidth = 3;
+
 /// The Users tab (S143): the search field, the result list with "Load more", and the details of the
 /// picked account (a side panel on wide screens, a full-height sheet on narrow ones).
 class AdminUsersTab extends StatefulWidget {
@@ -113,17 +116,10 @@ class _AdminUsersTabState extends State<AdminUsersTab>
     final selectedId = _controller.selected?.userId;
     final loadMoreError = _controller.loadMoreError;
     final rows = ListView(
+      shrinkWrap: true,
       children: [
         for (final user in users)
-          ListTile(
-            selected: user.userId == selectedId,
-            hoverColor: AppColors.navSelectedTint(context),
-            selectedTileColor: AppColors.navSelectedTint(context),
-            title: Text(user.email, overflow: TextOverflow.ellipsis),
-            subtitle: _subtitle(l10n, user),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _open(user),
-          ),
+          _row(context, l10n, user, selected: user.userId == selectedId),
         if (loadMoreError != null)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -147,10 +143,45 @@ class _AdminUsersTabState extends State<AdminUsersTab>
       ],
     );
     // The list sits on a card surface like the league cards (S162); ListTile paints on the Card.
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: rows,
+    // The card wraps its rows and sits at the top (S167).
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: rows,
+      ),
+    );
+  }
+
+  /// One account row. Selected: surfaceVariant with a gold bar at the start and the normal text
+  /// colour; hover: surfaceVariant without the bar (S167).
+  Widget _row(
+    BuildContext context,
+    AppLocalizations l10n,
+    AdminUser user, {
+    required bool selected,
+  }) {
+    final tile = ListTile(
+      selected: selected,
+      selectedColor: AppColors.textPrimary(context),
+      hoverColor: AppColors.surfaceVariant(context),
+      selectedTileColor: AppColors.surfaceVariant(context),
+      title: Text(user.email, overflow: TextOverflow.ellipsis),
+      subtitle: _subtitle(l10n, user),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _open(user),
+    );
+    if (!selected) return tile;
+    return DecoratedBox(
+      key: ValueKey('admin-selected-${user.userId}'),
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(color: AppColors.gold, width: _selectionBarWidth),
+        ),
+      ),
+      child: tile,
     );
   }
 

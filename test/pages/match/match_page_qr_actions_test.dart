@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/components/qr_actions.dart';
 import 'package:game_grid/domain/result.dart';
+import 'package:game_grid/pages/match/match_owner_section.dart';
 import 'package:game_grid/models/referee_invite.dart';
 
 import '../../fakes/fake_file_download_service.dart';
@@ -43,6 +45,34 @@ void main() {
         tester.getTopLeft(find.text(_download)).dy,
         greaterThan(codeBottom),
       );
+    });
+
+    testWidgets('Copy link, Download QR and Print QR share one row under the '
+        'centred QR (S168)', (tester) async {
+      await pumpMatchPage(
+        tester,
+        signedIn: matchOwner,
+        siteUrl: matchSiteUrl,
+        fileDownload: FakeFileDownloadService(),
+      );
+
+      final tops = {
+        for (final label in ['Copy link', _download, _print])
+          tester.getTopLeft(find.text(label)).dy,
+      };
+      expect(tops, hasLength(1));
+      final qr = tester.getRect(find.bySemanticsLabel(_spectatorLabel));
+      expect(tops.single, greaterThan(qr.bottom));
+      final card = tester.getRect(
+        find.ancestor(
+          of: find.bySemanticsLabel(_spectatorLabel),
+          matching: find.byType(Card),
+        ),
+      );
+      expect((qr.center.dx - card.center.dx).abs(), lessThan(2));
+      // The card itself sits in the middle of the page body.
+      final body = tester.getRect(find.byType(MatchOwnerSection));
+      expect((card.center.dx - body.center.dx).abs(), lessThan(2));
     });
 
     testWidgets(
@@ -131,20 +161,22 @@ void main() {
       expect(find.byType(QrActions), findsNothing);
     });
 
-    testWidgets('a platform without file downloads builds no actions', (
-      tester,
-    ) async {
-      await pumpMatchPage(
-        tester,
-        signedIn: matchOwner,
-        siteUrl: matchSiteUrl,
-        fileDownload: FakeFileDownloadService(isSupported: false),
-      );
+    testWidgets(
+      'a platform without file downloads keeps Copy link and builds no Download or Print',
+      (tester) async {
+        await pumpMatchPage(
+          tester,
+          signedIn: matchOwner,
+          siteUrl: matchSiteUrl,
+          fileDownload: FakeFileDownloadService(isSupported: false),
+        );
 
-      expect(find.bySemanticsLabel(_spectatorLabel), findsOneWidget);
-      expect(find.byType(QrActions), findsOneWidget);
-      expect(find.text(_download), findsNothing);
-      expect(find.text(_print), findsNothing);
-    });
+        expect(find.bySemanticsLabel(_spectatorLabel), findsOneWidget);
+        expect(find.byType(QrActions), findsOneWidget);
+        expect(find.text('Copy link'), findsOneWidget);
+        expect(find.text(_download), findsNothing);
+        expect(find.text(_print), findsNothing);
+      },
+    );
   });
 }

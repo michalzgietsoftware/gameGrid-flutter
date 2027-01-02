@@ -13,6 +13,7 @@ import '../../models/my_league_invitation.dart';
 import '../../models/my_referee_assignment.dart';
 import '../../models/team_link_request.dart';
 import '../teams/link_accept_dialog.dart';
+import '../teams/link_request_card.dart';
 import '../teams/team_messages.dart';
 import 'dashboard_section_frame.dart';
 
@@ -62,6 +63,8 @@ class _NotificationsSectionState extends State<NotificationsSection> {
       state: widget.controller.state,
       error: widget.controller.error,
       onRetry: () => widget.controller.load(),
+      // One failing source keeps the items of the others next to the error (S171).
+      showChildOnError: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -156,22 +159,13 @@ class _NotificationsSectionState extends State<NotificationsSection> {
     PendingItem item,
     TeamLinkRequest request,
   ) {
-    final l10n = AppLocalizations.of(context);
     final busy = widget.controller.isBusy(item.id);
-    return RequestCard(
-      text: Text(requestSentence(l10n, request)),
-      actions: [
-        FilledButton(
-          onPressed: busy || _confirming.contains(item.id)
-              ? null
-              : () => _acceptLink(context, item, request),
-          child: Text(l10n.linkRequestAccept),
-        ),
-        OutlinedButton(
-          onPressed: busy ? null : () => _answer(context, item, accept: false),
-          child: Text(l10n.linkRequestDecline),
-        ),
-      ],
+    return LinkRequestCard(
+      request: request,
+      onAccept: busy || _confirming.contains(item.id)
+          ? null
+          : () => _acceptLink(context, item, request),
+      onDecline: busy ? null : () => _answer(context, item, accept: false),
     );
   }
 

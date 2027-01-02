@@ -15,10 +15,11 @@ import 'fake_supabase_helpers.dart';
 /// (case-insensitive) and pages them; [auditEntries] pages [entries]. [setUserRole] changes the stored roles
 /// of the user in [users] and answers the change. Set [searchError], [roleError] or [auditError] to make that
 /// call fail. Every call is recorded in [recorder] (`searchUsers`: query, limit, offset; `setUserRole`: user id,
-/// role, on; `auditEntries`: limit, offset; `sendPasswordReset`: user id; `changeEmail`: user id, e-mail;
-/// `updateFullName`: user id, name). S144: [accountError] makes the three account actions fail; the actions
-/// change [users] like the server (`changeEmail` confirms the address, `updateFullName` trims the name), and
-/// [accountGate], when set, holds each of them until it completes (to look at the busy state).
+/// role, on; `auditEntries`: limit, offset; `sendPasswordReset`: user id; `updateFullName`: user id, name).
+/// S144: [accountError] makes the two account actions fail; `updateFullName` changes [users] like the server (it
+/// trims the name), and [accountGate], when set, holds each of them until it completes (to look at the busy
+/// state). S169: [searchGate], when set, holds the next [searchUsers] call (once) until it completes, to let a
+/// later search overtake it.
 class FakeAdminService implements AdminService {
   FakeAdminService({
     List<AdminUser>? users,
@@ -36,6 +37,7 @@ class FakeAdminService implements AdminService {
   AppError? auditError;
   AppError? accountError;
   Completer<void>? accountGate;
+  Completer<void>? searchGate;
 
   @override
   Future<Result<List<AdminUser>>> searchUsers(
@@ -44,6 +46,9 @@ class FakeAdminService implements AdminService {
     int offset = 0,
   }) async {
     recorder.record('searchUsers', [query, limit, offset]);
+    final gate = searchGate;
+    searchGate = null;
+    await gate?.future;
     if (searchError != null) return Err(searchError!);
     final q = query.trim().toLowerCase();
     final matches =
@@ -95,17 +100,6 @@ class FakeAdminService implements AdminService {
     await accountGate?.future;
     if (accountError != null) return Err(accountError!);
     if (!users.any((u) => u.userId == userId)) return const Err(NotFound());
-    return const Ok<void>(null);
-  }
-
-  @override
-  Future<Result<void>> changeEmail(String userId, String email) async {
-    recorder.record('changeEmail', [userId, email]);
-    await accountGate?.future;
-    if (accountError != null) return Err(accountError!);
-    final index = users.indexWhere((u) => u.userId == userId);
-    if (index < 0) return const Err(NotFound());
-    users[index] = users[index].withEmail(email);
     return const Ok<void>(null);
   }
 

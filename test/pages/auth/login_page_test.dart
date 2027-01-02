@@ -29,6 +29,7 @@ import '../../fakes/fake_file_download_service.dart';
 import '../../fakes/fake_invitation_accept_service.dart';
 import '../../helpers/test_dependencies.dart';
 import '../../fakes/fake_account_role_service.dart';
+import '../../fakes/fake_team_link_service.dart';
 import '../../fakes/fake_team_profile_service.dart';
 import '../../fakes/fake_team_roster_service.dart';
 import '../../fakes/fake_match_referee_service.dart';
@@ -64,6 +65,7 @@ class _LoginAuth extends FakeAuthService {
 AppDependencies _deps(_LoginAuth auth) => AppDependencies(
   teamProfiles: FakeTeamProfileService(),
   teamRoster: FakeTeamRosterService(),
+  teamLinks: FakeTeamLinkService(),
   matchReferees: FakeMatchRefereeService(),
   preferences: FakePreferencesService(),
   accountRoles: signedInAccountRoles(FakeAccountRoleService()),

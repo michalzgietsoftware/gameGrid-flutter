@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/components/version_footer.dart';
+import 'package:game_grid/design/component_tokens.dart';
+import 'package:game_grid/design/palette.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
 
@@ -22,6 +25,95 @@ void main() {
     expect(find.text('v0.1.2 · local'), findsOneWidget);
     expect(find.byType(SelectableText), findsOneWidget);
   });
+
+  testWidgets('the version text uses textPrimary (S168)', (tester) async {
+    await pumpApp(tester, const VersionFooter(), deps: _deps('v0.1.2'));
+
+    final text = tester.widget<SelectableText>(find.byType(SelectableText));
+    final context = tester.element(find.byType(VersionFooter));
+    expect(text.style?.color, AppColors.textPrimary(context));
+  });
+
+  test(
+    'the footer text meets 4.5:1 on every backdrop colour behind it (S168)',
+    () {
+      double ratio(Color a, Color b) {
+        final la = a.computeLuminance();
+        final lb = b.computeLuminance();
+        final hi = la > lb ? la : lb;
+        final lo = la > lb ? lb : la;
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      Color over(Color top, double opacity, Color base) =>
+          Color.alphaBlend(top.withValues(alpha: opacity), base);
+
+      // Colours the footer can sit on: both gradient stops, the tilted panel, the front swoosh and
+      // the back swoosh over the front one, each blended over the gradient stop it is painted on.
+      final cases = [
+        (
+          'light',
+          AppPaletteLight.textPrimary,
+          [
+            AppPaletteLight.backgroundTop,
+            AppPaletteLight.backgroundBottom,
+            over(
+              AppPaletteLight.backdropShape,
+              AppComponentTokens.backdropShapeOpacityLight,
+              AppPaletteLight.backgroundBottom,
+            ),
+            over(
+              AppPaletteLight.backdropSwoosh,
+              AppComponentTokens.backdropSwooshOpacityLight,
+              AppPaletteLight.backgroundBottom,
+            ),
+            over(
+              AppPaletteLight.backdropSwooshAlt,
+              AppComponentTokens.backdropSwooshAltOpacityLight,
+              over(
+                AppPaletteLight.backdropSwoosh,
+                AppComponentTokens.backdropSwooshOpacityLight,
+                AppPaletteLight.backgroundBottom,
+              ),
+            ),
+          ],
+        ),
+        (
+          'dark',
+          AppPaletteDark.textPrimary,
+          [
+            AppPaletteDark.backgroundTop,
+            AppPaletteDark.backgroundBottom,
+            over(
+              AppPaletteDark.backdropShape,
+              AppComponentTokens.backdropShapeOpacityDark,
+              AppPaletteDark.backgroundBottom,
+            ),
+            over(
+              AppPaletteDark.backdropSwoosh,
+              AppComponentTokens.backdropSwooshOpacityDark,
+              AppPaletteDark.backgroundBottom,
+            ),
+            over(
+              AppPaletteDark.backdropSwooshAlt,
+              AppComponentTokens.backdropSwooshAltOpacityDark,
+              over(
+                AppPaletteDark.backdropSwoosh,
+                AppComponentTokens.backdropSwooshOpacityDark,
+                AppPaletteDark.backgroundBottom,
+              ),
+            ),
+          ],
+        ),
+      ];
+      for (final (name, text, backgrounds) in cases) {
+        final minimum = backgrounds
+            .map((bg) => ratio(text, bg))
+            .reduce((a, b) => a < b ? a : b);
+        expect(minimum, greaterThanOrEqualTo(4.5), reason: name);
+      }
+    },
+  );
 
   testWidgets('EN semantics label', (tester) async {
     await pumpApp(tester, const VersionFooter(), deps: _deps('v0.1.2'));

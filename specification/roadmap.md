@@ -403,7 +403,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ## v0.9.1 Team editor polish and account roles
 
-**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Frontend only, no schema change. Also in v0.9.1: owner request of 2026-12-28 (decision 0023): a team manager who never runs a league should land on their teams, not on an empty league list. Account roles `organizer`, `team_owner` and `referee` say what an account may start; only the platform owner grants them, in the database. The dashboard shows the sections the roles or the user's data unlock, and the buttons follow the roles. Replaces the self-declared referee role of S63.
+**Theme:** Owner request of 2026-12-28 after the first use of v0.9.0 on the test site: a person who plays and also holds a staff role (for example the statistician) shows only under Players in the team editor; the manager expects them under Staff too. Only S137, S140 and S142 change the schema (migrations 20261228100000 to 20261228130000); S136, S138, S139 and S141 are frontend only. Also in v0.9.1: owner request of 2026-12-28 (decision 0023): a team manager who never runs a league should land on their teams, not on an empty league list. Account roles `organizer`, `team_owner` and `referee` say what an account may start; only the platform owner grants them, in the database. The dashboard shows the sections the roles or the user's data unlock, and the buttons follow the roles. Replaces the self-declared referee role of S63.
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
@@ -456,11 +456,11 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S164 | Result and form entry fixes | `2026-12-30_0905-result-and-form-entry-fixes.md` | Done | deps: S162; invalid set not counted, team dialog focus and Enter, create-league errors clear |
 | S165 | Own team linked at once | `2026-12-30_0910-own-team-linked-at-once.md` | Done | deps: S162; NEW migration `request_team_link`, pgTAP |
 | S166 | League page declutter | `2026-12-30_0915-league-page-declutter.md` | Done | deps: S162; one Share button, compact header, one readiness box, team rows with a menu |
-| S167 | Visual consistency: admin selection, chips, avatars, primary buttons | `2026-12-30_0920-visual-consistency.md` | Approved | deps: S162; tonal default in the theme (S162 review leftover) |
-| S168 | Match page and profile layout | `2026-12-30_0925-match-page-and-profile-layout.md` | Approved | deps: S166, S167 |
-| S169 | Admin panel review fixes: no e-mail change, audit log without personal data | `2026-12-30_0930-admin-panel-review-fixes.md` | Approved | deps: S144, S167; NEW migration (log without values, scrub, `is_system_user`), Edge Function `admin-account` reset only, decision 0025 |
-| S170 | v0.9.1 review: backend docs gaps | `2026-12-30_0935-account-roles-review-backend-docs.md` | Approved | deps: S140; docs only |
-| S171 | v0.9.1 review: guard tests, per-source notification errors, cleanups | `2026-12-30_0940-account-roles-review-app-fixes.md` | Approved | deps: S142, S168 |
+| S167 | Visual consistency: admin selection, chips, avatars, primary buttons | `2026-12-30_0920-visual-consistency.md` | Done | deps: S162; tonal default in the theme (S162 review leftover) |
+| S168 | Match page and profile layout | `2026-12-30_0925-match-page-and-profile-layout.md` | Done | deps: S166, S167 |
+| S169 | Admin panel review fixes: no e-mail change, audit log without personal data | `2026-12-30_0930-admin-panel-review-fixes.md` | Done | deps: S144, S167; NEW migration (log without values, scrub, `is_system_user`), Edge Function `admin-account` reset only, decision 0025 |
+| S170 | v0.9.1 review: backend docs gaps | `2026-12-30_0935-account-roles-review-backend-docs.md` | Done | deps: S140; docs only |
+| S171 | v0.9.1 review: guard tests, per-source notification errors, cleanups | `2026-12-30_0940-account-roles-review-app-fixes.md` | Done | deps: S142, S168 |
 
 **Exit criteria:**
 

@@ -19,6 +19,7 @@ class DashboardSectionFrame extends StatelessWidget {
     required this.onRetry,
     required this.child,
     this.action,
+    this.showChildOnError = false,
   });
 
   final String title;
@@ -30,11 +31,22 @@ class DashboardSectionFrame extends StatelessWidget {
   /// Shown at the end of the heading (for example Create team), or null.
   final Widget? action;
 
+  /// With true, [child] stays in place above the error row when [state] is [ViewState.error]: the section
+  /// has loaded items and one of its sources failed (S171). With false the error replaces [child].
+  final bool showChildOnError;
+
   @override
   Widget build(BuildContext context) {
     final body = switch (state) {
       ViewState.idle ||
       ViewState.loading => const LoadingView(skeleton: true, rowCount: 2),
+      ViewState.error when showChildOnError => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          child,
+          _ErrorRow(error: error!, onRetry: onRetry),
+        ],
+      ),
       ViewState.error => _ErrorRow(error: error!, onRetry: onRetry),
       ViewState.ready => child,
     };

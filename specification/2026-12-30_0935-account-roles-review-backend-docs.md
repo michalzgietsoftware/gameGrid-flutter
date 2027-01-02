@@ -1,6 +1,6 @@
 # S170 v0.9.1 review: backend docs gaps
 
-**Status:** Approved | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S170
+**Status:** Done | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S170
 
 **Depends on:** `2026-12-28_1040-cancel-team-invitation-removes-entry.md`
 
@@ -47,10 +47,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Every file in `supabase/tests/` is named in `supabase/CLAUDE.md`.
-- [ ] `supabase/CLAUDE.md` states the `teams` column-grant rule.
-- [ ] The v0.9.1 theme no longer says the whole release has no schema change.
-- [ ] `scripts/audit_claude_md.sh` and `scripts/check_specs.sh` pass.
+- [x] Every file in `supabase/tests/` is named in `supabase/CLAUDE.md`.
+- [x] `supabase/CLAUDE.md` states the `teams` column-grant rule.
+- [x] The v0.9.1 theme no longer says the whole release has no schema change.
+- [x] `scripts/audit_claude_md.sh` and `scripts/check_specs.sh` pass.
 
 ## Tests to write
 
