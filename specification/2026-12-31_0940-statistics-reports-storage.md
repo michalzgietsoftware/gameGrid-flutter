@@ -23,6 +23,8 @@ NEW. Storage pattern: S103 (private bucket, storage policies, signed URLs of 1 h
 
 ## Design notes
 
+**Blocker: contact the VolleyRef session before any code.** This spec changes what VolleyRef receives or sends. The agent that implements or orchestrates it must follow S172 section 7.7: send the contract part of this spec to the Claude session working in the VolleyRef repository, wait for its written answer, and record the answer in this spec under `## VolleyRef coordination`. Without a running VolleyRef session or without an answer the work stops and goes back to the owner.
+
 **Bucket** `team-statistics-reports`: private, 5 MB, `application/pdf`. Path `<team_profile_id>/<session_id>.pdf`; the session id is a uuid made by VolleyRef.
 
 **Upload (two steps, chosen over a signed upload URL because SQL cannot issue one).**
@@ -79,6 +81,7 @@ None (no UI).
 
 ## Acceptance criteria
 
+- [ ] VolleyRef coordination done and recorded in `## VolleyRef coordination` before the first commit (blocker, S172 section 7.7).
 - [ ] A statistician and a manager of the team upload and register a report; a player, a coach without the statistician role, a stranger and anon cannot.
 - [ ] A second send of the same session replaces the file and keeps one row.
 - [ ] A file over 5 MB or of another type is refused.
@@ -96,6 +99,10 @@ None (no UI).
 
 1. Removal of stored files after a row is deleted by the purge: default, a scheduled storage sweep (the one planned with S103); if S103 has not shipped it, this spec adds a small Edge Function for it.
 2. The exact PDF size is an estimate of the VolleyRef session (50 to 300 KB). The limit stays 5 MB unless a measurement says otherwise.
+
+## VolleyRef coordination
+
+Not done yet. The implementing agent fills this in before any code: date, VolleyRef session, branches it read, what it confirmed or asked to change, and the id and file of the VolleyRef-side spec.
 
 ## Done when
 

@@ -522,7 +522,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 
 ## v0.11.0 Team management
 
-**Theme:** NEXT PHASE (owner request 2026-12-31, decision [0026](../docs/decisions/0026-team-management-and-player-accounts.md)): from the feedback of a VolleyRef user. Managers and linked staff write dated notes about players (remarks, to train, strengths, weaknesses); adult players get an account linked to their roster entry and see what the team chose to show (team default and override per player); the team syncs to VolleyRef; referees download the teams of their event, removed from the device after it ends; the statistics PDF of VolleyRef is stored on the team's account after the statistician confirms. 18+, no chat, health data forbidden (S172 section 8.2, mandatory for every spec of the release). Paid by design, flag off at deploy. Design record S172.
+**Theme:** NEXT PHASE (owner request 2026-12-31, decision [0026](../docs/decisions/0026-team-management-and-player-accounts.md)): from the feedback of a VolleyRef user. Managers and linked staff write dated notes about players (remarks, to train, strengths, weaknesses); adult players get an account linked to their roster entry and see what the team chose to show (team default and override per player); the team syncs to VolleyRef; referees download the teams of their event, removed from the device after it ends; the statistics PDF of VolleyRef is stored on the team's account after the statistician confirms. 18+, no chat, health data forbidden (S172 section 8.2, mandatory for every spec of the release). Paid by design, flag off at deploy. Design record S172. **Blocker for S179, S180, S183 and S186:** the implementing or orchestrating agent contacts the VolleyRef session before any code and records its answer in the spec (S172 section 7.7).
 
 | ID | Spec | File | Status | Notes |
 |---|---|---|---|---|
@@ -552,6 +552,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] VolleyRef shows the user's teams after sign-in, and a referee's event teams disappear from the device after the event (VolleyRef repository).
 - [ ] The statistician confirms and the statistics PDF appears on the team's page for the readers of the statistics.
 - [ ] The policies and terms forbid health data and describe the removal procedure (S172 M2).
+- [ ] Every spec that changes the VolleyRef contract has a filled `## VolleyRef coordination` section, and the VolleyRef-side specs of S172 section 7.4 exist in the VolleyRef repository.
 - [ ] A league admin on the match page and a team manager in the team panel set a squad of up to 14 players until the match starts; VolleyRef receives it (S183, S184).
 - [ ] The minor mark is the checkbox only; nobody stopped being a minor by the change (S185).
 - [ ] A team manager arranges a friendly, the invited team accepts, both set a squad and record statistics; the friendly appears in no league list (S186, S187).

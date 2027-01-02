@@ -23,6 +23,8 @@ NEW.
 
 ## Design notes
 
+**Blocker: contact the VolleyRef session before any code.** This spec changes what VolleyRef receives or sends. The agent that implements or orchestrates it must follow S172 section 7.7: send the contract part of this spec to the Claude session working in the VolleyRef repository, wait for its written answer, and record the answer in this spec under `## VolleyRef coordination`. Without a running VolleyRef session or without an answer the work stops and goes back to the owner.
+
 **Table** `match_squad_members(match_id references matches on delete cascade, team_id references teams, person_id references team_people on delete cascade, primary key (match_id, person_id))`, RLS on, no policy (RPC only). `team_id` is the league entry.
 
 **Rules** (enforced in `set_match_squad`):
@@ -75,6 +77,7 @@ None (no UI).
 
 ## Acceptance criteria
 
+- [ ] VolleyRef coordination done and recorded in `## VolleyRef coordination` before the first commit (blocker, S172 section 7.7).
 - [ ] A league owner, a league admin and a manager of the linked team each set the squad; a viewer, a manager of the other team, a player, a stranger and anon cannot.
 - [ ] 15 people, a person of another team, a staff-only entry and an unlinked entry are refused.
 - [ ] After `start_match`, or for a FINISHED match, the squad cannot change.
@@ -91,6 +94,10 @@ None (no UI).
 
 1. T20 names the owner of the linked team. Default: owner and managers of the team profile (`is_team_manager`), as for every other team edit.
 2. Are both writers equal? Default: yes, the last write wins. Who changed the squad last is not stored.
+
+## VolleyRef coordination
+
+Not done yet. The implementing agent fills this in before any code: date, VolleyRef session, branches it read, what it confirmed or asked to change, and the id and file of the VolleyRef-side spec.
 
 ## Done when
 

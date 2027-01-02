@@ -232,6 +232,20 @@ Read from the VolleyRef branches `v0.7.0` and `feat/league-match-claim`, not fro
 - The main design point of the slice: `matches`, the statistics RPCs and the referee RPCs are keyed by a league and by league entries today (`matches.league_id` is required, `match_league_immutable`). The slice decides between a separate table for friendlies and a match row without a league, and how the statistics RPCs reach it.
 - Defaults for the slice, to be confirmed in its spec: the opponent can also be typed as a name when it has no team profile (then it has no roster); a friendly has no referee assignment in v0.11.0; the result is optional and entered by the organiser; a friendly is never public; organising a friendly is a paid part, being invited is free.
 
+#### 7.7 Coordination with the VolleyRef session (blocker)
+
+The VolleyRef-side specs are not written in this repository. They are listed in section 7.4 and belong to the VolleyRef repository. To keep both sides in step, the following is an order, not advice, for every agent that implements or orchestrates S179, S180, S183 or S186, or any later spec that changes `docs/referee-app-contract.md`:
+
+1. **Before any code,** find the Claude session that works in the VolleyRef repository (`refereeApp`) in the list of running sessions and send it the contract part of the spec: RPC names, arguments, answer shapes, error identifiers, and what the device must store or delete.
+2. **Wait for its written answer.** Do not continue on an assumption. Reading the VolleyRef repository yourself does not replace the answer.
+3. **Record the answer** in the spec under `## VolleyRef coordination`: date, session, the branches it read, what it confirmed or asked to change, and the id and file of the VolleyRef-side spec for that part. A requested change that alters this spec goes into its `## Backtrack`.
+4. **Ask the owner which VolleyRef branches are the source of truth** and pass that on. On 2026-12-31 they were `v0.7.0` and `feat/league-match-claim`, not `master`.
+5. **Every later change** of an RPC shape, field or error identifier is sent to the VolleyRef session before the pull request is opened.
+
+This is a blocker. If no VolleyRef session is running, if it does not answer, or if it reports that the VolleyRef-side spec does not exist, the agent stops and hands the task back to the owner. The verifier of such a spec fails it when `## VolleyRef coordination` is empty.
+
+The release v0.11.0 is not done until the VolleyRef-side specs of section 7.4 exist in the VolleyRef repository.
+
 ### 8. Personal data and GDPR (RODO)
 
 > **Engineering analysis, not legal advice.** The lawyer items go to `hitl-todo.md` with the policy slice. Section 8 of S90 still applies; this section adds to it.
@@ -302,7 +316,7 @@ Each slice has its own spec file (S173 to S187) and lists the measures of sectio
 | S182 | Policies, terms and consent texts for v0.11.0 (M2), lawyer items in `hitl-todo.md` | content | S101 |
 | S183 | Match squad: schema, RPCs for the league admin and the team owner, part of the VolleyRef answers | backend | S173, S179 |
 | S184 | Match squad UI: match screen (league admin) and team panel (team owner) | UI | S183 |
-| VolleyRef | Specs in the VolleyRef repository, from section 7.4 | app | S179, S180 |
+| VolleyRef | Specs in the VolleyRef repository, from section 7.4. Written by the VolleyRef session; contacting it is a blocker (section 7.7) | app | S179, S180, S183, S186 |
 
 | S185 | Minor rule by checkbox only (T27): `team_person_is_minor` without the age rule, backfill so nobody stops being a minor by the change, `minor_age_threshold` retired | backend | S93 |
 | S186 | Friendly matches: schema, invitation, squad and statistics access | backend | S183, S94 |

@@ -24,6 +24,8 @@ NEW. Contract conventions: `docs/referee-app-contract.md` section 2 (identifier 
 
 ## Design notes
 
+**Blocker: contact the VolleyRef session before any code.** This spec changes what VolleyRef receives or sends. The agent that implements or orchestrates it must follow S172 section 7.7: send the contract part of this spec to the Claude session working in the VolleyRef repository, wait for its written answer, and record the answer in this spec under `## VolleyRef coordination`. Without a running VolleyRef session or without an answer the work stops and goes back to the owner.
+
 **`my_synced_teams()` returns jsonb**
 
 ```json
@@ -90,6 +92,7 @@ None (no UI).
 
 ## Acceptance criteria
 
+- [ ] VolleyRef coordination done and recorded in `## VolleyRef coordination` before the first commit (blocker, S172 section 7.7).
 - [ ] `my_synced_teams` returns exactly the teams where the caller is manager, staff or player, with `my_access` and `entitled`; a stranger and a user without teams get an empty list.
 - [ ] The answer holds no birth year, gender, height, minor flag, consent field or account id of another person.
 - [ ] `my_event_teams` returns a league only for a confirmed assignment (not pending, declined, expired or revoked), and for a league only the teams of the caller's matches; for a one-day tournament every team.
@@ -107,6 +110,10 @@ None (no UI).
 
 1. The web allows the jersey number 0; VolleyRef treats 0 as "no number". Default: 0 is sent as 0 and the VolleyRef spec shows it as a number.
 2. Names of minors on a referee's device: default none (T19), pending the lawyer (S182).
+
+## VolleyRef coordination
+
+Not done yet. The implementing agent fills this in before any code: date, VolleyRef session, branches it read, what it confirmed or asked to change, and the id and file of the VolleyRef-side spec.
 
 ## Done when
 

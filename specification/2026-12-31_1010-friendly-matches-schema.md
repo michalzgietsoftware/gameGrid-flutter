@@ -23,6 +23,8 @@ NEW.
 
 ## Design notes
 
+**Blocker: contact the VolleyRef session before any code.** This spec changes what VolleyRef receives or sends. The agent that implements or orchestrates it must follow S172 section 7.7: send the contract part of this spec to the Claude session working in the VolleyRef repository, wait for its written answer, and record the answer in this spec under `## VolleyRef coordination`. Without a running VolleyRef session or without an answer the work stops and goes back to the owner.
+
 **Model options**
 
 | Option | Verdict |
@@ -82,6 +84,7 @@ None (no UI).
 
 ## Acceptance criteria
 
+- [ ] VolleyRef coordination done and recorded in `## VolleyRef coordination` before the first commit (blocker, S172 section 7.7).
 - [ ] A manager creates a friendly against a team profile and against a typed name; a user who manages no team cannot.
 - [ ] The invited team's managers accept or decline through the link request; a decline keeps the friendly without a link.
 - [ ] A friendly never appears in `my leagues`, public league reads, team search results of leagues, standings or the status cron (one pgTAP check per place).
@@ -99,6 +102,10 @@ None (no UI).
 1. The model: default, the hidden competition of format `friendly` described above; the owner confirms before implementation.
 2. The defaults of S172 section 7.6: typed opponent name allowed, no referee, optional result by the organiser, never public, paid for the organiser.
 3. May the invited team's manager also enter the result? Default: no, only the organiser.
+
+## VolleyRef coordination
+
+Not done yet. The implementing agent fills this in before any code: date, VolleyRef session, branches it read, what it confirmed or asked to change, and the id and file of the VolleyRef-side spec.
 
 ## Done when
 
