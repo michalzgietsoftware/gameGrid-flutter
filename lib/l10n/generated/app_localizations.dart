@@ -3418,6 +3418,140 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{actor} changed the name of {target}'**
   String adminActionFullNameChanged(String actor, String target);
+
+  /// Bracket view: title of the last round.
+  ///
+  /// In en, this message translates to:
+  /// **'Final'**
+  String get bracketRoundFinal;
+
+  /// Bracket view: title of the round with 4 places.
+  ///
+  /// In en, this message translates to:
+  /// **'Semifinal'**
+  String get bracketRoundSemifinal;
+
+  /// Bracket view: title of the round with 8 places.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterfinal'**
+  String get bracketRoundQuarterfinal;
+
+  /// Bracket view: title of a round with more than 8 places; half is count / 2; the EN text names both so that EN and PL use the same placeholder names.
+  ///
+  /// In en, this message translates to:
+  /// **'{half, plural, other{Round of {count}}}'**
+  String bracketRoundOf(int count, int half);
+
+  /// Bracket view: title of the third place match under the final.
+  ///
+  /// In en, this message translates to:
+  /// **'Third place match'**
+  String get bracketThirdPlace;
+
+  /// Bracket view: a first-round slot without an opponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bye'**
+  String get bracketBye;
+
+  /// Bracket view: placeholder for the winner of an earlier match; match is its name, for example Quarterfinal 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner {match}'**
+  String bracketWinnerOf(String match);
+
+  /// Bracket view: placeholder for the loser of an earlier match.
+  ///
+  /// In en, this message translates to:
+  /// **'Loser {match}'**
+  String bracketLoserOf(String match);
+
+  /// Bracket view: placeholder for a place of a group.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}. group {group}'**
+  String bracketGroupPlace(int place, String group);
+
+  /// Bracket view: placeholder for the index-th best team of a place across the groups.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {place}. place #{index}'**
+  String bracketBestPlace(int place, int index);
+
+  /// Bracket view: placeholder for a place of the league table (playoff).
+  ///
+  /// In en, this message translates to:
+  /// **'{place}. in table'**
+  String bracketTablePlace(int place);
+
+  /// Bracket view: placeholder for a seed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed {seed}'**
+  String bracketSeed(int seed);
+
+  /// Bracket view: short card form of a group place, for example A1 (group A, first place); the long text stays in the tooltip and the semantics label.
+  ///
+  /// In en, this message translates to:
+  /// **'{group}{place}'**
+  String bracketGroupPlaceShort(int place, String group);
+
+  /// Bracket view: short card form of the index-th best team of a place across the groups, for example Best 3rd #2; ord is the English ordinal class of place (one for 1, 21, 31; two for 2, 22; few for 3, 23; other for 4 to 20 and the rest), computed by the caller.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {ord, select, one{{place}st} two{{place}nd} few{{place}rd} other{{place}th}} #{index}'**
+  String bracketBestPlaceShort(int place, String ord, int index);
+
+  /// Bracket view: short card form of a place of the league table (playoff), for example 5th in table; ord is the English ordinal class of place (one, two, few or other), computed by the caller.
+  ///
+  /// In en, this message translates to:
+  /// **'{ord, select, one{{place}st} two{{place}nd} few{{place}rd} other{{place}th}} in table'**
+  String bracketTablePlaceShort(int place, String ord);
+
+  /// Bracket view: short card form of a seed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed {seed}'**
+  String bracketSeedShort(int seed);
+
+  /// Bracket view: court of a match.
+  ///
+  /// In en, this message translates to:
+  /// **'Court {court}'**
+  String bracketCourt(String court);
+
+  /// Badge of a match decided by walkover.
+  ///
+  /// In en, this message translates to:
+  /// **'w.o.'**
+  String get walkoverBadge;
+
+  /// Bracket view: full name of a numbered match, for example Quarterfinal 2; round is the round title.
+  ///
+  /// In en, this message translates to:
+  /// **'{round} {position}'**
+  String bracketMatchName(String round, int position);
+
+  /// Bracket view: short code of a match shown on the cards inside Winner/Loser placeholders, for example QF2; round is final, semifinal, quarterfinal, roundOf16, roundOf32 or roundOf64.
+  ///
+  /// In en, this message translates to:
+  /// **'{round, select, final{F} semifinal{SF{position}} quarterfinal{QF{position}} roundOf16{R16-{position}} roundOf32{R32-{position}} roundOf64{R64-{position}} other{{position}}}'**
+  String bracketMatchCode(String round, int position);
+
+  /// Bracket view: screen reader label of one match card; round is its round name, state its state word.
+  ///
+  /// In en, this message translates to:
+  /// **'{round} {position}: {home} {homeSets}, {away} {awaySets}, {state}'**
+  String bracketNodeSemantics(
+    String round,
+    int position,
+    String home,
+    String homeSets,
+    String away,
+    String awaySets,
+    String state,
+  );
 }
 
 class _AppLocalizationsDelegate

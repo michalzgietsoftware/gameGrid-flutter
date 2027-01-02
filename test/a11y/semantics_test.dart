@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/components/bracket/bracket_node_view.dart';
+import 'package:game_grid/components/bracket/bracket_view.dart';
 import 'package:game_grid/domain/build_info.dart';
 import 'package:game_grid/domain/feature_flags.dart';
+import 'package:game_grid/domain/tournament/bracket.dart';
 import 'package:game_grid/models/league.dart';
 import 'package:game_grid/models/league_invitation.dart';
 import 'package:game_grid/models/league_member.dart';
@@ -68,8 +71,86 @@ Match _scheduledMatch() => Match(
   awayTeam: const MatchTeam(id: 'b', name: 'Bravo'),
 );
 
+/// A bracket of 8: round 1 finished, live, scheduled and walkover, later rounds placeholders.
+List<BracketNodeView> _bracketOf8() {
+  BracketSideView team(
+    String name,
+    String source, {
+    int? sets,
+    bool win = false,
+  }) => BracketSideView(
+    source: source,
+    teamName: name,
+    sets: sets,
+    isWinner: win,
+  );
+  BracketSideView slot(String source) => BracketSideView(source: source);
+  BracketNodeView round1(int p, BracketNodeState state) => BracketNodeView(
+    round: 1,
+    position: p,
+    home: team(
+      'Team ${2 * p - 1}',
+      'seed:${2 * p - 1}',
+      sets: state == BracketNodeState.finished ? 3 : null,
+      win: state == BracketNodeState.finished,
+    ),
+    away: team(
+      'Team ${2 * p}',
+      'seed:${2 * p}',
+      sets: state == BracketNodeState.finished ? 1 : null,
+    ),
+    state: state,
+    matchId: 'm-$p',
+    scheduledAt: DateTime(2027, 6, 5, 9 + p, 30),
+    court: '$p',
+  );
+  return [
+    round1(1, BracketNodeState.finished),
+    round1(2, BracketNodeState.live),
+    round1(3, BracketNodeState.scheduled),
+    round1(4, BracketNodeState.walkover),
+    for (var p = 1; p <= 2; p++)
+      BracketNodeView(
+        round: 2,
+        position: p,
+        home: slot('winner:1:${2 * p - 1}'),
+        away: slot('winner:1:${2 * p}'),
+        state: BracketNodeState.placeholder,
+      ),
+    BracketNodeView(
+      round: 3,
+      position: 1,
+      home: slot('winner:2:1'),
+      away: slot('winner:2:2'),
+      state: BracketNodeState.placeholder,
+    ),
+    BracketNodeView(
+      round: 3,
+      position: 1,
+      kind: NodeKind.thirdPlace,
+      home: slot('loser:2:1'),
+      away: slot('loser:2:2'),
+      state: BracketNodeState.placeholder,
+    ),
+  ];
+}
+
 void main() {
   setUpAll(loadBundledRoboto);
+
+  testWidgets('bracket of 8 meets the guidelines', (tester) async {
+    _phoneView(tester);
+    await pumpApp(
+      tester,
+      Scaffold(
+        body: BracketView(size: 8, nodes: _bracketOf8(), onOpenMatch: (_) {}),
+      ),
+      deps: testAppDependencies(),
+    );
+    await tester.pumpAndSettle();
+
+    await _expectGuidelines(tester);
+  });
 
   testWidgets('login meets the guidelines', (tester) async {
     _phoneView(tester);

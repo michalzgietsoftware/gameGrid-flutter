@@ -31,12 +31,13 @@ match_qr_code.dart - MatchQrCode({data, semanticsLabel, caption}) (S44, S88): Qr
 request_card.dart - RequestCard(text, actions) (S141): full-width Card (the parent stretches it): the text, then the actions in a wrapping row; the dashboard Notifications section and the My teams League requests use it
 test_id.dart - TestId(id, child) (S48): `Semantics(identifier:)` wrapper; on the web the id is the `flt-semantics-identifier` attribute the e2e tests (e2e/) locate by; no layout, no text; the ids are the legacy data-testid names (table in e2e/README.md)
 team_avatar.dart - TeamAvatar({logoUrl, size}): circular network logo; null/blank URL or load error falls back to the default brand image; one semantics node (label on the outer Semantics)
+bracket/ - knockout bracket view (S153), presentation only: bracket_view.dart (BracketView({nodes, size, onOpenMatch}): one column per round with its title, node cards, connector lines, the third place match under the final; wide (>= 840 dp) shows the whole tree in a horizontal scroll (and a vertical one in a bounded height), phones pan and pinch-zoom 0.5x to 1.5x through an InteractiveViewer and open at the first round with an unfinished match, the round titles follow the pan at a constant size), bracket_node_card.dart (BracketNodeCard: two team rows with logo, name or placeholder label, sets won, winner bold with a check mark, footer with time and court, Live, Finished or w.o.; one semantics node; tappable only with a match), bracket_connectors_painter.dart (BracketLayout: pure geometry, card 176 x 80, gap doubles per round, every node centred between its feeders; BracketConnectorsPainter), bracket_node_view.dart (BracketNodeView, BracketSideView, BracketNodeState and the l10n mapping of the S148 round names and source labels; placeholders on the cards use short forms (QF2, A1, Best 3rd #12), the full text is the semantics label and a tooltip on every placeholder row)
 referee_avatar.dart - RefereeAvatar(referee: MatchReferee, size) (S64): pending = greyscale and dimmed (label refereePending), confirmed = normal picture (refereeConfirmed), declined and expired = a text chip, revoked = nothing; image falls back to a person icon
 ```
 
 ## Who calls whom
 
-Pages -> components. Components depend on Flutter, `AppLocalizations`, `lib/domain/` (AppError, Result) and `lib/design/` only; they receive data and callbacks as parameters.
+Pages -> components. Components depend on Flutter, `AppLocalizations`, `lib/domain/` (AppError, Result; the bracket components also `lib/domain/tournament/bracket.dart` and `bracket_labels.dart`, S153) and `lib/design/` only; they receive data and callbacks as parameters.
 
 ## Invariants
 

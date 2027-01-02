@@ -469,7 +469,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S151 | Tournament RPCs, knockout advancement, lifecycle and result locks | `2026-12-29_1130-tournament-rpcs-and-advancement.md` | Approved | deps: S71, S69, S65, S124, S150; NEW: backend; changes the FINISHED rule and `generate_league_schedule` |
 | S152 | Tournament service, models and fakes | `2026-12-29_1135-tournament-service-and-models.md` | Approved | deps: S146, S147, S148, S149, S151; NEW |
 | S159 | Match rules in the app: model, scoring, result entry and settings form | `2026-12-29_1137-match-rules-in-the-app.md` | Approved | deps: S38, S158, S152; NEW; may split at implementation |
-| S153 | Bracket view component | `2026-12-29_1140-bracket-view-component.md` | Approved | deps: S73, S79, S148; NEW; 2 to 64 places, dev gallery samples |
+| S153 | Bracket view component | `2026-12-29_1140-bracket-view-component.md` | Done | deps: S73, S79, S148; NEW; 2 to 64 places, dev gallery samples |
 | S154 | Create a tournament and draw the groups | `2026-12-29_1145-create-tournament-and-draw-ui.md` | Approved | deps: S20, S152, S159; NEW |
 | S155 | Tournament pages: groups, bracket and knockout generation | `2026-12-29_1150-tournament-groups-and-bracket-pages.md` | Approved | deps: S39, S45, S160, S153, S154; NEW; admin and public; may split at implementation |
 | S157 | Playoff auto-generation in the database (SQL ranking with Dart parity) | `2026-12-29_1152-playoff-auto-generation-in-db.md` | Approved | deps: S104, S141, S147, S148, S151; NEW: owner decision 2026-12-29 (S145 Q5) |
