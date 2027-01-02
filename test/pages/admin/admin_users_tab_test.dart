@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game_grid/design/tokens.dart';
 import 'package:game_grid/domain/app_error.dart';
 import 'package:game_grid/l10n/generated/app_localizations_en.dart';
 import 'package:game_grid/l10n/generated/app_localizations_pl.dart';
 import 'package:game_grid/models/account_role.dart';
 import 'package:game_grid/pages/admin/admin_user_details.dart';
+import 'package:game_grid/pages/admin/admin_users_tab.dart';
 
 import '../../fakes/fake_admin_service.dart';
 import '../../helpers/bundled_fonts.dart';
@@ -77,6 +79,48 @@ void main() {
       findsNWidgets(3),
     );
   });
+
+  testWidgets('the list card ends after its last row (S167)', (tester) async {
+    await pumpAdminPage(tester, service: _service());
+
+    final card = tester.getRect(
+      find.descendant(
+        of: find.byType(AdminUsersTab),
+        matching: find.byType(Card),
+      ),
+    );
+    final lastRow = tester.getRect(find.byType(ListTile).last);
+    expect(card.bottom, closeTo(lastRow.bottom, 1));
+    expect(card.height, lessThan(500));
+  });
+
+  testWidgets(
+    'the selected row is surfaceVariant with a gold start bar (S167)',
+    (tester) async {
+      await pumpAdminPage(tester, service: _service());
+      final bar = find.byKey(const ValueKey('admin-selected-u1'));
+      expect(bar, findsNothing);
+
+      await tester.tap(find.text('user001@example.com'));
+      await tester.pumpAndSettle();
+
+      expect(bar, findsOneWidget);
+      final decoration =
+          tester.widget<DecoratedBox>(bar).decoration as BoxDecoration;
+      final border = decoration.border! as BorderDirectional;
+      expect(border.start.color, AppColors.gold);
+      expect(border.start.width, 3);
+      final tile = tester.widget<ListTile>(
+        find.descendant(of: bar, matching: find.byType(ListTile)),
+      );
+      final ctx = tester.element(find.byType(AdminUsersTab));
+      expect(tile.selectedTileColor, AppColors.surfaceVariant(ctx));
+      expect(tile.selectedColor, AppColors.textPrimary(ctx));
+      expect(tile.hoverColor, AppColors.surfaceVariant(ctx));
+      // other rows get no bar
+      expect(find.byKey(const ValueKey('admin-selected-u2')), findsNothing);
+    },
+  );
 
   testWidgets('searches after the debounce and shows the matches', (
     tester,

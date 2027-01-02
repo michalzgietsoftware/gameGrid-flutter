@@ -226,6 +226,31 @@ void main() {
     });
   });
 
+  group('noRoles waits for every section', () {
+    test(
+      'noRoles stays false while some sections answered and others did not',
+      () async {
+        final c = DashboardSectionsController(
+          signedInAccountRoles(FakeAccountRoleService()),
+          FakeTeamProfileService(),
+          FakeLeagueService(),
+          FakeMatchRefereeService(),
+          FakeTeamRosterService(),
+        );
+        await c.retry(DashboardSection.teams);
+        await c.retry(DashboardSection.leagues);
+        expect(c.visible, isEmpty);
+        expect(c.noRoles, isFalse);
+
+        await c.retry(DashboardSection.refereeing);
+        expect(c.noRoles, isFalse);
+
+        await c.retry(DashboardSection.statistics);
+        expect(c.noRoles, isTrue);
+      },
+    );
+  });
+
   group('one section failing', () {
     test(
       'its error is kept, the others load, the error stays visible',

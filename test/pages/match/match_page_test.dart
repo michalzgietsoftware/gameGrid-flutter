@@ -11,6 +11,7 @@ import 'package:game_grid/router/routes.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:game_grid/components/back_overlay_button.dart';
+import 'package:game_grid/components/team_avatar.dart';
 import 'package:game_grid/models/app_user.dart';
 
 import '../../fakes/fake_auth_service.dart';
@@ -153,6 +154,65 @@ void main() {
       expect(find.text('SCHEDULED'), findsNothing);
     });
 
+    testWidgets('at 1100 dp the score is bigger than the names and the chips '
+        'sit in one row (S168)', (tester) async {
+      tester.view.physicalSize = const Size(1100, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final matches = FakeMatchService()
+        ..detailResult = Ok(
+          _detail(
+            _match(
+              status: MatchStatus.finished,
+              homeScore: 2,
+              awayScore: 1,
+              setScores: _finishedSets,
+            ),
+          ),
+        );
+      await _pump(tester, matches: matches);
+      await tester.pumpAndSettle();
+
+      final score = tester.widget<Text>(find.text('2:1'));
+      final name = tester.widget<Text>(find.text('Red Hawks'));
+      expect(score.style!.fontSize!, greaterThan(name.style?.fontSize ?? 14));
+      final tops = {
+        for (final text in ['25:20', '18:25', '25:18'])
+          tester.getTopLeft(find.text(text)).dy,
+      };
+      expect(tops, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final width in [840.0, 1100.0]) {
+      testWidgets('a finished 3:2 match keeps all five set chips in one row at '
+          '${width.toInt()} dp (S168)', (tester) async {
+        tester.view.physicalSize = Size(width, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final matches = FakeMatchService()
+          ..detailResult = Ok(
+            _detail(
+              _match(
+                status: MatchStatus.finished,
+                homeScore: 3,
+                awayScore: 2,
+                setScores: _fiveSets,
+              ),
+            ),
+          );
+        await _pump(tester, matches: matches);
+        await tester.pumpAndSettle();
+
+        final tops = {
+          for (final text in ['25:23', '21:25', '25:27', '26:24', '15:12'])
+            tester.getTopLeft(find.text(text)).dy,
+        };
+        expect(tops, hasLength(1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('scheduled match shows the local date, time and SCHEDULED', (
       tester,
     ) async {
@@ -167,32 +227,34 @@ void main() {
       expect(find.text(':'), findsNothing);
     });
 
-    testWidgets('a team without a logo shows its first letter in a circle', (
+    testWidgets('a team without a logo shows the brand TeamAvatar (S167)', (
       tester,
     ) async {
       final matches = FakeMatchService()..detailResult = Ok(_detail(_match()));
       await _pump(tester, matches: matches);
       await tester.pumpAndSettle();
 
-      expect(find.text('R'), findsOneWidget, reason: 'Red Hawks');
-      expect(find.text('B'), findsOneWidget, reason: 'Blue Foxes');
+      expect(find.byType(TeamAvatar), findsNWidgets(2));
+      expect(find.text('R'), findsNothing);
+      expect(find.text('B'), findsNothing);
       expect(_networkImages(), findsNothing);
     });
 
-    testWidgets('a team with a logo shows the image instead of the letter', (
-      tester,
-    ) async {
-      final matches = FakeMatchService()
-        ..detailResult = Ok(
-          _detail(_match(homeLogo: 'https://cdn.example/hawk.png')),
-        );
-      await _pump(tester, matches: matches);
-      // The image request fails in tests; read the letter only after it settles.
-      await tester.pump();
+    testWidgets(
+      'a team with a logo shows the image instead of the brand image',
+      (tester) async {
+        final matches = FakeMatchService()
+          ..detailResult = Ok(
+            _detail(_match(homeLogo: 'https://cdn.example/hawk.png')),
+          );
+        await _pump(tester, matches: matches);
+        // The image request fails in tests; read the letter only after it settles.
+        await tester.pump();
 
-      expect(_networkImages(), findsOneWidget);
-      expect(find.text('R'), findsNothing);
-    });
+        expect(_networkImages(), findsOneWidget);
+        expect(find.text('R'), findsNothing);
+      },
+    );
 
     testWidgets('anonymous league link pushes the public league page', (
       tester,

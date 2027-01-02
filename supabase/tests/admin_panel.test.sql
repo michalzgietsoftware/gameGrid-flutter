@@ -3,7 +3,7 @@
 -- pg_temp.as_user (role authenticated, request.jwt.claims sub) and back with pg_temp.as_postgres.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(70);
+select plan(71);
 
 create function pg_temp.as_user(p_uid uuid)
 returns void
@@ -163,6 +163,9 @@ select is((select count(*)::int from public.admin_search_users('archive user')),
 select is((select count(*)::int from public.admin_search_users('', 100, 0)
   where user_id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002')), 0,
   'an empty query never lists the system and archive accounts');
+select ok(position('is_system_user' in pg_get_functiondef('public.admin_search_users(text, int, int)'::regprocedure)) > 0
+  and position('00000000-0000-0000' in pg_get_functiondef('public.admin_search_users(text, int, int)'::regprocedure)) = 0,
+  'admin_search_users hides the structural accounts through is_system_user, no literal ids (S169)');
 select pg_temp.as_postgres();
 -- 150 more accounts: the result is capped at 100 rows even when asked for more
 insert into auth.users (id, email, email_confirmed_at)

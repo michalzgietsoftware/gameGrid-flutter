@@ -234,12 +234,6 @@ AppError mapAdminAccountFunctionError(FunctionException e, StackTrace st) {
       ? details['error'] as String
       : null;
   switch (key) {
-    case 'email_taken':
-      return const Conflict(ConflictKind.emailTaken);
-    case 'same_email':
-      return const Conflict(ConflictKind.sameEmail);
-    case 'invalid_email':
-      return const Validation({'email': 'invalid'}, null);
     case 'no_email':
       return const Conflict(ConflictKind.noEmail);
   }

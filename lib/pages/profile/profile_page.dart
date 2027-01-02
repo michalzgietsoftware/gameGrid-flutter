@@ -9,7 +9,6 @@ import '../../controllers/locale_controller.dart';
 import '../../controllers/my_statistics_grants_controller.dart';
 import '../../controllers/referee_capability_controller.dart';
 import '../../controllers/statistician_roles_controller.dart';
-import '../../design/component_tokens.dart';
 import '../../design/tokens.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_section.dart';
@@ -109,6 +108,8 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: AppSpacing.lg),
               RefereeSection(controller: referee),
             ],
+            const SizedBox(height: AppSpacing.xl),
+            const DangerZone(),
           ],
         ),
       ),
@@ -155,34 +156,39 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _wide(BuildContext context, List<_SectionEntry> sections) {
     final selected = _selected.clamp(0, sections.length - 1);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // A surface card as tall as its destinations (S168): no outline, no divider.
         SizedBox(
           width: _railWidth,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              border: Border.all(
-                color: AppColors.border(context),
-                width: AppComponentTokens.outlineWidth,
-              ),
+              color: AppColors.surface(context),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: NavigationRail(
-              selectedIndex: selected,
-              labelType: NavigationRailLabelType.all,
-              onDestinationSelected: (index) =>
-                  setState(() => _selected = index),
-              destinations: [
-                for (final section in sections)
-                  NavigationRailDestination(
-                    icon: Icon(section.icon),
-                    label: Text(section.label),
-                  ),
-              ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              // IntrinsicHeight: the rail column would otherwise fill the row.
+              child: IntrinsicHeight(
+                child: NavigationRail(
+                  backgroundColor: Colors.transparent,
+                  selectedIndex: selected,
+                  labelType: NavigationRailLabelType.all,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selected = index),
+                  destinations: [
+                    for (final section in sections)
+                      NavigationRailDestination(
+                        icon: Icon(section.icon),
+                        label: Text(section.label),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-        const VerticalDivider(width: AppSpacing.lg),
+        const SizedBox(width: AppSpacing.lg),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),

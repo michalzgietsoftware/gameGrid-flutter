@@ -40,11 +40,6 @@ abstract interface class AdminService {
   /// too many actions in a minute `Conflict(rateLimited)`.
   Future<Result<void>> sendPasswordReset(String userId);
 
-  /// Changes the e-mail of the account at once, without a confirmation mail, and signs the user out everywhere
-  /// (`admin-account`, S144). `Conflict(emailTaken)` for an address of another account, `Conflict(sameEmail)` for the
-  /// current one, `Validation({'email': 'invalid'})` for an address that does not look like one.
-  Future<Result<void>> changeEmail(String userId, String email);
-
   /// Changes the full name of the account (RPC `admin_update_full_name`, S144). The server trims it and refuses an
   /// empty one (`Validation({'fullName': 'required'})`) or one over 100 characters (`tooLong`).
   Future<Result<void>> updateFullName(String userId, String fullName);

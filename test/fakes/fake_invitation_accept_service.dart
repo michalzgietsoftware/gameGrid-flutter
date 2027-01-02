@@ -37,7 +37,7 @@ class FakeInvitationAcceptService implements InvitationAcceptService {
   /// The error [myInvitations] returns instead, when set.
   AppError? readError;
 
-  /// What [respond] returns. Null means an answer: accepted or declined, as asked, into the invitation's league.
+  /// What [respond] returns. Null means an answer.
   Result<InvitationAnswer>? answerResult;
 
   /// The ids and decisions passed to [respond], in order.
@@ -58,13 +58,6 @@ class FakeInvitationAcceptService implements InvitationAcceptService {
   }) async {
     recorder.record('respond', [invitationId, accept]);
     answers.add((id: invitationId, accept: accept));
-    return answerResult ??
-        Ok(
-          InvitationAnswer(
-            accepted: accept,
-            leagueId: 'league-1',
-            role: LeagueRole.viewer,
-          ),
-        );
+    return answerResult ?? const Ok(InvitationAnswer());
   }
 }

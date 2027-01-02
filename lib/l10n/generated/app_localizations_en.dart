@@ -1555,6 +1555,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDeleteAccount => 'Delete account';
 
   @override
+  String get profileDangerZone => 'Danger zone';
+
+  @override
   String get refereeAssign => 'Assign referee';
 
   @override
@@ -1893,16 +1896,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminEditFullName => 'Change name';
 
   @override
-  String get adminChangeEmail => 'Change e-mail';
-
-  @override
-  String get adminNewEmail => 'New e-mail address';
-
-  @override
-  String get adminChangeEmailNote =>
-      'The user is signed out on every device and signs in with the new address.';
-
-  @override
   String get adminSendReset => 'Send password reset link';
 
   @override
@@ -1914,17 +1907,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminResetSent => 'Reset link sent.';
 
   @override
-  String get adminEmailChanged => 'E-mail changed.';
-
-  @override
   String get adminFullNameChanged => 'Name changed.';
-
-  @override
-  String get adminEmailTaken =>
-      'This e-mail address is already used by another account.';
-
-  @override
-  String get adminSameEmail => 'This is the current address.';
 
   @override
   String get adminNoEmail => 'This account has no e-mail address.';

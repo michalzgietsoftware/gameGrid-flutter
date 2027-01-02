@@ -360,20 +360,8 @@ void main() {
 
     test('the named refusals', () {
       expect(
-        mapped(409, {'error': 'email_taken'}),
-        const Conflict(ConflictKind.emailTaken),
-      );
-      expect(
-        mapped(409, {'error': 'same_email'}),
-        const Conflict(ConflictKind.sameEmail),
-      );
-      expect(
         mapped(409, {'error': 'no_email'}),
         const Conflict(ConflictKind.noEmail),
-      );
-      expect(
-        mapped(400, {'error': 'invalid_email'}),
-        const Validation({'email': 'invalid'}, null),
       );
     });
 

@@ -151,28 +151,41 @@ class _Content extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        PageHeading(l10n.myTeamsTitle),
+        // The button keeps its own width; when heading and button do not fit
+        // on one line (narrow phones), the button moves to a second line.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          children: [
+            PageHeading(l10n.myTeamsTitle),
+            // Hidden while the roles are not read yet, so no button flashes and then disappears.
+            if (roles.has(AccountRole.teamOwner))
+              FilledButton.icon(
+                onPressed: controller.canCreate ? onCreate : null,
+                icon: const Icon(Icons.add),
+                label: Text(
+                  l10n.teamCreate,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.myTeamsCounter(teams.length, controller.limit),
           style: theme.textTheme.titleMedium,
         ),
         const SizedBox(height: AppSpacing.sm),
-        // Hidden while the roles are not read yet, so no button flashes and then disappears.
         if (roles.has(AccountRole.teamOwner)) ...[
-          FilledButton(
-            onPressed: controller.canCreate ? onCreate : null,
-            child: Text(l10n.teamCreate),
-          ),
-          if (!controller.canCreate) ...[
-            const SizedBox(height: AppSpacing.sm),
+          if (!controller.canCreate)
             Text(
               l10n.myTeamsLimitReached,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ],
         ] else if (roles.loaded)
           Text(
             l10n.myTeamsNoTeamOwnerRole,

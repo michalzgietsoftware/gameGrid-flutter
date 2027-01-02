@@ -68,6 +68,7 @@ Future<GoRouter> _pump(
   AppUser? signedIn,
   bool isPublic = true,
   Locale locale = const Locale('en'),
+  String? location,
 }) async {
   final deps = testAppDependencies(
     leagues: FakeLeagueService(leagues: [_league(isPublic: isPublic)]),
@@ -79,13 +80,17 @@ Future<GoRouter> _pump(
   final router = await pumpTestRouter(
     tester,
     deps: deps,
-    location: Routes.publicLeaguePath(_leagueId),
+    location: location ?? Routes.publicLeaguePath(_leagueId),
     locale: locale,
     routes: [
       GoRoute(
         path: Routes.publicLeague,
-        builder: (context, state) =>
-            PublicLeaguePage(leagueId: state.pathParameters['leagueId']!),
+        builder: (context, state) => PublicLeaguePage(
+          leagueId: state.pathParameters['leagueId']!,
+          tab: PublicLeagueTab.fromQuery(
+            state.uri.queryParameters[Routes.leagueTabQuery],
+          ),
+        ),
       ),
       labelledRoute(Routes.league, 'ADMIN LEAGUE'),
       labelledRoute(Routes.match, 'MATCH PAGE'),
@@ -126,6 +131,34 @@ void _expectNoMutationControls(WidgetTester tester) {
 
 void main() {
   setUpAll(loadBundledRoboto);
+
+  group('PublicLeaguePage ?tab= (S168)', () {
+    testWidgets('switching tabs writes ?tab= to the address', (tester) async {
+      final router = await _pump(tester);
+      String location() => router.routeInformationProvider.value.uri.toString();
+
+      await tester.tap(find.widgetWithText(Tab, 'Schedule'));
+      await tester.pumpAndSettle();
+      expect(location(), '/public/leagues/l1?tab=schedule');
+
+      await tester.tap(find.widgetWithText(Tab, 'Standings'));
+      await tester.pumpAndSettle();
+      expect(location(), '/public/leagues/l1?tab=standings');
+    });
+
+    testWidgets('opening ?tab=schedule opens the schedule tab', (tester) async {
+      await _pump(tester, location: '/public/leagues/l1?tab=schedule');
+
+      expect(find.byType(StandingsTable), findsNothing);
+      expect(find.text('Green Bears'), findsWidgets);
+    });
+
+    testWidgets('an unknown ?tab= opens standings', (tester) async {
+      await _pump(tester, location: '/public/leagues/l1?tab=nope');
+
+      expect(find.byType(StandingsTable), findsOneWidget);
+    });
+  });
 
   group('PublicLeaguePage for a visitor', () {
     testWidgets('shows the league, the read-only label and the standings', (

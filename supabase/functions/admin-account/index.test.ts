@@ -3,7 +3,6 @@
 
 import {
   type AdminAccountDeps,
-  type AuthOutcome,
   handleAdminAccount,
   type LogEntry,
   type ResetOutcome,
@@ -13,13 +12,10 @@ import {
   type AdminAccountConfig,
   authenticateWith,
   consumeAttemptWith,
-  emailInUseWith,
-  endSessionsWith,
   getUserWith,
   isPlatformAdminWith,
   readAdminAccountConfig,
   sendPasswordResetWith,
-  updateEmailWith,
   writeLogWith,
 } from "./clients.ts";
 import { allowedOrigins, withCors } from "./cors.ts";
@@ -70,9 +66,6 @@ interface Scenario {
   attemptAllowed?: boolean;
   target?: TargetUser | null;
   reset?: ResetOutcome;
-  emailInUse?: boolean;
-  update?: AuthOutcome;
-  endFails?: boolean;
   logFails?: boolean;
 }
 
@@ -82,7 +75,7 @@ interface Harness {
   events: string[];
   logs: LogEntry[];
   audit: Array<{ action: string; admin: string; target: string; details: Record<string, string> }>;
-  /** Addresses handed to the mail and update calls. */
+  /** Addresses handed to the mail call. */
   sent: string[];
 }
 
@@ -113,19 +106,6 @@ function harness(s: Scenario = {}): Harness {
       events.push("sendPasswordReset");
       sent.push(email);
       return s.reset ?? "ok";
-    },
-    emailInUse: async () => {
-      events.push("emailInUse");
-      return s.emailInUse ?? false;
-    },
-    updateEmail: async (_id, email) => {
-      events.push("updateEmail");
-      sent.push(email);
-      return s.update ?? "ok";
-    },
-    endSessions: async () => {
-      events.push("endSessions");
-      if (s.endFails) throw new Error("rpc failed with a secret detail");
     },
     writeLog: async (action, admin, targetId, details) => {
       events.push("writeLog");
@@ -194,6 +174,16 @@ Deno.test("a non-bearer header is 401 invalid_token", async () => {
   eq(h.events, [], "no dependency is called");
 });
 
+Deno.test("a header with a second word or no space after Bearer is 401 invalid_token", async () => {
+  for (const auth of ["Bearer a b", "Bearera", `Bearer${GOOD_JWT}`]) {
+    const h = harness();
+    const r = await statusOf(h.deps, request(RESET, { auth }));
+    eq(r.status, 401, `status for ${auth}`);
+    eq(r.body.error, "invalid_token", `code for ${auth}`);
+    eq(h.events, [], `no dependency is called for ${auth}`);
+  }
+});
+
 Deno.test("an invalid token is 401 invalid_token and no admin check or service-role call follows", async () => {
   const h = harness({ caller: false });
   const r = await statusOf(h.deps, request(RESET));
@@ -202,7 +192,7 @@ Deno.test("an invalid token is 401 invalid_token and no admin check or service-r
   eq(h.events, ["authenticate"], "only the token is verified");
 });
 
-Deno.test("a signed-in non-admin is 403 not_admin before any service-role call, for both actions", async () => {
+Deno.test("a signed-in non-admin is 403 not_admin before any service-role call, for a reset and a refused action", async () => {
   for (const body of [RESET, CHANGE]) {
     const h = harness({ admin: false });
     const r = await statusOf(h.deps, request(body));
@@ -225,8 +215,8 @@ Deno.test("a bad body is 400 invalid_body and nothing is counted", async () => {
     JSON.stringify({ action: "send_password_reset", user_id: "not-a-uuid" }),
     JSON.stringify({ action: "send_password_reset", user_id: `${TARGET}x` }),
     JSON.stringify({ action: "send_password_reset", user_id: `x${TARGET}` }),
+    JSON.stringify({ action: "change_email", user_id: TARGET, email: NEW_EMAIL }),
     JSON.stringify({ action: "change_email", user_id: TARGET }),
-    JSON.stringify({ action: "change_email", user_id: TARGET, email: 12 }),
   ];
   for (const raw of raws) {
     const h = harness();
@@ -236,25 +226,6 @@ Deno.test("a bad body is 400 invalid_body and nothing is counted", async () => {
     ok(!h.events.includes("consumeAttempt"), `no attempt is counted for ${raw}`);
     ok(!h.events.includes("getUser"), `nothing is read for ${raw}`);
   }
-});
-
-Deno.test("an invalid new e-mail is 400 invalid_email", async () => {
-  for (const email of ["", "   ", "plain", "a@b", "a b@example.test", "a..b@example.test", ".a@example.test", "a@b.c", `${"x".repeat(242)}@example.test`]) {
-    const h = harness();
-    const r = await statusOf(h.deps, request({ ...CHANGE, email }));
-    eq(r.status, 400, `status for ${email}`);
-    eq(r.body.error, "invalid_email", `code for ${email}`);
-    ok(!h.events.includes("updateEmail"), `nothing is changed for ${email}`);
-  }
-});
-
-Deno.test("an address of 254 characters is accepted", async () => {
-  const email = `${"x".repeat(241)}@example.test`;
-  eq(email.length, 254, "length");
-  const h = harness();
-  const r = await statusOf(h.deps, request({ ...CHANGE, email }));
-  eq(r.status, 204, "status");
-  eq(h.sent, [email], "stored");
 });
 
 // ---------- rate limit ----------
@@ -270,25 +241,21 @@ Deno.test("the rate limit answers 429 rate_limited before the target is read", a
 // ---------- target ----------
 
 Deno.test("an unknown account is 404 no_user", async () => {
-  for (const body of [RESET, CHANGE]) {
-    const h = harness({ target: null });
-    const r = await statusOf(h.deps, request(body));
-    eq(r.status, 404, "status");
-    eq(r.body.error, "no_user", "code");
-    ok(!h.events.includes("sendPasswordReset") && !h.events.includes("updateEmail"), "nothing is done");
-    ok(!h.events.includes("writeLog"), "nothing is logged");
-  }
+  const h = harness({ target: null });
+  const r = await statusOf(h.deps, request(RESET));
+  eq(r.status, 404, "status");
+  eq(r.body.error, "no_user", "code");
+  ok(!h.events.includes("sendPasswordReset"), "nothing is done");
+  ok(!h.events.includes("writeLog"), "nothing is logged");
 });
 
-Deno.test("the system and archive accounts are 404 no_user for both actions, with nothing read or done", async () => {
+Deno.test("the system and archive accounts are 404 no_user, with nothing read or done", async () => {
   for (const id of ["00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002"]) {
-    for (const body of [{ ...RESET, user_id: id }, { ...CHANGE, user_id: id }]) {
-      const h = harness();
-      const r = await statusOf(h.deps, request(body));
-      eq(r.status, 404, "status");
-      eq(r.body.error, "no_user", "code");
-      eq(h.events, ["authenticate", "isPlatformAdmin", "consumeAttempt"], "the account is not read");
-    }
+    const h = harness();
+    const r = await statusOf(h.deps, request({ ...RESET, user_id: id }));
+    eq(r.status, 404, "status");
+    eq(r.body.error, "no_user", "code");
+    eq(h.events, ["authenticate", "isPlatformAdmin", "consumeAttempt"], "the account is not read");
   }
 });
 
@@ -322,86 +289,26 @@ Deno.test("send_password_reset: Auth refusing the mail is 429 rate_limited and i
   ok(!h.events.includes("writeLog"), "nothing is logged");
 });
 
-// ---------- change_email ----------
+// ---------- change_email (removed by S169, decision 0025) ----------
 
-Deno.test("change_email trims and lower-cases, confirms, ends the sessions, logs both addresses and answers 204", async () => {
+Deno.test("change_email is refused with 400 invalid_body and changes no account", async () => {
   const h = harness();
-  const r = await statusOf(h.deps, request({ ...CHANGE, email: `  ${NEW_EMAIL.toUpperCase()}  ` }));
-  eq(r.status, 204, "status");
-  eq(
-    h.events,
-    ["authenticate", "isPlatformAdmin", "consumeAttempt", "getUser", "emailInUse", "updateEmail", "endSessions", "writeLog"],
-    "order",
-  );
-  eq(h.sent, [NEW_EMAIL], "the normalised address is stored");
-  eq(
-    h.audit,
-    [{ action: "email_changed", admin: ADMIN, target: TARGET, details: { from: TARGET_EMAIL, to: NEW_EMAIL } }],
-    "the audit row",
-  );
-});
-
-Deno.test("change_email to the current address (any case) is 409 same_email", async () => {
-  const h = harness();
-  const r = await statusOf(h.deps, request({ ...CHANGE, email: TARGET_EMAIL.toUpperCase() }));
-  eq(r.status, 409, "status");
-  eq(r.body.error, "same_email", "code");
-  ok(!h.events.includes("updateEmail"), "nothing is changed");
-});
-
-Deno.test("change_email: the stored address is compared in lower case", async () => {
-  const h = harness({ target: { id: TARGET, email: "Target.User@Example.test" } });
-  const r = await statusOf(h.deps, request({ ...CHANGE, email: TARGET_EMAIL }));
-  eq(r.status, 409, "status");
-  eq(r.body.error, "same_email", "code");
-});
-
-Deno.test("change_email to an address another account uses is 409 email_taken before the update (F1)", async () => {
-  const h = harness({ emailInUse: true });
-  const r = await statusOf(h.deps, request(CHANGE));
-  eq(r.status, 409, "status");
-  eq(r.body.error, "email_taken", "code");
-  ok(!h.events.includes("updateEmail"), "Auth is not asked to change it");
-  ok(!h.events.includes("endSessions"), "the sessions stay");
-  ok(!h.events.includes("writeLog"), "nothing is logged");
-});
-
-Deno.test("change_email: Auth answering email_taken (a race) is 409 email_taken, no sign-out, no log", async () => {
-  const h = harness({ update: "email_taken" });
-  const r = await statusOf(h.deps, request(CHANGE));
-  eq(r.status, 409, "status");
-  eq(r.body.error, "email_taken", "code");
-  ok(!h.events.includes("endSessions"), "the sessions stay");
-  ok(!h.events.includes("writeLog"), "nothing is logged");
-});
-
-Deno.test("change_email: an address Auth refuses is 400 invalid_email, no sign-out, no log", async () => {
-  const h = harness({ update: "invalid_email" });
   const r = await statusOf(h.deps, request(CHANGE));
   eq(r.status, 400, "status");
-  eq(r.body.error, "invalid_email", "code");
-  ok(!h.events.includes("endSessions"), "the sessions stay");
-  ok(!h.events.includes("writeLog"), "nothing is logged");
+  eq(r.body.error, "invalid_body", "code");
+  eq(h.events, ["authenticate", "isPlatformAdmin"], "nothing is counted, read, sent or logged");
+  eq(h.sent, [], "no address is handed on");
+  eq(h.audit, [], "nothing is logged");
 });
 
-Deno.test("change_email: Auth rate limiting the update is 429 rate_limited", async () => {
-  const h = harness({ update: "rate_limited" });
-  const r = await statusOf(h.deps, request(CHANGE));
-  eq(r.status, 429, "status");
-  eq(r.body.error, "rate_limited", "code");
-  ok(!h.events.includes("endSessions"), "the sessions stay");
-});
-
-Deno.test("change_email: a failed sign-out still logs the change and answers 500", async () => {
-  const h = harness({ endFails: true });
-  const r = await statusOf(h.deps, request(CHANGE));
-  eq(r.status, 500, "status");
-  eq(r.body.error, "internal", "code");
-  eq(h.audit.length, 1, "the change is in the audit log");
+Deno.test("an upper-case user id is accepted (the UUID check is case-insensitive)", async () => {
+  const h = harness();
+  const r = await statusOf(h.deps, request({ ...RESET, user_id: TARGET.toUpperCase() }));
+  eq(r.status, 204, "status");
 });
 
 Deno.test("a failed audit write answers 500 internal", async () => {
-  for (const body of [RESET, CHANGE]) {
+  for (const body of [RESET]) {
     const h = harness({ logFails: true });
     const r = await statusOf(h.deps, request(body));
     eq(r.status, 500, "status");
@@ -416,13 +323,9 @@ Deno.test("the function's own logs carry no address, token or id", async () => {
   for (const [body, scenario] of [
     [RESET, {}],
     [CHANGE, {}],
-    [CHANGE, { update: "email_taken" as AuthOutcome }],
-    [CHANGE, { emailInUse: true }],
     [{ ...RESET, user_id: "00000000-0000-0000-0000-000000000001" }, {}],
-    [CHANGE, { endFails: true }],
     [RESET, { logFails: true }],
     [CHANGE, { admin: false }],
-    [{ ...CHANGE, email: "bad" }, {}],
   ] as Array<[unknown, Scenario]>) {
     const h = harness(scenario);
     await statusOf(h.deps, request(body));
@@ -489,29 +392,26 @@ Deno.test("isPlatformAdmin: the RPC with the anon key and the caller's token, ne
   eq(await isPlatformAdminWith(CONFIG, no.fetchImpl)(GOOD_JWT), false, "not admin");
 });
 
-Deno.test("consumeAttempt, getUser, endSessions and writeLog use the service role", async () => {
+Deno.test("consumeAttempt, getUser and writeLog use the service role", async () => {
   const f = fakeFetch((url) => (url.endsWith("note_admin_action_attempt") ? jsonResponse(false) : jsonResponse({ id: TARGET, email: TARGET_EMAIL })));
   eq(await consumeAttemptWith(CONFIG, f.fetchImpl)(ADMIN), false, "limit reached");
   eq(await getUserWith(CONFIG, f.fetchImpl)(TARGET), { id: TARGET, email: TARGET_EMAIL }, "target");
   const g = fakeFetch(() => new Response(null, { status: 204 }));
-  await endSessionsWith(CONFIG, g.fetchImpl)(TARGET);
-  await writeLogWith(CONFIG, g.fetchImpl)("email_changed", ADMIN, TARGET, { from: "a", to: "b" });
+  await writeLogWith(CONFIG, g.fetchImpl)("password_reset_sent", ADMIN, TARGET, {});
   for (const call of [...f.calls, ...g.calls]) {
     eq(call.headers.apikey, SERVICE, `service key for ${call.url}`);
     eq(call.headers.Authorization, `Bearer ${SERVICE}`, `service bearer for ${call.url}`);
   }
-  eq(JSON.parse(g.calls[1].body), { p_action: "email_changed", p_target: TARGET, p_details: { from: "a", to: "b" }, p_actor: ADMIN }, "log body");
+  eq(JSON.parse(g.calls[0].body), { p_action: "password_reset_sent", p_target: TARGET, p_details: {}, p_actor: ADMIN }, "log body");
   const missing = fakeFetch(() => jsonResponse({}, 404));
   eq(await getUserWith(CONFIG, missing.fetchImpl)(TARGET), null, "404 is no account");
 });
 
-Deno.test("endSessions and writeLog throw on a non-OK answer (a missing RPC must not look like success)", async () => {
+Deno.test("writeLog and consumeAttempt throw on a non-OK answer (a missing RPC must not look like success)", async () => {
   const f = fakeFetch(() => new Response("{}", { status: 404 }));
   for (const call of [
-    () => endSessionsWith(CONFIG, f.fetchImpl)(TARGET),
-    () => writeLogWith(CONFIG, f.fetchImpl)("email_changed", ADMIN, TARGET, {}),
+    () => writeLogWith(CONFIG, f.fetchImpl)("password_reset_sent", ADMIN, TARGET, {}),
     () => consumeAttemptWith(CONFIG, f.fetchImpl)(ADMIN),
-    () => emailInUseWith(CONFIG, f.fetchImpl)(NEW_EMAIL, TARGET),
   ]) {
     let threw = false;
     try {
@@ -523,24 +423,6 @@ Deno.test("endSessions and writeLog throw on a non-OK answer (a missing RPC must
   }
 });
 
-Deno.test("emailInUse calls the service-role RPC with the address and the account to ignore", async () => {
-  const f = fakeFetch(() => jsonResponse(true));
-  eq(await emailInUseWith(CONFIG, f.fetchImpl)(NEW_EMAIL, TARGET), true, "in use");
-  eq(f.calls[0].url, "https://project.example.test/rest/v1/rpc/admin_email_in_use", "url");
-  eq(f.calls[0].headers.apikey, SERVICE, "service key");
-  eq(JSON.parse(f.calls[0].body), { p_email: NEW_EMAIL, p_except: TARGET }, "body");
-  const free = fakeFetch(() => jsonResponse(false));
-  eq(await emailInUseWith(CONFIG, free.fetchImpl)(NEW_EMAIL, TARGET), false, "free");
-  const odd = fakeFetch(() => jsonResponse("yes"));
-  let threw = false;
-  try {
-    await emailInUseWith(CONFIG, odd.fetchImpl)(NEW_EMAIL, TARGET);
-  } catch {
-    threw = true;
-  }
-  ok(threw, "an unexpected shape throws");
-});
-
 Deno.test("sendPasswordReset posts to /recover with the S15 redirect and the anon key", async () => {
   const f = fakeFetch(() => jsonResponse({}));
   eq(await sendPasswordResetWith(CONFIG, f.fetchImpl)(TARGET_EMAIL), "ok", "sent");
@@ -549,42 +431,6 @@ Deno.test("sendPasswordReset posts to /recover with the S15 redirect and the ano
   eq(JSON.parse(f.calls[0].body), { email: TARGET_EMAIL }, "body");
   const limited = fakeFetch(() => jsonResponse({}, 429));
   eq(await sendPasswordResetWith(CONFIG, limited.fetchImpl)(TARGET_EMAIL), "rate_limited", "limited");
-});
-
-Deno.test("updateEmail puts email and email_confirm true; an address in use is email_taken", async () => {
-  const f = fakeFetch(() => jsonResponse({ id: TARGET }));
-  eq(await updateEmailWith(CONFIG, f.fetchImpl)(TARGET, NEW_EMAIL), "ok", "changed");
-  eq(f.calls[0].method, "PUT", "method");
-  eq(f.calls[0].url, `https://project.example.test/auth/v1/admin/users/${TARGET}`, "url");
-  eq(JSON.parse(f.calls[0].body), { email: NEW_EMAIL, email_confirm: true }, "body");
-  const taken = fakeFetch(() => jsonResponse({ error_code: "email_exists" }, 422));
-  eq(await updateEmailWith(CONFIG, taken.fetchImpl)(TARGET, NEW_EMAIL), "email_taken", "422 email_exists");
-  const conflict = fakeFetch(() => jsonResponse({}, 409));
-  eq(await updateEmailWith(CONFIG, conflict.fetchImpl)(TARGET, NEW_EMAIL), "email_taken", "409");
-  const limited = fakeFetch(() => jsonResponse({}, 429));
-  eq(await updateEmailWith(CONFIG, limited.fetchImpl)(TARGET, NEW_EMAIL), "rate_limited", "429");
-  const refused = fakeFetch(() => jsonResponse({ error_code: "validation_failed" }, 400));
-  eq(await updateEmailWith(CONFIG, refused.fetchImpl)(TARGET, "x@b-.com"), "invalid_email", "400 validation");
-  const refused422 = fakeFetch(() => jsonResponse({ error_code: "validation_failed" }, 422));
-  eq(await updateEmailWith(CONFIG, refused422.fetchImpl)(TARGET, "x@b-.com"), "invalid_email", "422 other");
-  // The real local Auth answers a duplicate with 500 unexpected_failure (a unique-constraint error): a fault, which
-  // is why the handler asks emailInUse first.
-  const duplicate = fakeFetch(() => jsonResponse({ error_code: "unexpected_failure", msg: "Database error updating user" }, 500));
-  let duplicateThrew = false;
-  try {
-    await updateEmailWith(CONFIG, duplicate.fetchImpl)(TARGET, NEW_EMAIL);
-  } catch {
-    duplicateThrew = true;
-  }
-  ok(duplicateThrew, "the 500 of a duplicate throws");
-  const broken = fakeFetch(() => jsonResponse({}, 500));
-  let threw = false;
-  try {
-    await updateEmailWith(CONFIG, broken.fetchImpl)(TARGET, NEW_EMAIL);
-  } catch {
-    threw = true;
-  }
-  ok(threw, "a server fault throws");
 });
 
 // ---------- CORS ----------

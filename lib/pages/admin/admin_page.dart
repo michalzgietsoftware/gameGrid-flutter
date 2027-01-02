@@ -72,29 +72,33 @@ class _AdminTabs extends StatefulWidget {
 
 class _AdminTabsState extends State<_AdminTabs> {
   bool _initialised = false;
-  late AdminUsersController _users;
-  late AdminAuditController _audit;
+  AdminUsersController? _users;
+  AdminAuditController? _audit;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialised) return;
+    final service = Dependencies.of(context).admin;
+    // bootstrapApp and the test helper wire the admin service; without it the panel does not exist.
+    if (service == null) return;
     _initialised = true;
-    // bootstrapApp and the test helper always wire the admin service.
-    final service = Dependencies.of(context).admin!;
     _users = AdminUsersController(service)..load();
     _audit = AdminAuditController(service)..load();
   }
 
   @override
   void dispose() {
-    _users.dispose();
-    _audit.dispose();
+    _users?.dispose();
+    _audit?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final users = _users;
+    final audit = _audit;
+    if (users == null || audit == null) return const NotFoundPage();
     final l10n = AppLocalizations.of(context);
     return DefaultTabController(
       length: 2,
@@ -113,8 +117,8 @@ class _AdminTabsState extends State<_AdminTabs> {
             Expanded(
               child: TabBarView(
                 children: [
-                  AdminUsersTab(controller: _users),
-                  AdminActivityTab(controller: _audit),
+                  AdminUsersTab(controller: users),
+                  AdminActivityTab(controller: audit),
                 ],
               ),
             ),

@@ -17,8 +17,10 @@ class VersionFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = Dependencies.of(context).buildInfo;
     final l10n = AppLocalizations.of(context);
+    // textPrimary, not textSecondary: the line sits at the bottom centre, where the backdrop swoosh
+    // lowers the contrast of textSecondary below 4.5:1 (S168, see the footer test).
     final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: AppColors.textSecondary(context));
+        ?.copyWith(color: AppColors.textPrimary(context));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Wrap(

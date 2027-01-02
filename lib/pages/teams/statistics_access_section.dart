@@ -9,7 +9,7 @@ import '../../domain/result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/statistics_grant.dart';
 import 'statistics_access_dialog.dart';
-import '../../design/tonal_button_style.dart';
+import '../../components/app_tonal_button.dart';
 
 /// The "Statistics access" section of the team editor (S112).
 ///
@@ -100,11 +100,10 @@ class StatisticsAccessSection extends StatelessWidget {
           ),
         if (controller.canManage) ...[
           const SizedBox(height: AppSpacing.md),
-          FilledButton.tonal(
-            style: tonalButtonStyle(context),
+          AppTonalButton(
             onPressed: () =>
                 showAddStatisticsAccessDialog(context, controller: controller),
-            child: Text(l10n.statsAccessAdd),
+            label: Text(l10n.statsAccessAdd),
           ),
         ],
       ],

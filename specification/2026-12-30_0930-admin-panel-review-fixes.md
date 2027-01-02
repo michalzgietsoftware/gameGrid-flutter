@@ -1,6 +1,6 @@
 # S169 Admin panel review fixes: no e-mail change, audit log without personal data
 
-**Status:** Approved | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S169
+**Status:** Done | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S169
 
 **Depends on:** `2026-12-29_1010-admin-account-actions.md`, `2026-12-30_0920-visual-consistency.md`
 
@@ -71,13 +71,13 @@ None added; the keys used only by the e-mail change are removed from both ARB fi
 
 ## Acceptance criteria
 
-- [ ] `admin-account` answers 400 to `change_email` and changes no account (Deno test); the admin details page has no Change e-mail action (widget test).
-- [ ] pgTAP: after `admin_update_full_name` the new log row's `details` is `{"fields": ["full_name"]}`; after the migration no `email_changed` or `full_name_changed` row holds a name or an e-mail address.
-- [ ] pgTAP: `admin_search_users` hides the system users through `is_system_user` (no literal ids left in the new function).
-- [ ] Deno: `Bearer a b`, `Bearera` -> 401 `invalid_token`; an upper-case UUID target is accepted.
-- [ ] Controller test: a `loadMore` page that belongs to an older search does not mix into the new list and is sent with its own query.
-- [ ] Decision 0025 exists and is indexed; 0024 says it is amended.
-- [ ] `supabase/CLAUDE.md` lists every admin migration; `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `flutter analyze`, `flutter test`, `deno test supabase/functions/`, `supabase test db` pass.
+- [x] `admin-account` answers 400 to `change_email` and changes no account (Deno test); the admin details page has no Change e-mail action (widget test).
+- [x] pgTAP: after `admin_update_full_name` the new log row's `details` is `{"fields": ["full_name"]}`; after the migration no `email_changed` or `full_name_changed` row holds a name or an e-mail address.
+- [x] pgTAP: `admin_search_users` hides the system users through `is_system_user` (no literal ids left in the new function).
+- [x] Deno: `Bearer a b`, `Bearera` -> 401 `invalid_token`; an upper-case UUID target is accepted.
+- [x] Controller test: a `loadMore` page that belongs to an older search does not mix into the new list and is sent with its own query.
+- [x] Decision 0025 exists and is indexed; 0024 says it is amended.
+- [x] `supabase/CLAUDE.md` lists every admin migration; `scripts/audit_claude_md.sh`, `scripts/check_specs.sh`, `flutter analyze`, `flutter test`, `deno test supabase/functions/`, `supabase test db` pass.
 
 ## Tests to write
 
@@ -93,3 +93,16 @@ None (owner decisions of 2026-12-30).
 ## Done when
 
 The standard checklist. The new migration reaches the hosted projects only through the `supabase-deploy` workflow (no `supabase db push` by an agent); the Edge Function deploy is an owner step in `hitl-todo.md`.
+
+## Backtrack
+
+- Extra files: `supabase/functions/admin-account/clients.ts` (the e-mail clients `updateEmailWith`, `emailInUseWith`, `endSessionsWith` went with the action), `lib/domain/app_error.dart` (`ConflictKind.emailTaken` and `sameEmail` removed), `lib/services/error_mapper.dart` (the `email_taken`, `same_email`, `invalid_email` keys of `mapAdminAccountFunctionError` removed), `lib/components/app_error_message.dart` (the two cases), `test/services/error_mapper_test.dart`, and the docs `supabase/functions/README.md`, `agent_docs/error-codes.md`, `lib/services/CLAUDE.md`, `lib/controllers/CLAUDE.md`, `lib/pages/CLAUDE.md`, `test/CLAUDE.md`, `supabase/tests/README.md`. Reason: the removal of `changeEmail` leaves them unused or breaks the exhaustive switch.
+- Extra l10n key removed: `adminSameEmail` (used only by the removed conflict kind), besides the five of the spec.
+- `admin_end_user_sessions` (DB function) stays: the spec asks to drop only `admin_email_in_use`; nothing calls it now, `supabase/CLAUDE.md` says so. A later spec may drop it.
+- `AdminUser.withEmail` stays in the model (not listed in the spec); the fake no longer uses it.
+- New public widget `AdminButtonSpinner` in `lib/pages/admin/admin_account_dialogs.dart` (the one spinner of the dialog button and the reset button).
+- Name and e-mail shown once: the header keeps the e-mail, the Account block keeps the name with its edit action (the duplicate name line of the header and the e-mail row of the Account block are gone).
+- `admin_page.dart`: without the admin service the panel shows `NotFoundPage` (nullable controllers), instead of a force unwrap.
+- pgTAP: the scrub section runs the same two `update` statements as the migration on freshly inserted legacy rows (the migration has already run when the test starts); "no literal ids" is checked in `admin_panel.test.sql` with `pg_get_functiondef` of `admin_search_users`. The Activity tab line of an `email_changed` row has no field list (it never showed values); no code change was needed.
+- Deno: the `Bearer a b` and `Bearera` cases need no code change (the existing anchors hold); the tests pin them.
+- Review fix (iteration 1): the trim of `admin_update_full_name` in `20261230110000_admin_review_fixes.sql` names U+00A0 with an `E'...\\u00a0...'` escape again (the literal character had been lost); one pgTAP row in `admin_account_actions.test.sql` (plan 49) pins it through `pg_get_functiondef`. Extra file `docs/rbac.md`: it no longer says the admin changes the e-mail.

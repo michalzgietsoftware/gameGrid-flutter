@@ -103,7 +103,7 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 - [ ] S143 (owner, production project): the same statement in the production SQL editor, after the release that carries the two migrations. Decision 0024: the panel cannot grant `platform_admin`, so each admin is added here by SQL; for now only the owner is an admin.
 
 - [ ] S144: `supabase-deploy.yml` pushes the migrations `20261229110000_admin_account_actions.sql` and `20261229120000_admin_account_actions_hardening.sql` and deploys the Edge Function `admin-account` with every other function (no new secret): on the push to `test` to the test project, on the push to `master` to production. Check that `SITE_URL` is set as a function secret per project (already done on test) and that `<SITE_URL>/auth/callback` is on the Auth redirect list. The reset mail needs Auth mail: until SMTP is set up (S104) the built-in mailer and its limits apply, so a reset link may be delayed or refused (`rate_limited`).
-- [ ] S144 (owner, test project): send a reset link to a test account and check that the mail arrives; change a test account's name and e-mail, sign in with the new address, and see the three actions in the Activity tab.
+- [ ] S144 (owner, test project): send a reset link to a test account and check that the mail arrives; change a test account's name and see the reset and name actions in the Activity tab (S169: no e-mail change any more, decision 0025; the log shows field names only).
 
 ## Test environment (S135, decision 0021): owner items
 
@@ -126,8 +126,9 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 
 - [ ] S162 (owner): push the missing tags so `git describe` in CI shows the right version on the test site: `git push origin v0.9.1-dev.1 v0.9.1-dev.2 v0.9.1-dev.3 v0.9.1-dev.4 v0.9.1-dev.5 v0.9.1-dev.6 v0.9.1-dev.7 v0.9.2-dev.1` (only `v0.9.0-dev.1` is on `origin`, so the footer showed `v0.9.0-dev.1-<n>-g<sha>`). `v0.9.2-dev.2` is pushed with the S162 Finish. Check the footer after the next test deploy.
 
-## Release v0.9.3 (S163-S169): owner items
+## Release v0.9.3 (S163-S171): owner items
 
 - [ ] S163 (owner, test site): after the test deploy, open the admin panel in the browser used on 2026-12-29 without a hard reload; the network list shows the icon font from `b/<sha>/assets/fonts/...` with `Cache-Control: public, max-age=31536000, immutable`, and the reset-link (`lock_reset`) icon is drawn. Also check that a plain `/assets/...` request still answers `max-age=0, must-revalidate`.
 - [ ] S165 (owner, test project and site): `supabase-deploy.yml` pushes `20261230100000_own_team_link_at_once.sql` on the push to `test` (production on `master`); no agent runs `supabase db push`. Then add "Siatkarz Ząbki" (a team you manage) to a new private league on the test site: the app asks once, the entry shows the linked badge at once and nothing appears in Notifications.
+- [ ] S169 (owner, test project, then production): `supabase-deploy.yml` pushes `20261230110000_admin_review_fixes.sql` and redeploys the Edge Function `admin-account` (test on the push to `test`, production on `master`; no agent runs `supabase db push` or `functions deploy`). Then by hand: the admin details page has no Change e-mail action, a `change_email` request to `admin-account` answers 400, and older `email_changed` / `full_name_changed` rows in the Activity tab show field names only.
 - [ ] v0.9.3 tags (owner): push the `v0.9.3-dev.N` tags one at a time with the branch (`git push origin v0.9.3-dev.1` ...), not in bulk.

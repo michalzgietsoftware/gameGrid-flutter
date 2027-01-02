@@ -137,6 +137,9 @@ abstract final class AppPaletteFixed {
   /// Near-black text on [gold]; at least 4.5:1 in both themes (S162).
   static const Color onGold = Color(0xFF1A1200);
 
+  /// Light amber tint behind the Public chip (S167); [onGold] text on it is at least 4.5:1.
+  static const Color goldTint = Color(0xFFFFE3A3);
+
   /// Text on a light secondary fill (dark theme ColorScheme.onSecondary).
   static const Color black = Color(0xFF000000);
 }

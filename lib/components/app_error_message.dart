@@ -68,8 +68,6 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.claimRateLimited => l10n.staffLinkRateLimited,
     ConflictKind.accountRoleRequired => l10n.accountRoleRequired,
     ConflictKind.roleNotAssignable => l10n.roleNotAssignable,
-    ConflictKind.emailTaken => l10n.adminEmailTaken,
-    ConflictKind.sameEmail => l10n.adminSameEmail,
     ConflictKind.noEmail => l10n.adminNoEmail,
     ConflictKind.duplicateTeamName ||
     ConflictKind.emailAlreadyRegistered ||

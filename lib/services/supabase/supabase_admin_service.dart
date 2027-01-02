@@ -85,10 +85,6 @@ class SupabaseAdminService implements AdminService {
   Future<Result<void>> sendPasswordReset(String userId) =>
       _invoke({'action': 'send_password_reset', 'user_id': userId});
 
-  @override
-  Future<Result<void>> changeEmail(String userId, String email) =>
-      _invoke({'action': 'change_email', 'user_id': userId, 'email': email});
-
   /// Calls the Edge Function; the caller's token travels with the call (`functions.invoke`). The function
   /// answers 204; `invoke` throws a [FunctionException] for every non-2xx answer, which is mapped below.
   Future<Result<void>> _invoke(Map<String, dynamic> body) async {

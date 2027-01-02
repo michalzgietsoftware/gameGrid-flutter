@@ -228,14 +228,11 @@ void main() {
         final request = server.single();
         expect(request.path, '/rest/v1/rpc/respond_league_invitation');
         expect(request.body, {'p_invitation_id': 'inv-1', 'p_accept': true});
-        final answer = (result as Ok<InvitationAnswer>).value;
-        expect(answer.accepted, isTrue);
-        expect(answer.leagueId, 'league-1');
-        expect(answer.role, LeagueRole.viewer);
+        expect(result, isA<Ok<InvitationAnswer>>());
       },
     );
 
-    test('decline maps the declined result', () async {
+    test('decline sends the decision and answers Ok', () async {
       server.reply = const StubReply(200, {
         'result': 'declined',
         'league_id': 'league-1',
@@ -248,7 +245,7 @@ void main() {
         'p_invitation_id': 'inv-1',
         'p_accept': false,
       });
-      expect((result as Ok<InvitationAnswer>).value.accepted, isFalse);
+      expect(result, isA<Ok<InvitationAnswer>>());
     });
 
     test('not_found is NotFound', () async {

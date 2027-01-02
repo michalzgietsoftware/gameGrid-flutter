@@ -6,7 +6,7 @@ import '../design/tokens.dart';
 import '../domain/qr_png.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'snackbar_service.dart';
-import '../design/tonal_button_style.dart';
+import 'app_tonal_button.dart';
 
 /// Download and print of a public QR code (S116, S118). Owner pages only; the caller decides which
 /// codes get them (never the referee code).
@@ -24,7 +24,12 @@ class QrActions extends StatefulWidget {
     required this.url,
     required this.caption,
     required this.fileBaseName,
+    this.leading = const [],
   });
+
+  /// Widgets placed before Download and Print in the same row (the match page puts Copy link
+  /// there). They stay when the platform has no file downloads.
+  final List<Widget> leading;
 
   /// The payload of the QR code (the public URL); printed as text under the code.
   final String url;
@@ -50,24 +55,27 @@ class _QrActionsState extends State<QrActions> {
 
   @override
   Widget build(BuildContext context) {
-    if (!Dependencies.of(context).fileDownload.isSupported) {
-      return const SizedBox.shrink();
-    }
+    final supported = Dependencies.of(context).fileDownload.isSupported;
+    if (!supported && widget.leading.isEmpty) return const SizedBox.shrink();
     return Wrap(
+      alignment: WrapAlignment.center,
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       children: [
-        QrDownloadButton(
-          runner: _runner,
-          url: widget.url,
-          caption: widget.caption,
-          fileBaseName: widget.fileBaseName,
-        ),
-        QrPrintButton(
-          runner: _runner,
-          url: widget.url,
-          caption: widget.caption,
-        ),
+        ...widget.leading,
+        if (supported) ...[
+          QrDownloadButton(
+            runner: _runner,
+            url: widget.url,
+            caption: widget.caption,
+            fileBaseName: widget.fileBaseName,
+          ),
+          QrPrintButton(
+            runner: _runner,
+            url: widget.url,
+            caption: widget.caption,
+          ),
+        ],
       ],
     );
   }
@@ -163,7 +171,7 @@ class QrDownloadButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: runner.busy,
-      builder: (context, busy, _) => FilledButton.tonalIcon(
+      builder: (context, busy, _) => AppTonalButton(
         onPressed: busy
             ? null
             : () => runner.download(
@@ -174,10 +182,7 @@ class QrDownloadButton extends StatelessWidget {
               ),
         icon: const Icon(Icons.download),
         label: Text(l10n.qrDownload),
-        style: tonalButtonStyle(
-          context,
-          minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
-        ),
+        minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
       ),
     );
   }
@@ -201,16 +206,13 @@ class QrPrintButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: runner.busy,
-      builder: (context, busy, _) => FilledButton.tonalIcon(
+      builder: (context, busy, _) => AppTonalButton(
         onPressed: busy
             ? null
             : () => runner.print(context, url: url, caption: caption),
         icon: const Icon(Icons.print),
         label: Text(l10n.qrPrint),
-        style: tonalButtonStyle(
-          context,
-          minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
-        ),
+        minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
       ),
     );
   }

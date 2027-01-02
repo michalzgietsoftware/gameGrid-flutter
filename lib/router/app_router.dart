@@ -222,8 +222,12 @@ GoRouter createRouter({
       ),
       GoRoute(
         path: Routes.publicLeague,
-        builder: (context, state) =>
-            PublicLeaguePage(leagueId: state.pathParameters['leagueId']!),
+        builder: (context, state) => PublicLeaguePage(
+          leagueId: state.pathParameters['leagueId']!,
+          tab: PublicLeagueTab.fromQuery(
+            state.uri.queryParameters[Routes.leagueTabQuery],
+          ),
+        ),
       ),
     ],
   );

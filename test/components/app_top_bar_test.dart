@@ -29,6 +29,7 @@ import '../helpers/bundled_fonts.dart';
 import '../helpers/pump_router.dart';
 import '../helpers/test_dependencies.dart';
 import '../fakes/fake_account_role_service.dart';
+import '../fakes/fake_team_link_service.dart';
 import '../fakes/fake_team_profile_service.dart';
 import '../fakes/fake_team_roster_service.dart';
 import '../fakes/fake_match_referee_service.dart';
@@ -51,6 +52,7 @@ AppDependencies _deps({
   return AppDependencies(
     teamProfiles: FakeTeamProfileService(),
     teamRoster: FakeTeamRosterService(),
+    teamLinks: FakeTeamLinkService(),
     matchReferees: FakeMatchRefereeService(),
     preferences: FakePreferencesService(),
     accountRoles: signedInAccountRoles(FakeAccountRoleService()),

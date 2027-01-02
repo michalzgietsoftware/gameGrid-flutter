@@ -12,7 +12,7 @@ import '../../domain/staff_link_url.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/staff_link.dart';
 import '../../models/team_person.dart';
-import '../../design/tonal_button_style.dart';
+import '../../components/app_tonal_button.dart';
 
 /// The manager's actions on a statistician entry (S109), shown in the edit form of the person: "This is
 /// me" links the manager's own account, "Invite to the statistician role" creates a single-use link.
@@ -103,28 +103,22 @@ class _StaffLinkActionsState extends State<StaffLinkActions> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,
               children: [
-                FilledButton.tonal(
+                AppTonalButton(
                   onPressed: busy ? null : _thisIsMe,
-                  style: tonalButtonStyle(
-                    context,
+                  minimumSize: const Size(
+                    0,
+                    AppComponentTokens.controlMinHeight,
+                  ),
+                  label: Text(l10n.staffLinkThisIsMe),
+                ),
+                if (showInvite)
+                  AppTonalButton(
+                    onPressed: busy ? null : _invite,
                     minimumSize: const Size(
                       0,
                       AppComponentTokens.controlMinHeight,
                     ),
-                  ),
-                  child: Text(l10n.staffLinkThisIsMe),
-                ),
-                if (showInvite)
-                  FilledButton.tonal(
-                    onPressed: busy ? null : _invite,
-                    style: tonalButtonStyle(
-                      context,
-                      minimumSize: const Size(
-                        0,
-                        AppComponentTokens.controlMinHeight,
-                      ),
-                    ),
-                    child: Text(l10n.staffLinkInvite),
+                    label: Text(l10n.staffLinkInvite),
                   ),
               ],
             ),
@@ -253,7 +247,7 @@ Future<void> showStaffInviteDialog(
             const SizedBox(height: AppSpacing.md),
             CopyLinkButton(url: url, label: l10n.shareCopyLink),
             const SizedBox(height: AppSpacing.sm),
-            FilledButton.tonalIcon(
+            AppTonalButton(
               onPressed: () => showQrDialog(
                 dialogContext,
                 url: url,
@@ -263,10 +257,7 @@ Future<void> showStaffInviteDialog(
               ),
               icon: const Icon(Icons.qr_code),
               label: Text(l10n.qrShow),
-              style: tonalButtonStyle(
-                context,
-                minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
-              ),
+              minimumSize: const Size(0, AppComponentTokens.controlMinHeight),
             ),
           ],
         ),

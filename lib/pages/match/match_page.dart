@@ -5,6 +5,7 @@ import '../../app_dependencies.dart';
 import '../../components/app_scaffold.dart';
 import '../../components/error_view.dart';
 import '../../components/loading_view.dart';
+import '../../components/breakpoints.dart';
 import '../../components/page_heading.dart';
 import '../../components/test_id.dart';
 import '../../controllers/base_controller.dart';
@@ -252,7 +253,11 @@ class _MatchBody extends StatelessWidget {
                 ),
               ),
               ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 96, maxWidth: 144),
+                constraints: BoxConstraints(
+                  minWidth: 96,
+                  // Wide views give the centre room for a full row of set chips.
+                  maxWidth: isWide(context) ? 288 : 144,
+                ),
                 child: ValueListenableBuilder<bool>(
                   valueListenable: liveController.awaitingConfirmation,
                   builder: (context, awaiting, _) => MatchCentre(

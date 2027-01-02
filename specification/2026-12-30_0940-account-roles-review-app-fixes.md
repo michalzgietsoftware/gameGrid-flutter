@@ -1,6 +1,6 @@
 # S171 v0.9.1 review: guard tests, per-source notification errors, cleanups
 
-**Status:** Approved | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S171
+**Status:** Done | **Release:** v0.9.3 Polish after the v0.9.2 test | **ID:** S171
 
 **Depends on:** `2026-12-28_1100-league-invitations-in-the-app.md`, `2026-12-30_0925-match-page-and-profile-layout.md`
 
@@ -62,11 +62,11 @@ None planned; see Design notes.
 
 ## Acceptance criteria
 
-- [ ] A mutant that removes any of the three guards fails a test.
-- [ ] With one notification source failing, the items from the other sources show together with the error and Retry (controller and widget test).
-- [ ] One league request card widget serves both sections.
-- [ ] The listed unused fields are gone, and the two CLAUDE.md lines and the controller comments match the code.
-- [ ] `dart format`, `flutter analyze`, `flutter test`, `scripts/audit_claude_md.sh` and `scripts/check_specs.sh` pass.
+- [x] A mutant that removes any of the three guards fails a test.
+- [x] With one notification source failing, the items from the other sources show together with the error and Retry (controller and widget test).
+- [x] One league request card widget serves both sections.
+- [x] The listed unused fields are gone, and the two CLAUDE.md lines and the controller comments match the code.
+- [x] `dart format`, `flutter analyze`, `flutter test`, `scripts/audit_claude_md.sh` and `scripts/check_specs.sh` pass.
 
 ## Tests to write
 
@@ -80,3 +80,12 @@ None.
 ## Done when
 
 The standard checklist.
+
+## Backtrack
+
+- Per-source errors (F5): no new state field. `NotificationsController` keeps `error` and `state` from `LoadableController`: any failing source makes `state` `error` and `error` its first error, while `items` holds the items of the sources that answered. `DashboardSectionFrame` gained `showChildOnError` (default false) so the section shows the items above the error row with Retry. No new l10n key.
+- Shared request card: a new file `lib/pages/teams/link_request_card.dart` (`LinkRequestCard(request, onAccept, onDecline)`, a null callback disables the button) serves `notifications_section.dart` and `link_requests_section.dart`; `lib/pages/CLAUDE.md` lists it.
+- Unused fields: `MyLeagueInvitation.expiresAt` and `.leagueId` are gone. All three fields of `InvitationAnswer` were unread, so the class is now an empty marker (`const InvitationAnswer()`) and `fromJson` is gone; the service signature `Result<InvitationAnswer>` stays (the spec lists no service change). The tests and fakes that built or read those fields were updated.
+- Guard tests: the same-user guard of `AccountRolesController` was unreachable through a plain token refresh (the session drops an unchanged user), so its test now refreshes the token with a changed user object and the same id. Mutants of all three guards fail a test (checked by hand).
+- `dashboard_page.dart`: `teamLinks!` and `matchReferees!` are asserted like the other services; three tests (`login_page_test`, `profile_page_test`, `app_top_bar_test`) now give a complete set of fakes (`teamLinks`).
+- Paths: the link requests section is `lib/pages/teams/link_requests_section.dart` (the Files table says `lib/pages/dashboard/`), and `lib/services/supabase/supabase_invitation_accept_service.dart` changed too: it returns `const Ok(InvitationAnswer())` now that the model has no fields (added at Finish after the repo-rules review).

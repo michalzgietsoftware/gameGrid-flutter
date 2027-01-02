@@ -71,7 +71,7 @@ class _ResultCentre extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   '$home:$away',
-                  style: theme.textTheme.headlineMedium?.copyWith(
+                  style: theme.textTheme.displayLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -228,7 +228,8 @@ class _LiveBadge extends StatelessWidget {
   }
 }
 
-/// The set chips of a match, wrapped; one chip per finished set.
+/// The set chips of a match: one row, wrapped only when the column is too narrow; one chip per
+/// finished set.
 class _SetChips extends StatelessWidget {
   const _SetChips({required this.sets});
 
