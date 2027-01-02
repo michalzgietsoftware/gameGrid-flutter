@@ -13,14 +13,14 @@ import glob, os, re, sys
 
 errors = []
 err = errors.append
-spec_files = sorted(glob.glob('specification/2026-*.md'))
+spec_files = sorted(glob.glob('specification/20[0-9][0-9]-*.md'))
 roadmap = open('specification/roadmap.md').read()
 graph = open('specification/dependency-graph.md').read()
 ids = {}
 for f in spec_files:
     name = os.path.basename(f)
     t = open(f).read()
-    if not re.match(r'^2026-\d\d-\d\d_\d{4}[a-z]?-[a-z0-9-]+\.md$', name):
+    if not re.match(r'^20\d\d-\d\d-\d\d_\d{4}[a-z]?-[a-z0-9-]+\.md$', name):
         err(f'{name}: bad file name pattern')
     m = re.match(r'# (S\d+) (.+)', t)
     st = re.search(r'\*\*Status:\*\* (.+?) \| \*\*Release:\*\* (.+?) \| \*\*ID:\*\* (S\d+)', t)
@@ -44,7 +44,7 @@ for f in spec_files:
     if 'OWNER DECISION' in t:
         err(f'{name}: leftover "OWNER DECISION" text')
     dl = re.search(r'\*\*Depends on:\*\* (.+)', t)
-    for d in re.findall(r'`(2026-[^`]+\.md)`', dl.group(1) if dl else ''):
+    for d in re.findall(r'`(20\d\d-[^`]+\.md)`', dl.group(1) if dl else ''):
         if not os.path.exists('specification/' + d):
             err(f'{name}: depends on missing file {d}')
         elif d >= name:
@@ -58,14 +58,14 @@ for f in spec_files:
     sid = m.group(1)
     dl = re.search(r'\*\*Depends on:\*\* (.+)', t)
     deps = []
-    for d in re.findall(r'`(2026-[^`]+\.md)`', dl.group(1) if dl else ''):
+    for d in re.findall(r'`(20\d\d-[^`]+\.md)`', dl.group(1) if dl else ''):
         dm = re.match(r'# (S\d+) ', open('specification/' + d).read()) if os.path.exists('specification/' + d) else None
         if dm: deps.append(dm.group(1))
     for d in deps:
         if not re.search(r'^\s+' + d + r' --> ' + sid + r'$', graph, re.M):
             err(f'{os.path.basename(f)}: edge {d} --> {sid} missing in dependency-graph.md')
 
-for name in set(re.findall(r'`(2026-[^`]+\.md)`', roadmap)):
+for name in set(re.findall(r'`(20\d\d-[^`]+\.md)`', roadmap)):
     if not os.path.exists('specification/' + name):
         err(f'roadmap.md: references missing file {name}')
 

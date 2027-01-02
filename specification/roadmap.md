@@ -31,11 +31,12 @@ v0.9.1  <- After the first use of v0.9.0 on the test site: players with a staff 
 v0.9.2  <- Admin panel: a platform admin role granted in the database, an admin page with tabs to search the registered accounts, grant and revoke their account roles, send a password reset link and change a name or an e-mail, with an admin audit log; UI polish after the first review (gold primary actions, section headings, fresh assets).  (3 specs)
 v0.9.3  <- Polish after the owner test of v0.9.2: assets under a per-deploy path (no stale icon font), result and form entry fixes, the league owner's own team linked at once, a calmer league page (one Share button, compact header, team rows), visual consistency and the match page and profile layout; admin panel review fixes (no admin e-mail change, audit log without personal data) and the v0.9.1 review fixes (backend docs, guard tests, per-source notification errors).  (9 specs)
 v0.10.0 <- NEXT PHASE: team visibility rules and public team page, claim links (also to register), player photos, the integration of the VolleyRef referee app with the web app, SMYLE account web flows and the claim without an account; one-day tournaments (groups and knockout, group draw, bracket view), league playoffs (also generated automatically at the end of the season) and match rules sent to VolleyRef (best of 3, timeouts, substitutions), group draw in the database with a public draw log and redraw by the league owner, and walkovers.  (25 specs)
+v0.10.1 <- Code structure: the app code regrouped by context (competitions, teams, officiating, statistics, accounts, shared, app) with a glossary and an import check; no user-visible change; before v0.11.0.  (1 spec so far)
 v0.11.0 <- NEXT PHASE: team management: notes about players written by managers and staff, player accounts (18+) with visibility set by the team, team sync and event teams for VolleyRef, statistics reports as PDF, a paid-feature flag that is off at deploy.  (16 specs)
 v1.0.0  <- migration complete + next phase shipped (Backlog items decide the rest)
 ```
 
-170 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
+171 specs are scheduled in releases; 1 deferred to the Backlog (S29); S46 is superseded by S67.
 
 ## Owner decisions (all decided 2026-12-06)
 
@@ -517,6 +518,23 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 - [ ] A knockout-only tournament of 5 teams shows a bracket of 8 with 3 byes, generated from the team count (S148, S153).
 - [ ] A league with an automatic playoff goes from its last regular match straight into the playoff bracket without showing FINISHED; a FINISHED league can add a playoff and reopens; Table and Playoff tabs on the same link, also public (S156, S157).
 - [ ] A best-of-3 match claimed in VolleyRef receives its rules (sets to win, timeout length, substitutions) and its 2:1 result is accepted; best of 5 stays the default (S158, S159).
+
+---
+
+## v0.10.1 Code structure
+
+**Theme:** owner decision 2027-01-02 ([0027](../docs/decisions/0027-code-regrouped-by-context.md)): before v0.11.0 the app code is regrouped by context, with a glossary and an import check in CI. Contexts and a common language from domain-driven design, no tactical patterns. Moves only, one context per pull request, in a quiet window after v0.10.0 is merged. No change for the user or the database. Design record S188; the slices (proposed S189 to S195) get their rows when their files are written.
+
+| ID | Spec | File | Status | Notes |
+|---|---|---|---|---|
+| S188 | App code regrouped by context: design record | `2027-01-02_0900-code-regrouped-by-context.md` | Draft | deps: none (after v0.10.0, before the first v0.11.0 slice); NEW: owner decision 2027-01-02, decision 0027 |
+
+**Exit criteria (draft, final with the slices):**
+
+- [ ] `lib/` holds one folder per context plus `shared/` and `app/`; the type folders `controllers/`, `services/`, `models/`, `pages/`, `domain/` are gone; `test/` mirrors it.
+- [ ] `scripts/check_context_imports.sh` passes in CI: no context imports another context's controllers, pages or Supabase implementations.
+- [ ] `docs/glossary.md` and `docs/context-map.md` exist; the root `CLAUDE.md`, the micro maps and `agent_docs/architecture.md` describe the new layout; `scripts/audit_claude_md.sh` passes.
+- [ ] `flutter analyze`, `flutter test`, the DB integration tests and the e2e tests pass without a change to a test body.
 
 ---
 
