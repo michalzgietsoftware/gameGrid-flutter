@@ -209,6 +209,24 @@ flowchart LR
     S160["S160 Walkover result"]
     S161["S161 Redraw by league owner and draw log"]
   end
+  subgraph v0_11_0["v0.11.0 Team management"]
+    S172["S172 Team management: design record"]
+    S173["S173 Team member links"]
+    S174["S174 Team plan flag and seats"]
+    S175["S175 Player notes: schema and RPCs"]
+    S176["S176 Player notes UI"]
+    S177["S177 Team member invitations UI"]
+    S178["S178 Player and staff view"]
+    S179["S179 VolleyRef team sync and event teams"]
+    S180["S180 Statistics reports: storage"]
+    S181["S181 Statistics reports UI"]
+    S182["S182 Policies for team management"]
+    S183["S183 Match squad: schema and RPCs"]
+    S184["S184 Match squad UI"]
+    S185["S185 Minor rule by checkbox only"]
+    S186["S186 Friendly matches: schema"]
+    S187["S187 Friendly matches UI"]
+  end
   subgraph backlog["Backlog (deferred specs)"]
     S29["S29 Team logo upload to Supabase Storage (deferred)"]
   end
@@ -523,6 +541,70 @@ flowchart LR
   S30 --> S145
   S38 --> S145
   S132 --> S145
+  S90 --> S172
+  S91 --> S172
+  S93 --> S172
+  S97 --> S172
+  S101 --> S172
+  S103 --> S172
+  S108 --> S172
+  S110 --> S172
+  S139 --> S172
+  S150 --> S172
+  S172 --> S173
+  S108 --> S173
+  S93 --> S173
+  S172 --> S174
+  S91 --> S174
+  S108 --> S174
+  S172 --> S175
+  S173 --> S175
+  S174 --> S175
+  S172 --> S176
+  S175 --> S176
+  S97 --> S176
+  S172 --> S177
+  S173 --> S177
+  S109 --> S177
+  S176 --> S177
+  S172 --> S178
+  S176 --> S178
+  S177 --> S178
+  S139 --> S178
+  S141 --> S178
+  S172 --> S179
+  S173 --> S179
+  S174 --> S179
+  S150 --> S179
+  S111 --> S179
+  S172 --> S180
+  S103 --> S180
+  S110 --> S180
+  S173 --> S180
+  S174 --> S180
+  S175 --> S180
+  S172 --> S181
+  S180 --> S181
+  S178 --> S181
+  S172 --> S182
+  S101 --> S182
+  S172 --> S183
+  S173 --> S183
+  S179 --> S183
+  S172 --> S184
+  S183 --> S184
+  S97 --> S184
+  S172 --> S185
+  S93 --> S185
+  S172 --> S186
+  S183 --> S186
+  S174 --> S186
+  S158 --> S186
+  S150 --> S186
+  S94 --> S186
+  S172 --> S187
+  S186 --> S187
+  S184 --> S187
   S145 --> S146
   S38 --> S147
   S145 --> S147
@@ -605,11 +687,13 @@ Wave = longest dependency chain length to reach the spec. All specs in one wave 
 | 17 | S133 (v0.8.1), S61 (v0.8.0), S62 (v0.8.0), S64 (v0.9.0), S75 (v0.9.0), S76 (v0.9.0), S98 (v0.8.1), S102 (v0.10.0), S107 (v0.9.0), S109 (v0.9.0), S110 (v0.9.0), S137 (v0.9.1), S151 (v0.10.0) |
 | 18 | S66 (v0.9.0), S100 (v0.10.0), S103 (v0.10.0), S106 (v0.9.0), S112 (v0.9.0), S136 (v0.9.1), S138 (v0.9.1), S140 (v0.9.1), S152 (v0.10.0) |
 | 19 | S111 (v0.9.0), S139 (v0.9.1), S143 (v0.9.2), S170 (v0.9.3) |
-| 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0) |
-| 21 | S142 (v0.9.1), S162 (v0.9.2), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0) |
-| 22 | S154 (v0.10.0), S163 (v0.9.3), S164 (v0.9.3), S165 (v0.9.3), S166 (v0.9.3), S167 (v0.9.3) |
-| 23 | S155 (v0.10.0), S168 (v0.9.3), S169 (v0.9.3) |
-| 24 | S156 (v0.10.0), S161 (v0.10.0), S171 (v0.9.3) |
+| 20 | S141 (v0.9.1), S144 (v0.9.2), S158 (v0.10.0), S172 (v0.11.0) |
+| 21 | S142 (v0.9.1), S162 (v0.9.2), S157 (v0.10.0), S159 (v0.10.0), S160 (v0.10.0), S173 (v0.11.0), S174 (v0.11.0), S182 (v0.11.0), S185 (v0.11.0) |
+| 22 | S154 (v0.10.0), S163 (v0.9.3), S164 (v0.9.3), S165 (v0.9.3), S166 (v0.9.3), S167 (v0.9.3), S175 (v0.11.0), S179 (v0.11.0) |
+| 23 | S155 (v0.10.0), S168 (v0.9.3), S169 (v0.9.3), S176 (v0.11.0), S180 (v0.11.0), S183 (v0.11.0) |
+| 24 | S156 (v0.10.0), S161 (v0.10.0), S171 (v0.9.3), S177 (v0.11.0), S184 (v0.11.0), S186 (v0.11.0) |
+| 25 | S178 (v0.11.0), S187 (v0.11.0) |
+| 26 | S181 (v0.11.0) |
 
 ## Critical path (migration)
 

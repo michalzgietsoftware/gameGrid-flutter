@@ -37,7 +37,7 @@ NEW scope. Related legacy and backlog items: Backlog "Team roster (players with 
 | D6 | Search of private teams | Every team is findable by search (name, city, logo). Privacy only limits what an independent user sees when opening the team URL. No "hide from search" switch (no hard reason found to keep it). |
 | D7 | Visibility after a league ends | The owner's chosen default (`team_profiles.is_public`) is stored and restored when the league ends, unless the team is still linked to another ongoing (PLANNED or STARTED, not archived) public league. |
 | D8 | Orphan teams | Private at once, purged after 12 months (lawyer to confirm). |
-| D9 | Player accounts / self-consent | Not in v1 and not planned: no player profiles, no player accounts, no player self-consent link. (Statistician staff entries may be linked to an account for the v0.9.0 statistician role, S108; that is not a player profile.) |
+| D9 | Player accounts / self-consent | Not in v1 and not planned: no player profiles, no player accounts, no player self-consent link. (Statistician staff entries may be linked to an account for the v0.9.0 statistician role, S108; that is not a player profile.) **Amended 2026-12-31 by decision 0026 (S172): adult players get accounts in v0.11.0; the self-consent link stays not planned.** |
 | D10 | Release | First answer: v0.10.0 after v0.9.0. Amended the same day: v0.9.0 must not wait on v0.10.0, so everything v0.9.0 needs (S90, S91, S92, S93, S94, S96, S97, S98, plus S101 because personal data is stored from then on) moves to a new release **v0.8.1 Teams core** between v0.8.0 and v0.9.0; v0.10.0 keeps S95, S99, S100, S102, S103. |
 
 ### 1. Ownership model: team identity vs. team-in-league entry
