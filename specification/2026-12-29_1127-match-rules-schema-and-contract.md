@@ -1,6 +1,6 @@
 # S158 Match rules: schema, validation and the VolleyRef contract
 
-**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S158
+**Status:** Done | **Release:** v0.10.0 Teams & managers | **ID:** S158
 
 **Depends on:** `2026-12-06_1335a-one-time-result-entry-and-owner-correction.md`, `2026-12-06_1420-referee-result-submission.md`, `2026-12-08_0950-referee-app-link-contract.md`, `2026-12-09_1425-referee-app-contract-v3.md`, `2026-12-29_1125-tournament-schema-and-rls.md`
 
@@ -67,13 +67,13 @@ None (S159).
 
 ## Acceptance criteria
 
-- [ ] Every existing league gets `{"format_version":1}`; every existing pgTAP file passes, including `referee_link_rpcs` and `referee_result_proposals` (best of 5 unchanged).
-- [ ] A league with `sets_to_win = 2`: 2:0 and 2:1 with valid sets are accepted from the owner and from an approved referee proposal; 3:1 is refused with the existing set-rule message style; the third set goes to 15.
-- [ ] A groups stage override best of 3 and a league default best of 5: group matches use 3 sets max, knockout matches 5.
-- [ ] `start_match` freezes the rules; changing the league rules afterwards is refused (`match_rules_locked`) and would not change the frozen snapshot anyway.
-- [ ] The claim header, the repeat claim, `my_assigned_matches` and `get_match_rules` return the effective rules with all v1 keys; a viewer gets `not_match_referee` from `get_match_rules`.
-- [ ] `valid_match_rules` refuses every unsupported value of a known key in the vectors, accepts extra unknown keys, and `get_match_rules` returns those extra keys unchanged.
-- [ ] Standings: 2:0 gives 3 points, 2:1 gives 2 and 1.
+- [x] Every existing league gets `{"format_version":1}`; every existing pgTAP file passes, including `referee_link_rpcs` and `referee_result_proposals` (best of 5 unchanged).
+- [x] A league with `sets_to_win = 2`: 2:0 and 2:1 with valid sets are accepted from the owner and from an approved referee proposal; 3:1 is refused with the existing set-rule message style; the third set goes to 15.
+- [x] A groups stage override best of 3 and a league default best of 5: group matches use 3 sets max, knockout matches 5.
+- [x] `start_match` freezes the rules; changing the league rules afterwards is refused (`match_rules_locked`) and would not change the frozen snapshot anyway.
+- [x] The claim header, the repeat claim, `my_assigned_matches` and `get_match_rules` return the effective rules with all v1 keys; a viewer gets `not_match_referee` from `get_match_rules`.
+- [x] `valid_match_rules` refuses every unsupported value of a known key in the vectors, accepts extra unknown keys, and `get_match_rules` returns those extra keys unchanged.
+- [x] Standings: 2:0 gives 3 points, 2:1 gives 2 and 1.
 
 ## Tests to write
 
@@ -86,7 +86,32 @@ None (S159).
 
 ## Done when
 
-- [ ] `supabase test db` and `flutter test` green
-- [ ] Contract page updated with a changelog entry; the refereeApp session informed
-- [ ] Acceptance criteria checked; roadmap row and header status updated
+- [x] `supabase test db` and `flutter test` green
+- [x] Contract page updated with a changelog entry
+- [ ] The refereeApp session informed (in the coordinator's final report)
+- [x] Acceptance criteria checked; roadmap row and header status updated
 - [ ] One PR
+
+## Backtrack
+
+- `valid_match_rules(jsonb)` returns the normalised jsonb (it does not return a boolean) and raises `invalid_match_rules` (P0001); a non-object or null is refused on the write side. The tolerant "null or non-object means defaults" rule is `complete_match_rules`. Reason: the spec says it normalises `2.0` to `2` and refuses the rest with `invalid_match_rules`.
+- Extra internal helpers (no client execute): `match_rules_defaults`, `complete_match_rules`, `resolve_match_rules(league, stage, snapshot)`. `effective_match_rules(match_id)` is internal too; clients read the rules through the claim header, `my_assigned_matches` and `get_match_rules`.
+- A stage override replaces the league rules object as a whole (it is not merged key by key), as "else" in the spec reads; S159 must copy the league keys it wants to keep.
+- `start_match` resolves the rules from stage and league and ignores any old snapshot; `abort_live_match` is replaced to clear `matches.match_rules` (not listed in the spec), so a restart freezes the rules of that time. The lock also treats clearing a stage override as a change.
+- The three-argument `check_set_scores(jsonb, smallint, smallint)` stays as a wrapper for best of 5 (existing tests check its signature and grants); the four-argument form takes the rules. Its messages carry the numbers (`total sets must be between % and %`, `winner must have % sets and loser must have 0-% sets`); text for best of 5 is unchanged. `test/contract/referee_rpc_errors_vectors.json` lists the templates and also `get_match_rules`, `valid_match_rules`, `guard_league_match_rules`, `guard_stage_match_rules`.
+- The league lock errors use 42501 (`match_rules_locked`), like `league_format_locked` (S150).
+- A result that makes the match FINISHED without a snapshot (owner entry) writes the snapshot in `validate_set_scores` (answers the open question: yes). Matches finished before this migration keep a null snapshot and read the league rules, which are locked by the finished match.
+- `my_assigned_matches` is dropped and created again (new column `rules`), same grants.
+- Standings: the points case maps 2:0 to 3, 2:1 to 2 and 1:2 to 1 by score; best of 5 scores are unchanged.
+- The Dart parser of S159 does not exist yet: `match_rules_contract_test.dart` checks the vectors against the SQL constants and a small reference reader in the test. Added `test/CLAUDE.md` map lines (docs rule).
+- Spec Status and the roadmap row were set to Done by the coordinator after verification; iteration 2 aligned contract sections 3.2, 3.3, 3.4 and 3.6 with 3.9.
+- Review fixes (follow-up run `s158-review-fixes`): a result entered as a final score only (`FINISHED` with `home_score` and `away_score`, no `set_scores`) is checked against `sets_to_win` (winner has `sets_to_win` sets, loser fewer, same message as the set check) when the match is inserted as FINISHED or becomes FINISHED (not on later updates of a finished row: `guard_finished_result` lets only `correct_match_result` change a result, and that always sends `set_scores`); this covers the owner path (the approved-proposal path always has `set_scores`). Standings therefore never score an invalid final score. A fixture of `finished_match_guards.test.sql` (a FINISHED 2:1 in a best of 5 league) was changed to 3:2, because it was invalid under this rule.
+- The snapshot is written exactly when a match is inserted as `FINISHED` or updated to `FINISHED` while its snapshot is null (and by `start_match`); not for `set_scores` on a SCHEDULED match (checked against the effective rules without storing them), and not on later updates of a finished row, so a match finished before S158 keeps a null snapshot. The same transition is when a final score without sets is checked.
+- Known limit (review F8): a set played after one side has reached `sets_to_win` is accepted (`[25-20, 25-20, 13-15]` as 2:1 in best of 3), as best of 5 accepted a fourth set after three won sets before S158. The home team then gets the points of a 2:1 win. No code change; owners decide whether a later step refuses it.
+- Race (review D8): `start_match` locks the league row and the stage row with `FOR NO KEY UPDATE` before it freezes the rules (`FOR SHARE` deadlocked two starts in one league, because the after-update trigger on `matches` updates the league row; two starts now queue), so a concurrent rules change either waits and its guard sees the started match, or commits first and is read by the start. The owner entry (`validate_set_scores`) does not take this lock: a rules change racing with an owner entry on a never started match is a known limit.
+- Standings (review): `league_standings` counts `wins` and `points` for `FINISHED` matches only (`losses` already did), so scores written on an unfinished match give nothing.
+- Known limit (review F5): a match can still become `FINISHED` with a missing score (no scores at all, or only one) and then locks the rules and gets a snapshot; this was so before S158. Owners decide whether a later step requires both scores.
+- Known limit (review architect F3): the rules override sits on the stage, so the granularity is per stage, not per round or per match. A league has one knockout stage, so "semifinals best of 3 and the final best of 5" cannot be set; the owner decides whether S151 or S159 adds a final-only override.
+- `lib/domain` (Dart standings, `matchPoints`, `isValidFinalScore`) still knows best of 5 only; the view gives best of 3 points. Updating the Dart rules is not in S158 (later tournament specs, S159 onward).
+- `check_set_scores` keeps the literal margin 2 (and its messages) although `min_lead` is a rules key: format_version 1 allows only 2, and a message template with the margin would change the messages the contract and VolleyRef list.
+- `hitl-todo.md` got the S158 hand-off line (copy the vectors into the referee repo, VolleyRef refuses to start with unsupported rules).

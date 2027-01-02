@@ -36,6 +36,13 @@ class SupabaseMatchService implements MatchService {
   /// The owner-only correction RPC (S69, migration 20261214150000).
   static const String _correctRpc = 'correct_match_result';
 
+  /// The walkover RPC (S160, migration 20261231100400).
+  static const String _walkoverRpc = 'record_walkover';
+  static const String _clearWalkoverRpc = 'clear_walkover';
+
+  /// The effective match rules of one match (S158), read for the walkover score text (S160).
+  static const String _rulesRpc = 'get_match_rules';
+
   /// The result approval RPCs (S107, S65) and the badge read.
   static const String _getProposalRpc = 'get_result_proposal';
   static const String _approveRpc = 'approve_match_result';
@@ -45,7 +52,7 @@ class SupabaseMatchService implements MatchService {
   /// Columns of the list projection; must match the fields [Match.fromJson] reads.
   static const String _columns =
       'id,scheduled_at,status,home_score,away_score,set_scores,'
-      'started_at,stats_status,'
+      'started_at,stats_status,walkover,'
       'home_team:home_team_id(id,name,logo_url),'
       'away_team:away_team_id(id,name,logo_url)';
 
@@ -184,6 +191,75 @@ class SupabaseMatchService implements MatchService {
     } catch (e, st) {
       if (_isMalformedId(e)) return const Err(NotFound());
       return Err(provider.report(mapError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<Match>> recordWalkover(
+    String matchId,
+    String winnerTeamId,
+  ) async {
+    try {
+      await provider.client.rpc(
+        _walkoverRpc,
+        params: {'p_match_id': matchId, 'p_winner_team_id': winnerTeamId},
+      );
+      final rows = await provider.client
+          .from(_table)
+          .select(_columns)
+          .eq('id', matchId)
+          .limit(1);
+      if (rows.isEmpty) return const Err(NotFound());
+      return Ok(Match.fromJson(rows.first));
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapWalkoverRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<Match>> clearWalkover(
+    String matchId, {
+    required String reason,
+  }) async {
+    final trimmed = reason.trim();
+    if (trimmed.isEmpty) {
+      return const Err(Validation({'reason': 'required'}, null));
+    }
+    if (trimmed.length > maxCorrectionReasonLength) {
+      return const Err(Validation({'reason': 'tooLong'}, null));
+    }
+    try {
+      await provider.client.rpc(
+        _clearWalkoverRpc,
+        params: {'p_match_id': matchId, 'p_reason': trimmed},
+      );
+      final rows = await provider.client
+          .from(_table)
+          .select(_columns)
+          .eq('id', matchId)
+          .limit(1);
+      if (rows.isEmpty) return const Err(NotFound());
+      return Ok(Match.fromJson(rows.first));
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapWalkoverRpcError(e, st)));
+    }
+  }
+
+  @override
+  Future<Result<int>> setsToWin(String matchId) async {
+    try {
+      final rules = await provider.client.rpc(
+        _rulesRpc,
+        params: {'p_match_id': matchId},
+      );
+      final value = rules is Map<String, dynamic> ? rules['sets_to_win'] : null;
+      if (value is int && value > 0) return Ok(value);
+      return Err(Unknown(StateError('get_match_rules: no sets_to_win')));
+    } catch (e, st) {
+      if (isInvalidUuid(e)) return const Err(NotFound());
+      return Err(provider.report(mapRefereeRpcError(e, st)));
     }
   }
 

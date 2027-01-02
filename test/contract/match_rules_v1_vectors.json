@@ -1,0 +1,57 @@
+{
+  "description": "Shared vectors for the match rules object, format_version 1 (S158). The same file is to be committed in the referee repo (S158 hand-off, hitl-todo.md). 'reader_cases' describe a tolerant reader (either app): 'defaults' means rules absent, null, not an object or empty; 'rules' gives the effective rules the reader must end up with (an absent key takes the default, an unknown key is ignored and kept, an integral number is read as that integer); 'unsupported' means a known key holds a value the app cannot play (wrong JSON type, null, a fraction, a value outside 'allowed') or format_version is a higher MAJOR: VolleyRef refuses to start ('update the app'), GameGrid refuses to store the object with invalid_match_rules. 'result_cases' are results checked against the rules of the match (check_set_scores). The SQL wins: match_rules_contract_test.dart checks 'defaults' and 'allowed' against supabase/migrations, and every refused result case message against the raise templates of check_set_scores.",
+  "format_version": 1,
+  "defaults": {
+    "format_version": 1,
+    "sets_to_win": 3,
+    "set_points": 25,
+    "deciding_set_points": 15,
+    "min_lead": 2,
+    "timeouts_per_set": 2,
+    "timeout_seconds": 30,
+    "substitutions_per_set": 8,
+    "technical_timeouts": false
+  },
+  "allowed": {
+    "format_version": [1],
+    "sets_to_win": [2, 3],
+    "set_points": [25],
+    "deciding_set_points": [15],
+    "min_lead": [2],
+    "timeouts_per_set": [2],
+    "timeout_seconds": [30, 60],
+    "substitutions_per_set": [6, 8],
+    "technical_timeouts": [false]
+  },
+  "reader_cases": [
+    {"name": "rules missing", "rules_present": false, "outcome": "defaults"},
+    {"name": "rules null", "rules_present": true, "rules": null, "outcome": "defaults"},
+    {"name": "rules is an array", "rules_present": true, "rules": [], "outcome": "defaults"},
+    {"name": "rules is a string", "rules_present": true, "rules": "best_of_5", "outcome": "defaults"},
+    {"name": "empty object", "rules_present": true, "rules": {}, "outcome": "defaults"},
+    {"name": "best of 5 default", "rules_present": true, "rules": {"format_version": 1, "sets_to_win": 3, "set_points": 25, "deciding_set_points": 15, "min_lead": 2, "timeouts_per_set": 2, "timeout_seconds": 30, "substitutions_per_set": 8, "technical_timeouts": false}, "outcome": "rules", "effective": {"format_version": 1, "sets_to_win": 3, "set_points": 25, "deciding_set_points": 15, "min_lead": 2, "timeouts_per_set": 2, "timeout_seconds": 30, "substitutions_per_set": 8, "technical_timeouts": false}},
+    {"name": "best of 3 with 60 s timeouts and 6 substitutions", "rules_present": true, "rules": {"format_version": 1, "sets_to_win": 2, "timeout_seconds": 60, "substitutions_per_set": 6}, "outcome": "rules", "effective": {"format_version": 1, "sets_to_win": 2, "set_points": 25, "deciding_set_points": 15, "min_lead": 2, "timeouts_per_set": 2, "timeout_seconds": 60, "substitutions_per_set": 6, "technical_timeouts": false}},
+    {"name": "keys missing take the defaults", "rules_present": true, "rules": {"format_version": 1, "sets_to_win": 2}, "outcome": "rules", "effective": {"format_version": 1, "sets_to_win": 2, "set_points": 25, "deciding_set_points": 15, "min_lead": 2, "timeouts_per_set": 2, "timeout_seconds": 30, "substitutions_per_set": 8, "technical_timeouts": false}},
+    {"name": "extra unknown keys are ignored and passed through", "rules_present": true, "rules": {"format_version": 1, "sets_to_win": 3, "x_future": {"a": [1, 2]}, "libero_count": 2}, "outcome": "rules", "effective": {"format_version": 1, "sets_to_win": 3, "set_points": 25, "deciding_set_points": 15, "min_lead": 2, "timeouts_per_set": 2, "timeout_seconds": 30, "substitutions_per_set": 8, "technical_timeouts": false, "x_future": {"a": [1, 2]}, "libero_count": 2}},
+    {"name": "sets_to_win 2.0 is read as 2", "rules_present": true, "rules": {"sets_to_win": 2.0}, "outcome": "rules", "effective": {"format_version": 1, "sets_to_win": 2, "set_points": 25, "deciding_set_points": 15, "min_lead": 2, "timeouts_per_set": 2, "timeout_seconds": 30, "substitutions_per_set": 8, "technical_timeouts": false}},
+    {"name": "sets_to_win is a string", "rules_present": true, "rules": {"sets_to_win": "2"}, "outcome": "unsupported"},
+    {"name": "sets_to_win is null", "rules_present": true, "rules": {"sets_to_win": null}, "outcome": "unsupported"},
+    {"name": "sets_to_win is true", "rules_present": true, "rules": {"sets_to_win": true}, "outcome": "unsupported"},
+    {"name": "sets_to_win is a fraction", "rules_present": true, "rules": {"sets_to_win": 2.5}, "outcome": "unsupported"},
+    {"name": "sets_to_win 1", "rules_present": true, "rules": {"sets_to_win": 1}, "outcome": "unsupported"},
+    {"name": "set_points 21", "rules_present": true, "rules": {"set_points": 21}, "outcome": "unsupported"},
+    {"name": "timeouts_per_set 3", "rules_present": true, "rules": {"timeouts_per_set": 3}, "outcome": "unsupported"},
+    {"name": "technical_timeouts 0", "rules_present": true, "rules": {"technical_timeouts": 0}, "outcome": "unsupported"},
+    {"name": "technical_timeouts true", "rules_present": true, "rules": {"technical_timeouts": true}, "outcome": "unsupported"},
+    {"name": "higher MAJOR format_version", "rules_present": true, "rules": {"format_version": 2, "sets_to_win": 3}, "outcome": "unsupported"}
+  ],
+  "result_cases": [
+    {"name": "best of 3: 2:0 is valid", "sets_to_win": 2, "home": 2, "away": 0, "sets": [[25, 20], [25, 22]], "valid": true},
+    {"name": "best of 3: 2:1 is valid, the third set goes to 15", "sets_to_win": 2, "home": 2, "away": 1, "sets": [[25, 20], [20, 25], [15, 13]], "valid": true},
+    {"name": "best of 3: a third set to 14 is refused", "sets_to_win": 2, "home": 2, "away": 1, "sets": [[25, 20], [20, 25], [14, 12]], "valid": false, "message": "set winner must score at least 15 points in set 3"},
+    {"name": "best of 3: 3:1 is refused", "sets_to_win": 2, "home": 3, "away": 1, "sets": [[25, 20], [25, 22], [20, 25], [25, 18]], "valid": false, "message": "total sets must be between 2 and 3"},
+    {"name": "best of 3: 3:0 is refused", "sets_to_win": 2, "home": 3, "away": 0, "sets": [[25, 20], [25, 22], [25, 19]], "valid": false, "message": "winner must have 2 sets and loser must have 0-1 sets"},
+    {"name": "best of 5: 2:1 is refused", "sets_to_win": 3, "home": 2, "away": 1, "sets": [[25, 20], [20, 25], [15, 13]], "valid": false, "message": "winner must have 3 sets and loser must have 0-2 sets"},
+    {"name": "best of 5: 3:2 is valid, the fifth set goes to 15", "sets_to_win": 3, "home": 3, "away": 2, "sets": [[25, 20], [20, 25], [25, 20], [20, 25], [15, 13]], "valid": true}
+  ]
+}

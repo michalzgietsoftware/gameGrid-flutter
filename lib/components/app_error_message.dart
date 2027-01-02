@@ -38,6 +38,8 @@ String _conflictMessage(AppLocalizations l10n, ConflictKind kind) {
     ConflictKind.scheduleWindowInvalid => l10n.conflictScheduleWindowInvalid,
     ConflictKind.resultAlreadySubmitted => l10n.conflictResultAlreadySubmitted,
     ConflictKind.matchAlreadyStarted => l10n.conflictMatchAlreadyStarted,
+    ConflictKind.walkoverNextMatchAssigned =>
+      l10n.conflictWalkoverNextMatchAssigned,
     ConflictKind.matchNotStarted => l10n.conflictMatchNotStarted,
     ConflictKind.matchFinished => l10n.conflictMatchFinished,
     ConflictKind.resultNotPending => l10n.conflictResultNotPending,

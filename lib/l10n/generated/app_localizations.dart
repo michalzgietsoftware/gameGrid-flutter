@@ -1553,6 +1553,72 @@ abstract class AppLocalizations {
   /// **'Match result saved successfully!'**
   String get resultSaved;
 
+  /// Tooltip of the walkover button of a match row and the confirm button of the walkover dialog (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'Walkover'**
+  String get walkoverAction;
+
+  /// Title of the walkover dialog (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'Record a walkover'**
+  String get walkoverTitle;
+
+  /// Heading of the winner choice in the walkover dialog (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'Team that wins'**
+  String get walkoverWinner;
+
+  /// Confirmation text of the walkover dialog (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'The match ends {score} for {team}, every set 25:0.'**
+  String walkoverBody(String score, String team);
+
+  /// Short badge of a match that ended by a walkover (S160). Shared with S153 (bracket node): the merge keeps one copy.
+  ///
+  /// In en, this message translates to:
+  /// **'w.o.'**
+  String get walkoverBadge;
+
+  /// Confirmation text of the walkover dialog when the match rules could not be read, so the score is left out (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'The match ends as a walkover for {team}, every set 25:0.'**
+  String walkoverBodyNoScore(String team);
+
+  /// Tooltip of the clear walkover button of a match row and the confirm button of its dialog, league owner only (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear walkover'**
+  String get walkoverClearAction;
+
+  /// Title of the clear walkover dialog (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the walkover'**
+  String get walkoverClearTitle;
+
+  /// Explanation in the clear walkover dialog (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'The match goes back to scheduled and its result is removed. In a knockout the winner leaves the next round and the match there is removed.'**
+  String get walkoverClearBody;
+
+  /// Snackbar shown after a walkover was cleared (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'Walkover cleared.'**
+  String get walkoverCleared;
+
+  /// Conflict shown when clearing a walkover is refused because the next knockout match has a pending or confirmed referee (S160).
+  ///
+  /// In en, this message translates to:
+  /// **'The next match already has a referee. Remove the referee first.'**
+  String get conflictWalkoverNextMatchAssigned;
+
   /// Tooltip and label of the clear button of set {n} in the result dialog.
   ///
   /// In en, this message translates to:

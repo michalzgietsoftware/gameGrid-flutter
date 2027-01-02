@@ -1,7 +1,7 @@
 -- league lifecycle triggers, optimistic-locking RPC, cron target, execute grants, account deletion, RLS enabled everywhere.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'owner@test.io'),
@@ -102,6 +102,31 @@ select is((select status::text from public.leagues where id = '66666666-6666-666
 select public.transition_planned_leagues_to_started();
 select is((select status::text from public.leagues where id = '55555555-5555-5555-5555-555555555555'), 'PLANNED', 'cron: start_date tomorrow does not start the league');
 select is((select status::text from public.leagues where id = '77777777-7777-7777-7777-777777777777'), 'STARTED', 'cron: start_date today (midnight) starts the league');
+
+-- S151: a league with a knockout stage finishes after its final, not after its last regular match
+insert into public.leagues (id, name, season_name, user_id, start_date, created_by, updated_by) values
+  ('88888888-8888-8888-8888-888888888888', 'L8', '2026', 'bbbbbbbb-0000-0000-0000-000000000002', now() - interval '3 days', 'bbbbbbbb-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000002');
+insert into public.teams (id, league_id, name) values
+  ('d8000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', 'A'),
+  ('d8000000-0000-0000-0000-000000000002', '88888888-8888-8888-8888-888888888888', 'B'),
+  ('d8000000-0000-0000-0000-000000000003', '88888888-8888-8888-8888-888888888888', 'C'),
+  ('d8000000-0000-0000-0000-000000000004', '88888888-8888-8888-8888-888888888888', 'D');
+insert into public.league_stages (id, league_id, kind, position, playoff_qualifiers) values
+  ('f8000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', 'knockout', 2, 2);
+insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled_at) values
+  ('e8000000-0000-0000-0000-000000000001', '88888888-8888-8888-8888-888888888888', 'd8000000-0000-0000-0000-000000000001', 'd8000000-0000-0000-0000-000000000002', now());
+update public.matches set status = 'FINISHED', home_score = 3, away_score = 0 where id = 'e8000000-0000-0000-0000-000000000001';
+select is((select status::text from public.leagues where id = '88888888-8888-8888-8888-888888888888'), 'STARTED', 'a playoff is configured: the last regular match does not finish the league');
+insert into public.matches (id, league_id, home_team_id, away_team_id, scheduled_at, stage_id) values
+  ('e8000000-0000-0000-0000-000000000002', '88888888-8888-8888-8888-888888888888', 'd8000000-0000-0000-0000-000000000001', 'd8000000-0000-0000-0000-000000000003', now(), 'f8000000-0000-0000-0000-000000000001');
+insert into public.bracket_nodes (id, stage_id, round, position, kind, home_source, away_source, home_team_id, away_team_id, match_id) values
+  ('a8000000-0000-0000-0000-000000000001', 'f8000000-0000-0000-0000-000000000001', 1, 1, 'main', 'table:1', 'table:2', 'd8000000-0000-0000-0000-000000000001', 'd8000000-0000-0000-0000-000000000003', 'e8000000-0000-0000-0000-000000000002');
+select is((select status::text from public.leagues where id = '88888888-8888-8888-8888-888888888888'), 'STARTED', 'a SCHEDULED final keeps the league STARTED');
+update public.matches set status = 'FINISHED', home_score = 3, away_score = 1, set_scores = '{"sets":[{"home":25,"away":20},{"home":25,"away":22},{"home":20,"away":25},{"home":25,"away":18}]}' where id = 'e8000000-0000-0000-0000-000000000002';
+select is((select status::text from public.leagues where id = '88888888-8888-8888-8888-888888888888'), 'FINISHED', 'the finished final finishes the league');
+select isnt((select finished_at from public.leagues where id = '88888888-8888-8888-8888-888888888888'), null, 'finished_at is set');
+select is((select winner_team_id from public.bracket_nodes where id = 'a8000000-0000-0000-0000-000000000001'), 'd8000000-0000-0000-0000-000000000001'::uuid, 'the advancement trigger stored the winner of the final');
+select is((select count(*)::int from public.matches where league_id = '88888888-8888-8888-8888-888888888888'), 2, 'no further match was created after the final');
 
 delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select is((select count(*)::int from public.leagues where user_id = '00000000-0000-0000-0000-000000000002'), 2, 'deleting a user reassigns the leagues to the archive user');

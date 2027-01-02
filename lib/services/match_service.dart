@@ -50,6 +50,26 @@ abstract class MatchService {
     required String reason,
   });
 
+  /// Records a walkover for [winnerTeamId] in [matchId] (S160, owner or admin): the match becomes FINISHED with a
+  /// full win (sets to win : 0) and every set 25:0, marked as a walkover. Returns the updated match.
+  ///
+  /// A match that has started is `Conflict(matchAlreadyStarted)`, one that is FINISHED `Conflict(matchFinished)`, a winner
+  /// who is not in the match `Validation`, a caller without the role `Forbidden`. In a knockout the database
+  /// advances the winner as after any result. A malformed id is `NotFound`.
+  Future<Result<Match>> recordWalkover(String matchId, String winnerTeamId);
+
+  /// Takes a walkover of [matchId] back (S160, league owner only): the match is SCHEDULED again without a result. [reason]
+  /// is required (not blank, at most 500 characters: `Validation` on `reason`, nothing sent). In a knockout the winner
+  /// leaves the next round and the match there is removed; that is `Conflict(walkoverNextMatchAssigned)` while a
+  /// referee is pending or confirmed on it, and `Conflict(businessRuleViolation)` under the S151 locks (the next match
+  /// has started, or a group match once the playoff bracket exists). Returns the updated match.
+  Future<Result<Match>> clearWalkover(String matchId, {required String reason});
+
+  /// The sets a team needs to win [matchId] under its effective match rules (S160, `get_match_rules`, owner and
+  /// admin): 3 for best of 5, 2 for best of 3. A caller without the role is `Forbidden`; a rules object without a
+  /// usable `sets_to_win` is `Unknown`.
+  Future<Result<int>> setsToWin(String matchId);
+
   /// The pending referee result of [matchId] (S107), or `Ok(null)` when nothing awaits the decision.
   /// Owner and admin only: any other caller gets `Forbidden`. A malformed id is `NotFound`.
   Future<Result<ResultProposal?>> proposalFor(String matchId);

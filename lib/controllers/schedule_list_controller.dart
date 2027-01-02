@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter/foundation.dart';
 
+import '../domain/app_error.dart';
 import '../domain/result.dart';
 import '../models/match.dart';
 import '../services/match_service.dart';
@@ -59,6 +60,46 @@ class ScheduleListController extends ChangeNotifier with LoadableController {
       for (final m in _matches)
         if (_inRange(_dayOf(m.scheduledAt.toLocal()), range)) m,
     ];
+  }
+
+  /// True while a walkover is being recorded or cleared (S160): one call at a time.
+  bool _walkoverBusy = false;
+
+  /// Records a walkover for [winnerTeamId] in [matchId] (S160, owner or admin). One walkover call at a time: a call while
+  /// one is in flight returns `Err(Conflict(businessRuleViolation))` without a service call. The service maps the
+  /// database refusals (`matchAlreadyStarted`, `matchFinished`, `Validation`, `Forbidden`); on success the page
+  /// refreshes the list ([refresh]).
+  Future<Result<Match>> recordWalkover(String matchId, String winnerTeamId) =>
+      _walkover(() => _service.recordWalkover(matchId, winnerTeamId));
+
+  /// Takes the walkover of [matchId] back (S160, owner only) with the required [reason]. Same one-at-a-time rule and
+  /// refresh as [recordWalkover]; the service maps `Validation` (reason), `walkoverNextMatchAssigned`,
+  /// `businessRuleViolation` (a lock) and `Forbidden`.
+  Future<Result<Match>> clearWalkover(String matchId, String reason) =>
+      _walkover(() => _service.clearWalkover(matchId, reason: reason));
+
+  /// The sets a team needs to win [matchId] (S160), for the score in the walkover dialog. A failure is returned, so the
+  /// dialog can leave the score out.
+  Future<Result<int>> setsToWin(String matchId) async {
+    try {
+      return await _service.setsToWin(matchId);
+    } catch (e) {
+      return Err(Unknown(e));
+    }
+  }
+
+  Future<Result<Match>> _walkover(Future<Result<Match>> Function() call) async {
+    if (_walkoverBusy) {
+      return const Err(Conflict(ConflictKind.businessRuleViolation));
+    }
+    _walkoverBusy = true;
+    try {
+      return await call();
+    } catch (e) {
+      return Err(Unknown(e));
+    } finally {
+      _walkoverBusy = false;
+    }
   }
 
   /// Counts the load calls; only the newest one may commit its result.

@@ -66,6 +66,12 @@
         {"message": "role_granted_by_admin", "sqlstate": "P0001"}
       ]
     },
+    "get_match_rules": {
+      "raised": [
+        {"message": "not_authenticated", "sqlstate": "42501"},
+        {"message": "not_match_referee", "sqlstate": "42501"}
+      ]
+    },
     "my_assigned_matches": {
       "raised": [
         {"message": "not_authenticated", "sqlstate": "42501"}
@@ -153,6 +159,21 @@
     }
   },
   "helpers": {
+    "valid_match_rules": {
+      "raised": [
+        {"message": "invalid_match_rules", "sqlstate": "P0001"}
+      ]
+    },
+    "guard_league_match_rules": {
+      "raised": [
+        {"message": "match_rules_locked", "sqlstate": "42501"}
+      ]
+    },
+    "guard_stage_match_rules": {
+      "raised": [
+        {"message": "match_rules_locked", "sqlstate": "42501"}
+      ]
+    },
     "check_set_scores": {
       "raised": [
         {"message": "set_scores must be a JSON object", "sqlstate": "P0001"},
@@ -162,8 +183,8 @@
         {"message": "each set must have \"home\" and \"away\" properties", "sqlstate": "P0001"},
         {"message": "home set score must be between 0 and 99", "sqlstate": "P0001"},
         {"message": "away set score must be between 0 and 99", "sqlstate": "P0001"},
-        {"message": "total sets must be between 3 and 5", "sqlstate": "P0001"},
-        {"message": "winner must have 3 sets and loser must have 0-2 sets", "sqlstate": "P0001"},
+        {"message": "total sets must be between % and %", "sqlstate": "P0001"},
+        {"message": "winner must have % sets and loser must have 0-% sets", "sqlstate": "P0001"},
         {"message": "set_scores must match final home_score (%) and away_score (%)", "sqlstate": "P0001"},
         {"message": "set scores cannot be equal for set %", "sqlstate": "P0001"},
         {"message": "set winner must score at least % points in set %", "sqlstate": "P0001"},

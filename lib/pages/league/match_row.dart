@@ -33,6 +33,8 @@ class MatchRow extends StatelessWidget {
     this.referee,
     this.onReferee,
     this.awaitingApproval = false,
+    this.onWalkover,
+    this.onClearWalkover,
   });
 
   final Match match;
@@ -51,6 +53,12 @@ class MatchRow extends StatelessWidget {
 
   /// A referee result of this match waits for the owner's decision (S107): the Awaiting approval badge.
   final bool awaitingApproval;
+
+  /// Opens the walkover dialog (S160, owner and admin, a match without a result); null hides the entry.
+  final VoidCallback? onWalkover;
+
+  /// Opens the clear walkover dialog (S160, league owner only, a FINISHED walkover); null hides the entry.
+  final VoidCallback? onClearWalkover;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +88,7 @@ class MatchRow extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               MatchStatusPill(match.status),
+              if (match.walkover) const WalkoverBadge(),
               if (awaitingApproval) const _AwaitingBadge(),
               if (referee != null) RefereeAvatar(referee: referee!),
               if (onReferee != null)
@@ -87,6 +96,24 @@ class MatchRow extends StatelessWidget {
                   tooltip: l10n.refereeAssign,
                   icon: const Icon(Icons.sports_outlined),
                   onPressed: onReferee,
+                ),
+              if (onWalkover != null)
+                TestId(
+                  'match-walkover-button',
+                  child: IconButton(
+                    tooltip: l10n.walkoverAction,
+                    icon: const Icon(Icons.flag_outlined),
+                    onPressed: onWalkover,
+                  ),
+                ),
+              if (onClearWalkover != null)
+                TestId(
+                  'match-clear-walkover-button',
+                  child: IconButton(
+                    tooltip: l10n.walkoverClearAction,
+                    icon: const Icon(Icons.undo),
+                    onPressed: onClearWalkover,
+                  ),
                 ),
               if (onTap != null)
                 // The row itself is the screen reader button with the same label (S166), so the
@@ -246,6 +273,40 @@ class _AwaitingBadge extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The "w.o." badge of a match that ended by a walkover (S160): in the schedule row and on the match page. Read as the
+/// short text, so it needs no colour.
+class WalkoverBadge extends StatelessWidget {
+  const WalkoverBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return TestId(
+      'walkover-badge',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(AppComponentTokens.chipRadius),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          child: Text(
+            l10n.walkoverBadge,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: scheme.onSecondaryContainer,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
