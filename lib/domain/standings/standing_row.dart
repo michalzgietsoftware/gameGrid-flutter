@@ -13,6 +13,9 @@ class StandingRow {
     required this.points,
     required this.setsWon,
     required this.setsLost,
+    this.smallPointsFor = 0,
+    this.smallPointsAgainst = 0,
+    this.hasAllSetScores = true,
   });
 
   /// Id of the team (`teams.id`).
@@ -39,6 +42,26 @@ class StandingRow {
   /// Sets lost over all counted matches.
   final int setsLost;
 
+  /// Small points (rally points) scored over the counted matches that have set scores (S147).
+  final int smallPointsFor;
+
+  /// Small points conceded over the counted matches that have set scores (S147).
+  final int smallPointsAgainst;
+
+  /// True when every counted match of the team has set scores (S147); vacuously true without
+  /// counted matches. The small-point ratio is a tie-break key only when this holds for all
+  /// compared teams.
+  final bool hasAllSetScores;
+
+  /// Small-point ratio `smallPointsFor / smallPointsAgainst` (S147), with the same edge cases as
+  /// [setRatio].
+  double get smallPointRatio {
+    if (smallPointsAgainst == 0) {
+      return smallPointsFor > 0 ? double.infinity : 0;
+    }
+    return smallPointsFor / smallPointsAgainst;
+  }
+
   /// Set ratio `setsWon / setsLost` used as the second sort key.
   ///
   /// `double.infinity` when no set was lost and at least one was won (legacy `Infinity`); `0`
@@ -60,7 +83,10 @@ class StandingRow {
       other.losses == losses &&
       other.points == points &&
       other.setsWon == setsWon &&
-      other.setsLost == setsLost;
+      other.setsLost == setsLost &&
+      other.smallPointsFor == smallPointsFor &&
+      other.smallPointsAgainst == smallPointsAgainst &&
+      other.hasAllSetScores == hasAllSetScores;
 
   @override
   int get hashCode => Object.hash(
@@ -72,6 +98,9 @@ class StandingRow {
     points,
     setsWon,
     setsLost,
+    smallPointsFor,
+    smallPointsAgainst,
+    hasAllSetScores,
   );
 
   @override

@@ -170,7 +170,7 @@ select public.configure_stage(pg_temp.lid(8), 'knockout', '{"qualifiers_per_grou
 -- the draws need the knockout stage: LG (q = 2) and LK (defaults) are configured first; LP gets its playoff stage
 select public.configure_stage(pg_temp.lid(1), 'knockout', '{"qualifiers_per_group":2}');
 select public.configure_stage(pg_temp.lid(2), 'knockout', '{}');
-select public.configure_stage(pg_temp.lid(17), 'knockout', '{"playoff_qualifiers":4}');
+select public.configure_stage(pg_temp.lid(17), 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}');
 select public.configure_stage(pg_temp.lid(20), 'knockout', '{}');
 select public.configure_stage(pg_temp.lid(21), 'knockout', '{}');
 -- LI: pending invitation entry; LJ: declined entry
@@ -551,8 +551,8 @@ reset role;
 insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at, status, home_score, away_score)
 select pg_temp.lid(25), pg_temp.tid(25, a), pg_temp.tid(25, b), now(), 'FINISHED', 3, 0 from generate_series(1, 5) a, generate_series(1, 5) b where a < b;
 select pg_temp.act(pg_temp.uid(1));
-select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":2,"third_place_match":false}')$$, pg_temp.lid(25)), 'a playoff of 2 is configured');
-select lives_ok(format($$select public.generate_bracket(%L, %L::jsonb)$$, pg_temp.lid(25), pg_temp.mk_bracket(array[pg_temp.tid(25,1), pg_temp.tid(25,2)], false, 'table')::text), 'and its bracket generated');
+select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":2,"third_place_match":false,"auto_generate":false}')$$, pg_temp.lid(25)), 'a playoff of 2 is configured');
+select ok((select generated_at is not null from public.league_stages where league_id = pg_temp.lid(25) and kind = 'knockout'), 'and its bracket is built at once (S157: the regular season is fully played)');
 set local role authenticated;
 select throws_ok(format($$insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at) values (%L, %L, %L, now())$$, pg_temp.lid(25), pg_temp.tid(25,1), pg_temp.tid(25,2)),
   '42501', 'group_stage_locked', 'the owner cannot insert a stage-less match into a league whose playoff bracket exists');

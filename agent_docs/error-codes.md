@@ -90,6 +90,17 @@ The codes are the message of the exception; the service (S152) maps them by mess
 | `bracket_invalid` | 23514 | `generate_bracket` | not a full tree of 2^r, wrong links or sources (a round 2 side holds the winner source, or the source and team of the bye team of its round 1 bye feeder: the S148 shape), wrong teams, round 1 not in the drawn order at the standard seeding positions, playoff round 1 not at the standard positions `table:n`, a third place node for fewer than 4 teams in round 1 or missing for 4 or more (the exception detail names the reason) |
 | `knockout_result_invalid` | 23514 | trigger `advance_knockout_winner` | a knockout match was finished without a winner (tie or missing score) |
 
+### Playoff automation (S157, migrations `20261231110000` and `20261231110100`)
+
+| Message | SQLSTATE | Raised by | `AppError` |
+|---|---|---|---|
+| `playoff_tie_blocks` | 42501 | `generate_playoff_bracket` (detail: the tied team ids as a JSON array) | `Conflict(businessRuleViolation)` (`mapTournamentRpcError`); decide the order with `set_manual_ranks` scope playoff, then call again |
+| `stage_not_ready` | 42501 | `generate_playoff_bracket` only (it raises it when the internal `build_playoff_bracket` returns `{result: not_ready}`; the trigger treats `not_ready` as a no-op and logs nothing) | `Conflict(businessRuleViolation)`: no playoff stage with qualifiers, the bracket exists, the regular season is not over (a match is not FINISHED or there is none), fewer teams than N, not a league |
+| `not_authenticated`, `not_league_admin` | 42501 | `generate_playoff_bracket`, `playoff_ranking` | `Unauthenticated`, `Forbidden` |
+| `league_state_forbids_stage` | 42501 | `generate_playoff_bracket` | `Conflict(businessRuleViolation)` (archived league) |
+
+The trigger `playoff_auto_generate` raises nothing for the expected outcomes (not ready, blocking tie are results of `build_playoff_bracket`; a tie notifies instead); an unexpected error fails the result entry. `playoff_ranking(league)` raises `not_authenticated` and `not_league_admin` only.
+
 ### Sign-up duplicate email (S13, `SupabaseAuthService.signUp` only)
 
 Mapped in the service, not in `error_mapper.dart`, because only sign-up has this meaning.

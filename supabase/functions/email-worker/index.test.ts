@@ -243,9 +243,10 @@ const SAMPLE: Record<string, Record<string, string>> = {
   referee_assignment_declined: { ...REFEREE_PAYLOAD, outcome: "declined" },
   team_link_requested: { teamName: "Blue", leagueName: "Spring Cup", season: "2027" },
   result_awaiting_approval: { leagueName: "Spring Cup", teamA: "Blue", teamB: "Red", matchId: MATCH_ID },
+  playoff_tie: { leagueName: "Spring Cup", leagueId: MATCH_ID },
 };
 
-Deno.test("the registry holds exactly the six templates of the outbox CHECK", () => {
+Deno.test("the registry holds exactly the seven templates of the outbox CHECK", () => {
   eq(Object.keys(TEMPLATES).sort(), Object.keys(SAMPLE).sort(), "template names");
 });
 
@@ -297,6 +298,15 @@ Deno.test("team link mail points to /teams in both locales", () => {
   for (const locale of ["en", "pl"] as const) {
     const out = TEMPLATES.team_link_requested.render(SAMPLE.team_link_requested, locale, `${SITE}/`);
     ok(out.text.includes(`${SITE}/teams`), `${locale} link`);
+  }
+});
+
+Deno.test("the playoff tie mail has the l10n subject and links to the league in both locales", () => {
+  const subjects = { en: "Spring Cup: the playoff waits for your decision", pl: "Spring Cup: play-off czeka na Twoją decyzję" };
+  for (const locale of ["en", "pl"] as const) {
+    const out = TEMPLATES.playoff_tie.render(SAMPLE.playoff_tie, locale, `${SITE}/`);
+    eq(out.subject, subjects[locale], `${locale} subject`);
+    ok(out.text.includes(`${SITE}/leagues/${MATCH_ID}`), `${locale} link`);
   }
 });
 

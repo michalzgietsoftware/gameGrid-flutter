@@ -125,6 +125,7 @@ Decision 0009 (provider not chosen) still applies; these items make the outbox d
 ## Version on the test site (S162): owner item
 
 - [ ] S162 (owner): push the missing tags so `git describe` in CI shows the right version on the test site: `git push origin v0.9.1-dev.1 v0.9.1-dev.2 v0.9.1-dev.3 v0.9.1-dev.4 v0.9.1-dev.5 v0.9.1-dev.6 v0.9.1-dev.7 v0.9.2-dev.1` (only `v0.9.0-dev.1` is on `origin`, so the footer showed `v0.9.0-dev.1-<n>-g<sha>`). `v0.9.2-dev.2` is pushed with the S162 Finish. Check the footer after the next test deploy.
+- [ ] S147 known limit (owner 2026-12-30): two straddling ties in two different bigger groups (for example groups 5, 5, 4) are not checked together, so in a rare case they can change a seed while neither blocks the bracket (S147 Backtrack "Known limit"). Decide before S155/S157 whether to fix it (check the straddles together) or keep it.
 
 ## Release v0.9.3 (S163-S169): owner items
 

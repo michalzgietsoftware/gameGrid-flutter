@@ -54,5 +54,5 @@ trap 'exit 143' TERM
 (
   cd integration_test_db
   SUPABASE_URL="$api_url" SUPABASE_ANON_KEY="$anon_key" S49_USERS_SCRIPT="$PWD/../scripts/db_test_users.sh" \
-    flutter test --tags integration rls_matrix_test.dart standings_parity_test.dart "$@"
+    flutter test --tags integration rls_matrix_test.dart standings_parity_test.dart playoff_parity_test.dart "$@"
 )

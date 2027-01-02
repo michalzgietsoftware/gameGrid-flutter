@@ -90,4 +90,39 @@ void main() {
       }
     });
   });
+
+  group('isCountedFinalScore and standingsPoints (best of 3, S158)', () {
+    test('best of 5 and best of 3 results are counted, others are not', () {
+      const counted = [(3, 0), (3, 2), (0, 3), (2, 0), (2, 1), (1, 2), (0, 2)];
+      for (final (home, away) in counted) {
+        expect(isCountedFinalScore(home, away), isTrue, reason: '$home:$away');
+      }
+      const rejected = [(2, 2), (3, 3), (0, 0), (1, 1), (4, 0), (-1, 2)];
+      for (final (home, away) in rejected) {
+        expect(isCountedFinalScore(home, away), isFalse, reason: '$home:$away');
+      }
+    });
+
+    test('points follow the SQL table for both formats', () {
+      const table = [
+        (3, 0, 3),
+        (3, 1, 3),
+        (3, 2, 2),
+        (2, 3, 1),
+        (1, 3, 0),
+        (0, 3, 0),
+        (2, 0, 3),
+        (2, 1, 2),
+        (1, 2, 1),
+        (0, 2, 0),
+      ];
+      for (final (won, lost, points) in table) {
+        expect(
+          standingsPoints(setsWon: won, setsLost: lost),
+          points,
+          reason: '$won:$lost',
+        );
+      }
+    });
+  });
 }

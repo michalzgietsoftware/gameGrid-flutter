@@ -3,6 +3,7 @@ import 'package:game_grid/domain/scoring/match_points.dart';
 import 'package:game_grid/domain/standings/compute_standings.dart';
 import 'package:game_grid/domain/standings/standing_row.dart';
 import 'package:game_grid/models/match.dart';
+import 'package:game_grid/models/set_scores.dart';
 import 'package:game_grid/models/team.dart';
 
 Team team(String id, [String? name]) =>
@@ -279,6 +280,7 @@ void main() {
           points: 4,
           setsWon: 6,
           setsLost: 6,
+          hasAllSetScores: false,
         ),
         const StandingRow(
           teamId: 'b',
@@ -289,6 +291,7 @@ void main() {
           points: 4,
           setsWon: 5,
           setsLost: 7,
+          hasAllSetScores: false,
         ),
         const StandingRow(
           teamId: 'c',
@@ -299,6 +302,7 @@ void main() {
           points: 6,
           setsWon: 9,
           setsLost: 6,
+          hasAllSetScores: false,
         ),
         const StandingRow(
           teamId: 'd',
@@ -309,6 +313,7 @@ void main() {
           points: 4,
           setsWon: 6,
           setsLost: 7,
+          hasAllSetScores: false,
         ),
       ]);
     });
@@ -324,6 +329,84 @@ void main() {
       expect(rows.map((row) => row.teamId), ['b', 'a']);
       expect(teams, teamsBefore);
       expect(matches, matchesBefore);
+    });
+
+    test('small points are summed per side; one match without sets clears hasAllSetScores', () {
+      final withSets = Match(
+        id: 'm1',
+        scheduledAt: DateTime.utc(2026, 1, 1, 18),
+        status: MatchStatus.finished,
+        homeTeam: const MatchTeam(id: 'a', name: 'a'),
+        awayTeam: const MatchTeam(id: 'b', name: 'b'),
+        homeScore: 3,
+        awayScore: 1,
+        setScores: const SetScores(
+          sets: [
+            SetScore(home: 25, away: 20),
+            SetScore(home: 20, away: 25),
+            SetScore(home: 25, away: 10),
+            SetScore(home: 25, away: 15),
+          ],
+        ),
+      );
+      var rows = computeStandings([team('a'), team('b')], [withSets]);
+      expect(rowOf(rows, 'a').smallPointsFor, 95);
+      expect(rowOf(rows, 'a').smallPointsAgainst, 70);
+      expect(rowOf(rows, 'b').smallPointsFor, 70);
+      expect(rowOf(rows, 'a').hasAllSetScores, isTrue);
+      expect(rowOf(rows, 'a').smallPointRatio, 95 / 70);
+
+      rows = computeStandings(
+        [team('a'), team('b'), team('c')],
+        [withSets, finished('m2', 'a', 'c', home: 3, away: 0)],
+      );
+      expect(rowOf(rows, 'a').hasAllSetScores, isFalse);
+      expect(rowOf(rows, 'b').hasAllSetScores, isTrue);
+      expect(rowOf(rows, 'c').hasAllSetScores, isFalse);
+      expect(rowOf(rows, 'a').smallPointsFor, 95);
+    });
+
+    test('K27: an empty set list does not count as set scores', () {
+      final noSets = Match(
+        id: 'm1',
+        scheduledAt: DateTime.utc(2026, 1, 1, 18),
+        status: MatchStatus.finished,
+        homeTeam: const MatchTeam(id: 'a', name: 'a'),
+        awayTeam: const MatchTeam(id: 'b', name: 'b'),
+        homeScore: 3,
+        awayScore: 0,
+        setScores: const SetScores(sets: []),
+      );
+      final rows = computeStandings([team('a'), team('b')], [noSets]);
+      expect(rowOf(rows, 'a').hasAllSetScores, isFalse);
+      expect(rowOf(rows, 'b').hasAllSetScores, isFalse);
+    });
+  });
+
+  group('computeStandings best of 3 (S158)', () {
+    test('2:0, 2:1, 1:2 and 0:2 count with 3, 2, 1 and 0 points', () {
+      const expected = [(2, 0, 3, 0), (2, 1, 2, 1), (1, 2, 1, 2), (0, 2, 0, 3)];
+      for (final (home, away, homePoints, awayPoints) in expected) {
+        final rows = computeStandings(
+          [team('h'), team('a')],
+          [finished('m', 'h', 'a', home: home, away: away)],
+        );
+        expect(rowOf(rows, 'h').points, homePoints, reason: '$home:$away');
+        expect(rowOf(rows, 'a').points, awayPoints, reason: '$home:$away');
+        expect(rowOf(rows, 'h').played, 1, reason: '$home:$away');
+      }
+    });
+
+    test('2:2 and 2:3 style totals are still not a legal best of 3', () {
+      final skipped = <Match>[];
+      final bad = finished('bad', 'h', 'a', home: 2, away: 2);
+      final rows = computeStandings(
+        [team('h'), team('a')],
+        [bad],
+        onInvalid: skipped.add,
+      );
+      expect(skipped, [bad]);
+      expect(rowOf(rows, 'h').played, 0);
     });
   });
 }
