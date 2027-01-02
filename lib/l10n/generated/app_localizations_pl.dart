@@ -335,6 +335,16 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String notificationPlayoffTie(String league) {
+    return '$league: ustal kolejność drużyn z równym bilansem, aby utworzyć play-off.';
+  }
+
+  @override
+  String emailPlayoffTieSubject(String league) {
+    return '$league: play-off czeka na Twoją decyzję';
+  }
+
+  @override
   String get dashboardSectionRefereeing => 'Moje sędziowanie';
 
   @override

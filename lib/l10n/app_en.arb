@@ -384,6 +384,20 @@
       "date": {"type": "String"}
     }
   },
+  "notificationPlayoffTie": "{league}: decide the order of tied teams to create the playoff.",
+  "@notificationPlayoffTie": {
+    "description": "Notifications section: the regular season ended with a tie that blocks the playoff (S157, user_notifications kind playoff_tie). {league} is the league name.",
+    "placeholders": {
+      "league": {"type": "String"}
+    }
+  },
+  "emailPlayoffTieSubject": "{league}: the playoff waits for your decision",
+  "@emailPlayoffTieSubject": {
+    "description": "Subject of the e-mail to the owner and admins when a tie blocks the playoff (S157). The same text is the subject in the e-mail worker template playoff_tie (supabase/functions/email-worker/templates/playoff_tie.ts). {league} is the league name.",
+    "placeholders": {
+      "league": {"type": "String"}
+    }
+  },
   "dashboardSectionRefereeing": "My refereeing",
   "@dashboardSectionRefereeing": {
     "description": "Dashboard section title of the referee assignments (S139)."

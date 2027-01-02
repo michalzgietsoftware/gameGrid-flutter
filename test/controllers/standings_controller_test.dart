@@ -50,6 +50,47 @@ void main() {
       expect(listCall.args[1], MatchStatus.finished);
     });
 
+    Match stageMatch() => Match(
+      id: 'p1',
+      scheduledAt: DateTime.utc(2026, 12, 20, 10),
+      status: MatchStatus.finished,
+      homeTeam: _matchTeam('b', 'blue'),
+      awayTeam: _matchTeam('a', 'Aces'),
+      homeScore: 3,
+      awayScore: 0,
+      stageId: 'stage-1',
+    );
+
+    test('league: playoff matches (with a stage) do not count', () async {
+      matches.matches.add(stageMatch());
+      final controller = build();
+      addTearDown(controller.dispose);
+
+      await controller.load();
+
+      expect(controller.rows.map((r) => r.row.teamId), ['a', 'c', 'b', 'd']);
+      final blue = controller.rows.firstWhere((r) => r.row.teamId == 'b').row;
+      expect(blue.played, 1);
+    });
+
+    test('tournament league: every match counts, stage or not', () async {
+      matches.matches.add(stageMatch());
+      final controller = StandingsController(
+        teams,
+        matches,
+        'league-1',
+        isTournament: true,
+      );
+      addTearDown(controller.dispose);
+
+      await controller.load();
+
+      final blue = controller.rows.firstWhere((r) => r.row.teamId == 'b').row;
+      expect(blue.played, 2);
+      final aces = controller.rows.firstWhere((r) => r.row.teamId == 'a').row;
+      expect(aces.played, 2);
+    });
+
     test('shows the loading state while the fetch is in flight', () async {
       matches.gate = Completer<void>();
       final controller = build();

@@ -30,11 +30,21 @@ class RankedStanding {
 /// [skippedMatches] counts FINISHED matches whose final score is not legal (S38 `onInvalid`); the UI
 /// can show a notice for them. They add nothing to the table.
 class StandingsController extends ChangeNotifier with LoadableController {
-  StandingsController(this._teams, this._matches, this.leagueId);
+  StandingsController(
+    this._teams,
+    this._matches,
+    this.leagueId, {
+    this.isTournament = false,
+  });
 
   final TeamService _teams;
   final MatchService _matches;
   final String leagueId;
+
+  /// True for a league of a tournament format: it keeps every match, like the `league_standings`
+  /// view. A league of format `league` counts only matches without a stage (S157). No caller sets
+  /// this yet; the tournament pages (S155) will.
+  final bool isTournament;
 
   List<RankedStanding> _rows = const [];
   int _skippedMatches = 0;
@@ -114,7 +124,12 @@ class StandingsController extends ChangeNotifier with LoadableController {
     if (teamsResult case Err<List<Team>>(:final error)) return Err(error);
     if (matchesResult case Err<List<Match>>(:final error)) return Err(error);
     final teams = (teamsResult as Ok<List<Team>>).value;
-    final matches = (matchesResult as Ok<List<Match>>).value;
+    // Same rule as the league_standings view: in a league the table is the regular season, so
+    // playoff matches (with a stage) do not count; a tournament league keeps every match (S157).
+    final matches = [
+      for (final m in (matchesResult as Ok<List<Match>>).value)
+        if (isTournament || m.stageId == null) m,
+    ];
 
     var skipped = 0;
     final computed = computeStandings(

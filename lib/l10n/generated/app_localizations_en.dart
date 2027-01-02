@@ -334,6 +334,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notificationPlayoffTie(String league) {
+    return '$league: decide the order of tied teams to create the playoff.';
+  }
+
+  @override
+  String emailPlayoffTieSubject(String league) {
+    return '$league: the playoff waits for your decision';
+  }
+
+  @override
   String get dashboardSectionRefereeing => 'My refereeing';
 
   @override

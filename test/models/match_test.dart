@@ -103,6 +103,14 @@ void main() {
       expect(() => Match.fromJson(json), throwsA(isA<TypeError>()));
     });
 
+    test('stage_id is read, written back and null by default', () {
+      expect(Match.fromJson(_matchJson()).stageId, isNull);
+      final json = _matchJson()..['stage_id'] = 'stage-1';
+      final match = Match.fromJson(json);
+      expect(match.stageId, 'stage-1');
+      expect(match.toJson()['stage_id'], 'stage-1');
+    });
+
     test('toJson writes the columns back (round trip)', () {
       final original = Match.fromJson(
         _matchJson(

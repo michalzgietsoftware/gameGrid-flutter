@@ -143,6 +143,8 @@
   "invitationDeclined": "To zaproszenie zostało już odrzucone.",
   "invitationEmailNotConfirmed": "Potwierdź adres e-mail, aby odpowiedzieć na to zaproszenie.",
   "notificationRefereeAssignment": "Prośba o sędziowanie meczu {home} - {away} ({league}) w dniu {date}.",
+  "notificationPlayoffTie": "{league}: ustal kolejność drużyn z równym bilansem, aby utworzyć play-off.",
+  "emailPlayoffTieSubject": "{league}: play-off czeka na Twoją decyzję",
   "dashboardSectionRefereeing": "Moje sędziowanie",
   "dashboardSectionStatistics": "Statystyki",
   "dashboardAllTeams": "Wszystkie moje drużyny",

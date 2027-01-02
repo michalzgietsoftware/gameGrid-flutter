@@ -120,7 +120,7 @@ bool _isCounted(Match match, Set<String> ids) {
   return match.status == MatchStatus.finished &&
       home != null &&
       away != null &&
-      isValidFinalScore(home, away) &&
+      isCountedFinalScore(home, away) &&
       ids.contains(match.homeTeam.id) &&
       ids.contains(match.awayTeam.id);
 }

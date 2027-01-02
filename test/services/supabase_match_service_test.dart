@@ -44,7 +44,7 @@ void main() {
       expect(
         select,
         'id,scheduled_at,status,home_score,away_score,set_scores,'
-        'started_at,stats_status,walkover,'
+        'started_at,stats_status,walkover,stage_id,'
         'home_team:home_team_id(id,name,logo_url),'
         'away_team:away_team_id(id,name,logo_url)',
       );

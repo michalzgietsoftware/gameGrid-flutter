@@ -248,7 +248,7 @@ select pg_temp.lid(5), pg_temp.tid(5, a), pg_temp.tid(5, b), now() from generate
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(5) and id <> (select id from public.matches where league_id = pg_temp.lid(5) order by id limit 1);
 select is(pg_temp.status_of(5), 'STARTED', 'the regular season is nearly over');
 select pg_temp.act(pg_temp.uid(1));
-select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4}')$$, pg_temp.lid(5)), 'a playoff for 4 teams is configured in a STARTED league');
+select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}')$$, pg_temp.lid(5)), 'a playoff for 4 teams is configured in a STARTED league');
 select pg_temp.act(null);
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(5) and status = 'SCHEDULED';
 select is(pg_temp.status_of(5), 'STARTED', 'the league stays STARTED after its last regular match');
@@ -266,7 +266,7 @@ select throws_ok(format($$select public.generate_bracket(%L, %L::jsonb)$$, pg_te
 select is(public.set_manual_ranks(pg_temp.lid(5), 'playoff', format('[{"team_id":"%s","rank":1}]', pg_temp.tid(5,2))::jsonb), 1, 'the playoff tie order is stored before the bracket exists');
 select is(public.generate_bracket(pg_temp.lid(5), pg_temp.mk_bracket(array[pg_temp.tid(5,1), pg_temp.tid(5,2), pg_temp.tid(5,3), pg_temp.tid(5,4)], true, 'table')) ->> 'matches', '2', 'the playoff bracket: two semifinals');
 select throws_ok(format($$select public.set_manual_ranks(%L, 'playoff', '[]')$$, pg_temp.lid(5)), '42501', 'group_stage_locked', 'the playoff tie order is locked once the bracket exists');
-select throws_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4}')$$, pg_temp.lid(5)), '42501', 'league_state_forbids_stage', 'N15: the playoff stage is fixed once its bracket exists');
+select throws_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}')$$, pg_temp.lid(5)), '42501', 'league_state_forbids_stage', 'N15: the playoff stage is fixed once its bracket exists');
 select is((select count(*)::int from public.matches where league_id = pg_temp.lid(5) and stage_id is not null), 2, 'the playoff matches carry the stage');
 select throws_ok(format($$select pg_temp.corr(%L, false)$$, (select id from public.matches where league_id = pg_temp.lid(5) and stage_id is null order by id limit 1)), '42501', 'group_stage_locked', 'a regular result is locked once the playoff bracket exists');
 select throws_ok(format($$select * from public.generate_league_schedule(%L, '[]')$$, pg_temp.lid(5)), '42501', 'group_stage_locked', 'generate_league_schedule is refused once the playoff bracket exists');
@@ -292,7 +292,7 @@ select is(pg_temp.status_of(6), 'FINISHED', 'a league whose matches are all fini
 create temp table old_finish as select finished_at as at from public.leagues where id = pg_temp.lid(6);
 grant all on old_finish to public;
 select pg_temp.act(pg_temp.uid(1));
-select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4}')$$, pg_temp.lid(6)), 'the owner adds a playoff to the FINISHED league');
+select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}')$$, pg_temp.lid(6)), 'the owner adds a playoff to the FINISHED league');
 select is(pg_temp.status_of(6), 'STARTED', 'the league is STARTED again');
 select is((select finished_at from public.leagues where id = pg_temp.lid(6)), null, 'finished_at is cleared');
 select is((select finished_at_before_playoff from public.league_stages where league_id = pg_temp.lid(6)), (select at from old_finish), 'the old finished_at is stored on the stage');
@@ -300,7 +300,7 @@ select lives_ok(format($$select public.remove_stage(%L, 'knockout')$$, pg_temp.l
 select is(pg_temp.status_of(6), 'FINISHED', 'the league is FINISHED again');
 select is((select finished_at from public.leagues where id = pg_temp.lid(6)), (select at from old_finish), 'with its old finished_at');
 update public.leagues set archived_at = now() where id = pg_temp.lid(6);
-select throws_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4}')$$, pg_temp.lid(6)), '42501', 'league_state_forbids_stage', 'an archived league is refused');
+select throws_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}')$$, pg_temp.lid(6)), '42501', 'league_state_forbids_stage', 'an archived league is refused');
 select pg_temp.act(null);
 
 --
@@ -346,7 +346,7 @@ insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at)
 select pg_temp.lid(8), pg_temp.tid(8, a), pg_temp.tid(8, b), now() from generate_series(1, 4) a, generate_series(1, 4) b where a < b;
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(8) and id <> (select id from public.matches where league_id = pg_temp.lid(8) order by id limit 1);
 select pg_temp.act(pg_temp.uid(1));
-select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":3}')$$, pg_temp.lid(8)), 'a playoff for 3 teams is configured');
+select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":3,"auto_generate":false}')$$, pg_temp.lid(8)), 'a playoff for 3 teams is configured');
 select pg_temp.act(null);
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(8) and status = 'SCHEDULED' and stage_id is null;
 select pg_temp.act(pg_temp.uid(1));
@@ -377,7 +377,7 @@ insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at)
 select pg_temp.lid(9), pg_temp.tid(9, a), pg_temp.tid(9, b), now() from generate_series(1, 4) a, generate_series(1, 4) b where a < b;
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(9) and id <> (select id from public.matches where league_id = pg_temp.lid(9) order by id limit 1);
 select pg_temp.act(pg_temp.uid(1));
-select public.configure_stage(pg_temp.lid(9), 'knockout', '{"playoff_qualifiers":4}');
+select public.configure_stage(pg_temp.lid(9), 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}');
 select pg_temp.act(null);
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(9) and status = 'SCHEDULED';
 select is(pg_temp.status_of(9), 'STARTED', 'the league waits for the playoff');
@@ -436,7 +436,7 @@ insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at)
 select pg_temp.lid(12), pg_temp.tid(12, a), pg_temp.tid(12, b), now() from generate_series(1, 4) a, generate_series(1, 4) b where a < b;
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(12) and id <> (select id from public.matches where league_id = pg_temp.lid(12) order by id limit 1);
 select pg_temp.act(pg_temp.uid(1));
-select public.configure_stage(pg_temp.lid(12), 'knockout', '{"playoff_qualifiers":4}');
+select public.configure_stage(pg_temp.lid(12), 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}');
 select lives_ok(format($$select public.remove_stage(%L, 'knockout')$$, pg_temp.lid(12)), 'the playoff is removed while one regular match is SCHEDULED');
 select pg_temp.act(null);
 select is(pg_temp.status_of(12), 'STARTED', 'N23: the league stays STARTED');
@@ -473,7 +473,7 @@ insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at)
 select pg_temp.lid(14), pg_temp.tid(14, a), pg_temp.tid(14, b), now() from generate_series(1, 4) a, generate_series(1, 4) b where a < b;
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(14) and id <> (select id from public.matches where league_id = pg_temp.lid(14) order by id limit 1);
 select pg_temp.act(pg_temp.uid(1));
-select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":3}')$$, pg_temp.lid(14)), 'a playoff of 3 is configured');
+select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":3,"auto_generate":false}')$$, pg_temp.lid(14)), 'a playoff of 3 is configured');
 select pg_temp.act(null);
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(14) and status = 'SCHEDULED' and stage_id is null;
 select pg_temp.act(pg_temp.uid(1));
@@ -488,7 +488,7 @@ insert into public.matches (league_id, home_team_id, away_team_id, scheduled_at)
 select pg_temp.lid(15), pg_temp.tid(15, a), pg_temp.tid(15, b), now() from generate_series(1, 4) a, generate_series(1, 4) b where a < b;
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(15) and id <> (select id from public.matches where league_id = pg_temp.lid(15) order by id limit 1);
 select pg_temp.act(pg_temp.uid(1));
-select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4}')$$, pg_temp.lid(15)), 'a playoff of 4 is configured');
+select lives_ok(format($$select public.configure_stage(%L, 'knockout', '{"playoff_qualifiers":4,"auto_generate":false}')$$, pg_temp.lid(15)), 'a playoff of 4 is configured');
 select pg_temp.act(null);
 select pg_temp.finish(id) from public.matches where league_id = pg_temp.lid(15) and status = 'SCHEDULED' and stage_id is null;
 select pg_temp.act(pg_temp.uid(1));

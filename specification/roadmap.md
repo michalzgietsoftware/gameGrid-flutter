@@ -499,7 +499,7 @@ Exit check 2026-12-23 (S66 close; `flutter test` 2946 passed, `supabase test db`
 | S153 | Bracket view component | `2026-12-29_1140-bracket-view-component.md` | Approved | deps: S73, S79, S148; NEW; 2 to 64 places, dev gallery samples |
 | S154 | Create a tournament and draw the groups | `2026-12-29_1145-create-tournament-and-draw-ui.md` | Approved | deps: S20, S152, S159; NEW |
 | S155 | Tournament pages: groups, bracket and knockout generation | `2026-12-29_1150-tournament-groups-and-bracket-pages.md` | Approved | deps: S39, S45, S160, S153, S154; NEW; admin and public; may split at implementation |
-| S157 | Playoff auto-generation in the database (SQL ranking with Dart parity) | `2026-12-29_1152-playoff-auto-generation-in-db.md` | Approved | deps: S104, S141, S147, S148, S151; NEW: owner decision 2026-12-29 (S145 Q5) |
+| S157 | Playoff auto-generation in the database (SQL ranking with Dart parity) | `2026-12-29_1152-playoff-auto-generation-in-db.md` | Done | deps: S104, S141, S147, S148, S151; NEW: owner decision 2026-12-29 (S145 Q5); user_notifications table, one mail per owner and admin, minimal TournamentService (owner 2026-12-31) |
 | S161 | Redraw by the league owner and the public draw log | `2026-12-29_1157-draw-reset-and-public-draw-log.md` | Approved | deps: S151, S155; NEW: owner decision 2026-12-29 (S145 Q7, amended: league owner, not the platform admin) |
 | S156 | League playoff: a league moves into a knockout stage | `2026-12-29_1155-league-playoff-stage.md` | Approved | deps: S83, S155, S157; NEW: owner request 2026-12-29; also for FINISHED leagues, Table and Playoff tabs on one link |
 

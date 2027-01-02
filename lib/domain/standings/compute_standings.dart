@@ -10,7 +10,7 @@ import 'standing_row.dart';
 /// client. Only matches with status FINISHED and both scores set are counted; other matches are
 /// skipped without error. For a counted match the home team's sets are `homeScore` and the away
 /// team's are `awayScore`; a win is more sets than the opponent, a loss is fewer, and points come
-/// from [matchPoints] (3, 2, 1 or 0).
+/// from [standingsPoints] (3, 2, 1 or 0). Best of 3 results (2:0, 2:1, 1:2, 0:2, S158) count like the SQL view; a 2:2 or a 2:3 total is still best of 5.
 ///
 /// Every team in [teams] gets a row, also a team with no counted match (the view uses a left
 /// join). A side of a match whose team id is not in [teams] gets no row; the other side still
@@ -44,13 +44,13 @@ List<StandingRow> computeStandings(
     final homeScore = match.homeScore;
     final awayScore = match.awayScore;
     if (homeScore == null || awayScore == null) continue;
-    if (!isValidFinalScore(homeScore, awayScore)) {
+    if (!isCountedFinalScore(homeScore, awayScore)) {
       onInvalid?.call(match);
       continue;
     }
 
-    final homePoints = matchPoints(setsWon: homeScore, setsLost: awayScore);
-    final awayPoints = matchPoints(setsWon: awayScore, setsLost: homeScore);
+    final homePoints = standingsPoints(setsWon: homeScore, setsLost: awayScore);
+    final awayPoints = standingsPoints(setsWon: awayScore, setsLost: homeScore);
 
     final home = tallies[match.homeTeam.id];
     final away = tallies[match.awayTeam.id];

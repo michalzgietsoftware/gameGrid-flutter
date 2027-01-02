@@ -1,0 +1,6498 @@
+{
+  "description": "Playoff ranking vectors (S157): a league table from regular season results, the S147 order (rankGroup), the ties that block the top N (playoffQualifiers) and the S148 single-table bracket (buildBracket). Each case lists teams, the qualifiers N, whether a third place match is wanted, the finished regular matches (score home:away, optional set scores) and an optional owner order of tied teams (tie_order, best first). 'expected' is the order as tiers (teams that stay tied share a tier, listed by lower-cased name), the blocking ties and the bracket nodes ('kind round:position homeSource[=team] v awaySource[=team] next=round:position:slot loser=...'), null while a tie blocks. The same file is read by the Dart unit test (test/domain/tournament/playoff_ranking_vectors_test.dart) and by the SQL parity test (integration_test_db/playoff_parity_test.dart); adding or changing a case is a contract change.",
+  "cases": [
+    {
+      "name": "strict_table_n4",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:4=D next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=B v table:3=C next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n3_no_third_place_node",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v bye next=2:1:home loser=-",
+          "main 1:2 table:2=B v table:3=C next=2:1:away loser=-",
+          "main 2:1 table:1=A v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n2_final_only",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:2=B next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n5_three_byes",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 5,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v bye next=2:1:home loser=-",
+          "main 1:2 table:4=D v table:5=E next=2:1:away loser=-",
+          "main 1:3 table:2=B v bye next=2:2:home loser=-",
+          "main 1:4 table:3=C v bye next=2:2:away loser=-",
+          "main 2:1 table:1=A v winner:1:2 next=3:1:home loser=3:1:home",
+          "main 2:2 table:2=B v table:3=C next=3:1:away loser=3:1:away",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-",
+          "third_place 3:1 loser:2:1 v loser:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n6_two_byes_third_place",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 6,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "G",
+          "away": "H",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ],
+          [
+            "G"
+          ],
+          [
+            "H"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v bye next=2:1:home loser=-",
+          "main 1:2 table:4=D v table:5=E next=2:1:away loser=-",
+          "main 1:3 table:2=B v bye next=2:2:home loser=-",
+          "main 1:4 table:3=C v table:6=F next=2:2:away loser=-",
+          "main 2:1 table:1=A v winner:1:2 next=3:1:home loser=3:1:home",
+          "main 2:2 table:2=B v winner:1:4 next=3:1:away loser=3:1:away",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-",
+          "third_place 3:1 loser:2:1 v loser:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n8_full_bracket",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 8,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "G",
+          "away": "H",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ],
+          [
+            "G"
+          ],
+          [
+            "H"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:8=H next=2:1:home loser=-",
+          "main 1:2 table:4=D v table:5=E next=2:1:away loser=-",
+          "main 1:3 table:2=B v table:7=G next=2:2:home loser=-",
+          "main 1:4 table:3=C v table:6=F next=2:2:away loser=-",
+          "main 2:1 winner:1:1 v winner:1:2 next=3:1:home loser=3:1:home",
+          "main 2:2 winner:1:3 v winner:1:4 next=3:1:away loser=3:1:away",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-",
+          "third_place 3:1 loser:2:1 v loser:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n4_third_place_off",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:4=D next=2:1:home loser=-",
+          "main 1:2 table:2=B v table:3=C next=2:1:away loser=-",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "n7_one_bye",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 7,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "G",
+          "away": "H",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ],
+          [
+            "G"
+          ],
+          [
+            "H"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v bye next=2:1:home loser=-",
+          "main 1:2 table:4=D v table:5=E next=2:1:away loser=-",
+          "main 1:3 table:2=B v table:7=G next=2:2:home loser=-",
+          "main 1:4 table:3=C v table:6=F next=2:2:away loser=-",
+          "main 2:1 table:1=A v winner:1:2 next=3:1:home loser=3:1:home",
+          "main 2:2 winner:1:3 v winner:1:4 next=3:1:away loser=3:1:away",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-",
+          "third_place 3:1 loser:2:1 v loser:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "wins_decide_equal_points",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "R",
+          "score": "3:2"
+        },
+        {
+          "home": "P",
+          "away": "S",
+          "score": "3:2"
+        },
+        {
+          "home": "Q",
+          "away": "P",
+          "score": "3:0"
+        },
+        {
+          "home": "R",
+          "away": "Q",
+          "score": "3:2"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "R"
+          ],
+          [
+            "S"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=P v table:2=Q next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "set_ratio_decides",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "R",
+          "score": "3:1"
+        },
+        {
+          "home": "Q",
+          "away": "S",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "Q"
+          ],
+          [
+            "P"
+          ],
+          [
+            "R"
+          ],
+          [
+            "S"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=Q v table:2=P next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "small_points_decide",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "R",
+          "score": "3:0",
+          "sets": [
+            "25:10",
+            "25:10",
+            "25:10"
+          ]
+        },
+        {
+          "home": "Q",
+          "away": "S",
+          "score": "3:0",
+          "sets": [
+            "25:20",
+            "25:20",
+            "25:20"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "S"
+          ],
+          [
+            "R"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=P v table:2=Q next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "small_points_skipped_without_set_scores",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "R",
+          "score": "3:0",
+          "sets": [
+            "25:10",
+            "25:10",
+            "25:10"
+          ]
+        },
+        {
+          "home": "Q",
+          "away": "S",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P",
+            "Q"
+          ],
+          [
+            "R",
+            "S"
+          ]
+        ],
+        "blocking": [
+          [
+            "P",
+            "Q"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "head_to_head_decides_two_teams",
+      "teams": [
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "Q",
+          "score": "3:1"
+        },
+        {
+          "home": "X",
+          "away": "P",
+          "score": "3:1"
+        },
+        {
+          "home": "Q",
+          "away": "Y",
+          "score": "3:1"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "X"
+          ],
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "Y"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=X v table:2=P next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "cycle_of_three_blocks",
+      "teams": [
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "Q",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "X",
+          "score": "3:0"
+        },
+        {
+          "home": "X",
+          "away": "P",
+          "score": "3:0"
+        },
+        {
+          "home": "P",
+          "away": "Y",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "Y",
+          "score": "3:0"
+        },
+        {
+          "home": "X",
+          "away": "Y",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P",
+            "Q",
+            "X"
+          ],
+          [
+            "Y"
+          ]
+        ],
+        "blocking": [
+          [
+            "P",
+            "Q",
+            "X"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "cycle_of_three_manual_order",
+      "teams": [
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "tie_order": [
+        "X",
+        "P",
+        "Q"
+      ],
+      "matches": [
+        {
+          "home": "P",
+          "away": "Q",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "X",
+          "score": "3:0"
+        },
+        {
+          "home": "X",
+          "away": "P",
+          "score": "3:0"
+        },
+        {
+          "home": "P",
+          "away": "Y",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "Y",
+          "score": "3:0"
+        },
+        {
+          "home": "X",
+          "away": "Y",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "X"
+          ],
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "Y"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=X v table:2=P next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "cycle_partial_manual_order_still_blocks",
+      "teams": [
+        "P",
+        "Q",
+        "X",
+        "Y"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "tie_order": [
+        "X",
+        "P"
+      ],
+      "matches": [
+        {
+          "home": "P",
+          "away": "Q",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "X",
+          "score": "3:0"
+        },
+        {
+          "home": "X",
+          "away": "P",
+          "score": "3:0"
+        },
+        {
+          "home": "P",
+          "away": "Y",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "Y",
+          "score": "3:0"
+        },
+        {
+          "home": "X",
+          "away": "Y",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P",
+            "Q",
+            "X"
+          ],
+          [
+            "Y"
+          ]
+        ],
+        "blocking": [
+          [
+            "P",
+            "Q",
+            "X"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "cycle_below_n_does_not_block",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "Q",
+          "score": "3:0"
+        },
+        {
+          "home": "P",
+          "away": "R",
+          "score": "3:0"
+        },
+        {
+          "home": "P",
+          "away": "S",
+          "score": "3:0"
+        },
+        {
+          "home": "P",
+          "away": "T",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "R",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "S",
+          "score": "3:0"
+        },
+        {
+          "home": "Q",
+          "away": "T",
+          "score": "3:0"
+        },
+        {
+          "home": "R",
+          "away": "S",
+          "score": "3:0"
+        },
+        {
+          "home": "S",
+          "away": "T",
+          "score": "3:0"
+        },
+        {
+          "home": "T",
+          "away": "R",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "R",
+            "S",
+            "T"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=P v table:2=Q next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "tie_below_n_does_not_block",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E",
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:4=D next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=B v table:3=C next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "tie_straddles_n_blocks",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D",
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [
+          [
+            "D",
+            "E"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "seed_only_tie_blocks",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "tie_manual_order_resolves",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "tie_order": [
+        "B",
+        "A"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "B"
+          ],
+          [
+            "A"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=B v table:4=D next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=A v table:3=C next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "walkover_like_25_0_sets",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "P",
+          "away": "R",
+          "score": "3:0",
+          "sets": [
+            "25:0",
+            "25:0",
+            "25:0"
+          ]
+        },
+        {
+          "home": "Q",
+          "away": "S",
+          "score": "3:0",
+          "sets": [
+            "25:20",
+            "25:20",
+            "25:20"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "S"
+          ],
+          [
+            "R"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=P v table:2=Q next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_01",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:13",
+            "25:15"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:13",
+            "25:21",
+            "25:11"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "1:3",
+          "sets": [
+            "16:25",
+            "16:25",
+            "25:14",
+            "21:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:17",
+            "25:12",
+            "25:22"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "1:3",
+          "sets": [
+            "25:22",
+            "15:25",
+            "15:25",
+            "23:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "14:25",
+            "11:25",
+            "23:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "2:3",
+          "sets": [
+            "18:25",
+            "25:11",
+            "18:25",
+            "25:21",
+            "5:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:1",
+          "sets": [
+            "25:12",
+            "25:20",
+            "20:25",
+            "25:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:18",
+            "25:23",
+            "25:12"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:2",
+          "sets": [
+            "10:25",
+            "25:15",
+            "25:21",
+            "17:25",
+            "15:6"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:22",
+            "25:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "20:25",
+            "13:25",
+            "15:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:18",
+            "25:17",
+            "25:16"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:2",
+          "sets": [
+            "19:25",
+            "25:21",
+            "25:14",
+            "13:25",
+            "15:13"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "1:3",
+          "sets": [
+            "14:25",
+            "20:25",
+            "25:17",
+            "23:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:2",
+          "sets": [
+            "25:20",
+            "15:25",
+            "11:25",
+            "25:16",
+            "15:12"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "3:1",
+          "sets": [
+            "25:19",
+            "25:14",
+            "21:25",
+            "25:22"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:13",
+            "25:16",
+            "25:12"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "1:3",
+          "sets": [
+            "18:25",
+            "25:23",
+            "21:25",
+            "14:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "13:25",
+            "20:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "2:3",
+          "sets": [
+            "22:25",
+            "10:25",
+            "25:13",
+            "25:18",
+            "5:15"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:2",
+          "sets": [
+            "25:19",
+            "22:25",
+            "19:25",
+            "25:14",
+            "15:12"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:20",
+            "25:17",
+            "25:20"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "H",
+          "score": "3:1",
+          "sets": [
+            "25:15",
+            "14:25",
+            "25:19",
+            "25:10"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:11",
+            "25:14"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "18:25",
+            "13:25",
+            "20:25"
+          ]
+        },
+        {
+          "home": "G",
+          "away": "H",
+          "score": "3:0",
+          "sets": [
+            "25:17",
+            "25:11",
+            "25:17"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "B"
+          ],
+          [
+            "H"
+          ],
+          [
+            "F"
+          ],
+          [
+            "G"
+          ],
+          [
+            "A"
+          ],
+          [
+            "E"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v bye next=2:1:home loser=-",
+          "main 1:2 table:2=B v table:3=H next=2:1:away loser=-",
+          "main 2:1 table:1=C v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_02",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 6,
+      "third_place": false,
+      "tie_order": [
+        "F",
+        "A",
+        "C"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "2:3"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "1:3"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "E"
+          ],
+          [
+            "D"
+          ],
+          [
+            "F"
+          ],
+          [
+            "A"
+          ],
+          [
+            "C"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=E v bye next=2:1:home loser=-",
+          "main 1:2 table:4=A v table:5=C next=2:1:away loser=-",
+          "main 1:3 table:2=D v bye next=2:2:home loser=-",
+          "main 1:4 table:3=F v table:6=B next=2:2:away loser=-",
+          "main 2:1 table:1=E v winner:1:2 next=3:1:home loser=-",
+          "main 2:2 table:2=D v winner:1:4 next=3:1:away loser=-",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_03",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 5,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:1"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:2"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:2"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "2:3"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "2:3"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "A"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "F"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=D v bye next=2:1:home loser=-",
+          "main 1:2 table:4=G v table:5=C next=2:1:away loser=-",
+          "main 1:3 table:2=E v bye next=2:2:home loser=-",
+          "main 1:4 table:3=A v bye next=2:2:away loser=-",
+          "main 2:1 table:1=D v winner:1:2 next=3:1:home loser=3:1:home",
+          "main 2:2 table:2=E v table:3=A next=3:1:away loser=3:1:away",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-",
+          "third_place 3:1 loser:2:1 v loser:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_04",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 4,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:2"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:2"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "1:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "F"
+          ],
+          [
+            "B"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:4=G next=2:1:home loser=-",
+          "main 1:2 table:2=F v table:3=B next=2:1:away loser=-",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_05",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:2"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "1:3"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:1"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "H",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "0:3"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "H",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "2:3"
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "0:3"
+        },
+        {
+          "home": "G",
+          "away": "H",
+          "score": "3:1"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "E"
+          ],
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "F"
+          ],
+          [
+            "C"
+          ],
+          [
+            "H"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=E v table:2=A next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_06",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "tie_order": [
+        "B",
+        "D",
+        "C",
+        "A",
+        "E"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:1"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "1:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:2"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:1"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v bye next=2:1:home loser=-",
+          "main 1:2 table:2=D v table:3=E next=2:1:away loser=-",
+          "main 2:1 table:1=C v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_07",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:20",
+            "25:16",
+            "25:11"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:11",
+            "25:10"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:1",
+          "sets": [
+            "25:12",
+            "25:22",
+            "20:25",
+            "25:19"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "16:25",
+            "12:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:10",
+            "25:18",
+            "25:17"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "16:25",
+            "12:25",
+            "10:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "20:25",
+            "20:25",
+            "11:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:13",
+            "25:14",
+            "25:10"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:12",
+            "25:14"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:2",
+          "sets": [
+            "25:22",
+            "21:25",
+            "17:25",
+            "25:23",
+            "15:12"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3",
+          "sets": [
+            "17:25",
+            "25:19",
+            "12:25",
+            "25:15",
+            "10:15"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "14:25",
+            "20:25",
+            "16:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:19",
+            "25:16"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:18",
+            "25:14",
+            "25:20"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:10",
+            "25:23"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "16:25",
+            "21:25",
+            "11:25"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "2:3",
+          "sets": [
+            "25:19",
+            "10:25",
+            "25:10",
+            "18:25",
+            "9:15"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:12",
+            "25:18"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "10:25",
+            "10:25",
+            "16:25"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "D"
+          ],
+          [
+            "B"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:2=D next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_08",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:11",
+            "25:16",
+            "25:14"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:15",
+            "25:23"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:21",
+            "25:23"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:19",
+            "25:10"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:2",
+          "sets": [
+            "17:25",
+            "17:25",
+            "25:11",
+            "25:20",
+            "15:12"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "2:3",
+          "sets": [
+            "15:25",
+            "25:12",
+            "25:16",
+            "20:25",
+            "7:15"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "H",
+          "score": "3:0",
+          "sets": [
+            "25:10",
+            "25:18",
+            "25:23"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:12",
+            "25:20"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:19",
+            "25:12"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:12",
+            "25:20"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:13",
+            "25:16"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "2:3",
+          "sets": [
+            "18:25",
+            "10:25",
+            "25:10",
+            "25:11",
+            "7:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "H",
+          "score": "3:1",
+          "sets": [
+            "25:15",
+            "25:22",
+            "17:25",
+            "25:18"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "16:25",
+            "17:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "1:3",
+          "sets": [
+            "12:25",
+            "21:25",
+            "25:14",
+            "17:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "2:3",
+          "sets": [
+            "13:25",
+            "22:25",
+            "25:23",
+            "25:20",
+            "5:15"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "20:25",
+            "10:25",
+            "15:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "15:25",
+            "17:25",
+            "15:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:16",
+            "25:21"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "18:25",
+            "11:25",
+            "15:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "3:1",
+          "sets": [
+            "25:13",
+            "23:25",
+            "25:11",
+            "25:13"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "18:25",
+            "11:25",
+            "13:25"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "10:25",
+            "11:25",
+            "16:25"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "12:25",
+            "17:25",
+            "13:25"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "22:25",
+            "14:25",
+            "18:25"
+          ]
+        },
+        {
+          "home": "G",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "16:25",
+            "16:25",
+            "15:25"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "G"
+          ],
+          [
+            "H"
+          ],
+          [
+            "D"
+          ],
+          [
+            "F"
+          ],
+          [
+            "E"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v bye next=2:1:home loser=-",
+          "main 1:2 table:2=B v table:3=G next=2:1:away loser=-",
+          "main 2:1 table:1=A v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_09",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "tie_order": [
+        "D",
+        "B",
+        "C",
+        "A"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "C",
+          "score": "2:3"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "2:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "2:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:2"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "2:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "E"
+          ],
+          [
+            "D"
+          ],
+          [
+            "B"
+          ],
+          [
+            "A"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v table:2=E next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_10",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "tie_order": [
+        "A",
+        "B"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:17",
+            "25:18"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:2",
+          "sets": [
+            "25:17",
+            "10:25",
+            "25:23",
+            "10:25",
+            "15:6"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:10",
+            "25:20"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:21",
+            "25:10",
+            "25:18"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "1:3",
+          "sets": [
+            "25:18",
+            "19:25",
+            "10:25",
+            "11:25"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:2=B next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_11",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:2"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:1"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:2"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:2"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "2:3"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "1:3"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "E"
+          ],
+          [
+            "B"
+          ],
+          [
+            "A"
+          ],
+          [
+            "D"
+          ],
+          [
+            "F"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=E v table:2=B next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_12",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 3,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:10",
+            "25:18"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "13:25",
+            "15:25",
+            "22:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "17:25",
+            "19:25",
+            "14:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:19",
+            "25:13"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:1",
+          "sets": [
+            "25:22",
+            "25:12",
+            "19:25",
+            "25:20"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "B"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ],
+          [
+            "A"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=B v bye next=2:1:home loser=-",
+          "main 1:2 table:2=D v table:3=C next=2:1:away loser=-",
+          "main 2:1 table:1=B v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_13",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "tie_order": [
+        "F",
+        "G",
+        "C",
+        "A",
+        "E",
+        "D",
+        "B"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:2"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "1:3"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "1:3"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:1"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "0:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "E"
+          ],
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "G"
+          ],
+          [
+            "F"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=E v table:2=A next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_14",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 6,
+      "third_place": true,
+      "tie_order": [
+        "D",
+        "B",
+        "C",
+        "E",
+        "A",
+        "G"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "0:3",
+          "sets": [
+            "12:25",
+            "13:25",
+            "23:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "16:25",
+            "13:25",
+            "15:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:18",
+            "25:17"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:1",
+          "sets": [
+            "16:25",
+            "25:16",
+            "25:13",
+            "25:18"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "23:25",
+            "19:25",
+            "16:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:19",
+            "25:22",
+            "25:10"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "17:25",
+            "17:25",
+            "23:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "2:3",
+          "sets": [
+            "25:10",
+            "14:25",
+            "12:25",
+            "25:15",
+            "10:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:18",
+            "25:21"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:17",
+            "25:10"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:21",
+            "25:19",
+            "25:18"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:19",
+            "25:10",
+            "25:13"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "17:25",
+            "20:25",
+            "10:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:10",
+            "25:18",
+            "25:22"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:20",
+            "25:11"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:2",
+          "sets": [
+            "25:19",
+            "25:19",
+            "21:25",
+            "12:25",
+            "15:12"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:15",
+            "25:16"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:1",
+          "sets": [
+            "20:25",
+            "25:12",
+            "25:15",
+            "25:15"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "B"
+          ],
+          [
+            "F"
+          ],
+          [
+            "A"
+          ],
+          [
+            "E"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v bye next=2:1:home loser=-",
+          "main 1:2 table:4=A v table:5=E next=2:1:away loser=-",
+          "main 1:3 table:2=B v bye next=2:2:home loser=-",
+          "main 1:4 table:3=F v table:6=D next=2:2:away loser=-",
+          "main 2:1 table:1=C v winner:1:2 next=3:1:home loser=3:1:home",
+          "main 2:2 table:2=B v winner:1:4 next=3:1:away loser=3:1:away",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-",
+          "third_place 3:1 loser:2:1 v loser:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_15",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "0:3",
+          "sets": [
+            "15:25",
+            "10:25",
+            "19:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "23:25",
+            "23:25",
+            "15:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:21",
+            "25:19"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:16",
+            "25:20"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "2:3",
+          "sets": [
+            "15:25",
+            "25:11",
+            "25:23",
+            "16:25",
+            "5:15"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "A"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=B v table:2=C next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_16",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 6,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "2:3"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:1"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:2"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:2"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "1:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:1"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "A"
+          ],
+          [
+            "E"
+          ],
+          [
+            "B"
+          ],
+          [
+            "D"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v bye next=2:1:home loser=-",
+          "main 1:2 table:4=B v table:5=D next=2:1:away loser=-",
+          "main 1:3 table:2=A v bye next=2:2:home loser=-",
+          "main 1:4 table:3=E v table:6=F next=2:2:away loser=-",
+          "main 2:1 table:1=C v winner:1:2 next=3:1:home loser=-",
+          "main 2:2 table:2=A v winner:1:4 next=3:1:away loser=-",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_17",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:21",
+            "25:16"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:18",
+            "25:19"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "21:25",
+            "17:25",
+            "17:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "17:25",
+            "16:25",
+            "17:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:19",
+            "25:12"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "2:3",
+          "sets": [
+            "22:25",
+            "14:25",
+            "25:18",
+            "25:14",
+            "10:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:11",
+            "25:14"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:17",
+            "25:12",
+            "25:19"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:2",
+          "sets": [
+            "25:14",
+            "23:25",
+            "14:25",
+            "25:23",
+            "15:10"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:1",
+          "sets": [
+            "21:25",
+            "25:11",
+            "25:16",
+            "25:19"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:1",
+          "sets": [
+            "25:13",
+            "13:25",
+            "25:12",
+            "25:15"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "22:25",
+            "16:25",
+            "22:25"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "13:25",
+            "12:25",
+            "11:25"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "10:25",
+            "21:25",
+            "18:25"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "B"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "F"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:4=B next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=C v table:3=G next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_18",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 6,
+      "third_place": false,
+      "tie_order": [
+        "F",
+        "A",
+        "C",
+        "D",
+        "E",
+        "G"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:1",
+          "sets": [
+            "25:19",
+            "14:25",
+            "25:10",
+            "25:22"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "23:25",
+            "22:25",
+            "22:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:18",
+            "25:22"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:2",
+          "sets": [
+            "19:25",
+            "25:14",
+            "25:18",
+            "23:25",
+            "15:8"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:11",
+            "25:10",
+            "25:10"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0",
+          "sets": [
+            "25:21",
+            "25:13",
+            "25:12"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "2:3",
+          "sets": [
+            "22:25",
+            "25:16",
+            "21:25",
+            "25:22",
+            "13:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:23",
+            "25:20"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:11",
+            "25:17",
+            "25:23"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:22",
+            "25:19"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3",
+          "sets": [
+            "25:16",
+            "17:25",
+            "15:25",
+            "25:16",
+            "8:15"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "20:25",
+            "13:25",
+            "21:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:16",
+            "25:21"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:21",
+            "25:16",
+            "25:15"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:22",
+            "25:12",
+            "25:22"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "21:25",
+            "22:25",
+            "22:25"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "14:25",
+            "22:25",
+            "16:25"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:18",
+            "25:12",
+            "25:10"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "B"
+          ],
+          [
+            "A"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "F"
+          ],
+          [
+            "E"
+          ],
+          [
+            "G"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=B v bye next=2:1:home loser=-",
+          "main 1:2 table:4=D v table:5=F next=2:1:away loser=-",
+          "main 1:3 table:2=A v bye next=2:2:home loser=-",
+          "main 1:4 table:3=C v table:6=E next=2:2:away loser=-",
+          "main 2:1 table:1=B v winner:1:2 next=3:1:home loser=-",
+          "main 2:2 table:2=A v winner:1:4 next=3:1:away loser=-",
+          "main 3:1 winner:2:1 v winner:2:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_19",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "1:3"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:2"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:1"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "2:3"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "3:2"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "2:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "G"
+          ],
+          [
+            "B"
+          ],
+          [
+            "F"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "E"
+          ],
+          [
+            "A"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=G v bye next=2:1:home loser=-",
+          "main 1:2 table:2=B v table:3=F next=2:1:away loser=-",
+          "main 2:1 table:1=G v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_20",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:2"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "D"
+          ],
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "blocking": [
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "generated_21",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "tie_order": [
+        "D",
+        "C",
+        "B",
+        "F",
+        "E"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "1:3"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:1"
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:2"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "0:3"
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "0:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "E"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "A"
+          ],
+          [
+            "D"
+          ],
+          [
+            "F"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=E v table:4=A next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=G v table:3=C next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_22",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "1:3",
+          "sets": [
+            "11:25",
+            "25:20",
+            "13:25",
+            "21:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "14:25",
+            "13:25",
+            "13:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:17",
+            "25:20"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "2:3",
+          "sets": [
+            "19:25",
+            "13:25",
+            "25:15",
+            "25:20",
+            "10:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "22:25",
+            "18:25",
+            "18:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:16",
+            "25:14",
+            "25:20"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:21",
+            "25:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:2",
+          "sets": [
+            "21:25",
+            "25:18",
+            "11:25",
+            "25:12",
+            "15:7"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "10:25",
+            "18:25",
+            "17:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "15:25",
+            "15:25",
+            "10:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "1:3",
+          "sets": [
+            "18:25",
+            "12:25",
+            "25:23",
+            "23:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "3:1",
+          "sets": [
+            "25:17",
+            "25:15",
+            "22:25",
+            "25:17"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:13",
+            "25:15",
+            "25:11"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "B"
+          ],
+          [
+            "E"
+          ],
+          [
+            "C"
+          ],
+          [
+            "F"
+          ],
+          [
+            "A"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=B v table:4=F next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=E v table:3=C next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_23",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 4,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:1"
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:2"
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0"
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "0:3"
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "2:3"
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "0:3"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "F"
+          ],
+          [
+            "E"
+          ],
+          [
+            "B"
+          ],
+          [
+            "A"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v table:4=B next=2:1:home loser=2:1:home",
+          "main 1:2 table:2=F v table:3=E next=2:1:away loser=2:1:away",
+          "main 2:1 winner:1:1 v winner:1:2 next=- loser=-",
+          "third_place 2:1 loser:1:1 v loser:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_24",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "tie_order": [
+        "A",
+        "F",
+        "E",
+        "D"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:1",
+          "sets": [
+            "25:16",
+            "16:25",
+            "25:10",
+            "25:10"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "2:3",
+          "sets": [
+            "25:17",
+            "25:23",
+            "17:25",
+            "10:25",
+            "9:15"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "22:25",
+            "22:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "18:25",
+            "18:25",
+            "18:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "16:25",
+            "10:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "13:25",
+            "20:25",
+            "12:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:2",
+          "sets": [
+            "25:14",
+            "12:25",
+            "25:21",
+            "12:25",
+            "15:7"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "14:25",
+            "13:25",
+            "20:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0",
+          "sets": [
+            "25:13",
+            "25:14",
+            "25:12"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:14",
+            "25:11",
+            "25:15"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:1",
+          "sets": [
+            "25:21",
+            "20:25",
+            "25:14",
+            "25:21"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "15:25",
+            "17:25",
+            "13:25"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "1:3",
+          "sets": [
+            "25:17",
+            "22:25",
+            "22:25",
+            "23:25"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "C"
+          ],
+          [
+            "F"
+          ],
+          [
+            "D"
+          ],
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "E"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=C v table:2=F next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_25",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "qualifiers": 3,
+      "third_place": true,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:15",
+            "25:10"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "17:25",
+            "22:25",
+            "18:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "3:2",
+          "sets": [
+            "25:20",
+            "14:25",
+            "17:25",
+            "25:13",
+            "15:7"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "E",
+          "score": "3:0",
+          "sets": [
+            "25:13",
+            "25:16",
+            "25:13"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "F",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "12:25",
+            "16:25"
+          ]
+        },
+        {
+          "home": "A",
+          "away": "G",
+          "score": "2:3",
+          "sets": [
+            "20:25",
+            "25:14",
+            "25:16",
+            "23:25",
+            "10:15"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "0:3",
+          "sets": [
+            "14:25",
+            "18:25",
+            "13:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "0:3",
+          "sets": [
+            "21:25",
+            "14:25",
+            "17:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "E",
+          "score": "3:1",
+          "sets": [
+            "25:15",
+            "13:25",
+            "25:10",
+            "25:10"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "F",
+          "score": "1:3",
+          "sets": [
+            "25:22",
+            "15:25",
+            "15:25",
+            "13:25"
+          ]
+        },
+        {
+          "home": "B",
+          "away": "G",
+          "score": "2:3",
+          "sets": [
+            "21:25",
+            "15:25",
+            "25:11",
+            "25:19",
+            "10:15"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:3",
+          "sets": [
+            "25:12",
+            "18:25",
+            "10:25",
+            "25:20",
+            "13:15"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "19:25",
+            "15:25",
+            "19:25"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "F",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:22",
+            "25:13"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:20",
+            "25:19",
+            "25:10"
+          ]
+        },
+        {
+          "home": "C",
+          "away": "H",
+          "score": "0:3",
+          "sets": [
+            "12:25",
+            "15:25",
+            "10:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "E",
+          "score": "0:3",
+          "sets": [
+            "13:25",
+            "20:25",
+            "22:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "F",
+          "score": "2:3",
+          "sets": [
+            "22:25",
+            "15:25",
+            "25:22",
+            "25:12",
+            "11:15"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "G",
+          "score": "0:3",
+          "sets": [
+            "16:25",
+            "21:25",
+            "12:25"
+          ]
+        },
+        {
+          "home": "D",
+          "away": "H",
+          "score": "3:0",
+          "sets": [
+            "25:17",
+            "25:12",
+            "25:12"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "F",
+          "score": "1:3",
+          "sets": [
+            "25:19",
+            "14:25",
+            "12:25",
+            "23:25"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:12",
+            "25:23",
+            "25:13"
+          ]
+        },
+        {
+          "home": "E",
+          "away": "H",
+          "score": "3:0",
+          "sets": [
+            "25:23",
+            "25:12",
+            "25:13"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "G",
+          "score": "3:0",
+          "sets": [
+            "25:15",
+            "25:13",
+            "25:22"
+          ]
+        },
+        {
+          "home": "F",
+          "away": "H",
+          "score": "1:3",
+          "sets": [
+            "25:15",
+            "23:25",
+            "22:25",
+            "13:25"
+          ]
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "F"
+          ],
+          [
+            "C"
+          ],
+          [
+            "E"
+          ],
+          [
+            "D"
+          ],
+          [
+            "A"
+          ],
+          [
+            "G"
+          ],
+          [
+            "H"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=F v bye next=2:1:home loser=-",
+          "main 1:2 table:2=C v table:3=E next=2:1:away loser=-",
+          "main 2:1 table:1=F v winner:1:2 next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "generated_26",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 2,
+      "third_place": true,
+      "tie_order": [
+        "D",
+        "A"
+      ],
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "3:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "3:1"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "3:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "3:0"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "3:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:2=B next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "best_of_3_table",
+      "teams": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "2:0"
+        },
+        {
+          "home": "A",
+          "away": "C",
+          "score": "2:1"
+        },
+        {
+          "home": "A",
+          "away": "D",
+          "score": "2:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "2:0"
+        },
+        {
+          "home": "B",
+          "away": "D",
+          "score": "2:1"
+        },
+        {
+          "home": "C",
+          "away": "D",
+          "score": "2:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=A v table:2=B next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "best_of_3_cycle_blocks",
+      "teams": [
+        "A",
+        "B",
+        "C"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "A",
+          "away": "B",
+          "score": "2:0"
+        },
+        {
+          "home": "B",
+          "away": "C",
+          "score": "2:0"
+        },
+        {
+          "home": "C",
+          "away": "A",
+          "score": "2:0"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "A",
+            "B",
+            "C"
+          ]
+        ],
+        "blocking": [
+          [
+            "A",
+            "B",
+            "C"
+          ]
+        ],
+        "bracket": null
+      }
+    },
+    {
+      "name": "bo3_points_vs_wins",
+      "teams": [
+        "U",
+        "V",
+        "W",
+        "X",
+        "Y"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "U",
+          "away": "W",
+          "score": "2:0"
+        },
+        {
+          "home": "U",
+          "away": "X",
+          "score": "1:2"
+        },
+        {
+          "home": "U",
+          "away": "Y",
+          "score": "1:2"
+        },
+        {
+          "home": "V",
+          "away": "W",
+          "score": "2:1"
+        },
+        {
+          "home": "V",
+          "away": "X",
+          "score": "2:1"
+        },
+        {
+          "home": "V",
+          "away": "Y",
+          "score": "0:2"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "Y"
+          ],
+          [
+            "U"
+          ],
+          [
+            "V"
+          ],
+          [
+            "X"
+          ],
+          [
+            "W"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=Y v table:2=U next=- loser=-"
+        ]
+      }
+    },
+    {
+      "name": "bo3_head_to_head",
+      "teams": [
+        "P",
+        "Q",
+        "R",
+        "S"
+      ],
+      "qualifiers": 2,
+      "third_place": false,
+      "matches": [
+        {
+          "home": "P",
+          "away": "Q",
+          "score": "2:1"
+        },
+        {
+          "home": "R",
+          "away": "P",
+          "score": "2:1"
+        },
+        {
+          "home": "Q",
+          "away": "S",
+          "score": "2:1"
+        }
+      ],
+      "expected": {
+        "order": [
+          [
+            "P"
+          ],
+          [
+            "Q"
+          ],
+          [
+            "R"
+          ],
+          [
+            "S"
+          ]
+        ],
+        "blocking": [],
+        "bracket": [
+          "main 1:1 table:1=P v table:2=Q next=- loser=-"
+        ]
+      }
+    }
+  ]
+}

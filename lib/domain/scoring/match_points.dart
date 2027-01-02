@@ -34,3 +34,19 @@ int matchPoints({required int setsWon, required int setsLost}) {
   // Here setsLost is 3 and setsWon is 0, 1 or 2.
   return setsWon == 2 ? 1 : 0;
 }
+
+/// True when [home]:[away] is a legal final score for the standings: a best of 5 result (see
+/// [isValidFinalScore]) or a best of 3 result (S158: the winner has 2 sets and the loser 0 or
+/// 1). The SQL `league_standings` and the S157 playoff ranking count both.
+bool isCountedFinalScore(int home, int away) =>
+    isValidFinalScore(home, away) ||
+    (home == 2 && away >= 0 && away <= 1) ||
+    (away == 2 && home >= 0 && home <= 1);
+
+/// Standings points for one side of a result that [isCountedFinalScore] accepts. Best of 5 is
+/// [matchPoints]; best of 3 gives 3 for 2:0, 2 for 2:1, 1 for 1:2 and 0 for 0:2 (S158).
+int standingsPoints({required int setsWon, required int setsLost}) {
+  if (setsWon == 2 && setsLost <= 1) return setsLost == 0 ? 3 : 2;
+  if (setsLost == 2 && setsWon <= 1) return setsWon == 1 ? 1 : 0;
+  return matchPoints(setsWon: setsWon, setsLost: setsLost);
+}

@@ -198,6 +198,24 @@ AppError mapWalkoverRpcError(Object e, StackTrace st) {
   return mapError(e, st);
 }
 
+/// Maps an error of the tournament RPCs that S157 added (`generate_playoff_bracket`; S152 extends the list). They raise with a
+/// plain message: `playoff_tie_blocks` (a tie includes a place 1 to N), `stage_not_ready`, `league_state_forbids_stage`,
+/// `group_stage_locked` and `bracket_invalid` are business refusals (S152 and S156 may give them kinds of their own); anything
+/// else (42501 `not_league_admin`, `not_authenticated`) goes to [mapError].
+AppError mapTournamentRpcError(Object e, StackTrace st) {
+  if (e is PostgrestException) {
+    switch (e.message) {
+      case 'playoff_tie_blocks':
+      case 'stage_not_ready':
+      case 'league_state_forbids_stage':
+      case 'group_stage_locked':
+      case 'bracket_invalid':
+        return const Conflict(ConflictKind.businessRuleViolation);
+    }
+  }
+  return mapError(e, st);
+}
+
 /// Maps an error of the referee assignment RPCs (S64, the S63 functions). They raise with a plain message,
 /// so the message is read first; anything else goes to [mapError] (42501 becomes Forbidden).
 AppError mapMatchRefereeRpcError(Object e, StackTrace st) {

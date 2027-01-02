@@ -70,7 +70,7 @@ netlify/edge-functions/  # Netlify edge function meta-injection.ts (S68, the onl
   lib/           # S68 helpers, no default export, no index.ts: meta_builder.ts (pure functions), meta_builder.test.ts (Deno tests)
 test/            # mirrors lib/
 e2e/             # browser e2e tests (S48): Playwright specs against the Flutter web build and the local stack; own package.json (exact pin, no browser download); see e2e/README.md; CI: .github/workflows/e2e.yml (workflow_dispatch and PRs to dev, not part of ci.yml)
-integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix and standings parity against the local stack; run only by scripts/run_db_tests.sh, outside plain flutter test
+integration_test_db/  # DB integration tests (S49, tag integration): RLS matrix, standings parity and playoff ranking parity (S157) against the local stack; run only by scripts/run_db_tests.sh, outside plain flutter test
 specification/   # specs, roadmap.md
 docs/legacy/     # specs copied from the legacy project (read-only history)
 agent_docs/      # task-specific guides

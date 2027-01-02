@@ -678,6 +678,18 @@ abstract class AppLocalizations {
     String date,
   );
 
+  /// Notifications section: the regular season ended with a tie that blocks the playoff (S157, user_notifications kind playoff_tie). {league} is the league name.
+  ///
+  /// In en, this message translates to:
+  /// **'{league}: decide the order of tied teams to create the playoff.'**
+  String notificationPlayoffTie(String league);
+
+  /// Subject of the e-mail to the owner and admins when a tie blocks the playoff (S157). The same text is the subject in the e-mail worker template playoff_tie (supabase/functions/email-worker/templates/playoff_tie.ts). {league} is the league name.
+  ///
+  /// In en, this message translates to:
+  /// **'{league}: the playoff waits for your decision'**
+  String emailPlayoffTieSubject(String league);
+
   /// Dashboard section title of the referee assignments (S139).
   ///
   /// In en, this message translates to:

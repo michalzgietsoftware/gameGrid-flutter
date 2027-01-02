@@ -382,4 +382,31 @@ void main() {
       expect(rowOf(rows, 'b').hasAllSetScores, isFalse);
     });
   });
+
+  group('computeStandings best of 3 (S158)', () {
+    test('2:0, 2:1, 1:2 and 0:2 count with 3, 2, 1 and 0 points', () {
+      const expected = [(2, 0, 3, 0), (2, 1, 2, 1), (1, 2, 1, 2), (0, 2, 0, 3)];
+      for (final (home, away, homePoints, awayPoints) in expected) {
+        final rows = computeStandings(
+          [team('h'), team('a')],
+          [finished('m', 'h', 'a', home: home, away: away)],
+        );
+        expect(rowOf(rows, 'h').points, homePoints, reason: '$home:$away');
+        expect(rowOf(rows, 'a').points, awayPoints, reason: '$home:$away');
+        expect(rowOf(rows, 'h').played, 1, reason: '$home:$away');
+      }
+    });
+
+    test('2:2 and 2:3 style totals are still not a legal best of 3', () {
+      final skipped = <Match>[];
+      final bad = finished('bad', 'h', 'a', home: 2, away: 2);
+      final rows = computeStandings(
+        [team('h'), team('a')],
+        [bad],
+        onInvalid: skipped.add,
+      );
+      expect(skipped, [bad]);
+      expect(rowOf(rows, 'h').played, 0);
+    });
+  });
 }
