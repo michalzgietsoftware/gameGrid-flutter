@@ -2081,5 +2081,104 @@
         "example": "user@example.com"
       }
     }
+  },
+  "bracketRoundFinal": "Final",
+  "@bracketRoundFinal": {
+    "description": "Bracket view: title of the last round."
+  },
+  "bracketRoundSemifinal": "Semifinal",
+  "@bracketRoundSemifinal": {
+    "description": "Bracket view: title of the round with 4 places."
+  },
+  "bracketRoundQuarterfinal": "Quarterfinal",
+  "@bracketRoundQuarterfinal": {
+    "description": "Bracket view: title of the round with 8 places."
+  },
+  "bracketRoundOf": "{half, plural, other{Round of {count}}}",
+  "@bracketRoundOf": {
+    "description": "Bracket view: title of a round with more than 8 places; half is count / 2; the EN text names both so that EN and PL use the same placeholder names.",
+    "placeholders": {"count": {"type": "int"}, "half": {"type": "int"}}
+  },
+  "bracketThirdPlace": "Third place match",
+  "@bracketThirdPlace": {
+    "description": "Bracket view: title of the third place match under the final."
+  },
+  "bracketBye": "Bye",
+  "@bracketBye": {
+    "description": "Bracket view: a first-round slot without an opponent."
+  },
+  "bracketWinnerOf": "Winner {match}",
+  "@bracketWinnerOf": {
+    "description": "Bracket view: placeholder for the winner of an earlier match; match is its name, for example Quarterfinal 2.",
+    "placeholders": {"match": {"type": "String"}}
+  },
+  "bracketLoserOf": "Loser {match}",
+  "@bracketLoserOf": {
+    "description": "Bracket view: placeholder for the loser of an earlier match.",
+    "placeholders": {"match": {"type": "String"}}
+  },
+  "bracketGroupPlace": "{place}. group {group}",
+  "@bracketGroupPlace": {
+    "description": "Bracket view: placeholder for a place of a group.",
+    "placeholders": {"place": {"type": "int"}, "group": {"type": "String"}}
+  },
+  "bracketBestPlace": "Best {place}. place #{index}",
+  "@bracketBestPlace": {
+    "description": "Bracket view: placeholder for the index-th best team of a place across the groups.",
+    "placeholders": {"place": {"type": "int"}, "index": {"type": "int"}}
+  },
+  "bracketTablePlace": "{place}. in table",
+  "@bracketTablePlace": {
+    "description": "Bracket view: placeholder for a place of the league table (playoff).",
+    "placeholders": {"place": {"type": "int"}}
+  },
+  "bracketSeed": "Seed {seed}",
+  "@bracketSeed": {
+    "description": "Bracket view: placeholder for a seed.",
+    "placeholders": {"seed": {"type": "int"}}
+  },
+  "bracketGroupPlaceShort": "{group}{place}",
+  "@bracketGroupPlaceShort": {
+    "description": "Bracket view: short card form of a group place, for example A1 (group A, first place); the long text stays in the tooltip and the semantics label.",
+    "placeholders": {"place": {"type": "int"}, "group": {"type": "String"}}
+  },
+  "bracketBestPlaceShort": "Best {ord, select, one{{place}st} two{{place}nd} few{{place}rd} other{{place}th}} #{index}",
+  "@bracketBestPlaceShort": {
+    "description": "Bracket view: short card form of the index-th best team of a place across the groups, for example Best 3rd #2; ord is the English ordinal class of place (one for 1, 21, 31; two for 2, 22; few for 3, 23; other for 4 to 20 and the rest), computed by the caller.",
+    "placeholders": {"place": {"type": "int"}, "ord": {"type": "String"}, "index": {"type": "int"}}
+  },
+  "bracketTablePlaceShort": "{ord, select, one{{place}st} two{{place}nd} few{{place}rd} other{{place}th}} in table",
+  "@bracketTablePlaceShort": {
+    "description": "Bracket view: short card form of a place of the league table (playoff), for example 5th in table; ord is the English ordinal class of place (one, two, few or other), computed by the caller.",
+    "placeholders": {"place": {"type": "int"}, "ord": {"type": "String"}}
+  },
+  "bracketSeedShort": "Seed {seed}",
+  "@bracketSeedShort": {
+    "description": "Bracket view: short card form of a seed.",
+    "placeholders": {"seed": {"type": "int"}}
+  },
+  "bracketCourt": "Court {court}",
+  "@bracketCourt": {
+    "description": "Bracket view: court of a match.",
+    "placeholders": {"court": {"type": "String"}}
+  },
+  "walkoverBadge": "w.o.",
+  "@walkoverBadge": {
+    "description": "Badge of a match decided by walkover."
+  },
+  "bracketMatchName": "{round} {position}",
+  "@bracketMatchName": {
+    "description": "Bracket view: full name of a numbered match, for example Quarterfinal 2; round is the round title.",
+    "placeholders": {"round": {"type": "String"}, "position": {"type": "int"}}
+  },
+  "bracketMatchCode": "{round, select, final{F} semifinal{SF{position}} quarterfinal{QF{position}} roundOf16{R16-{position}} roundOf32{R32-{position}} roundOf64{R64-{position}} other{{position}}}",
+  "@bracketMatchCode": {
+    "description": "Bracket view: short code of a match shown on the cards inside Winner/Loser placeholders, for example QF2; round is final, semifinal, quarterfinal, roundOf16, roundOf32 or roundOf64.",
+    "placeholders": {"round": {"type": "String"}, "position": {"type": "int"}}
+  },
+  "bracketNodeSemantics": "{round} {position}: {home} {homeSets}, {away} {awaySets}, {state}",
+  "@bracketNodeSemantics": {
+    "description": "Bracket view: screen reader label of one match card; round is its round name, state its state word.",
+    "placeholders": {"round": {"type": "String"}, "position": {"type": "int"}, "home": {"type": "String"}, "homeSets": {"type": "String"}, "away": {"type": "String"}, "awaySets": {"type": "String"}, "state": {"type": "String"}}
   }
 }

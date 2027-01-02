@@ -1,6 +1,6 @@
 # S146 Tournament group sizes and draw options (pure Dart)
 
-**Status:** Approved | **Release:** v0.10.0 Teams & managers | **ID:** S146
+**Status:** Done | **Release:** v0.10.0 Teams & managers | **ID:** S146
 
 **Depends on:** `2026-12-29_1100-tournaments-design-record.md`
 
@@ -62,10 +62,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] `groupSizes(15, 4)` is `[4, 4, 4, 3]`; `(15, 6)` is refused with `groupTooSmall`; `(17, 4)` is `[5, 4, 4, 4]`; `(64, 8)` is eight 8s; `(65, 8)` `tooManyTeams`; `(3, 1)` `tooFewTeams`; `(20, 2)` `groupTooLarge`.
-- [ ] `validGroupCounts(9)` is `[2, 3]` (1 group of 9 breaks the maximum of 8) and `validGroupCounts(15)` is `[2, 3, 4, 5]`.
-- [ ] `validateDrawOptions` refuses more seeded teams than groups and a team outside the league.
-- [ ] Every case of `group_sizes_vectors.json` passes in Dart.
+- [x] `groupSizes(15, 4)` is `[4, 4, 4, 3]`; `(15, 6)` is refused with `groupTooSmall`; `(17, 4)` is `[5, 4, 4, 4]`; `(64, 8)` is eight 8s; `(65, 8)` `tooManyTeams`; `(3, 1)` `tooFewTeams`; `(20, 2)` `groupTooLarge`.
+- [x] `validGroupCounts(9)` is `[2, 3]` (1 group of 9 breaks the maximum of 8) and `validGroupCounts(15)` is `[2, 3, 4, 5]`.
+- [x] `validateDrawOptions` refuses more seeded teams than groups and a team outside the league.
+- [x] Every case of `group_sizes_vectors.json` passes in Dart.
 
 ## Tests to write
 
@@ -77,6 +77,11 @@ None.
 
 ## Done when
 
-- [ ] `flutter analyze` clean, `flutter test` green with the tests above
-- [ ] Acceptance criteria checked; roadmap row and header status updated
+- [x] `flutter analyze` clean, `flutter test` green with the tests above
+- [x] Acceptance criteria checked; roadmap row and header status updated
 - [ ] One PR
+
+## Backtrack
+
+- S146 fix (owner decision 2026-12-29, S145 Q9): at most 16 groups, named 'A' to 'P'. Added `maxGroups = 16` and the refusal `GroupSizeError.tooManyGroups` (the group count is checked first, after `noGroups`, before the team checks). `validGroupCounts(n)` never returns more than 16 (for example 64 teams: 8 to 16, 48 teams: 6 to 16). `validateDrawOptions` refuses a count above 16 as `invalidGroupCount`.
+- Shared vectors: the case 64 teams in 21 groups (valid before) is now `tooManyGroups`; added 64 in 16 (accepted), 64 in 17 and 48 in 17 (refused), 48 in 16 (accepted).

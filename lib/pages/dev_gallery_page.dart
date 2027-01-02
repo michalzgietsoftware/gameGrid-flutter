@@ -8,6 +8,7 @@ import '../components/page_heading.dart';
 import '../controllers/locale_controller.dart';
 import '../design/tokens.dart';
 import 'dev_gallery/avatar_section.dart';
+import 'dev_gallery/bracket_section.dart';
 import 'dev_gallery/feedback_section.dart';
 import 'dev_gallery/locale_section.dart';
 import 'dev_gallery/theme_section.dart';
@@ -56,6 +57,7 @@ class _DevGalleryPageState extends State<DevGalleryPage> {
               ThemeSection(backdropFlat: _backdropFlat),
               const FeedbackSection(),
               const AvatarSection(),
+              const BracketSection(),
             ],
           ),
         ),

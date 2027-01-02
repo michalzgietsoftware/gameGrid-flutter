@@ -1942,4 +1942,123 @@ class AppLocalizationsPl extends AppLocalizations {
   String adminActionFullNameChanged(String actor, String target) {
     return '$actor zmienił(a) imię i nazwisko użytkownika $target';
   }
+
+  @override
+  String get bracketRoundFinal => 'Finał';
+
+  @override
+  String get bracketRoundSemifinal => 'Półfinał';
+
+  @override
+  String get bracketRoundQuarterfinal => 'Ćwierćfinał';
+
+  @override
+  String bracketRoundOf(int count, int half) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '1/$half finału',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bracketThirdPlace => 'Mecz o 3. miejsce';
+
+  @override
+  String get bracketBye => 'Wolny los';
+
+  @override
+  String bracketWinnerOf(String match) {
+    return 'Zwycięzca $match';
+  }
+
+  @override
+  String bracketLoserOf(String match) {
+    return 'Przegrany $match';
+  }
+
+  @override
+  String bracketGroupPlace(int place, String group) {
+    return '$place. miejsce grupa $group';
+  }
+
+  @override
+  String bracketBestPlace(int place, int index) {
+    return 'Najlepsza drużyna z $place. miejsca nr $index';
+  }
+
+  @override
+  String bracketTablePlace(int place) {
+    return '$place. w tabeli';
+  }
+
+  @override
+  String bracketSeed(int seed) {
+    return 'Rozstawienie $seed';
+  }
+
+  @override
+  String bracketGroupPlaceShort(int place, String group) {
+    return '$place. gr. $group';
+  }
+
+  @override
+  String bracketBestPlaceShort(int place, String ord, int index) {
+    String _temp0 = intl.Intl.selectLogic(ord, {
+      'other': '$place. m. nr $index',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bracketTablePlaceShort(int place, String ord) {
+    String _temp0 = intl.Intl.selectLogic(ord, {'other': '$place. w tab.'});
+    return '$_temp0';
+  }
+
+  @override
+  String bracketSeedShort(int seed) {
+    return 'Rozst. $seed';
+  }
+
+  @override
+  String bracketCourt(String court) {
+    return 'Boisko $court';
+  }
+
+  @override
+  String get walkoverBadge => 'w.o.';
+
+  @override
+  String bracketMatchName(String round, int position) {
+    return '$round $position';
+  }
+
+  @override
+  String bracketMatchCode(String round, int position) {
+    String _temp0 = intl.Intl.selectLogic(round, {
+      'final': 'F',
+      'semifinal': 'PF$position',
+      'quarterfinal': 'ĆF$position',
+      'roundOf16': '1/8-$position',
+      'roundOf32': '1/16-$position',
+      'roundOf64': '1/32-$position',
+      'other': '$position',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bracketNodeSemantics(
+    String round,
+    int position,
+    String home,
+    String homeSets,
+    String away,
+    String awaySets,
+    String state,
+  ) {
+    return '$round $position: $home $homeSets, $away $awaySets, $state';
+  }
 }

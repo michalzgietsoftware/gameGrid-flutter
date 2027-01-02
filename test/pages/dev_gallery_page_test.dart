@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_grid/app_dependencies.dart';
 import 'package:game_grid/design/backdrop_painter.dart';
+import 'package:game_grid/components/bracket/bracket_view.dart';
 import 'package:game_grid/components/loading_view.dart';
 import 'package:game_grid/controllers/locale_controller.dart';
 import 'package:game_grid/design/app_theme.dart';
@@ -79,6 +80,16 @@ void main() {
     }
     // Two LoadingViews by design: the spinner and the skeleton sample.
     expect(find.byType(LoadingView), findsNWidgets(2));
+  });
+
+  testWidgets('shows the five bracket samples (S153)', (tester) async {
+    _useSize(tester, const Size(800, 4200));
+    await _pumpGallery(tester);
+
+    final views = tester
+        .widgetList<BracketView>(find.byType(BracketView, skipOffstage: false))
+        .toList();
+    expect(views.map((v) => v.size), [2, 8, 8, 16, 64]);
   });
 
   testWidgets('success and error snackbar buttons show a snackbar', (

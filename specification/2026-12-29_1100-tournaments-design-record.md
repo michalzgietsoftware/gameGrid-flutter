@@ -33,13 +33,13 @@ NEW scope. Backlog items "Tournament formats: knockout, single round robin, doub
 | T1 | Separate `tournaments` table or a kind of league | A kind of league: `leagues.format` plus stage tables (section 1). |
 | T2 | Formats at creation | `league` (today), `groups_knockout`, `knockout`. A `league` may add a playoff later (section 8). |
 | T3 | Tournament day | One date with a first match time; courts 1 to 8 (default 2); slot length 30 to 180 minutes (suggested 50 for best of 3, 90 for best of 5); break between stages 0 to 120 minutes (default 15). Match rules per league with an override per stage (S158, S159), for example groups to two won sets and the final to three. |
-| T4 | Team count | Tournament: 4 to 64 teams (the 4 is the S132 start constant). Group: 3 to 8 teams. |
+| T4 | Team count | Tournament: 4 to 64 teams (the 4 is the S132 start constant). Group: 3 to 8 teams. At most 16 groups, named 'A' to 'P' (owner decision 2026-12-29, Q9). |
 | T5 | Group sizes | Sizes differ by at most one; the first `n mod g` groups get the extra team (section 3). |
 | T6 | Qualifiers | Same number `q` from every group, plus optional `k` best teams of rank `q+1` across groups (`0 <= k < g`). |
 | T7 | Bracket size | Next power of two above the qualifiers; the missing places are byes for the top seeds. |
-| T8 | Group order | Points, wins, set ratio, small-point ratio, head-to-head, then the owner orders the remaining tie by hand. No name order for qualification. |
+| T8 | Group order | Points, wins, set ratio, small-point ratio, head-to-head, then the owner orders the remaining tie by hand. No name order for qualification. Owner decision 2026-12-29 (Q8): two separate hand orders, each from its own tie dialog: `manual_rank` for a tie inside a group and `cross_rank` for a tie across groups (section 4). |
 | T9 | Comparing teams of different groups | Owner decision 2026-12-29 (Q2, option B, FIVB/UEFA method): in groups bigger than the smallest one, results against the teams placed below the smallest group size are dropped; then totals are compared: points, wins, set ratio, small-point ratio, then the owner decides. |
-| T10 | Third place match | On by default when the bracket has at least 4 places; owner can turn it off. |
+| T10 | Third place match | On by default when there are at least 4 qualifiers; owner can turn it off. With 3 qualifiers (a bracket of 4 with one bye) there is only one semifinal loser, so there is no third place match (owner decision 2026-12-30, S148). |
 | T11 | Group draw | Owner decision 2026-12-29 (Q3, Q7): the draw runs in the database, no manual grouping. The owner chooses the group count and optionally the seeded teams (one per group), then starts the draw after an alert dialog that the draw is recorded in the public log, with an acknowledgement checkbox. The draw is logged (time, who) and public. After the draw the team list of the tournament is frozen. Only the league owner can cancel a draw and draw again, while no match has started (Q7, S161); every draw and every cancellation stays in a public draw log with the full drawn state. |
 | T12 | Knockout seeding (no groups) | Same as T11: the seeding is drawn in the database; the owner may choose protected seeds (they get the top seed numbers in drawn order) before the draw; no manual order. |
 | T13 | When later knockout matches exist | Lazily: a match row is created when both teams of a bracket node are known. |
@@ -62,7 +62,7 @@ Schema (S150, new migrations only):
 - `create type competition_format as enum ('league', 'groups_knockout', 'knockout')`; `leagues.format competition_format not null default 'league'`. Existing rows become `league`; nothing else changes for them. Format can change only while PLANNED and no match exists.
 - `create type stage_kind as enum ('groups', 'knockout')`; `league_stages(id, league_id → leagues on delete cascade, kind, position smallint, settings…)`, `unique (league_id, position)`, at most one stage of each kind per league. Settings are typed columns, not jsonb: `qualifiers_per_group`, `best_next_placed`, `third_place_match`, `courts`, `slot_minutes`, `stage_break_minutes`, `first_match_at`, `playoff_qualifiers`, `generated_at`.
 - `league_groups(id, stage_id → league_stages on delete cascade, name text ('A'..'P'), position)`.
-- `league_group_teams(team_id primary key → teams on delete cascade, group_id → league_groups on delete cascade, pot smallint null, manual_rank smallint null)`. One row per team: a league has at most one groups stage. `manual_rank` stores the owner's tie decision (T8).
+- `league_group_teams(team_id primary key → teams on delete cascade, group_id → league_groups on delete cascade, pot smallint null, manual_rank smallint null, cross_rank smallint null)`. One row per team: a league has at most one groups stage. `manual_rank` stores the owner's order of a tie inside a group and `cross_rank` the order of a tie across groups (T8, Q8).
 - `matches.stage_id uuid null`, `matches.group_id uuid null`, `matches.court smallint null`. Null stage = the regular league season. A trigger checks that stage and group belong to the match's league and that both teams are in that group.
 - `bracket_nodes` (section 5).
 - RLS on every new table: select when the league is visible (the same predicate as `matches`); no client insert, update or delete; writes only through security definer RPCs that check `has_league_role(owner|admin)` (S55), the pattern of `harden_league_rpcs`.
@@ -84,7 +84,7 @@ Stage layout per format:
 
 ### 3. Group sizes and the draw (S146)
 
-`n` teams, `g` groups: `base = n ~/ g`, `extra = n % g`; groups `0 .. extra-1` get `base + 1`, the rest `base`. Valid when `3 <= base` and `base + 1 <= 8` (or `extra == 0` and `base <= 8`). So `g` ranges over `ceil(n / 8) .. n ~/ 3`. The form offers only valid `g`.
+`n` teams, `g` groups: `base = n ~/ g`, `extra = n % g`; groups `0 .. extra-1` get `base + 1`, the rest `base`. Valid when `3 <= base` and `base + 1 <= 8` (or `extra == 0` and `base <= 8`). So `g` ranges over `ceil(n / 8) .. min(n ~/ 3, 16)`: at most 16 groups, named 'A' to 'P' (owner decision 2026-12-29, Q9; for example 64 teams allow 8 to 16 groups, not 21). The form offers only valid `g`.
 
 | Teams | Groups | Sizes | Group matches | Note |
 |---|---|---|---|---|
@@ -104,6 +104,8 @@ Groups with an odd number of teams use the S30 round robin with a bye round per 
 
 Group order (tournament groups and playoff qualification only): points (RULE-POINTS), wins, set ratio, small-point ratio, head-to-head among exactly the tied teams (a mini table on the same keys), then unresolved. Small points count only when every match between the compared teams has set scores; otherwise the key is skipped. An unresolved tie that decides qualification or seeding blocks bracket generation until the owner orders those teams in a tie dialog (`manual_rank`). A tie that decides nothing (both teams qualify with the same seed tier, or both are out) does not block, and the public table shows them in stable name order with an "equal" mark.
 
+Owner decision 2026-12-29 (Q8): a tie inside a group blocks only when the order of those teams changes who qualifies or the seeding. For example, with `q = 1, k = 1`, three teams equal on places 2 to 4 of a group do not block when the runner-up of another group is better than each of them in the cross-group comparison (T9), and they block when their order decides who enters; a tie that does not block shows the "equal" mark. The owner's hand orders are two separate maps, each from its own tie dialog: `manual_rank` settles only ties inside a group; `cross_rank` (a new `smallint null` column of `league_group_teams`, S150, S151) settles only ties across groups (the pool of the `k` best rank-`(q+1)` teams and the seed order within one rank). A value of one never settles a tie of the other kind.
+
 Qualifiers: `Q = g * q + k`, with `1 <= q <= min group size - 1`, `0 <= k <= g - 1`, `Q >= 2`. Seed list: all rank-1 teams, then rank-2 teams, …, then the `k` best rank-`(q+1)` teams; within a rank, teams are ordered by the cross-group rule T9: with groups of different sizes, results against the teams placed below the size of the smallest group are dropped (with groups 4, 4, 4, 3 the results against every 4th-placed team), then the totals are compared.
 
 | Teams / groups | q | k | Q | Bracket | Byes |
@@ -121,7 +123,7 @@ The form shows Q, the bracket size and the byes live, and marks the combinations
 
 Bracket size `P = 2^ceil(log2 Q)` (Q = 2 gives just a final). Rounds `R = log2 P`. Positions follow the standard seeding order: `order(2) = [1, 2]`, `order(2m) = for s in order(m): [s, 2m + 1 - s]`; consecutive positions form the first-round pairs, so seed 1 and seed 2 can meet only in the final. Seeds `Q+1 .. P` are byes, which puts the byes against the top seeds.
 
-Same-group rules (groups_knockout, T17): two teams of one group do not meet in round 1, and the two best qualifiers of one group are in opposite halves, so they can meet only in the final. After seeding, for each clash, swap the lower seed with the nearest lower seed of the same rank tier whose swap removes the clash without creating another. With more than two qualifiers per group the halves rule applies to the two best of them and the rest is best effort; a clash that no swap can remove stays (only possible with one group, which is a playoff).
+Same-group rules (groups_knockout, T17): two teams of one group do not meet in round 1, and the two best qualifiers of one group are in opposite halves, so they can meet only in the final. After seeding, for each clash, swap the lower seed with the nearest lower seed of the same rank tier whose swap removes the clash without creating another. With more than two qualifiers per group the halves rule applies to the two best of them and the rest is best effort; a clash that no allowed swap can remove stays; byes always stay with the top seeds (T7 wins over T17). This is not only possible with one group: for example 2 groups with `q = 1, k = 1` force B1 against B2 (owner decision 2026-12-30, S148).
 
 Nodes (`bracket_nodes`, S150): `id, stage_id, round (1 = first), position, kind ('main' | 'third_place'), home_source text, away_source text, home_team_id null, away_team_id null, match_id null unique, winner_team_id null, next_node_id null, next_slot ('home' | 'away'), loser_next_node_id null, loser_next_slot null, planned_at, court`. Sources are codes for placeholder labels: `seed:3`, `group:A:1`, `best:3:1` (best rank-3 team, first), `table:5` (playoff), `winner:<round>:<position>`, `loser:<round>:<position>`, `bye`.
 
@@ -235,6 +237,8 @@ None (design record).
 - **Q5 Playoff after FINISHED.** Decided by the owner 2026-12-29: allowed until archive, plus automatic generation at the end of the regular season (T15, section 8).
 - **Q6 Halves.** Decided 2026-12-29: yes (T17).
 - **Q7 Draw by mistake.** Decided 2026-12-29: the league owner (not league admins, not the platform admin) may cancel a draw and draw again with a public reason, while no match has started, after an alert dialog with an acknowledgement checkbox saying that the event goes to the public log. Every draw keeps its full result in an append-only public log (`league_draws`), and the number of redraws is shown, so anyone can check that the owner did not redraw to favour a team (S161). The log is also meant for the future public league landing page (Backlog).
+- **Q8 Ties that decide nothing and the two hand orders.** Decided by the owner 2026-12-29 after the S147 review: a group tie blocks only when its order changes the qualifiers or the seeding (S147 criterion 5 stays); `manual_rank` for ties inside a group and a separate `cross_rank` for ties across groups (T8, section 4).
+- **Q9 Number of groups.** Decided by the owner 2026-12-29 after the S146 review: at most 16 groups ('A' to 'P'); `validGroupCounts` never offers more and `groupSizes` refuses more (S146 fix).
 
 ## Done when
 
